@@ -1,0 +1,147 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">Đăng Ký Tài Khoản</h1>
+      <p class="auth-subtitle">Trở thành học viên của trung tâm TREK TOEIC ngay hôm nay</p>
+    </div>
+
+    @if (errorMessage()) {
+      <tui-notification status="error" class="auth-alert">
+        {{ errorMessage() }}
+      </tui-notification>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      <!-- Họ và tên -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Họ và tên *</label>
+          <input
+            tuiTextfield
+            formControlName="fullName"
+            placeholder="Ví dụ: Nguyễn Văn An"
+          />
+        </tui-textfield>
+        @if (form.get('fullName')?.touched && form.get('fullName')?.errors?.['required']) {
+          <tui-error error="Họ và tên không được để trống" />
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Địa chỉ Email *</label>
+          <input
+            tuiTextfield
+            type="email"
+            formControlName="email"
+            placeholder="example@trektoeic.com"
+          />
+        </tui-textfield>
+        @if (form.get('email')?.touched && form.get('email')?.errors?.['required']) {
+          <tui-error error="Email không được để trống" />
+        }
+        @if (form.get('email')?.touched && form.get('email')?.errors?.['email']) {
+          <tui-error error="Định dạng email không hợp lệ" />
+        }
+      </div>
+
+      <!-- Số điện thoại -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Số điện thoại *</label>
+          <input
+            tuiTextfield
+            type="tel"
+            formControlName="phoneNumber"
+            placeholder="0912345678"
+            maxlength="10"
+          />
+        </tui-textfield>
+        @if (form.get('phoneNumber')?.touched && form.get('phoneNumber')?.errors?.['required']) {
+          <tui-error error="Số điện thoại không được để trống" />
+        }
+        @if (form.get('phoneNumber')?.touched && form.get('phoneNumber')?.errors?.['pattern']) {
+          <tui-error error="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0" />
+        }
+      </div>
+
+      <!-- Điểm mục tiêu -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Điểm mục tiêu TOEIC (Tùy chọn)</label>
+          <input
+            tuiTextfield
+            type="number"
+            formControlName="targetScore"
+            placeholder="Ví dụ: 650, 750, 850"
+            step="5"
+          />
+        </tui-textfield>
+        @if (form.get('targetScore')?.touched && form.get('targetScore')?.errors?.['invalidTargetScore']) {
+          <tui-error error="Điểm mục tiêu từ 10 đến 990 và phải chia hết cho 5" />
+        }
+      </div>
+
+      <!-- Mật khẩu -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Mật khẩu *</label>
+          <input
+            tuiTextfield
+            type="password"
+            tuiPassword
+            formControlName="password"
+            placeholder="Tối thiểu 8 ký tự (chữ hoa, số, ký tự đặc biệt)"
+          />
+        </tui-textfield>
+        @if (form.get('password')?.touched && form.get('password')?.errors?.['required']) {
+          <tui-error error="Mật khẩu không được để trống" />
+        }
+        @if (form.get('password')?.touched && form.get('password')?.errors?.['pattern']) {
+          <tui-error error="Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt" />
+        }
+      </div>
+
+      <!-- Xác nhận mật khẩu -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Xác nhận mật khẩu *</label>
+          <input
+            tuiTextfield
+            type="password"
+            tuiPassword
+            formControlName="rePassword"
+            placeholder="Nhập lại mật khẩu vừa đặt"
+          />
+        </tui-textfield>
+        @if (form.get('rePassword')?.touched && form.get('rePassword')?.errors?.['required']) {
+          <tui-error error="Vui lòng xác nhận lại mật khẩu" />
+        }
+        @if (form.errors?.['passwordMismatch'] && form.get('rePassword')?.touched) {
+          <tui-error error="Mật khẩu xác nhận không trùng khớp" />
+        }
+      </div>
+
+      <button
+        tuiButton
+        type="submit"
+        size="l"
+        class="submit-button"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          Đang gửi mã xác thực...
+        } @else {
+          Tiếp tục (Nhận mã OTP)
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <span>Đã có tài khoản?</span>
+      <a routerLink="/auth/login" class="auth-link">Đăng nhập ngay</a>
+    </div>
+  </div>
+</div>
+

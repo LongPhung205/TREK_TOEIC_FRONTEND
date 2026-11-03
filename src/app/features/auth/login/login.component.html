@@ -1,0 +1,91 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">Đăng Nhập</h1>
+      <p class="auth-subtitle">Chào mừng bạn trở lại với hệ thống TREK TOEIC</p>
+    </div>
+
+    @if (infoMessage()) {
+      <tui-notification status="info" class="auth-alert">
+        {{ infoMessage() }}
+      </tui-notification>
+    }
+
+    @if (errorMessage()) {
+      <tui-notification status="error" class="auth-alert">
+        {{ errorMessage() }}
+      </tui-notification>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      <!-- Identifier (Email hoặc SĐT) -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Email hoặc Số điện thoại *</label>
+          <input
+            tuiTextfield
+            formControlName="identifier"
+            placeholder="example@trektoeic.com hoặc 0912345678"
+            autocomplete="username"
+          />
+        </tui-textfield>
+        @if (form.get('identifier')?.touched && form.get('identifier')?.errors?.['required']) {
+          <tui-error error="Vui lòng nhập email hoặc số điện thoại" />
+        }
+      </div>
+
+      <!-- Mật khẩu -->
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Mật khẩu *</label>
+          <input
+            tuiTextfield
+            type="password"
+            tuiPassword
+            formControlName="password"
+            placeholder="Nhập mật khẩu của bạn"
+            autocomplete="current-password"
+          />
+        </tui-textfield>
+        @if (form.get('password')?.touched && form.get('password')?.errors?.['required']) {
+          <tui-error error="Vui lòng nhập mật khẩu" />
+        }
+      </div>
+
+      <!-- Remember me & Forgot Password -->
+      <div class="form-options">
+        <label class="remember-me">
+          <input
+            tuiCheckbox
+            type="checkbox"
+            formControlName="rememberMe"
+            size="s"
+          />
+          <span>Ghi nhớ đăng nhập</span>
+        </label>
+
+        <a routerLink="/auth/forgot-password" class="forgot-link">Quên mật khẩu?</a>
+      </div>
+
+      <button
+        tuiButton
+        type="submit"
+        size="l"
+        class="submit-button"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          Đang đăng nhập...
+        } @else {
+          Đăng nhập
+        }
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <span>Chưa có tài khoản?</span>
+      <a routerLink="/auth/register" class="auth-link">Đăng ký tài khoản mới</a>
+    </div>
+  </div>
+</div>
+
