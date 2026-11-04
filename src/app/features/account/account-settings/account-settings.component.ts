@@ -164,6 +164,16 @@ export class AccountSettingsComponent implements OnInit {
         const data = res.data;
         this.profile.set(data);
 
+        // Đồng bộ fullName và avatar mới nhất vào UserStateService (localStorage)
+        const current = this.userStateService.currentUser();
+        if (current && (current.fullName !== data.fullName || current.avatarUrl !== data.avatarUrl)) {
+          this.userStateService.setUser({
+            ...current,
+            fullName: data.fullName,
+            avatarUrl: data.avatarUrl
+          });
+        }
+
         this.profileForm.patchValue({
           fullName: data.fullName,
           email: data.email,
