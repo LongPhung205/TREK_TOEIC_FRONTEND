@@ -471,3 +471,4 @@ export class AccountSettingsComponent implements OnInit {
     this.errorMessage.set(null);
   }
 }
+
