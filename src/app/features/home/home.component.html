@@ -1,0 +1,135 @@
+<div class="home-layout">
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <a routerLink="/" class="brand-link">
+          <span class="brand-trek">TREK</span>
+          <span class="brand-toeic">TOEIC</span>
+        </a>
+      </div>
+
+      <nav class="nav-links">
+        <a routerLink="/" class="nav-item active">Trang chủ</a>
+        <a routerLink="/courses" class="nav-item">Khóa học</a>
+        <a routerLink="/exams" class="nav-item">Thi trực tuyến</a>
+        <a routerLink="/knowledge" class="nav-item">Kho tri thức</a>
+      </nav>
+
+      <div class="nav-actions">
+        @if (userState.isAuthenticated()) {
+          <div class="user-pill">
+            <div class="user-avatar">
+              {{ userState.userFullName().charAt(0) || 'U' }}
+            </div>
+            <div class="user-details">
+              <span class="user-name">{{ userState.userFullName() }}</span>
+              <span class="user-role">{{ getRoleLabel(userState.userRole()) }}</span>
+            </div>
+            <button
+              tuiButton
+              size="s"
+              appearance="secondary-destructive"
+              (click)="onLogout()"
+              class="logout-btn"
+            >
+              Đăng xuất
+            </button>
+          </div>
+        } @else {
+          <div class="auth-buttons">
+            <a routerLink="/auth/login" tuiButton size="m" appearance="secondary">
+              Đăng nhập
+            </a>
+            <a routerLink="/auth/register" tuiButton size="m" appearance="primary">
+              Đăng ký ngay
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="main-content">
+    <section class="hero-section">
+      <div class="hero-badge">Hệ thống Luyện thi TOEIC Chuẩn Quốc Tế</div>
+      <h1 class="hero-title">
+        Chinh Phục Mục Tiêu TOEIC
+        <br />
+        <span class="hero-highlight">Bứt Phá Điểm Số Cùng TREK TOEIC</span>
+      </h1>
+      <p class="hero-description">
+        Lộ trình học cá nhân hóa theo từng cấp độ, hệ thống thi thử trực tuyến sát đề thi thật,
+        và kho tri thức từ vựng - ngữ pháp toàn diện.
+      </p>
+
+      <div class="hero-cta">
+        @if (userState.isAuthenticated()) {
+          <a routerLink="/exams" tuiButton size="l" appearance="primary">
+            Vào phòng thi thử ngay
+          </a>
+          <a routerLink="/courses" tuiButton size="l" appearance="secondary">
+            Khóa học của tôi
+          </a>
+        } @else {
+          <a routerLink="/auth/register" tuiButton size="l" appearance="primary">
+            Bắt đầu học miễn phí
+          </a>
+          <a routerLink="/auth/login" tuiButton size="l" appearance="secondary">
+            Đăng nhập tài khoản
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="features-section">
+      <div class="section-header">
+        <h2 class="section-title">Tính Năng Nổi Bật</h2>
+        <p class="section-subtitle">Mọi công cụ bạn cần để đạt band điểm mơ ước</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📝</div>
+          <h3 class="feature-title">Thi Trực Tuyến & Chấm Điểm</h3>
+          <p class="feature-desc">
+            Kho đề thi phong phú format mới nhất, làm bài có bấm giờ và giải thích đáp án chi tiết.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h3 class="feature-title">Khóa Học & Phòng Học Live</h3>
+          <p class="feature-desc">
+            Tham gia các lớp học trực tuyến cùng giảng viên giàu kinh nghiệm, tương tác hai chiều trực tiếp.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3 class="feature-title">Kho Tri Thức Flashcard</h3>
+          <p class="feature-desc">
+            Học từ vựng theo chủ đề ETS kèm audio phát âm chuẩn, thẻ ghi nhớ thông minh lặp lại ngắt quãng.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">Theo Dõi Tiến Độ Cá Nhân</h3>
+          <p class="feature-desc">
+            Biểu đồ phân tích điểm mạnh - điểm yếu từng Part, dự đoán điểm thi thật chính xác.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <p>© 2026 TREK TOEIC Center. Nền tảng học và thi TOEIC thông minh.</p>
+    </div>
+  </footer>
+</div>
+

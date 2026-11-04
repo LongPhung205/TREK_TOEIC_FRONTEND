@@ -1,0 +1,83 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1 class="auth-title">Xác Thực Tài Khoản</h1>
+      <p class="auth-subtitle">
+        Mã xác thực gồm 6 chữ số đã được gửi đến:
+        <br />
+        <strong class="email-highlight">{{ email() }}</strong>
+      </p>
+    </div>
+
+    @if (errorMessage()) {
+      <tui-notification status="error" class="auth-alert">
+        {{ errorMessage() }}
+      </tui-notification>
+    }
+
+    @if (successMessage()) {
+      <tui-notification status="success" class="auth-alert">
+        {{ successMessage() }}
+      </tui-notification>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-field">
+        <tui-textfield>
+          <label tuiLabel>Mã xác thực OTP (6 chữ số) *</label>
+          <input
+            tuiTextfield
+            formControlName="otp"
+            placeholder="Ví dụ: 123456"
+            maxlength="6"
+            autocomplete="one-time-code"
+            class="otp-input"
+          />
+        </tui-textfield>
+        @if (form.get('otp')?.touched && form.get('otp')?.errors?.['required']) {
+          <tui-error error="Vui lòng nhập mã OTP" />
+        }
+        @if (form.get('otp')?.touched && form.get('otp')?.errors?.['pattern']) {
+          <tui-error error="Mã OTP phải gồm đúng 6 chữ số" />
+        }
+      </div>
+
+      <button
+        tuiButton
+        type="submit"
+        size="l"
+        class="submit-button"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          Đang xác thực...
+        } @else {
+          Kích hoạt tài khoản
+        }
+      </button>
+
+      <div class="resend-section">
+        <span>Không nhận được mã?</span>
+        <button
+          type="button"
+          (click)="onResendOtp()"
+          [disabled]="cooldown() > 0 || isResending()"
+          class="resend-button"
+        >
+          @if (cooldown() > 0) {
+            Gửi lại sau ({{ cooldown() }}s)
+          } @else if (isResending()) {
+            Đang gửi...
+          } @else {
+            Gửi lại mã OTP
+          }
+        </button>
+      </div>
+    </form>
+
+    <div class="auth-footer">
+      <a routerLink="/auth/register" class="auth-link">← Quay lại trang đăng ký</a>
+    </div>
+  </div>
+</div>
+

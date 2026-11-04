@@ -1,5 +1,26 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
+### Environment & Secrets (TUYỆT ĐỐI KHÔNG COMMIT LÊN GIT) ###
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+src/environments/environment.local.ts
+src/environments/environment.development.local.ts
+
+### AI Agent Configurations (Local only) ###
+.agents/
+.agent/
+_agents/
+_agent/
+
+### Keystores, Certificates & Private Keys ###
+*.pem
+*.key
+*.crt
+*.p12
+
 # Compiled output
 /dist
 /tmp
