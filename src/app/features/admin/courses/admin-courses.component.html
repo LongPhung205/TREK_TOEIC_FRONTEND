@@ -276,7 +276,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>MÃ LỚP</th>
+                  <th>ẢNH KHÓA HỌC</th>
                   <th>TÊN LỚP HỌC</th>
                   <th>HÌNH THỨC</th>
                   <th>LỊCH HỌC</th>
@@ -291,7 +291,7 @@
                 @for (cls of filteredClasses(); track cls.id) {
                   <tr>
                     <td>
-                      <div class="code-col">
+                      <div class="code-col banner-only">
                         @if (cls.courseBannerUrl) {
                           <a [href]="cls.courseBannerUrl" target="_blank" class="thumb-wrapper" title="Bấm để xem ảnh gốc">
                             <img [src]="cls.courseBannerUrl" [alt]="cls.className" class="course-thumb-img" />
@@ -305,18 +305,20 @@
                             </svg>
                           </div>
                         }
-                        <span class="code-badge">{{ cls.classCode }}</span>
                       </div>
                     </td>
                     <td>
                       <strong class="item-title">{{ cls.className }}</strong>
-                      <span class="teacher-tag">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                          <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        {{ cls.teacherName || 'Chưa phân công GV' }}
-                      </span>
+                      <div class="class-meta">
+                        <span class="course-code-pill">{{ cls.classCode }}</span>
+                        <span class="teacher-tag">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                          </svg>
+                          {{ cls.teacherName || 'Chưa phân công GV' }}
+                        </span>
+                      </div>
                     </td>
                     <td>
                       <span class="format-tag" [class.online]="cls.learningFormat === 'ONLINE'">
