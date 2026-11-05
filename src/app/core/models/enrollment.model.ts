@@ -54,3 +54,34 @@ export interface EnrollmentResponse {
   createdAt: string;
 }
 
+export type VoucherStatus = 'ACTIVE' | 'EXPIRED' | 'DISABLED';
+
+export interface AdminVoucher {
+  id: number;
+  voucherCode: string;
+  voucherName: string;
+  discountType: DiscountType;
+  discountValue: number;
+  maxDiscountAmount?: number;
+  minOrderValue?: number;
+  startDate: string;
+  endDate: string;
+  usageLimit: number;
+  usedCount: number;
+  remainingUsage: number;
+  status: VoucherStatus;
+  active: boolean;
+}
+
+export interface CreateVoucherRequest {
+  voucherCode: string;
+  voucherName: string;
+  discountType: DiscountType;
+  discountValue: number;
+  maxDiscountAmount?: number;
+  minOrderValue?: number;
+  startDate: string;
+  endDate: string;
+  usageLimit: number;
+}
+

@@ -72,3 +72,29 @@ export interface CourseFilter {
   sortDir?: 'ASC' | 'DESC';
 }
 
+export interface CreateCourseRequest {
+  courseCode: string;
+  courseName: string;
+  categoryId: number;
+  targetScore: number;
+  durationWeeks: number;
+  totalSessions: number;
+  originalFee: number;
+  discountedFee?: number;
+  bannerUrl?: string;
+  syllabus?: string;
+}
+
+export interface CreateClassRequest {
+  courseId: number;
+  classCode: string;
+  className: string;
+  learningFormat: LearningFormat;
+  scheduleText: string;
+  roomOrLink?: string;
+  startDate: string;
+  endDate: string;
+  maxStudents: number;
+  teacherId?: number;
+}
+

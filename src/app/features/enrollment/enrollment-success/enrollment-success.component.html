@@ -229,5 +229,37 @@
       </div>
     </main>
   }
+
+  <!-- MODAL: CẢNH BÁO HẾT HẠN GIỮ CHỖ 24H -->
+  @if ((isExpired() || enrollment()?.status === 'EXPIRED') && !isExpiredDismissed()) {
+    <div class="expired-dialog-backdrop">
+      <div class="expired-dialog-card">
+        <div class="dialog-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <h2 class="dialog-title">Hạn Giữ Chỗ 24 Giờ Đã Hết Hiệu Lực</h2>
+        <p class="dialog-desc">
+          Rất tiếc, đơn đăng ký <strong>{{ enrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ enrollment()?.className }}</strong> đã quá hạn thanh toán 24 giờ.
+          Chỗ học và mã ưu đãi đã được hệ thống tự động giải phóng để nhường cơ hội cho học viên khác.
+        </p>
+        <div class="dialog-actions">
+          @if (enrollment()?.classId) {
+            <a [routerLink]="['/courses/enroll', enrollment()?.classId]" class="btn-dialog-primary">
+              Đăng Ký Lại Lớp Này
+            </a>
+          }
+          <a routerLink="/courses" class="btn-dialog-outline">
+            Xem Các Khóa Học Khác
+          </a>
+          <button type="button" class="btn-dialog-text" (click)="dismissExpiredDialog()">
+            Xem lại thông tin đơn cũ
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>
 

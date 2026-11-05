@@ -5,8 +5,10 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { PageResponse } from '../models/page-response.model';
 import {
+  AdminVoucher,
   ApplyVoucherRequest,
   CreateEnrollmentRequest,
+  CreateVoucherRequest,
   EnrollmentResponse,
   VoucherApplyResponse
 } from '../models/enrollment.model';
@@ -35,5 +37,17 @@ export class EnrollmentService {
       .set('page', page.toString())
       .set('size', size.toString());
     return this.http.get<ApiResponse<PageResponse<EnrollmentResponse>>>(`${this.baseUrl}/my`, { params });
+  }
+
+  getAdminVouchers(): Observable<ApiResponse<AdminVoucher[]>> {
+    return this.http.get<ApiResponse<AdminVoucher[]>>(`${environment.apiUrl}/admin/vouchers`);
+  }
+
+  createVoucher(payload: CreateVoucherRequest): Observable<ApiResponse<AdminVoucher>> {
+    return this.http.post<ApiResponse<AdminVoucher>>(`${environment.apiUrl}/admin/vouchers`, payload);
+  }
+
+  toggleVoucherStatus(voucherId: number): Observable<ApiResponse<AdminVoucher>> {
+    return this.http.patch<ApiResponse<AdminVoucher>>(`${environment.apiUrl}/admin/vouchers/${voucherId}/toggle-status`, {});
   }
 }

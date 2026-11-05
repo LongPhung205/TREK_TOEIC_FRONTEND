@@ -118,7 +118,7 @@
           <span class="status-sub">Uptime 99.98% &bull; v2.0</span>
         </div>
       </div>
-      <button type="button" class="btn-sidebar-logout" (click)="onLogout()" title="Đăng xuất">
+      <button type="button" class="btn-sidebar-logout" (click)="openLogoutConfirm()" title="Đăng xuất">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
@@ -284,8 +284,8 @@
           </div>
         </div>
 
-        <!-- Card 5: Vouchers -->
-        <div class="kpi-card">
+        <!-- Card 5: Vouchers (Interactive) -->
+        <div class="kpi-card interactive" (click)="openVoucherModal()" title="Bấm để mở danh sách và quản lý mã giảm giá">
           <div class="kpi-header">
             <span class="kpi-label">VOUCHER ĐÃ SỬ DỤNG</span>
             <div class="kpi-icon purple">
@@ -302,8 +302,8 @@
               <span>Lượt áp dụng ưu đãi học phí</span>
             </div>
           </div>
-          <div class="kpi-footer">
-            <span>Chiết khấu tự động từ mã khuyến mại</span>
+          <div class="kpi-footer voucher-footer">
+            <span>Quản lý chiến dịch & mã giảm &rarr;</span>
           </div>
         </div>
       </section>
@@ -317,13 +317,21 @@
           <span>Lối Tắt Thao Tác Nhanh:</span>
         </div>
         <div class="toolbar-actions">
-          <a routerLink="/courses" class="btn-action">
+          <button type="button" class="btn-action primary" (click)="openCreateCourseClassModal('class')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            Tạo Khóa Học / Lớp Mới
-          </a>
+            Tạo Khóa Học / Mở Lớp Mới
+          </button>
+          <button type="button" class="btn-action purple" (click)="openVoucherModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+              <circle cx="6.5" cy="6.5" r="2.5"></circle>
+              <circle cx="17.5" cy="17.5" r="2.5"></circle>
+            </svg>
+            Quản Lý Voucher
+          </button>
           <a routerLink="/admin/accounts" class="btn-action">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -766,6 +774,417 @@
               }
             </button>
           }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: TẠO KHÓA HỌC / MỞ LỚP HỌC MỚI -->
+  @if (isCreateCourseClassModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreateCourseClassModal()">
+      <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-tabs-header">
+            <button
+              type="button"
+              class="modal-tab-btn"
+              [class.active]="createModalTab() === 'class'"
+              (click)="setCreateTab('class')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              1. Mở Lớp Học Mới
+            </button>
+            <button
+              type="button"
+              class="modal-tab-btn"
+              [class.active]="createModalTab() === 'course'"
+              (click)="setCreateTab('course')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              2. Tạo Khóa Học Mới
+            </button>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closeCreateCourseClassModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (courseClassError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ courseClassError() }}</span>
+            </div>
+          }
+
+          @if (courseClassSuccess()) {
+            <div class="modal-alert-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ courseClassSuccess() }}</span>
+            </div>
+          }
+
+          <!-- TAB 1: FORM MỞ LỚP HỌC MỚI -->
+          @if (createModalTab() === 'class') {
+            <form (ngSubmit)="submitCreateClass()" class="form-grid-layout">
+              <div class="form-group col-full">
+                <label class="form-label" for="selectCourse">Khóa học đào tạo *</label>
+                <select id="selectCourse" class="form-select" [(ngModel)]="newClassCourseId" name="classCourseId">
+                  @for (c of availableCourses(); track c.id) {
+                    <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }} (Target: {{ c.targetScore }}+)</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="classCode">Mã lớp học *</label>
+                <input id="classCode" type="text" class="form-input" placeholder="VD: TOEIC650-T246-K01" [(ngModel)]="newClassCode" name="classCode" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="className">Tên lớp học *</label>
+                <input id="className" type="text" class="form-input" placeholder="VD: Lớp TOEIC 650+ Tối 2-4-6" [(ngModel)]="newClassName" name="className" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="classFormat">Hình thức đào tạo *</label>
+                <select id="classFormat" class="form-select" [(ngModel)]="newClassFormat" name="classFormat">
+                  <option value="ONLINE">Trực tuyến (Online qua Zoom / Google Meet)</option>
+                  <option value="OFFLINE">Tại trung tâm (Offline)</option>
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="classSchedule">Lịch học chi tiết *</label>
+                <input id="classSchedule" type="text" class="form-input" placeholder="VD: T2-4-6 (19:30 - 21:00)" [(ngModel)]="newClassScheduleText" name="classScheduleText" required />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="classRoom">Phòng học / Link tham gia</label>
+                <input id="classRoom" type="text" class="form-input" placeholder="VD: Phòng Lab 201 hoặc https://meet.google.com/..." [(ngModel)]="newClassRoomOrLink" name="classRoomOrLink" />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="classStartDate">Ngày khai giảng *</label>
+                <input id="classStartDate" type="date" class="form-input" [(ngModel)]="newClassStartDate" name="classStartDate" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="classEndDate">Ngày bế giảng *</label>
+                <input id="classEndDate" type="date" class="form-input" [(ngModel)]="newClassEndDate" name="classEndDate" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="classMaxStudents">Sĩ số tối đa *</label>
+                <input id="classMaxStudents" type="number" class="form-input" min="5" max="100" [(ngModel)]="newClassMaxStudents" name="classMaxStudents" required />
+              </div>
+
+              <div class="form-actions col-full">
+                <button type="button" class="btn-modal-cancel" (click)="closeCreateCourseClassModal()">Hủy bỏ</button>
+                <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingCourseClass()">
+                  @if (isSubmittingCourseClass()) { Đang lưu... } @else { Xác Nhận Mở Lớp Học }
+                </button>
+              </div>
+            </form>
+          }
+
+          <!-- TAB 2: FORM TẠO KHÓA HỌC MỚI -->
+          @if (createModalTab() === 'course') {
+            <form (ngSubmit)="submitCreateCourse()" class="form-grid-layout">
+              <div class="form-group col-half">
+                <label class="form-label" for="courseCategory">Danh mục đào tạo *</label>
+                <select id="courseCategory" class="form-select" [(ngModel)]="newCourseCategoryId" name="courseCategoryId">
+                  @for (cat of availableCategories(); track cat.id) {
+                    <option [value]="cat.id">{{ cat.categoryName }} ({{ cat.categoryCode }})</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="courseCode">Mã khóa học *</label>
+                <input id="courseCode" type="text" class="form-input" placeholder="VD: TOEIC-750-INTENSIVE" [(ngModel)]="newCourseCode" name="courseCode" required />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="courseName">Tên khóa học *</label>
+                <input id="courseName" type="text" class="form-input" placeholder="VD: Khóa Luyện Thi TOEIC 750+ Cấp Tốc" [(ngModel)]="newCourseName" name="courseName" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="courseTargetScore">Target điểm TOEIC *</label>
+                <input id="courseTargetScore" type="number" class="form-input" min="200" max="990" [(ngModel)]="newCourseTargetScore" name="courseTargetScore" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="courseDuration">Thời lượng (tuần) *</label>
+                <input id="courseDuration" type="number" class="form-input" min="1" max="52" [(ngModel)]="newCourseDurationWeeks" name="courseDurationWeeks" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="courseSessions">Tổng số buổi *</label>
+                <input id="courseSessions" type="number" class="form-input" min="1" max="150" [(ngModel)]="newCourseTotalSessions" name="courseTotalSessions" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="courseOriginalFee">Học phí gốc (VNĐ) *</label>
+                <input id="courseOriginalFee" type="number" class="form-input" placeholder="VD: 4500000" [(ngModel)]="newCourseOriginalFee" name="courseOriginalFee" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="courseDiscountedFee">Học phí ưu đãi (nếu có)</label>
+                <input id="courseDiscountedFee" type="number" class="form-input" placeholder="VD: 3900000" [(ngModel)]="newCourseDiscountedFee" name="courseDiscountedFee" />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="courseBanner">URL Ảnh đại diện / Banner</label>
+                <input id="courseBanner" type="text" class="form-input" placeholder="https://example.com/banner.jpg" [(ngModel)]="newCourseBannerUrl" name="courseBannerUrl" />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="courseSyllabus">Nội dung lộ trình giáo trình (JSON hoặc tóm tắt)</label>
+                <textarea id="courseSyllabus" class="form-textarea" rows="3" placeholder="Lộ trình chi tiết từng module..." [(ngModel)]="newCourseSyllabus" name="courseSyllabus"></textarea>
+              </div>
+
+              <div class="form-actions col-full">
+                <button type="button" class="btn-modal-cancel" (click)="closeCreateCourseClassModal()">Hủy bỏ</button>
+                <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingCourseClass()">
+                  @if (isSubmittingCourseClass()) { Đang lưu... } @else { Xác Nhận Tạo Khóa Học }
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: QUẢN LÝ VOUCHER & TẠO MÃ GIẢM GIÁ -->
+  @if (isVoucherModalOpen()) {
+    <div class="modal-backdrop" (click)="closeVoucherModal()">
+      <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-info">
+            <div class="modal-icon purple-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="5" x2="5" y2="19"></line>
+                <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                <circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">Quản Lý Mã Giảm Giá & Chiến Dịch Ưu Đãi</h3>
+              <span class="modal-code">Chiết khấu giữ chỗ & khuyến mãi học phí</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-toggle-create" (click)="toggleCreateVoucherForm()">
+              @if (isCreatingVoucher()) { Đóng Form Tạo } @else { + Tạo Mã Voucher Mới }
+            </button>
+            <button type="button" class="btn-close-modal" (click)="closeVoucherModal()">&times;</button>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          @if (voucherError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ voucherError() }}</span>
+            </div>
+          }
+
+          @if (voucherSuccess()) {
+            <div class="modal-alert-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ voucherSuccess() }}</span>
+            </div>
+          }
+
+          <!-- COLLAPSIBLE FORM TẠO VOUCHER MỚI -->
+          @if (isCreatingVoucher()) {
+            <div class="voucher-create-card">
+              <h4 class="form-title">Thiết Lập Chiến Dịch Giảm Giá Mới</h4>
+              <form (ngSubmit)="submitCreateVoucher()" class="form-grid-layout">
+                <div class="form-group col-half">
+                  <label class="form-label" for="vCode">Mã voucher *</label>
+                  <input id="vCode" type="text" class="form-input" placeholder="VD: TOEICPRO20" [(ngModel)]="newVoucherCode" name="voucherCode" required />
+                </div>
+
+                <div class="form-group col-half">
+                  <label class="form-label" for="vName">Tên chiến dịch *</label>
+                  <input id="vName" type="text" class="form-input" placeholder="VD: Khuyến mại mùa tựu trường" [(ngModel)]="newVoucherName" name="voucherName" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vType">Kiểu giảm giá *</label>
+                  <select id="vType" class="form-select" [(ngModel)]="newVoucherType" name="voucherType">
+                    <option value="PERCENT">Theo phần trăm (%)</option>
+                    <option value="FIXED_AMOUNT">Số tiền cố định (VNĐ)</option>
+                  </select>
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vValue">Giá trị giảm *</label>
+                  <input id="vValue" type="number" class="form-input" placeholder="VD: 20 hoặc 500000" [(ngModel)]="newVoucherValue" name="voucherValue" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vMax">Giảm tối đa (VNĐ)</label>
+                  <input id="vMax" type="number" class="form-input" placeholder="VD: 1000000" [(ngModel)]="newVoucherMaxDiscount" name="voucherMaxDiscount" />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vMin">Giá trị đơn tối thiểu (VNĐ)</label>
+                  <input id="vMin" type="number" class="form-input" placeholder="VD: 2000000" [(ngModel)]="newVoucherMinOrder" name="voucherMinOrder" />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vStart">Thời gian bắt đầu *</label>
+                  <input id="vStart" type="datetime-local" class="form-input" [(ngModel)]="newVoucherStartDate" name="voucherStartDate" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vEnd">Thời gian kết thúc *</label>
+                  <input id="vEnd" type="datetime-local" class="form-input" [(ngModel)]="newVoucherEndDate" name="voucherEndDate" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vLimit">Số lượt dùng tối đa *</label>
+                  <input id="vLimit" type="number" class="form-input" min="1" [(ngModel)]="newVoucherUsageLimit" name="voucherUsageLimit" required />
+                </div>
+
+                <div class="form-actions col-full">
+                  <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingVoucher()">
+                    @if (isSubmittingVoucher()) { Đang tạo... } @else { Phát Hành Mã Voucher }
+                  </button>
+                </div>
+              </form>
+            </div>
+          }
+
+          <!-- DANH SÁCH VOUCHERS HIỆN CÓ -->
+          <div class="voucher-table-wrapper">
+            @if (isLoadingVouchers()) {
+              <div class="loading-state-inline">
+                <div class="spinner-small"></div>
+                <span>Đang tải danh sách mã giảm giá...</span>
+              </div>
+            } @else if (adminVouchers().length === 0) {
+              <div class="empty-state-inline">
+                <p>Chưa có mã giảm giá nào được tạo trong hệ thống.</p>
+              </div>
+            } @else {
+              <table class="voucher-table">
+                <thead>
+                  <tr>
+                    <th>Mã Voucher</th>
+                    <th>Chiến Dịch</th>
+                    <th>Mức Giảm</th>
+                    <th>Tiến Độ Dùng</th>
+                    <th>Thời Hạn Áp Dụng</th>
+                    <th>Trạng Thái</th>
+                    <th>Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of adminVouchers(); track v.id) {
+                    <tr>
+                      <td>
+                        <span class="code-chip">{{ v.voucherCode }}</span>
+                      </td>
+                      <td>
+                        <strong class="voucher-name-text">{{ v.voucherName }}</strong>
+                      </td>
+                      <td>
+                        @if (v.discountType === 'PERCENT') {
+                          <span class="discount-tag percent">{{ v.discountValue }}%</span>
+                        } @else {
+                          <span class="discount-tag fixed">{{ formatCurrency(v.discountValue) }}</span>
+                        }
+                      </td>
+                      <td>
+                        <div class="usage-progress-box">
+                          <span class="usage-text">{{ v.usedCount }} / {{ v.usageLimit }} lượt</span>
+                          <div class="progress-bar-bg">
+                            <div
+                              class="progress-bar-fill"
+                              [style.width.%]="v.usageLimit ? (v.usedCount / v.usageLimit * 100) : 0"
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="date-range-text">
+                          {{ formatDate(v.startDate) }} &rarr; {{ formatDate(v.endDate) }}
+                        </span>
+                      </td>
+                      <td>
+                        @if (v.status === 'ACTIVE' && v.active) {
+                          <span class="status-badge paid">Đang kích hoạt</span>
+                        } @else if (v.status === 'DISABLED') {
+                          <span class="status-badge cancelled">Tạm ngừng</span>
+                        } @else {
+                          <span class="status-badge expired">Hết hạn</span>
+                        }
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          class="btn-toggle-status"
+                          [class.active-btn]="v.status === 'ACTIVE'"
+                          (click)="onToggleVoucher(v)"
+                        >
+                          {{ v.status === 'ACTIVE' ? 'Tạm Dừng' : 'Kích Hoạt' }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: XÁC NHẬN ĐĂNG XUẤT -->
+  @if (isLogoutConfirmOpen()) {
+    <div class="modal-backdrop" (click)="closeLogoutConfirm()">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="logout-confirm-content">
+          <div class="logout-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </div>
+          <h3 class="confirm-title">Xác Nhận Đăng Xuất</h3>
+          <p class="confirm-desc">
+            Bạn có chắc chắn muốn kết thúc phiên làm việc Quản trị viên không? Mọi thay đổi chưa lưu có thể bị mất.
+          </p>
+          <div class="confirm-actions">
+            <button type="button" class="btn-modal-cancel" (click)="closeLogoutConfirm()">Hủy Bỏ</button>
+            <button type="button" class="btn-modal-danger" (click)="confirmLogout()">Đăng Xuất Ngay</button>
+          </div>
         </div>
       </div>
     </div>

@@ -27,6 +27,7 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   readonly minutesLeft = signal<number>(59);
   readonly secondsLeft = signal<number>(59);
   readonly isExpired = signal<boolean>(false);
+  readonly isExpiredDismissed = signal<boolean>(false);
 
   private timerInterval: any;
 
@@ -118,6 +119,10 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     if (!dateStr) return '';
     const date = new Date(dateStr);
     return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  dismissExpiredDialog(): void {
+    this.isExpiredDismissed.set(true);
   }
 
   padZero(num: number): string {

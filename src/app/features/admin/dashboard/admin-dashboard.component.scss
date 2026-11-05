@@ -1461,3 +1461,332 @@
   }
 }
 
+/* Interactive KPI Card */
+.kpi-card.interactive {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+  }
+  .voucher-footer {
+    color: #7c3aed;
+    font-weight: 600;
+  }
+}
+
+.btn-action.purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+  &:hover {
+    background: #ede9fe;
+  }
+}
+
+/* Modal Wide & Small modifiers */
+.modal-container.modal-wide {
+  max-width: 820px;
+}
+.modal-container.modal-sm {
+  max-width: 440px;
+}
+
+/* Modal Tab Header */
+.modal-tabs-header {
+  display: flex;
+  gap: 0.5rem;
+
+  .modal-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #64748b;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  }
+}
+
+/* Form Layout Inside Modals */
+.form-grid-layout {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+
+  .col-full { grid-column: span 6; }
+  .col-half { grid-column: span 3; }
+  .col-third { grid-column: span 2; }
+
+  @media (max-width: 640px) {
+    .col-half, .col-third { grid-column: span 6; }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.875rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease;
+
+      &:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+    }
+
+    .form-textarea {
+      resize: vertical;
+      font-family: inherit;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+}
+
+.modal-alert-success {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+/* Voucher Management Modal Styles */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .btn-toggle-create {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #7c3aed;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover {
+      background: #ede9fe;
+    }
+  }
+}
+
+.voucher-create-card {
+  background: #faf5ff;
+  border: 1px solid #e9d5ff;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+
+  .form-title {
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #6b21a8;
+  }
+}
+
+.voucher-table-wrapper {
+  overflow-x: auto;
+
+  .voucher-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+
+    th {
+      background: #f8fafc;
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      color: #64748b;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .code-chip {
+      background: #f1f5f9;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      font-family: monospace;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .voucher-name-text {
+      color: #0f172a;
+    }
+
+    .discount-tag {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      font-size: 0.75rem;
+
+      &.percent {
+        background: #ecfdf5;
+        color: #059669;
+      }
+      &.fixed {
+        background: #eff6ff;
+        color: #2563eb;
+      }
+    }
+
+    .usage-progress-box {
+      width: 110px;
+
+      .usage-text {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin-bottom: 0.25rem;
+        display: block;
+      }
+
+      .progress-bar-bg {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+
+        .progress-bar-fill {
+          height: 100%;
+          background: #7c3aed;
+          border-radius: 3px;
+        }
+      }
+    }
+
+    .date-range-text {
+      font-size: 0.75rem;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .btn-toggle-status {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+
+      &.active-btn {
+        color: #b91c1c;
+        border-color: #fca5a5;
+        background: #fef2f2;
+        &:hover { background: #fee2e2; }
+      }
+
+      &:not(.active-btn) {
+        color: #15803d;
+        border-color: #86efac;
+        background: #f0fdf4;
+        &:hover { background: #dcfce7; }
+      }
+    }
+  }
+}
+
+/* Logout Confirmation Modal */
+.logout-confirm-content {
+  padding: 1.5rem;
+  text-align: center;
+
+  .logout-icon-box {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .confirm-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .confirm-desc {
+    margin: 0 0 1.5rem;
+    font-size: 0.875rem;
+    color: #64748b;
+    line-height: 1.5;
+  }
+
+  .confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+}
+

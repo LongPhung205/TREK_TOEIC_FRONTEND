@@ -9,7 +9,9 @@ import {
   CourseClass,
   CourseDetail,
   CourseFilter,
-  CourseSummary
+  CourseSummary,
+  CreateClassRequest,
+  CreateCourseRequest
 } from '../models/course.model';
 
 @Injectable({
@@ -64,6 +66,14 @@ export class CourseService {
 
   getClassDetail(classId: number): Observable<ApiResponse<CourseClass>> {
     return this.http.get<ApiResponse<CourseClass>>(`${this.baseUrl}/classes/${classId}`);
+  }
+
+  createCourse(payload: CreateCourseRequest): Observable<ApiResponse<CourseDetail>> {
+    return this.http.post<ApiResponse<CourseDetail>>(`${environment.apiUrl}/admin/courses`, payload);
+  }
+
+  createClass(courseId: number, payload: CreateClassRequest): Observable<ApiResponse<CourseClass>> {
+    return this.http.post<ApiResponse<CourseClass>>(`${environment.apiUrl}/admin/courses/${courseId}/classes`, payload);
   }
 }
 

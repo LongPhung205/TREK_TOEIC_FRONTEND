@@ -3,12 +3,26 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminDashboardService } from '../../../core/services/admin-dashboard.service';
+import { CourseService } from '../../../core/services/course.service';
+import { EnrollmentService } from '../../../core/services/enrollment.service';
 import {
   AdminClassCapacity,
   AdminDashboardStats,
   AdminRecentEnrollment,
   TargetScoreStat
 } from '../../../core/models/admin-dashboard.model';
+import {
+  CourseCategory,
+  CourseSummary,
+  CreateClassRequest,
+  CreateCourseRequest,
+  LearningFormat
+} from '../../../core/models/course.model';
+import {
+  AdminVoucher,
+  CreateVoucherRequest,
+  DiscountType
+} from '../../../core/models/enrollment.model';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -22,6 +36,8 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class AdminDashboardComponent implements OnInit {
   private readonly dashboardService = inject(AdminDashboardService);
+  private readonly courseService = inject(CourseService);
+  private readonly enrollmentService = inject(EnrollmentService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly userState = inject(UserStateService);
@@ -47,6 +63,61 @@ export class AdminDashboardComponent implements OnInit {
   readonly isProcessingAction = signal<boolean>(false);
   readonly actionError = signal<string | null>(null);
   readonly cancelReasonInput = signal<string>('');
+
+  // Modal states for Course & Class creation
+  readonly isCreateCourseClassModalOpen = signal<boolean>(false);
+  readonly createModalTab = signal<'class' | 'course'>('class');
+  readonly availableCategories = signal<CourseCategory[]>([]);
+  readonly availableCourses = signal<CourseSummary[]>([]);
+  readonly isSubmittingCourseClass = signal<boolean>(false);
+  readonly courseClassError = signal<string | null>(null);
+  readonly courseClassSuccess = signal<string | null>(null);
+
+  // Form fields for New Course
+  newCourseCode = '';
+  newCourseName = '';
+  newCourseCategoryId: number | null = null;
+  newCourseTargetScore: number = 650;
+  newCourseDurationWeeks: number = 8;
+  newCourseTotalSessions: number = 24;
+  newCourseOriginalFee: number | null = null;
+  newCourseDiscountedFee: number | null = null;
+  newCourseBannerUrl = '';
+  newCourseSyllabus = '';
+
+  // Form fields for New Class
+  newClassCourseId: number | null = null;
+  newClassCode = '';
+  newClassName = '';
+  newClassFormat: LearningFormat = 'ONLINE';
+  newClassScheduleText = '';
+  newClassRoomOrLink = '';
+  newClassStartDate = '';
+  newClassEndDate = '';
+  newClassMaxStudents: number = 25;
+
+  // Modal states for Voucher Management
+  readonly isVoucherModalOpen = signal<boolean>(false);
+  readonly adminVouchers = signal<AdminVoucher[]>([]);
+  readonly isLoadingVouchers = signal<boolean>(false);
+  readonly isCreatingVoucher = signal<boolean>(false);
+  readonly isSubmittingVoucher = signal<boolean>(false);
+  readonly voucherError = signal<string | null>(null);
+  readonly voucherSuccess = signal<string | null>(null);
+
+  // Form fields for New Voucher
+  newVoucherCode = '';
+  newVoucherName = '';
+  newVoucherType: DiscountType = 'PERCENT';
+  newVoucherValue: number | null = null;
+  newVoucherMaxDiscount: number | null = null;
+  newVoucherMinOrder: number | null = null;
+  newVoucherStartDate = '';
+  newVoucherEndDate = '';
+  newVoucherUsageLimit: number = 100;
+
+  // Modal states for Logout Confirmation
+  readonly isLogoutConfirmOpen = signal<boolean>(false);
 
   ngOnInit(): void {
     this.loadDashboardData();
@@ -135,13 +206,24 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  onLogout(): void {
+  // --- LOGOUT CONFIRMATION ---
+  openLogoutConfirm(): void {
+    this.isLogoutConfirmOpen.set(true);
+  }
+
+  closeLogoutConfirm(): void {
+    this.isLogoutConfirmOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this.closeLogoutConfirm();
     this.authService.logout().subscribe({
       next: () => this.router.navigate(['/auth/login']),
       error: () => this.router.navigate(['/auth/login'])
     });
   }
 
+  // --- FORMAT HELPERS ---
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
@@ -174,6 +256,7 @@ export class AdminDashboardComponent implements OnInit {
     return `Còn ${hours}h ${mins}m`;
   }
 
+  // --- ENROLLMENT ACTION MODAL ---
   openEnrollmentModal(item: AdminRecentEnrollment): void {
     this.selectedEnrollment.set(item);
     this.isActionModalOpen.set(true);
@@ -221,6 +304,232 @@ export class AdminDashboardComponent implements OnInit {
       error: err => {
         this.isProcessingAction.set(false);
         this.actionError.set(err.error?.message || 'Không thể hủy đơn đăng ký.');
+      }
+    });
+  }
+
+  // --- COURSE & CLASS CREATION MODAL ---
+  openCreateCourseClassModal(tab: 'class' | 'course' = 'class'): void {
+    this.createModalTab.set(tab);
+    this.courseClassError.set(null);
+    this.courseClassSuccess.set(null);
+    this.isCreateCourseClassModalOpen.set(true);
+
+    // Load categories if not loaded
+    if (this.availableCategories().length === 0) {
+      this.courseService.getCategories().subscribe({
+        next: res => {
+          if (res.data) {
+            this.availableCategories.set(res.data);
+            if (this.availableCategories().length > 0 && !this.newCourseCategoryId) {
+              this.newCourseCategoryId = this.availableCategories()[0].id;
+            }
+          }
+        }
+      });
+    }
+
+    // Load courses for class dropdown
+    this.courseService.getCourses({ size: 100 }).subscribe({
+      next: res => {
+        if (res.data?.content) {
+          this.availableCourses.set(res.data.content);
+          if (this.availableCourses().length > 0 && !this.newClassCourseId) {
+            this.newClassCourseId = this.availableCourses()[0].id;
+          }
+        }
+      }
+    });
+  }
+
+  closeCreateCourseClassModal(): void {
+    this.isCreateCourseClassModalOpen.set(false);
+    this.courseClassError.set(null);
+    this.courseClassSuccess.set(null);
+  }
+
+  setCreateTab(tab: 'class' | 'course'): void {
+    this.createModalTab.set(tab);
+    this.courseClassError.set(null);
+    this.courseClassSuccess.set(null);
+  }
+
+  submitCreateCourse(): void {
+    if (!this.newCourseCode || !this.newCourseName || !this.newCourseCategoryId || !this.newCourseOriginalFee) {
+      this.courseClassError.set('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
+      return;
+    }
+
+    const payload: CreateCourseRequest = {
+      courseCode: this.newCourseCode.trim().toUpperCase(),
+      courseName: this.newCourseName.trim(),
+      categoryId: this.newCourseCategoryId,
+      targetScore: this.newCourseTargetScore,
+      durationWeeks: this.newCourseDurationWeeks,
+      totalSessions: this.newCourseTotalSessions,
+      originalFee: this.newCourseOriginalFee,
+      discountedFee: this.newCourseDiscountedFee || undefined,
+      bannerUrl: this.newCourseBannerUrl ? this.newCourseBannerUrl.trim() : undefined,
+      syllabus: this.newCourseSyllabus ? this.newCourseSyllabus.trim() : undefined
+    };
+
+    this.isSubmittingCourseClass.set(true);
+    this.courseClassError.set(null);
+
+    this.courseService.createCourse(payload).subscribe({
+      next: res => {
+        this.isSubmittingCourseClass.set(false);
+        this.courseClassSuccess.set(`Tạo khóa học "${res.data?.courseName}" thành công!`);
+        // Reset course form
+        this.newCourseCode = '';
+        this.newCourseName = '';
+        this.newCourseOriginalFee = null;
+        this.newCourseDiscountedFee = null;
+        this.loadDashboardData();
+        // Refresh courses list
+        this.courseService.getCourses({ size: 100 }).subscribe({
+          next: cRes => {
+            if (cRes.data?.content) this.availableCourses.set(cRes.data.content);
+          }
+        });
+      },
+      error: err => {
+        this.isSubmittingCourseClass.set(false);
+        this.courseClassError.set(err.error?.message || 'Có lỗi xảy ra khi tạo khóa học.');
+      }
+    });
+  }
+
+  submitCreateClass(): void {
+    if (!this.newClassCourseId || !this.newClassCode || !this.newClassName || !this.newClassScheduleText || !this.newClassStartDate || !this.newClassEndDate) {
+      this.courseClassError.set('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
+      return;
+    }
+
+    const payload: CreateClassRequest = {
+      courseId: this.newClassCourseId,
+      classCode: this.newClassCode.trim().toUpperCase(),
+      className: this.newClassName.trim(),
+      learningFormat: this.newClassFormat,
+      scheduleText: this.newClassScheduleText.trim(),
+      roomOrLink: this.newClassRoomOrLink ? this.newClassRoomOrLink.trim() : undefined,
+      startDate: this.newClassStartDate,
+      endDate: this.newClassEndDate,
+      maxStudents: this.newClassMaxStudents
+    };
+
+    this.isSubmittingCourseClass.set(true);
+    this.courseClassError.set(null);
+
+    this.courseService.createClass(this.newClassCourseId, payload).subscribe({
+      next: res => {
+        this.isSubmittingCourseClass.set(false);
+        this.courseClassSuccess.set(`Mở lớp "${res.data?.className}" thành công!`);
+        // Reset class form
+        this.newClassCode = '';
+        this.newClassName = '';
+        this.newClassScheduleText = '';
+        this.newClassRoomOrLink = '';
+        this.loadDashboardData();
+      },
+      error: err => {
+        this.isSubmittingCourseClass.set(false);
+        this.courseClassError.set(err.error?.message || 'Có lỗi xảy ra khi mở lớp học.');
+      }
+    });
+  }
+
+  // --- VOUCHER MANAGEMENT MODAL ---
+  openVoucherModal(): void {
+    this.isVoucherModalOpen.set(true);
+    this.voucherError.set(null);
+    this.voucherSuccess.set(null);
+    this.isCreatingVoucher.set(false);
+    this.loadAdminVouchers();
+  }
+
+  closeVoucherModal(): void {
+    this.isVoucherModalOpen.set(false);
+    this.voucherError.set(null);
+    this.voucherSuccess.set(null);
+  }
+
+  loadAdminVouchers(): void {
+    this.isLoadingVouchers.set(true);
+    this.enrollmentService.getAdminVouchers().subscribe({
+      next: res => {
+        this.isLoadingVouchers.set(false);
+        this.adminVouchers.set(res.data || []);
+      },
+      error: err => {
+        this.isLoadingVouchers.set(false);
+        this.voucherError.set(err.error?.message || 'Không thể tải danh sách mã giảm giá.');
+      }
+    });
+  }
+
+  toggleCreateVoucherForm(): void {
+    this.isCreatingVoucher.set(!this.isCreatingVoucher());
+    this.voucherError.set(null);
+    this.voucherSuccess.set(null);
+  }
+
+  submitCreateVoucher(): void {
+    if (!this.newVoucherCode || !this.newVoucherName || !this.newVoucherValue || !this.newVoucherStartDate || !this.newVoucherEndDate) {
+      this.voucherError.set('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
+      return;
+    }
+
+    // Format datetime ISO string
+    const formatDateTime = (val: string) => val.includes('T') ? (val.length === 16 ? val + ':00' : val) : `${val}T00:00:00`;
+
+    const payload: CreateVoucherRequest = {
+      voucherCode: this.newVoucherCode.trim().toUpperCase(),
+      voucherName: this.newVoucherName.trim(),
+      discountType: this.newVoucherType,
+      discountValue: this.newVoucherValue,
+      maxDiscountAmount: this.newVoucherMaxDiscount || undefined,
+      minOrderValue: this.newVoucherMinOrder || undefined,
+      startDate: formatDateTime(this.newVoucherStartDate),
+      endDate: formatDateTime(this.newVoucherEndDate),
+      usageLimit: this.newVoucherUsageLimit
+    };
+
+    this.isSubmittingVoucher.set(true);
+    this.voucherError.set(null);
+
+    this.enrollmentService.createVoucher(payload).subscribe({
+      next: res => {
+        this.isSubmittingVoucher.set(false);
+        this.voucherSuccess.set(`Tạo mã "${res.data?.voucherCode}" thành công!`);
+        this.isCreatingVoucher.set(false);
+        // Reset voucher form
+        this.newVoucherCode = '';
+        this.newVoucherName = '';
+        this.newVoucherValue = null;
+        this.newVoucherMaxDiscount = null;
+        this.newVoucherMinOrder = null;
+        this.newVoucherStartDate = '';
+        this.newVoucherEndDate = '';
+        this.loadAdminVouchers();
+        this.loadDashboardData();
+      },
+      error: err => {
+        this.isSubmittingVoucher.set(false);
+        this.voucherError.set(err.error?.message || 'Có lỗi xảy ra khi tạo voucher.');
+      }
+    });
+  }
+
+  onToggleVoucher(voucher: AdminVoucher): void {
+    if (!voucher?.id) return;
+    this.enrollmentService.toggleVoucherStatus(voucher.id).subscribe({
+      next: res => {
+        this.loadAdminVouchers();
+        this.loadDashboardData();
+      },
+      error: err => {
+        this.voucherError.set(err.error?.message || 'Không thể đổi trạng thái mã giảm giá.');
       }
     });
   }
