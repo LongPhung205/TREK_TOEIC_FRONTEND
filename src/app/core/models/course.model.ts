@@ -1,0 +1,73 @@
+export type LearningFormat = 'ONLINE' | 'OFFLINE';
+export type ClassStatus = 'OPEN' | 'FULL' | 'CLOSED';
+export type CourseStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+
+export interface CourseCategory {
+  id: number;
+  categoryCode: string;
+  categoryName: string;
+  description?: string;
+}
+
+export interface CourseClass {
+  id: number;
+  courseId: number;
+  courseName: string;
+  teacherId?: number;
+  teacherName?: string;
+  classCode: string;
+  className: string;
+  learningFormat: LearningFormat;
+  scheduleText: string;
+  roomOrLink?: string;
+  startDate: string;
+  endDate: string;
+  maxStudents: number;
+  currentStudents: number;
+  remainingSeats: number;
+  status: ClassStatus;
+}
+
+export interface CourseSummary {
+  id: number;
+  courseCode: string;
+  courseName: string;
+  categoryId: number;
+  categoryName: string;
+  targetScore: number;
+  durationWeeks: number;
+  totalSessions: number;
+  originalFee: number;
+  discountedFee?: number;
+  bannerUrl?: string;
+  status: CourseStatus;
+  openClassesCount: number;
+}
+
+export interface CourseDetail {
+  id: number;
+  courseCode: string;
+  courseName: string;
+  categoryId: number;
+  categoryName: string;
+  targetScore: number;
+  durationWeeks: number;
+  totalSessions: number;
+  originalFee: number;
+  discountedFee?: number;
+  bannerUrl?: string;
+  syllabus?: string;
+  status: CourseStatus;
+  classes: CourseClass[];
+}
+
+export interface CourseFilter {
+  keyword?: string;
+  targetScore?: number;
+  categoryId?: number;
+  learningFormat?: LearningFormat;
+  page?: number;
+  size?: number;
+  sortBy?: string;
+  sortDir?: 'ASC' | 'DESC';
+}

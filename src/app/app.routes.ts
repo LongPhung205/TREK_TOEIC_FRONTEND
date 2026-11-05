@@ -17,6 +17,17 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.routes').then(m => m.AUTH_ROUTES)
   },
   {
+    path: 'courses',
+    loadChildren: () => import('./features/course/course.routes').then(m => m.COURSE_ROUTES)
+  },
+  {
+    path: 'enrollments/success/:enrollmentCode',
+    loadComponent: () =>
+      import('./features/enrollment/enrollment-success/enrollment-success.component').then(
+        m => m.EnrollmentSuccessComponent
+      )
+  },
+  {
     path: 'account/settings',
     loadComponent: () =>
       import('./features/account/account-settings/account-settings.component').then(

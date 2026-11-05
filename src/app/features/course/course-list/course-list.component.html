@@ -1,0 +1,274 @@
+<div class="course-list-page">
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <a routerLink="/" class="brand-link">
+          <span class="brand-trek">TREK</span>
+          <span class="brand-toeic">TOEIC</span>
+        </a>
+      </div>
+
+      <nav class="nav-links">
+        <a routerLink="/" class="nav-item">Trang chủ</a>
+        <a routerLink="/courses" class="nav-item active">Khóa học</a>
+        <a routerLink="/exams" class="nav-item">Thi trực tuyến</a>
+        <a routerLink="/knowledge" class="nav-item">Kho tri thức</a>
+      </nav>
+
+      <div class="nav-actions">
+        @if (userState.isAuthenticated()) {
+          <a routerLink="/account/settings" class="user-pill-link">
+            <div class="user-avatar">
+              @if (userState.currentUser()?.avatarUrl) {
+                <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-pic" />
+              } @else {
+                {{ userState.userFullName().charAt(0) || 'U' }}
+              }
+            </div>
+            <span class="user-name">{{ userState.userFullName() }}</span>
+          </a>
+        } @else {
+          <a routerLink="/auth/login" class="login-btn">Đăng nhập</a>
+        }
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <section class="catalog-hero">
+    <div class="hero-content">
+      <span class="hero-badge">Lộ Trình Đào Tạo Chuẩn ETS</span>
+      <h1 class="hero-title">Khám Phá Các Khóa Học TOEIC Chuyên Sâu</h1>
+      <p class="hero-subtitle">
+        Phương pháp độc quyền giúp tăng 150 - 300 điểm chỉ sau một khóa học. Giảng viên 900+ TOEIC tận tâm kèm cặp.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          placeholder="Tìm kiếm khóa học theo tên hoặc mã khóa..."
+          [ngModel]="keyword()"
+          (ngModelChange)="keyword.set($event)"
+          (keyup.enter)="onSearch()"
+        />
+        <button type="button" class="btn-search" (click)="onSearch()">Tìm kiếm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Layout -->
+  <div class="catalog-container">
+    <!-- Filter Bar -->
+    <div class="filter-section">
+      <div class="filter-group">
+        <span class="filter-label">Mục tiêu điểm số:</span>
+        <div class="filter-pills">
+          @for (opt of targetScoreOptions; track opt.label) {
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="selectedTargetScore() === opt.value"
+              (click)="setTargetScore(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Hình thức học:</span>
+        <div class="filter-pills">
+          @for (opt of formatOptions; track opt.label) {
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="selectedFormat() === opt.value"
+              (click)="setFormat(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Danh mục:</span>
+        <div class="filter-pills">
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedCategoryId() === undefined"
+            (click)="setCategory(undefined)"
+          >
+            Tất cả danh mục
+          </button>
+          @for (cat of categories(); track cat.id) {
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="selectedCategoryId() === cat.id"
+              (click)="setCategory(cat.id)"
+            >
+              {{ cat.categoryName }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Filter Summary & Result Count -->
+    <div class="results-header">
+      <div class="result-count">
+        Hiển thị <strong>{{ courses().length }}</strong> trong tổng số <strong>{{ totalElements() }}</strong> khóa học phù hợp
+      </div>
+      @if (keyword() || selectedTargetScore() !== undefined || selectedFormat() !== undefined || selectedCategoryId() !== undefined) {
+        <button type="button" class="btn-reset-filters" (click)="resetFilters()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          Xóa tất cả bộ lọc
+        </button>
+      }
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Đang tải danh sách khóa học...</p>
+      </div>
+    } @else if (courses().length === 0) {
+      <!-- Empty State -->
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </div>
+        <h3>Không tìm thấy khóa học phù hợp</h3>
+        <p>Vui lòng thử điều chỉnh lại từ khóa hoặc các tiêu chí bộ lọc của bạn.</p>
+        <button type="button" class="btn-reset-empty" (click)="resetFilters()">Đặt lại bộ lọc</button>
+      </div>
+    } @else {
+      <!-- Course Cards Grid -->
+      <div class="course-grid">
+        @for (course of courses(); track course.id) {
+          <div class="course-card">
+            <!-- Card Header / Badge -->
+            <div class="card-visual">
+              @if (course.bannerUrl) {
+                <img [src]="course.bannerUrl" [alt]="course.courseName" class="card-banner-img" />
+              } @else {
+                <div class="card-banner-gradient" [ngClass]="'target-' + course.targetScore">
+                  <div class="target-flag">TOEIC {{ course.targetScore }}+</div>
+                  <div class="decor-pattern"></div>
+                </div>
+              }
+              <div class="card-badge-target">Mục tiêu: {{ course.targetScore }}+</div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+              <span class="category-tag">{{ course.categoryName || 'Khóa Luyện Thi' }}</span>
+              <h2 class="course-title" [title]="course.courseName">{{ course.courseName }}</h2>
+              <div class="course-code-tag">Mã: {{ course.courseCode }}</div>
+
+              <div class="meta-row">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>{{ course.durationWeeks }} tuần</span>
+                </div>
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                  <span>{{ course.totalSessions }} buổi học</span>
+                </div>
+              </div>
+
+              <!-- Available Classes Badge -->
+              <div class="classes-status">
+                @if (course.openClassesCount > 0) {
+                  <span class="badge-open">
+                    <span class="pulse-dot"></span>
+                    {{ course.openClassesCount }} lớp đang mở nhận đăng ký
+                  </span>
+                } @else {
+                  <span class="badge-waiting">Đang cập nhật lịch khai giảng mới</span>
+                }
+              </div>
+            </div>
+
+            <!-- Card Footer / Fee & CTA -->
+            <div class="card-footer">
+              <div class="fee-block">
+                @if (course.discountedFee && course.discountedFee < course.originalFee) {
+                  <span class="original-fee">{{ formatCurrency(course.originalFee) }}</span>
+                  <span class="final-fee">{{ formatCurrency(course.discountedFee) }}</span>
+                } @else {
+                  <span class="final-fee">{{ formatCurrency(course.originalFee) }}</span>
+                }
+              </div>
+
+              <a [routerLink]="['/courses', course.id]" class="btn-enroll">
+                Xem chi tiết
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Pagination Controls -->
+      @if (totalPages() > 1) {
+        <div class="pagination-wrapper">
+          <button
+            type="button"
+            class="page-nav-btn"
+            [disabled]="currentPage() === 0"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            &laquo; Trang trước
+          </button>
+
+          <div class="page-numbers">
+            @for (p of [].constructor(totalPages()); track $index) {
+              <button
+                type="button"
+                class="page-num-btn"
+                [class.active]="currentPage() === $index"
+                (click)="goToPage($index)"
+              >
+                {{ $index + 1 }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="page-nav-btn"
+            [disabled]="currentPage() === totalPages() - 1"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            Trang sau &raquo;
+          </button>
+        </div>
+      }
+    }
+  </div>
+</div>

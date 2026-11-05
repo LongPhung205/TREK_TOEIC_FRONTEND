@@ -1,0 +1,79 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CourseService } from '../../../core/services/course.service';
+import { CourseClass, CourseDetail } from '../../../core/models/course.model';
+import { UserStateService } from '../../../core/services/user-state.service';
+
+@Component({
+  selector: 'app-course-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './course-detail.component.html',
+  styleUrl: './course-detail.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CourseDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly courseService = inject(CourseService);
+  readonly userState = inject(UserStateService);
+
+  readonly course = signal<CourseDetail | null>(null);
+  readonly isLoading = signal<boolean>(true);
+  readonly errorMsg = signal<string | null>(null);
+
+  // Active tab in syllabus: 'overview' | 'listening' | 'reading'
+  readonly activeSyllabusTab = signal<'overview' | 'listening' | 'reading'>('overview');
+
+  ngOnInit(): void {
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam) {
+      const courseId = Number(idParam);
+      this.loadCourse(courseId);
+    } else {
+      this.errorMsg.set('Không tìm thấy thông tin khóa học');
+      this.isLoading.set(false);
+    }
+  }
+
+  loadCourse(courseId: number): void {
+    this.isLoading.set(true);
+    this.courseService.getCourseDetail(courseId).subscribe({
+      next: res => {
+        this.isLoading.set(false);
+        if (res.data) {
+          this.course.set(res.data);
+        } else {
+          this.errorMsg.set('Khóa học không tồn tại');
+        }
+      },
+      error: err => {
+        this.isLoading.set(false);
+        this.errorMsg.set('Không thể tải thông tin khóa học. Vui lòng thử lại sau.');
+        console.error(err);
+      }
+    });
+  }
+
+  setSyllabusTab(tab: 'overview' | 'listening' | 'reading'): void {
+    this.activeSyllabusTab.set(tab);
+  }
+
+  onSelectClass(cls: CourseClass): void {
+    if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+      this.router.navigate(['/courses/enroll', cls.id]);
+    }
+  }
+
+  formatCurrency(value?: number): string {
+    if (value == null) return '0 đ';
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+  }
+
+  formatDate(dateStr?: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+}

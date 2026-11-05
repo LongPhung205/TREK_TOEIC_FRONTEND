@@ -1,0 +1,138 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { CourseService } from '../../../core/services/course.service';
+import { CourseCategory, CourseFilter, CourseSummary, LearningFormat } from '../../../core/models/course.model';
+import { UserStateService } from '../../../core/services/user-state.service';
+
+@Component({
+  selector: 'app-course-list',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './course-list.component.html',
+  styleUrl: './course-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CourseListComponent implements OnInit {
+  private readonly courseService = inject(CourseService);
+  readonly userState = inject(UserStateService);
+  private readonly router = inject(Router);
+
+  readonly courses = signal<CourseSummary[]>([]);
+  readonly categories = signal<CourseCategory[]>([]);
+  readonly isLoading = signal<boolean>(false);
+  readonly totalElements = signal<number>(0);
+  readonly totalPages = signal<number>(0);
+
+  // Filters
+  readonly keyword = signal<string>('');
+  readonly selectedTargetScore = signal<number | undefined>(undefined);
+  readonly selectedFormat = signal<LearningFormat | undefined>(undefined);
+  readonly selectedCategoryId = signal<number | undefined>(undefined);
+  readonly currentPage = signal<number>(0);
+  readonly pageSize = signal<number>(9);
+
+  readonly targetScoreOptions = [
+    { label: 'Tất cả mục tiêu', value: undefined },
+    { label: 'TOEIC 450+', value: 450 },
+    { label: 'TOEIC 650+', value: 650 },
+    { label: 'TOEIC 800+', value: 800 }
+  ];
+
+  readonly formatOptions: { label: string; value: LearningFormat | undefined }[] = [
+    { label: 'Tất cả hình thức', value: undefined },
+    { label: 'Học Online', value: 'ONLINE' },
+    { label: 'Học Offline', value: 'OFFLINE' }
+  ];
+
+  ngOnInit(): void {
+    this.loadCategories();
+    this.loadCourses();
+  }
+
+  loadCategories(): void {
+    this.courseService.getCategories().subscribe({
+      next: res => {
+        if (res.data) {
+          this.categories.set(res.data);
+        }
+      },
+      error: err => console.error('Failed to load categories', err)
+    });
+  }
+
+  loadCourses(): void {
+    this.isLoading.set(true);
+    const filter: CourseFilter = {
+      keyword: this.keyword() || undefined,
+      targetScore: this.selectedTargetScore(),
+      learningFormat: this.selectedFormat(),
+      categoryId: this.selectedCategoryId(),
+      page: this.currentPage(),
+      size: this.pageSize(),
+      sortBy: 'createdAt',
+      sortDir: 'DESC'
+    };
+
+    this.courseService.getCourses(filter).subscribe({
+      next: res => {
+        this.isLoading.set(false);
+        if (res.data) {
+          this.courses.set(res.data.content);
+          this.totalElements.set(res.data.totalElements);
+          this.totalPages.set(res.data.totalPages);
+        }
+      },
+      error: err => {
+        this.isLoading.set(false);
+        console.error('Failed to load courses', err);
+      }
+    });
+  }
+
+  onSearch(): void {
+    this.currentPage.set(0);
+    this.loadCourses();
+  }
+
+  setTargetScore(score?: number): void {
+    this.selectedTargetScore.set(score);
+    this.currentPage.set(0);
+    this.loadCourses();
+  }
+
+  setFormat(format?: LearningFormat): void {
+    this.selectedFormat.set(format);
+    this.currentPage.set(0);
+    this.loadCourses();
+  }
+
+  setCategory(categoryId?: number): void {
+    this.selectedCategoryId.set(categoryId);
+    this.currentPage.set(0);
+    this.loadCourses();
+  }
+
+  resetFilters(): void {
+    this.keyword.set('');
+    this.selectedTargetScore.set(undefined);
+    this.selectedFormat.set(undefined);
+    this.selectedCategoryId.set(undefined);
+    this.currentPage.set(0);
+    this.loadCourses();
+  }
+
+  goToPage(page: number): void {
+    if (page >= 0 && page < this.totalPages()) {
+      this.currentPage.set(page);
+      this.loadCourses();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  formatCurrency(value?: number): string {
+    if (value == null) return '0 đ';
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+  }
+}

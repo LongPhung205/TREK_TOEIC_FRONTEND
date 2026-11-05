@@ -1,0 +1,68 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../models/api-response.model';
+import { PageResponse } from '../models/page-response.model';
+import {
+  CourseCategory,
+  CourseClass,
+  CourseDetail,
+  CourseFilter,
+  CourseSummary
+} from '../models/course.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CourseService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/courses`;
+
+  getCategories(): Observable<ApiResponse<CourseCategory[]>> {
+    return this.http.get<ApiResponse<CourseCategory[]>>(`${this.baseUrl}/categories`);
+  }
+
+  getCourses(filter: CourseFilter = {}): Observable<ApiResponse<PageResponse<CourseSummary>>> {
+    let params = new HttpParams();
+
+    if (filter.keyword) {
+      params = params.set('keyword', filter.keyword.trim());
+    }
+    if (filter.targetScore != null) {
+      params = params.set('targetScore', filter.targetScore.toString());
+    }
+    if (filter.categoryId != null) {
+      params = params.set('categoryId', filter.categoryId.toString());
+    }
+    if (filter.learningFormat) {
+      params = params.set('learningFormat', filter.learningFormat);
+    }
+    if (filter.page != null) {
+      params = params.set('page', filter.page.toString());
+    }
+    if (filter.size != null) {
+      params = params.set('size', filter.size.toString());
+    }
+    if (filter.sortBy) {
+      params = params.set('sortBy', filter.sortBy);
+    }
+    if (filter.sortDir) {
+      params = params.set('sortDir', filter.sortDir);
+    }
+
+    return this.http.get<ApiResponse<PageResponse<CourseSummary>>>(this.baseUrl, { params });
+  }
+
+  getCourseDetail(id: number): Observable<ApiResponse<CourseDetail>> {
+    return this.http.get<ApiResponse<CourseDetail>>(`${this.baseUrl}/${id}`);
+  }
+
+  getCourseClasses(id: number): Observable<ApiResponse<CourseClass[]>> {
+    return this.http.get<ApiResponse<CourseClass[]>>(`${this.baseUrl}/${id}/classes`);
+  }
+
+  getClassDetail(classId: number): Observable<ApiResponse<CourseClass>> {
+    return this.http.get<ApiResponse<CourseClass>>(`${this.baseUrl}/classes/${classId}`);
+  }
+}
