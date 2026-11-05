@@ -13,6 +13,7 @@ export interface CourseClass {
   id: number;
   courseId: number;
   courseName: string;
+  courseBannerUrl?: string;
   teacherId?: number;
   teacherName?: string;
   classCode: string;
