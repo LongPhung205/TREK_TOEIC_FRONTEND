@@ -13,6 +13,8 @@ import {
 } from '../../../core/models/account.model';
 import { AccountService } from '../../../core/services/account.service';
 import { UserStateService } from '../../../core/services/user-state.service';
+import { EnrollmentService } from '../../../core/services/enrollment.service';
+import { EnrollmentResponse } from '../../../core/models/enrollment.model';
 
 @Component({
   selector: 'app-account-settings',
@@ -25,10 +27,11 @@ export class AccountSettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly accountService = inject(AccountService);
   private readonly userStateService = inject(UserStateService);
+  private readonly enrollmentService = inject(EnrollmentService);
   private readonly router = inject(Router);
 
   // Active Tab
-  readonly activeTab = signal<'profile' | 'security' | 'notifications' | 'audit-logs'>('profile');
+  readonly activeTab = signal<'profile' | 'security' | 'notifications' | 'enrollments' | 'audit-logs'>('profile');
 
   // Loading & Feedback signals
   readonly isLoading = signal<boolean>(false);
@@ -38,6 +41,10 @@ export class AccountSettingsComponent implements OnInit {
 
   // Profile Data
   readonly profile = signal<AccountProfile | null>(null);
+
+  // My Course Enrollments
+  readonly myEnrollments = signal<EnrollmentResponse[]>([]);
+  readonly isEnrollmentLoading = signal<boolean>(false);
 
   // Form Groups
   profileForm!: FormGroup;
@@ -104,7 +111,7 @@ export class AccountSettingsComponent implements OnInit {
     this.loadProfile();
   }
 
-  setTab(tab: 'profile' | 'security' | 'notifications' | 'audit-logs'): void {
+  setTab(tab: 'profile' | 'security' | 'notifications' | 'enrollments' | 'audit-logs'): void {
     this.activeTab.set(tab);
     this.clearAlerts();
 
@@ -112,9 +119,30 @@ export class AccountSettingsComponent implements OnInit {
       this.loadSessions();
     } else if (tab === 'notifications') {
       this.loadNotifications();
+    } else if (tab === 'enrollments') {
+      this.loadMyEnrollments();
     } else if (tab === 'audit-logs') {
       this.loadAuditLogs();
     }
+  }
+
+  loadMyEnrollments(): void {
+    this.isEnrollmentLoading.set(true);
+    this.enrollmentService.getMyEnrollments(0, 50).subscribe({
+      next: res => {
+        this.isEnrollmentLoading.set(false);
+        this.myEnrollments.set(res.data?.content || []);
+      },
+      error: () => {
+        this.isEnrollmentLoading.set(false);
+        this.myEnrollments.set([]);
+      }
+    });
+  }
+
+  formatCurrency(value?: number): string {
+    if (value == null) return '0 đ';
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
   }
 
   private initForms(): void {

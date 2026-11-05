@@ -68,6 +68,19 @@
       <button 
         type="button" 
         class="tab-btn" 
+        [class.active]="activeTab() === 'enrollments'"
+        (click)="setTab('enrollments')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Đơn đăng ký & Khóa học</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
         [class.active]="activeTab() === 'audit-logs'"
         (click)="setTab('audit-logs')"
       >
@@ -509,7 +522,75 @@
       </section>
     }
 
-    <!-- TAB 4: NHẬT KÝ BẢO MẬT (TK04) -->
+    <!-- TAB 4: ĐƠN ĐĂNG KÝ & KHÓA HỌC CỦA TÔI -->
+    @if (activeTab() === 'enrollments') {
+      <section class="tab-pane">
+        <div class="form-card">
+          <div class="card-header">
+            <h3>Đơn Đăng Ký & Khóa Học Của Tôi</h3>
+            <p class="subtitle">Theo dõi tình trạng ghi danh, hạn giữ chỗ 24 giờ và thông tin lớp học bạn đã tham gia.</p>
+          </div>
+
+          @if (isEnrollmentLoading()) {
+            <div class="loading-state">
+              <span class="spinner"></span>
+              <p>Đang tải danh sách đơn đăng ký...</p>
+            </div>
+          } @else if (myEnrollments().length === 0) {
+            <div class="empty-feed">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <h4>Bạn chưa có đơn đăng ký khóa học nào</h4>
+              <p>Hãy khám phá các khóa học luyện thi TOEIC chuẩn ETS để nâng cao điểm số ngay hôm nay!</p>
+              <a routerLink="/courses" class="btn btn-primary">Khám Phá Khóa Học</a>
+            </div>
+          } @else {
+            <div class="enrollment-list">
+              @for (item of myEnrollments(); track item.id) {
+                <div class="enrollment-card">
+                  <div class="card-top">
+                    <div>
+                      <span class="item-code">{{ item.enrollmentCode }}</span>
+                      <h4 class="item-course">{{ item.courseName }}</h4>
+                      <span class="item-class">{{ item.className }} ({{ item.classCode }}) &bull; {{ item.scheduleText }}</span>
+                    </div>
+
+                    <div class="status-wrap">
+                      @if (item.status === 'PENDING_PAYMENT') {
+                        <span class="badge-status pending">Chờ thanh toán 24h</span>
+                      } @else if (item.status === 'PAID') {
+                        <span class="badge-status paid">Đã thanh toán</span>
+                      } @else if (item.status === 'EXPIRED') {
+                        <span class="badge-status expired">Đã quá hạn</span>
+                      } @else {
+                        <span class="badge-status cancelled">Đã hủy</span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="card-bottom">
+                    <div class="fee-info">
+                      <span class="fee-lbl">Học phí:</span>
+                      <strong class="fee-val">{{ formatCurrency(item.finalFee) }}</strong>
+                    </div>
+
+                    <div class="card-actions">
+                      <a [routerLink]="['/enrollments/success', item.enrollmentCode]" class="btn-link">
+                        Xem chi tiết & chuyển khoản
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- TAB 5: NHẬT KÝ BẢO MẬT (TK04) -->
     @if (activeTab() === 'audit-logs') {
       <section class="tab-pane">
         <div class="form-card">

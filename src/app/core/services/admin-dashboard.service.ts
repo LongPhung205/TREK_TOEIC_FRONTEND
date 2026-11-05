@@ -27,5 +27,20 @@ export class AdminDashboardService {
   getClassCapacities(): Observable<ApiResponse<AdminClassCapacity[]>> {
     return this.http.get<ApiResponse<AdminClassCapacity[]>>(`${this.baseUrl}/class-capacities`);
   }
+
+  confirmPayment(enrollmentCode: string): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(
+      `${this.baseUrl}/enrollments/${enrollmentCode}/confirm-payment`,
+      {}
+    );
+  }
+
+  cancelEnrollment(enrollmentCode: string, reason?: string): Observable<ApiResponse<any>> {
+    const params = reason ? `?reason=${encodeURIComponent(reason)}` : '';
+    return this.http.post<ApiResponse<any>>(
+      `${this.baseUrl}/enrollments/${enrollmentCode}/cancel${params}`,
+      {}
+    );
+  }
 }
 

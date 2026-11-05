@@ -604,9 +604,9 @@
 
                       <!-- Actions -->
                       <td class="text-right">
-                        <a [routerLink]="['/enrollments/success', item.enrollmentCode]" class="btn-table-action" title="Xem xác nhận chi tiết">
-                          Xem chi tiết
-                        </a>
+                        <button type="button" class="btn-table-action" (click)="openEnrollmentModal(item)" title="Xem chi tiết & thao tác đơn">
+                          Xử lý đơn
+                        </button>
                       </td>
                     </tr>
                   }
@@ -643,4 +643,131 @@
       </section>
     </div>
   </div>
+
+  <!-- ENROLLMENT ACTION MODAL -->
+  @if (isActionModalOpen() && selectedEnrollment()) {
+    <div class="modal-backdrop" (click)="closeEnrollmentModal()">
+      <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-icon-title">
+            <div class="modal-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">Chi Tiết & Xử Lý Đơn Giữ Chỗ</h3>
+              <span class="modal-code">Mã đơn: {{ selectedEnrollment()!.enrollmentCode }}</span>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closeEnrollmentModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (actionError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ actionError() }}</span>
+            </div>
+          }
+
+          <div class="modal-info-grid">
+            <div class="info-group">
+              <span class="info-label">Họ tên học viên:</span>
+              <strong class="info-val">{{ selectedEnrollment()!.studentName }}</strong>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Số điện thoại:</span>
+              <span class="info-val">{{ selectedEnrollment()!.studentPhone }}</span>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Email thông báo:</span>
+              <span class="info-val">{{ selectedEnrollment()!.studentEmail }}</span>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Khóa học đăng ký:</span>
+              <strong class="info-val text-primary">{{ selectedEnrollment()!.courseName }}</strong>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Lớp học phân bổ:</span>
+              <span class="info-val">{{ selectedEnrollment()!.className }} ({{ selectedEnrollment()!.classCode }})</span>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Học phí cần thu:</span>
+              <strong class="info-val text-amount">{{ formatCurrency(selectedEnrollment()!.finalFee) }}</strong>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Trạng thái hiện tại:</span>
+              <div>
+                @if (selectedEnrollment()!.status === 'PENDING_PAYMENT') {
+                  <span class="status-badge pending">Chờ thanh toán 24h</span>
+                } @else if (selectedEnrollment()!.status === 'PAID') {
+                  <span class="status-badge paid">Đã thanh toán (Hoàn tất)</span>
+                } @else if (selectedEnrollment()!.status === 'EXPIRED') {
+                  <span class="status-badge expired">Đã quá hạn 24h</span>
+                } @else {
+                  <span class="status-badge cancelled">Đã hủy</span>
+                }
+              </div>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Thời hạn giữ chỗ 24h:</span>
+              <span class="info-val text-amber">{{ getHoldRemainingTime(selectedEnrollment()!.holdExpiresAt) }}</span>
+            </div>
+          </div>
+
+          @if (selectedEnrollment()!.status === 'PENDING_PAYMENT') {
+            <div class="cancel-reason-section">
+              <label class="input-label" for="cancelReason">Ghi chú / Lý do hủy (nếu chọn Hủy đơn):</label>
+              <input
+                id="cancelReason"
+                type="text"
+                class="modal-input"
+                placeholder="Nhập lý do hủy (ví dụ: Học viên xin dời lịch, hủy giữ chỗ...)"
+                [ngModel]="cancelReasonInput()"
+                (ngModelChange)="cancelReasonInput.set($event)"
+              />
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-cancel" (click)="closeEnrollmentModal()">
+            Đóng
+          </button>
+
+          @if (selectedEnrollment()!.status === 'PENDING_PAYMENT') {
+            <button
+              type="button"
+              class="btn-modal-danger"
+              [disabled]="isProcessingAction()"
+              (click)="onCancelEnrollment(selectedEnrollment()!.enrollmentCode)"
+            >
+              Hủy Giữ Chỗ (Thu Hồi Chỗ)
+            </button>
+
+            <button
+              type="button"
+              class="btn-modal-primary"
+              [disabled]="isProcessingAction()"
+              (click)="onConfirmPayment(selectedEnrollment()!.enrollmentCode)"
+            >
+              @if (isProcessingAction()) {
+                Đang xử lý...
+              } @else {
+                Xác Nhận Đã Thanh Toán
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>

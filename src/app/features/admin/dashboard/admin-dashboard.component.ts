@@ -41,6 +41,13 @@ export class AdminDashboardComponent implements OnInit {
   // UI States
   readonly copiedCode = signal<string | null>(null);
 
+  // Modal states for enrollment details & actions
+  readonly selectedEnrollment = signal<AdminRecentEnrollment | null>(null);
+  readonly isActionModalOpen = signal<boolean>(false);
+  readonly isProcessingAction = signal<boolean>(false);
+  readonly actionError = signal<string | null>(null);
+  readonly cancelReasonInput = signal<string>('');
+
   ngOnInit(): void {
     this.loadDashboardData();
   }
@@ -165,5 +172,56 @@ export class AdminDashboardComponent implements OnInit {
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     return `Còn ${hours}h ${mins}m`;
+  }
+
+  openEnrollmentModal(item: AdminRecentEnrollment): void {
+    this.selectedEnrollment.set(item);
+    this.isActionModalOpen.set(true);
+    this.actionError.set(null);
+    this.cancelReasonInput.set('');
+  }
+
+  closeEnrollmentModal(): void {
+    this.isActionModalOpen.set(false);
+    this.selectedEnrollment.set(null);
+    this.actionError.set(null);
+    this.cancelReasonInput.set('');
+  }
+
+  onConfirmPayment(code: string): void {
+    if (!code) return;
+    this.isProcessingAction.set(true);
+    this.actionError.set(null);
+
+    this.dashboardService.confirmPayment(code).subscribe({
+      next: () => {
+        this.isProcessingAction.set(false);
+        this.closeEnrollmentModal();
+        this.loadDashboardData();
+      },
+      error: err => {
+        this.isProcessingAction.set(false);
+        this.actionError.set(err.error?.message || 'Không thể xác nhận thanh toán.');
+      }
+    });
+  }
+
+  onCancelEnrollment(code: string): void {
+    if (!code) return;
+    const reason = this.cancelReasonInput().trim() || 'Admin chủ động hủy đơn và giải phóng sĩ số';
+    this.isProcessingAction.set(true);
+    this.actionError.set(null);
+
+    this.dashboardService.cancelEnrollment(code, reason).subscribe({
+      next: () => {
+        this.isProcessingAction.set(false);
+        this.closeEnrollmentModal();
+        this.loadDashboardData();
+      },
+      error: err => {
+        this.isProcessingAction.set(false);
+        this.actionError.set(err.error?.message || 'Không thể hủy đơn đăng ký.');
+      }
+    });
   }
 }
