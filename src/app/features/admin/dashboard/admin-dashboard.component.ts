@@ -171,6 +171,36 @@ export class AdminDashboardComponent implements OnInit {
         checkAllLoaded();
       }
     });
+
+    // Load available courses for management & dropdowns
+    this.courseService.getCourses({ size: 100 }).subscribe({
+      next: res => {
+        if (res.data?.content) {
+          this.availableCourses.set(res.data.content);
+          if (this.availableCourses().length > 0 && !this.newClassCourseId) {
+            this.newClassCourseId = this.availableCourses()[0].id;
+          }
+        }
+      },
+      error: err => {
+        console.error('Lỗi khi tải danh sách khóa học:', err);
+      }
+    });
+  }
+
+  openClassForCourse(courseId: number): void {
+    this.newClassCourseId = courseId;
+    this.openCreateCourseClassModal('class');
+  }
+
+  scrollToCoursesSection(event?: Event): void {
+    if (event) event.preventDefault();
+    const el = document.getElementById('admin-courses-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('highlight-section');
+      setTimeout(() => el.classList.remove('highlight-section'), 2500);
+    }
   }
 
   setStatusFilter(status: string): void {
