@@ -20,14 +20,14 @@
     flex-wrap: wrap;
     gap: 16px;
 
-    .nav-back-group {
+    .breadcrumb {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      font-size: 13px;
       margin-bottom: 6px;
 
-      .back-link {
-        font-size: 13px;
+      .crumb-link {
         color: #64748b;
         text-decoration: none;
         font-weight: 500;
@@ -37,8 +37,14 @@
         }
       }
 
-      .sep {
-        color: #cbd5e1;
+      .crumb-sep {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+
+      .current {
+        color: #2563eb;
+        font-weight: 600;
       }
     }
 

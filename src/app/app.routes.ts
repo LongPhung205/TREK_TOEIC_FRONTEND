@@ -51,34 +51,40 @@ export const routes: Routes = [
   {
     path: 'admin',
     loadComponent: () =>
-      import('./features/admin/dashboard/admin-dashboard.component').then(
-        m => m.AdminDashboardComponent
+      import('./features/admin/layout/admin-layout.component').then(
+        m => m.AdminLayoutComponent
       ),
     canActivate: [authGuard],
-    data: { roles: ['ADMIN'] }
-  },
-  {
-    path: 'admin/dashboard',
-    redirectTo: 'admin',
-    pathMatch: 'full'
-  },
-  {
-    path: 'admin/accounts',
-    loadComponent: () =>
-      import('./features/admin/accounts/admin-accounts.component').then(
-        m => m.AdminAccountsComponent
-      ),
-    canActivate: [authGuard],
-    data: { roles: ['ADMIN'] }
-  },
-  {
-    path: 'admin/courses',
-    loadComponent: () =>
-      import('./features/admin/courses/admin-courses.component').then(
-        m => m.AdminCoursesComponent
-      ),
-    canActivate: [authGuard],
-    data: { roles: ['ADMIN'] }
+    data: { roles: ['ADMIN'] },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/admin/dashboard/admin-dashboard.component').then(
+            m => m.AdminDashboardComponent
+          )
+      },
+      {
+        path: 'dashboard',
+        redirectTo: '',
+        pathMatch: 'full'
+      },
+      {
+        path: 'courses',
+        loadComponent: () =>
+          import('./features/admin/courses/admin-courses.component').then(
+            m => m.AdminCoursesComponent
+          )
+      },
+      {
+        path: 'accounts',
+        loadComponent: () =>
+          import('./features/admin/accounts/admin-accounts.component').then(
+            m => m.AdminAccountsComponent
+          )
+      }
+    ]
   },
   {
     path: '**',

@@ -19,16 +19,31 @@
     flex-wrap: wrap;
     gap: 16px;
 
-    .back-link {
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 13px;
-      color: #64748b;
-      text-decoration: none;
       margin-bottom: 6px;
-      display: inline-block;
-      font-weight: 500;
 
-      &:hover {
+      .crumb-link {
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 500;
+
+        &:hover {
+          color: #2563eb;
+        }
+      }
+
+      .crumb-sep {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+
+      .current {
         color: #2563eb;
+        font-weight: 600;
       }
     }
 
