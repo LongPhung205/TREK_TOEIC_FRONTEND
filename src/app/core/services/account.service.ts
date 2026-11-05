@@ -7,6 +7,7 @@ import {
   AccountProfile,
   AccountSessionItem,
   AdminAccountItem,
+  AdminUpdateAccountRequest,
   ChangePasswordPayload,
   NotificationSetting,
   NotificationSettingPayload,
@@ -118,6 +119,16 @@ export class AccountService {
 
   updateAccountRole(accountId: number, role: string): Observable<ApiResponse<void>> {
     return this.http.patch<ApiResponse<void>>(`${this.adminUrl}/${accountId}/role`, { role });
+  }
+
+  updateAccountByAdmin(accountId: number, payload: AdminUpdateAccountRequest): Observable<ApiResponse<AccountProfile>> {
+    return this.http.put<ApiResponse<AccountProfile>>(`${this.adminUrl}/${accountId}`, payload);
+  }
+
+  uploadAccountAvatarByAdmin(accountId: number, file: File): Observable<ApiResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<string>>(`${this.adminUrl}/${accountId}/avatar`, formData);
   }
 
   getAdminAuditLogs(params: {

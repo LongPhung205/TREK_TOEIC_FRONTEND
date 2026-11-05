@@ -123,6 +123,27 @@ export interface AdminAccountItem {
   updatedAt?: string | null;
 }
 
+export interface AdminUpdateAccountRequest {
+  email: string;
+  phoneNumber: string;
+  newPassword?: string | null;
+  role: RoleType;
+  statusAccount: AccountStatusType;
+  fullName: string;
+  gender?: GenderType | null;
+  dateOfBirth?: string | null;
+  address?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+  targetScore?: number | null;
+  placementScore?: number | null;
+  teacherCode?: string | null;
+  specialization?: string | null;
+  toeicScore?: number | null;
+  experienceYears?: number | null;
+  certificateDetails?: string | null;
+}
+
 export interface PageResponse<T> {
   content: T[];
   pageNumber: number;

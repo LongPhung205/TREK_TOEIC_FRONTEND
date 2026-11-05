@@ -152,6 +152,9 @@
                         <button type="button" class="btn-action" title="Xem chi tiết" (click)="viewDetail(acc.id)">
                           Chi tiết
                         </button>
+                        <button type="button" class="btn-action edit" title="Chỉnh sửa tài khoản" (click)="openEditModal(acc)">
+                          Sửa
+                        </button>
                         <button type="button" class="btn-action" title="Phân vai trò" (click)="openRoleModal(acc)">
                           Đổi Role
                         </button>
@@ -427,6 +430,211 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- EDIT ACCOUNT MODAL (TK05 Extension) -->
+  @if (isEditModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-dialog edit-dialog">
+        <div class="modal-header">
+          <h3>Chỉnh sửa tài khoản #{{ editAccountId }}</h3>
+          <button type="button" class="close-btn" (click)="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body edit-body">
+          <!-- AVATAR UPLOAD SECTION -->
+          <div class="edit-avatar-section">
+            <div class="avatar-preview-box">
+              @if (editAvatarUrl) {
+                <img [src]="editAvatarUrl" alt="Avatar" class="avatar-preview-img" />
+              } @else {
+                <div class="avatar-placeholder-large">
+                  {{ editFullName.charAt(0) || 'U' }}
+                </div>
+              }
+            </div>
+            <div class="avatar-actions">
+              <label class="btn-upload-avatar" [class.disabled]="isUploadingAvatar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                {{ isUploadingAvatar() ? 'Đang tải lên...' : 'Tải ảnh mới' }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  (change)="onAvatarFileSelected($event)"
+                  [disabled]="isUploadingAvatar()"
+                  hidden
+                />
+              </label>
+              @if (editAvatarUrl) {
+                <button type="button" class="btn-remove-avatar" (click)="removeAvatar()" title="Xóa ảnh đại diện">
+                  Xóa ảnh
+                </button>
+              }
+              <span class="avatar-tip">Định dạng JPG, PNG, WEBP tối đa 5MB. Ảnh sẽ được tự động lưu vào MinIO S3.</span>
+            </div>
+          </div>
+
+          <!-- SECTION 1: ACCOUNT & SECURITY -->
+          <div class="form-section">
+            <h4 class="form-section-title">1. Thông tin đăng nhập & Bảo mật</h4>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Email đăng nhập <span class="required">*</span></label>
+                <input type="email" [(ngModel)]="editEmail" class="form-input" placeholder="example@trektoeic.com" />
+              </div>
+              <div class="form-group">
+                <label>Số điện thoại <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="editPhoneNumber" class="form-input" placeholder="0912345678" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Vai trò (Role) <span class="required">*</span></label>
+                <select [(ngModel)]="editRole" class="form-select">
+                  <option value="USER">Người dùng cơ bản (USER)</option>
+                  <option value="STUDENT">Học viên chính thức (STUDENT)</option>
+                  <option value="TEACHER">Giảng viên TOEIC (TEACHER)</option>
+                  <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Trạng thái hoạt động <span class="required">*</span></label>
+                <select [(ngModel)]="editStatus" class="form-select">
+                  <option value="ACTIVE">Hoạt động (ACTIVE)</option>
+                  <option value="PENDING">Chờ kích hoạt (PENDING)</option>
+                  <option value="BANNED">Khóa tài khoản (BANNED)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="password-label-row">
+                <label>Đặt mật khẩu mới (Để trống nếu giữ nguyên mật khẩu cũ)</label>
+                <button type="button" class="btn-text-link" (click)="generateRandomPassword()">
+                  ⚡ Tạo mật khẩu ngẫu nhiên
+                </button>
+              </div>
+              <div class="password-input-wrap">
+                <input
+                  [type]="showNewPassword() ? 'text' : 'password'"
+                  [(ngModel)]="editNewPassword"
+                  class="form-input"
+                  placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..."
+                />
+                <button type="button" class="btn-toggle-eye" (click)="toggleShowPassword()" [title]="showNewPassword() ? 'Ẩn' : 'Hiện'">
+                  @if (showNewPassword()) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: USER PROFILE -->
+          <div class="form-section">
+            <h4 class="form-section-title">2. Hồ sơ cá nhân</h4>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label>Họ và tên <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="editFullName" class="form-input" placeholder="Nguyễn Văn A" />
+              </div>
+              <div class="form-group">
+                <label>Giới tính</label>
+                <select [(ngModel)]="editGender" class="form-select">
+                  <option value="MALE">Nam</option>
+                  <option value="FEMALE">Nữ</option>
+                  <option value="OTHER">Khác</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ngày sinh</label>
+                <input type="date" [(ngModel)]="editDateOfBirth" class="form-input" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Địa chỉ liên hệ</label>
+              <input type="text" [(ngModel)]="editAddress" class="form-input" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố..." />
+            </div>
+
+            <div class="form-group">
+              <label>Tiểu sử giới thiệu</label>
+              <textarea [(ngModel)]="editBio" rows="2" class="form-input" placeholder="Mô tả ngắn gọn về bản thân hoặc ghi chú của trung tâm..."></textarea>
+            </div>
+          </div>
+
+          <!-- SECTION 3: ROLE SPECIFIC FIELDS -->
+          @if (editRole === 'STUDENT') {
+            <div class="form-section role-section student-box">
+              <h4 class="form-section-title student-title">🎓 Thông tin học viên TOEIC</h4>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Mục tiêu điểm TOEIC (10 - 990)</label>
+                  <input type="number" [(ngModel)]="editTargetScore" class="form-input" placeholder="Ví dụ: 650, 800..." min="10" max="990" />
+                </div>
+                <div class="form-group">
+                  <label>Điểm thi đầu vào (Placement Score)</label>
+                  <input type="number" [(ngModel)]="editPlacementScore" class="form-input" placeholder="Ví dụ: 450..." min="0" max="990" />
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (editRole === 'TEACHER') {
+            <div class="form-section role-section teacher-box">
+              <h4 class="form-section-title teacher-title">👨‍🏫 Thông tin giảng viên TOEIC</h4>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Mã giảng viên</label>
+                  <input type="text" [(ngModel)]="editTeacherCode" class="form-input" placeholder="Ví dụ: GV_PHUONG_990..." />
+                </div>
+                <div class="form-group">
+                  <label>Điểm TOEIC cá nhân</label>
+                  <input type="number" [(ngModel)]="editToeicScore" class="form-input" placeholder="Ví dụ: 990..." min="0" max="990" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Chuyên môn giảng dạy</label>
+                  <input type="text" [(ngModel)]="editSpecialization" class="form-input" placeholder="Ví dụ: TOEIC Listening & Reading 990+..." />
+                </div>
+                <div class="form-group">
+                  <label>Số năm kinh nghiệm</label>
+                  <input type="number" [(ngModel)]="editExperienceYears" class="form-input" placeholder="Ví dụ: 5..." min="0" max="60" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Chứng chỉ quốc tế / Bằng cấp</label>
+                <textarea [(ngModel)]="editCertificateDetails" rows="2" class="form-input" placeholder="Ví dụ: TOEIC ETS Official 990/990, TESOL International Certificate..."></textarea>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeEditModal()" [disabled]="isSubmittingEdit()">
+            Hủy
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="submitEditAccount()"
+            [disabled]="isSubmittingEdit() || isUploadingAvatar()"
+          >
+            @if (isSubmittingEdit()) {
+              <span>Đang lưu thay đổi...</span>
+            } @else {
+              <span>Lưu thay đổi</span>
+            }
+          </button>
         </div>
       </div>
     </div>

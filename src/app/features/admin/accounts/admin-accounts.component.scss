@@ -264,6 +264,13 @@
       &:hover { background: #fef2f2; }
     }
 
+    &.edit {
+      color: #2563eb;
+      border-color: #93c5fd;
+      background: #eff6ff;
+      &:hover { background: #dbeafe; }
+    }
+
     &.success {
       color: #16a34a;
       border-color: #86efac;
@@ -354,6 +361,19 @@
     max-width: 600px;
   }
 
+  &.edit-dialog {
+    max-width: 720px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+
+    .modal-body.edit-body {
+      overflow-y: auto;
+      max-height: calc(90vh - 130px);
+      padding: 20px 24px;
+    }
+  }
+
   .modal-header {
     display: flex;
     justify-content: space-between;
@@ -433,5 +453,209 @@
   color: #64748b;
   margin-top: 12px;
   line-height: 1.4;
+}
+
+/* Edit Account Modal Styles (TK05 Extension) */
+.edit-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 20px;
+
+  .avatar-preview-box {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #cbd5e1;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+    .avatar-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-placeholder-large {
+      font-size: 32px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+  }
+
+  .avatar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .btn-upload-avatar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+      transition: background 0.2s;
+
+      &:hover { background: #1d4ed8; }
+      &.disabled { opacity: 0.6; cursor: not-allowed; }
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
+    .btn-remove-avatar {
+      background: transparent;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      width: fit-content;
+
+      &:hover { background: #fef2f2; }
+    }
+
+    .avatar-tip {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.3;
+    }
+  }
+}
+
+.form-section {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+
+  &:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .form-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+
+    &.student-title { color: #0284c7; }
+    &.teacher-title { color: #7c3aed; }
+  }
+
+  &.role-section {
+    padding: 16px;
+    border-radius: 8px;
+
+    &.student-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+    }
+
+    &.teacher-box {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+    }
+  }
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
+
+    .required {
+      color: #dc2626;
+    }
+  }
+
+  .password-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+
+    .btn-text-link {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+
+      &:hover { text-decoration: underline; }
+    }
+  }
+
+  .password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .form-input {
+      width: 100%;
+      padding-right: 36px;
+    }
+
+    .btn-toggle-eye {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &:hover { color: #0f172a; }
+    }
+  }
 }
 
