@@ -304,38 +304,39 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  min-width: 140px;
+  min-width: 160px;
 
   &.banner-only {
     gap: 0;
-    min-width: 150px;
+    min-width: 220px;
 
     .thumb-wrapper {
-      width: 150px;
-      height: 84px; // Tỷ lệ chuẩn 16:9
+      width: 220px;
+      height: 124px; // Tỷ lệ chuẩn 16:9 sắc nét, hiển thị to rõ ràng
+      border-radius: 10px;
     }
   }
 
   .thumb-wrapper {
     display: block;
-    width: 140px;
-    height: 78px;
+    width: 160px;
+    height: 90px;
     border-radius: 8px;
     overflow: hidden;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
 
     &:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 8px 16px -2px rgba(0, 0, 0, 0.12);
       border-color: #cbd5e1;
 
       .course-thumb-img {
-        transform: scale(1.03);
+        transform: scale(1.04);
       }
     }
 
@@ -356,8 +357,8 @@
       cursor: default;
 
       svg {
-        width: 28px;
-        height: 28px;
+        width: 32px;
+        height: 32px;
       }
     }
   }
