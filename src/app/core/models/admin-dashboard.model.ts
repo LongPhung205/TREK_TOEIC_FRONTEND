@@ -43,6 +43,8 @@ export interface AdminClassCapacity {
   className: string;
   courseName: string;
   courseBannerUrl?: string;
+  teacherId?: number;
+  teacherName?: string;
   learningFormat: 'ONLINE' | 'OFFLINE';
   scheduleText: string;
   roomOrLink?: string;

@@ -13,6 +13,7 @@ import {
   CreateCourseRequest,
   LearningFormat,
   ClassStatus,
+  TeacherSummary,
   UpdateClassRequest,
   UpdateCourseRequest
 } from '../../../core/models/course.model';
@@ -34,6 +35,7 @@ export class AdminCoursesComponent implements OnInit {
   readonly courses = signal<CourseSummary[]>([]);
   readonly categories = signal<CourseCategory[]>([]);
   readonly classes = signal<AdminClassCapacity[]>([]);
+  readonly teachers = signal<TeacherSummary[]>([]);
   readonly isLoading = signal<boolean>(true);
 
   readonly successMessage = signal<string | null>(null);
@@ -74,6 +76,7 @@ export class AdminCoursesComponent implements OnInit {
   newClassStartDate = '';
   newClassEndDate = '';
   newClassMaxStudents: number = 30;
+  newClassTeacherId: number | null = null;
 
   // Banner Upload to MinIO
   readonly isUploadingBanner = signal<boolean>(false);
@@ -126,6 +129,7 @@ export class AdminCoursesComponent implements OnInit {
   editClassMaxStudents = 30;
   editClassCurrentStudents = 0;
   editClassStatus: ClassStatus = 'OPEN';
+  editClassTeacherId: number | null = null;
 
   ngOnInit(): void {
     this.loadData();
@@ -138,7 +142,7 @@ export class AdminCoursesComponent implements OnInit {
     let completed = 0;
     const checkDone = () => {
       completed++;
-      if (completed >= 3) {
+      if (completed >= 4) {
         this.isLoading.set(false);
       }
     };
@@ -181,6 +185,18 @@ export class AdminCoursesComponent implements OnInit {
       },
       error: () => {
         this.classes.set([]);
+        checkDone();
+      }
+    });
+
+    // 4. Teachers
+    this.courseService.getActiveTeachers().subscribe({
+      next: res => {
+        this.teachers.set(res.data || []);
+        checkDone();
+      },
+      error: () => {
+        this.teachers.set([]);
         checkDone();
       }
     });
@@ -306,7 +322,8 @@ export class AdminCoursesComponent implements OnInit {
       roomOrLink: this.newClassRoomOrLink?.trim() || undefined,
       startDate: this.newClassStartDate,
       endDate: this.newClassEndDate,
-      maxStudents: Number(this.newClassMaxStudents)
+      maxStudents: Number(this.newClassMaxStudents),
+      teacherId: this.newClassTeacherId ? Number(this.newClassTeacherId) : undefined
     };
 
     this.isSubmitting.set(true);
@@ -480,6 +497,7 @@ export class AdminCoursesComponent implements OnInit {
     this.editClassMaxStudents = cls.maxStudents;
     this.editClassCurrentStudents = cls.currentStudents;
     this.editClassStatus = cls.status;
+    this.editClassTeacherId = cls.teacherId || null;
     this.editClassModalError.set(null);
     this.isEditClassModalOpen.set(true);
   }
@@ -519,7 +537,8 @@ export class AdminCoursesComponent implements OnInit {
       startDate: this.editClassStartDate,
       endDate: this.editClassEndDate,
       maxStudents: Number(this.editClassMaxStudents),
-      status: this.editClassStatus
+      status: this.editClassStatus,
+      teacherId: this.editClassTeacherId ? Number(this.editClassTeacherId) : undefined
     };
 
     this.isUpdatingClass.set(true);
@@ -628,6 +647,7 @@ export class AdminCoursesComponent implements OnInit {
     this.newClassRoomOrLink = '';
     this.newClassStartDate = '';
     this.newClassEndDate = '';
+    this.newClassTeacherId = null;
   }
 
   formatCurrency(value?: number): string {

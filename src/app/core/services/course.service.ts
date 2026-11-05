@@ -12,6 +12,7 @@ import {
   CourseSummary,
   CreateClassRequest,
   CreateCourseRequest,
+  TeacherSummary,
   UpdateClassRequest,
   UpdateCourseRequest
 } from '../models/course.model';
@@ -25,6 +26,10 @@ export class CourseService {
 
   getCategories(): Observable<ApiResponse<CourseCategory[]>> {
     return this.http.get<ApiResponse<CourseCategory[]>>(`${this.baseUrl}/categories`);
+  }
+
+  getActiveTeachers(): Observable<ApiResponse<TeacherSummary[]>> {
+    return this.http.get<ApiResponse<TeacherSummary[]>>(`${environment.apiUrl}/admin/courses/teachers`);
   }
 
   getCourses(filter: CourseFilter = {}): Observable<ApiResponse<PageResponse<CourseSummary>>> {

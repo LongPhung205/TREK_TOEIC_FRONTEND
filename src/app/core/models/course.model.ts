@@ -9,6 +9,16 @@ export interface CourseCategory {
   description?: string;
 }
 
+export interface TeacherSummary {
+  id: number;
+  fullName: string;
+  email: string;
+  phoneNumber?: string;
+  avatarUrl?: string;
+  toeicScore?: number;
+  specialization?: string;
+}
+
 export interface CourseClass {
   id: number;
   courseId: number;
