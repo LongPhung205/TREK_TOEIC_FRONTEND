@@ -72,6 +72,15 @@ export const routes: Routes = [
     data: { roles: ['ADMIN'] }
   },
   {
+    path: 'admin/courses',
+    loadComponent: () =>
+      import('./features/admin/courses/admin-courses.component').then(
+        m => m.AdminCoursesComponent
+      ),
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN'] }
+  },
+  {
     path: '**',
     redirectTo: ''
   }

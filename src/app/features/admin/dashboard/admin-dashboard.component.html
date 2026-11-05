@@ -40,12 +40,12 @@
 
       <div class="nav-group">
         <span class="group-title">QUẢN LÝ ĐÀO TẠO</span>
-        <a href="javascript:void(0)" class="nav-item" (click)="scrollToCoursesSection($event)">
+        <a routerLink="/admin/courses" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
-          <span>Danh Mục Khóa Học</span>
+          <span>Khóa Học & Lịch Mở Lớp</span>
         </a>
         <button type="button" class="nav-item btn-nav" (click)="openCreateCourseClassModal('class')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -409,119 +409,7 @@
         </div>
       </section>
 
-      <!-- 4. QUẢN LÝ DANH MỤC KHÓA HỌC (Admin Course Catalog) -->
-      <section id="admin-courses-section" class="courses-admin-section">
-        <div class="section-header">
-          <div class="header-left">
-            <h2 class="section-title">Danh Mục Khóa Học & Chương Trình Đào Tạo</h2>
-            <p class="section-desc">Cấu hình mục tiêu điểm TOEIC, thời lượng, học phí và điều phối các lớp học đang mở</p>
-          </div>
-
-          <div class="header-actions-right">
-            <button type="button" class="btn-create-course-header" (click)="openCreateCourseClassModal('course')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              + Tạo Khóa Học Mới
-            </button>
-            <button type="button" class="btn-create-class-header" (click)="openCreateCourseClassModal('class')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              + Mở Lớp Học Mới
-            </button>
-          </div>
-        </div>
-
-        <div class="table-card">
-          @if (availableCourses().length > 0) {
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>MÃ KHÓA</th>
-                    <th>TÊN KHÓA HỌC</th>
-                    <th>MỤC TIÊU ETS</th>
-                    <th>THỜI LƯỢNG</th>
-                    <th>HỌC PHÍ GỐC</th>
-                    <th>HỌC PHÍ ƯU ĐÃI</th>
-                    <th>LỚP ĐANG MỞ</th>
-                    <th>TRẠNG THÁI</th>
-                    <th class="text-right">THAO TÁC</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (c of availableCourses(); track c.id) {
-                    <tr>
-                      <td>
-                        <span class="code-txt font-mono">{{ c.courseCode }}</span>
-                      </td>
-                      <td>
-                        <strong class="course-main-title">{{ c.courseName }}</strong>
-                        <div class="category-sub">{{ c.categoryName || 'Khóa Luyện Thi' }}</div>
-                      </td>
-                      <td>
-                        <span class="score-target-badge" [class.high]="c.targetScore >= 800" [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
-                          {{ c.targetScore }}+ Điểm
-                        </span>
-                      </td>
-                      <td>
-                        <span>{{ c.durationWeeks }} tuần &bull; {{ c.totalSessions }} buổi</span>
-                      </td>
-                      <td>
-                        <span class="fee-original">{{ formatCurrency(c.originalFee) }}</span>
-                      </td>
-                      <td>
-                        @if (c.discountedFee && c.discountedFee < c.originalFee) {
-                          <strong class="fee-discounted">{{ formatCurrency(c.discountedFee) }}</strong>
-                        } @else {
-                          <span class="text-muted">-</span>
-                        }
-                      </td>
-                      <td>
-                        @if (c.openClassesCount > 0) {
-                          <span class="badge-open-classes">
-                            <span class="dot-live"></span>
-                            {{ c.openClassesCount }} lớp mở
-                          </span>
-                        } @else {
-                          <span class="badge-no-classes">0 lớp</span>
-                        }
-                      </td>
-                      <td>
-                        <span class="status-badge paid">Đang tuyển sinh</span>
-                      </td>
-                      <td class="text-right">
-                        <div class="actions-cell">
-                          <button type="button" class="btn-quick-open-class" (click)="openClassForCourse(c.id)" title="Mở lớp mới cho khóa này">
-                            + Mở Lớp
-                          </button>
-                          <a [routerLink]="['/courses', c.id]" target="_blank" class="btn-preview-link" title="Xem trên giao diện học viên">
-                            Xem web &nearr;
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          } @else {
-            <div class="empty-table-state">
-              <p>Chưa có khóa học nào được cấu hình trong hệ thống.</p>
-              <button type="button" class="btn-create-course-header" (click)="openCreateCourseClassModal('course')">
-                Tạo Khóa Học Đầu Tiên
-              </button>
-            </div>
-          }
-        </div>
-      </section>
-
-      <!-- 5. LIVE ENROLLMENTS MANAGEMENT TABLE (DK03 - DK04 Feeds) -->
+      <!-- 4. LIVE ENROLLMENTS MANAGEMENT TABLE (DK03 - DK04 Feeds) -->
       <section class="enrollments-section">
         <div class="section-header">
           <div class="header-left">

@@ -1,0 +1,511 @@
+<div class="admin-page">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-inner">
+      <div class="header-title-box">
+        <div class="nav-back-group">
+          <a routerLink="/admin" class="back-link">&larr; Bảng Điều Hành Admin</a>
+          <span class="sep">&bull;</span>
+          <a routerLink="/admin/accounts" class="back-link">Quản lý tài khoản</a>
+          <span class="sep">&bull;</span>
+          <a routerLink="/" class="back-link">Trang chủ web</a>
+        </div>
+        <h1>Quản Trị Khóa Học & Lịch Mở Lớp</h1>
+        <p class="subtitle">Quản lý cấu hình khóa học TOEIC, lịch khai giảng các lớp học, học phí và điều phối sĩ số.</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="view-switcher">
+          <button
+            type="button"
+            class="switch-btn"
+            [class.active]="activeView() === 'courses'"
+            (click)="setView('courses')"
+          >
+            1. Danh Sách Khóa Học
+          </button>
+          <button
+            type="button"
+            class="switch-btn"
+            [class.active]="activeView() === 'classes'"
+            (click)="setView('classes')"
+          >
+            2. Lịch Khai Giảng & Lớp Học
+          </button>
+        </div>
+
+        <div class="quick-btns">
+          <button type="button" class="btn-top-action outline" (click)="openCreateModal('course')">
+            + Tạo Khóa Học
+          </button>
+          <button type="button" class="btn-top-action primary" (click)="openCreateModal('class')">
+            + Mở Lớp Mới
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-container">
+    <!-- Alerts -->
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ successMessage() }}</span>
+        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+      </div>
+    }
+
+    <!-- VIEW 1: DANH SÁCH KHÓA HỌC -->
+    @if (activeView() === 'courses') {
+      <div class="card">
+        <!-- Filter Row -->
+        <div class="filter-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              placeholder="Tìm kiếm mã khóa học, tên khóa học..."
+              [ngModel]="courseSearch()"
+              (ngModelChange)="courseSearch.set($event)"
+            />
+          </div>
+
+          <div class="filter-actions">
+            <label class="filter-label" for="targetSelect">Mục tiêu ETS:</label>
+            <select
+              id="targetSelect"
+              class="filter-select"
+              [ngModel]="targetFilter()"
+              (ngModelChange)="targetFilter.set($event)"
+            >
+              <option value="ALL">Tất cả mục tiêu điểm</option>
+              <option [value]="450">Khóa 450+ Điểm</option>
+              <option [value]="650">Khóa 650+ Điểm</option>
+              <option [value]="800">Khóa 800+ Điểm</option>
+            </select>
+
+            <button type="button" class="btn-create-item" (click)="openCreateModal('course')">
+              + Tạo Khóa Học Mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Courses -->
+        @if (filteredCourses().length > 0) {
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>MÃ KHÓA</th>
+                  <th>TÊN KHÓA HỌC & LỘ TRÌNH</th>
+                  <th>MỤC TIÊU ETS</th>
+                  <th>THỜI LƯỢNG</th>
+                  <th>HỌC PHÍ GỐC</th>
+                  <th>HỌC PHÍ ƯU ĐÃI</th>
+                  <th>LỚP ĐANG MỞ</th>
+                  <th>TRẠNG THÁI</th>
+                  <th class="text-right">THAO TÁC</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of filteredCourses(); track c.id) {
+                  <tr>
+                    <td>
+                      <span class="code-badge">{{ c.courseCode }}</span>
+                    </td>
+                    <td>
+                      <strong class="item-title">{{ c.courseName }}</strong>
+                      <span class="item-sub">{{ c.categoryName || 'Khóa Luyện Thi TOEIC' }}</span>
+                    </td>
+                    <td>
+                      <span class="target-chip" [class.high]="c.targetScore >= 800" [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
+                        {{ c.targetScore }}+ Điểm
+                      </span>
+                    </td>
+                    <td>
+                      <span class="duration-text">{{ c.durationWeeks }} tuần &bull; {{ c.totalSessions }} buổi</span>
+                    </td>
+                    <td>
+                      <span class="fee-base">{{ formatCurrency(c.originalFee) }}</span>
+                    </td>
+                    <td>
+                      @if (c.discountedFee && c.discountedFee < c.originalFee) {
+                        <strong class="fee-sale">{{ formatCurrency(c.discountedFee) }}</strong>
+                      } @else {
+                        <span class="text-gray">-</span>
+                      }
+                    </td>
+                    <td>
+                      @if (c.openClassesCount > 0) {
+                        <span class="classes-badge open">
+                          <span class="dot-green"></span>
+                          {{ c.openClassesCount }} lớp đang mở
+                        </span>
+                      } @else {
+                        <span class="classes-badge empty">0 lớp</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="status-pill active">Đang tuyển sinh</span>
+                    </td>
+                    <td class="text-right">
+                      <div class="actions-group">
+                        <button type="button" class="btn-action-sm primary" (click)="openCreateModal('class', c.id)">
+                          + Mở Lớp
+                        </button>
+                        <a [routerLink]="['/courses', c.id]" target="_blank" class="btn-action-sm outline" title="Xem trên web học viên">
+                          Xem web &nearr;
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <h3>Không tìm thấy khóa học nào</h3>
+            <p>Vui lòng thay đổi từ khóa tìm kiếm hoặc nhấn nút Tạo khóa học mới.</p>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- VIEW 2: LỊCH KHAI GIẢNG & LỚP HỌC -->
+    @if (activeView() === 'classes') {
+      <div class="card">
+        <!-- Filter Row -->
+        <div class="filter-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              placeholder="Tìm kiếm mã lớp, tên lớp, phòng học..."
+              [ngModel]="classSearch()"
+              (ngModelChange)="classSearch.set($event)"
+            />
+          </div>
+
+          <div class="filter-actions">
+            <select
+              class="filter-select"
+              [ngModel]="formatFilter()"
+              (ngModelChange)="formatFilter.set($event)"
+            >
+              <option value="ALL">Tất cả hình thức</option>
+              <option value="ONLINE">Trực tuyến (Online Live)</option>
+              <option value="OFFLINE">Tại trung tâm (Offline)</option>
+            </select>
+
+            <select
+              class="filter-select"
+              [ngModel]="classStatusFilter()"
+              (ngModelChange)="classStatusFilter.set($event)"
+            >
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="OPEN">Đang mở (OPEN)</option>
+              <option value="FULL">Đã đủ sĩ số (FULL)</option>
+              <option value="CANCELLED">Đã hủy (CANCELLED)</option>
+            </select>
+
+            <button type="button" class="btn-create-item" (click)="openCreateModal('class')">
+              + Mở Lớp Mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Classes -->
+        @if (filteredClasses().length > 0) {
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>MÃ LỚP</th>
+                  <th>TÊN LỚP HỌC</th>
+                  <th>HÌNH THỨC</th>
+                  <th>LỊCH HỌC</th>
+                  <th>NGÀY KHAI GIẢNG & BẾ GIẢNG</th>
+                  <th>PHÒNG / LINK</th>
+                  <th>SĨ SỐ & LẤP ĐẦY</th>
+                  <th>TRẠNG THÁI</th>
+                  <th class="text-right">THAO TÁC</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (cls of filteredClasses(); track cls.id) {
+                  <tr>
+                    <td>
+                      <span class="code-badge">{{ cls.classCode }}</span>
+                    </td>
+                    <td>
+                      <strong class="item-title">{{ cls.className }}</strong>
+                    </td>
+                    <td>
+                      <span class="format-tag" [class.online]="cls.learningFormat === 'ONLINE'">
+                        {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại trung tâm' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="schedule-txt">{{ cls.scheduleText }}</span>
+                    </td>
+                    <td>
+                      <div class="dates-col">
+                        <span><strong>Khai giảng:</strong> {{ formatDate(cls.startDate) }}</span>
+                        <span class="text-muted"><strong>Bế giảng:</strong> {{ formatDate(cls.endDate) }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="room-txt">{{ cls.roomOrLink || 'Chưa cập nhật' }}</span>
+                    </td>
+                    <td>
+                      <div class="occupancy-box">
+                        <div class="occupancy-labels">
+                          <span><strong>{{ cls.currentStudents }}</strong> / {{ cls.maxStudents }} HV</span>
+                          <span class="remain-chip" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0" [class.full]="cls.remainingSeats === 0">
+                            @if (cls.remainingSeats === 0) { Hết chỗ } @else { Còn {{ cls.remainingSeats }} }
+                          </span>
+                        </div>
+                        <div class="bar-bg">
+                          <div class="bar-fill" [style.width.%]="cls.occupancyRate" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0" [class.full]="cls.remainingSeats === 0"></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      @if (cls.status === 'OPEN') {
+                        <span class="status-pill active">Đang mở nhận</span>
+                      } @else if (cls.status === 'FULL') {
+                        <span class="status-pill warning">Đã đủ học viên</span>
+                      } @else {
+                        <span class="status-pill danger">Đã hủy</span>
+                      }
+                    </td>
+                    <td class="text-right">
+                      <div class="status-toggle-btns">
+                        @if (cls.status === 'OPEN') {
+                          <button type="button" class="btn-status-switch" (click)="onUpdateClassStatus(cls.id, 'FULL')">
+                            Khóa Đủ Sĩ Số
+                          </button>
+                        } @else if (cls.status === 'FULL') {
+                          <button type="button" class="btn-status-switch green" (click)="onUpdateClassStatus(cls.id, 'OPEN')">
+                            Mở Lại Chỗ
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <h3>Không có lớp học nào phù hợp bộ lọc</h3>
+            <p>Vui lòng thay đổi điều kiện tìm kiếm hoặc bấm nút Mở Lớp Mới.</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- MODAL: TẠO KHÓA HỌC / MỞ LỚP MỚI -->
+  @if (isCreateModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreateModal()">
+      <div class="modal-card modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-tabs">
+            <button
+              type="button"
+              class="tab-btn"
+              [class.active]="createModalTab() === 'course'"
+              (click)="createModalTab.set('course')"
+            >
+              1. Tạo Khóa Học Mới
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              [class.active]="createModalTab() === 'class'"
+              (click)="createModalTab.set('class')"
+            >
+              2. Mở Lớp Học Mới
+            </button>
+          </div>
+          <button type="button" class="btn-close" (click)="closeCreateModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (modalError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ modalError() }}</span>
+            </div>
+          }
+
+          <!-- TAB 1: FORM TẠO KHÓA HỌC -->
+          @if (createModalTab() === 'course') {
+            <form (ngSubmit)="submitCreateCourse()" class="form-grid">
+              <div class="form-group col-half">
+                <label class="form-label" for="courseCat">Danh mục đào tạo *</label>
+                <select id="courseCat" class="form-select" [(ngModel)]="newCourseCategoryId" name="courseCat">
+                  @for (cat of categories(); track cat.id) {
+                    <option [value]="cat.id">{{ cat.categoryName }} ({{ cat.categoryCode }})</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="cCode">Mã khóa học *</label>
+                <input id="cCode" type="text" class="form-input" placeholder="VD: TOEIC-750-INTENSIVE" [(ngModel)]="newCourseCode" name="cCode" required />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="cName">Tên khóa học *</label>
+                <input id="cName" type="text" class="form-input" placeholder="VD: Khóa Luyện Thi TOEIC 750+ Cấp Tốc" [(ngModel)]="newCourseName" name="cName" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="cTarget">Mục tiêu điểm ETS *</label>
+                <input id="cTarget" type="number" class="form-input" min="200" max="990" [(ngModel)]="newCourseTargetScore" name="cTarget" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="cWeeks">Thời lượng (tuần) *</label>
+                <input id="cWeeks" type="number" class="form-input" min="1" max="52" [(ngModel)]="newCourseDurationWeeks" name="cWeeks" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="cSessions">Tổng số buổi *</label>
+                <input id="cSessions" type="number" class="form-input" min="1" max="150" [(ngModel)]="newCourseTotalSessions" name="cSessions" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="cOriginalFee">Học phí gốc (VNĐ) *</label>
+                <input id="cOriginalFee" type="number" class="form-input" placeholder="VD: 4500000" [(ngModel)]="newCourseOriginalFee" name="cOriginalFee" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="cDiscountedFee">Học phí ưu đãi (VNĐ)</label>
+                <input id="cDiscountedFee" type="number" class="form-input" placeholder="VD: 3900000" [(ngModel)]="newCourseDiscountedFee" name="cDiscountedFee" />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="cBanner">URL Banner / Ảnh đại diện</label>
+                <input id="cBanner" type="text" class="form-input" placeholder="https://example.com/banner.jpg" [(ngModel)]="newCourseBannerUrl" name="cBanner" />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="cSyllabus">Lộ trình đào tạo (JSON hoặc mô tả tóm tắt)</label>
+                <textarea id="cSyllabus" class="form-textarea" rows="3" placeholder="Chi tiết các tuần học..." [(ngModel)]="newCourseSyllabus" name="cSyllabus"></textarea>
+              </div>
+
+              <div class="form-actions col-full">
+                <button type="button" class="btn-cancel" (click)="closeCreateModal()">Hủy</button>
+                <button type="submit" class="btn-submit" [disabled]="isSubmitting()">
+                  @if (isSubmitting()) { Đang lưu... } @else { Xác Nhận Tạo Khóa Học }
+                </button>
+              </div>
+            </form>
+          }
+
+          <!-- TAB 2: FORM MỞ LỚP HỌC MỚI -->
+          @if (createModalTab() === 'class') {
+            <form (ngSubmit)="submitCreateClass()" class="form-grid">
+              <div class="form-group col-full">
+                <label class="form-label" for="selectCourse">Khóa học đào tạo *</label>
+                <select id="selectCourse" class="form-select" [(ngModel)]="newClassCourseId" name="selectCourse">
+                  @for (c of courses(); track c.id) {
+                    <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }} (Target: {{ c.targetScore }}+)</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="clsCode">Mã lớp học *</label>
+                <input id="clsCode" type="text" class="form-input" placeholder="VD: TOEIC650-T246-K01" [(ngModel)]="newClassCode" name="clsCode" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="clsName">Tên lớp học *</label>
+                <input id="clsName" type="text" class="form-input" placeholder="VD: Lớp TOEIC 650+ Tối 2-4-6" [(ngModel)]="newClassName" name="clsName" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="clsFormat">Hình thức đào tạo *</label>
+                <select id="clsFormat" class="form-select" [(ngModel)]="newClassFormat" name="clsFormat">
+                  <option value="ONLINE">Trực tuyến (Online qua Zoom / Google Meet)</option>
+                  <option value="OFFLINE">Tại trung tâm (Offline cơ sở)</option>
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="clsSchedule">Lịch học chi tiết *</label>
+                <input id="clsSchedule" type="text" class="form-input" placeholder="VD: Thứ 2, 4, 6 (19:30 - 21:00)" [(ngModel)]="newClassScheduleText" name="clsSchedule" required />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="clsRoom">Phòng học / Link Meet</label>
+                <input id="clsRoom" type="text" class="form-input" placeholder="VD: Phòng Lab 302 hoặc https://meet.google.com/..." [(ngModel)]="newClassRoomOrLink" name="clsRoom" />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="clsStart">Ngày khai giảng *</label>
+                <input id="clsStart" type="date" class="form-input" [(ngModel)]="newClassStartDate" name="clsStart" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="clsEnd">Ngày bế giảng *</label>
+                <input id="clsEnd" type="date" class="form-input" [(ngModel)]="newClassEndDate" name="clsEnd" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="clsMax">Sĩ số tối đa *</label>
+                <input id="clsMax" type="number" class="form-input" min="5" max="100" [(ngModel)]="newClassMaxStudents" name="clsMax" required />
+              </div>
+
+              <div class="form-actions col-full">
+                <button type="button" class="btn-cancel" (click)="closeCreateModal()">Hủy</button>
+                <button type="submit" class="btn-submit" [disabled]="isSubmitting()">
+                  @if (isSubmitting()) { Đang lưu... } @else { Xác Nhận Mở Lớp Học }
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

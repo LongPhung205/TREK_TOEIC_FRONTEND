@@ -44,7 +44,9 @@ export interface AdminClassCapacity {
   courseName: string;
   learningFormat: 'ONLINE' | 'OFFLINE';
   scheduleText: string;
+  roomOrLink?: string;
   startDate: string;
+  endDate?: string;
   maxStudents: number;
   currentStudents: number;
   remainingSeats: number;

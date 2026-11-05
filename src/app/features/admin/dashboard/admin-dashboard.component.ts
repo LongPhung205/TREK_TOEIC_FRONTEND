@@ -188,21 +188,6 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  openClassForCourse(courseId: number): void {
-    this.newClassCourseId = courseId;
-    this.openCreateCourseClassModal('class');
-  }
-
-  scrollToCoursesSection(event?: Event): void {
-    if (event) event.preventDefault();
-    const el = document.getElementById('admin-courses-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      el.classList.add('highlight-section');
-      setTimeout(() => el.classList.remove('highlight-section'), 2500);
-    }
-  }
-
   setStatusFilter(status: string): void {
     this.enrollmentStatusFilter.set(status);
   }

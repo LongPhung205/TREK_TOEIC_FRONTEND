@@ -75,5 +75,13 @@ export class CourseService {
   createClass(courseId: number, payload: CreateClassRequest): Observable<ApiResponse<CourseClass>> {
     return this.http.post<ApiResponse<CourseClass>>(`${environment.apiUrl}/admin/courses/${courseId}/classes`, payload);
   }
+
+  updateClassStatus(classId: number, status: 'OPEN' | 'FULL' | 'CANCELLED'): Observable<ApiResponse<CourseClass>> {
+    return this.http.patch<ApiResponse<CourseClass>>(
+      `${environment.apiUrl}/admin/courses/classes/${classId}/status`,
+      null,
+      { params: new HttpParams().set('status', status) }
+    );
+  }
 }
 
