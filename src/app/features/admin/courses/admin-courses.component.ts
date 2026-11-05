@@ -12,6 +12,8 @@ import {
   CreateClassRequest,
   CreateCourseRequest,
   LearningFormat,
+  ClassStatus,
+  UpdateClassRequest,
   UpdateCourseRequest
 } from '../../../core/models/course.model';
 import { AdminClassCapacity } from '../../../core/models/admin-dashboard.model';
@@ -106,6 +108,24 @@ export class AdminCoursesComponent implements OnInit {
   readonly deletingClass = signal<AdminClassCapacity | null>(null);
   readonly isDeletingClass = signal<boolean>(false);
   readonly deleteClassError = signal<string | null>(null);
+
+  // Modal Edit Class
+  readonly isEditClassModalOpen = signal<boolean>(false);
+  readonly editingClassId = signal<number | null>(null);
+  readonly isUpdatingClass = signal<boolean>(false);
+  readonly editClassModalError = signal<string | null>(null);
+
+  editClassCode = '';
+  editClassName = '';
+  editClassCourseName = '';
+  editClassFormat: LearningFormat = 'ONLINE';
+  editClassScheduleText = '';
+  editClassRoomOrLink = '';
+  editClassStartDate = '';
+  editClassEndDate = '';
+  editClassMaxStudents = 30;
+  editClassCurrentStudents = 0;
+  editClassStatus: ClassStatus = 'OPEN';
 
   ngOnInit(): void {
     this.loadData();
@@ -442,6 +462,79 @@ export class AdminCoursesComponent implements OnInit {
       error: err => {
         this.isDeletingClass.set(false);
         this.deleteClassError.set(err.error?.message || 'Không thể xóa lớp học này.');
+      }
+    });
+  }
+
+  // Edit Class Methods
+  openEditClassModal(cls: AdminClassCapacity): void {
+    this.editingClassId.set(cls.id);
+    this.editClassCode = cls.classCode;
+    this.editClassName = cls.className;
+    this.editClassCourseName = cls.courseName;
+    this.editClassFormat = cls.learningFormat;
+    this.editClassScheduleText = cls.scheduleText;
+    this.editClassRoomOrLink = cls.roomOrLink || '';
+    this.editClassStartDate = cls.startDate;
+    this.editClassEndDate = cls.endDate || '';
+    this.editClassMaxStudents = cls.maxStudents;
+    this.editClassCurrentStudents = cls.currentStudents;
+    this.editClassStatus = cls.status;
+    this.editClassModalError.set(null);
+    this.isEditClassModalOpen.set(true);
+  }
+
+  closeEditClassModal(): void {
+    this.isEditClassModalOpen.set(false);
+    this.editingClassId.set(null);
+    this.editClassModalError.set(null);
+  }
+
+  submitUpdateClass(): void {
+    const classId = this.editingClassId();
+    if (!classId) return;
+
+    if (!this.editClassName || !this.editClassScheduleText || !this.editClassStartDate || !this.editClassEndDate || !this.editClassMaxStudents) {
+      this.editClassModalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
+      return;
+    }
+
+    if (this.editClassMaxStudents < this.editClassCurrentStudents) {
+      this.editClassModalError.set(
+        `Sĩ số tối đa (${this.editClassMaxStudents} HV) không được nhỏ hơn số học viên hiện tại (${this.editClassCurrentStudents} HV)`
+      );
+      return;
+    }
+
+    if (this.editClassEndDate < this.editClassStartDate) {
+      this.editClassModalError.set('Ngày bế giảng không được trước ngày khai giảng');
+      return;
+    }
+
+    const payload: UpdateClassRequest = {
+      className: this.editClassName.trim(),
+      learningFormat: this.editClassFormat,
+      scheduleText: this.editClassScheduleText.trim(),
+      roomOrLink: this.editClassRoomOrLink?.trim() || undefined,
+      startDate: this.editClassStartDate,
+      endDate: this.editClassEndDate,
+      maxStudents: Number(this.editClassMaxStudents),
+      status: this.editClassStatus
+    };
+
+    this.isUpdatingClass.set(true);
+    this.editClassModalError.set(null);
+
+    this.courseService.updateClass(classId, payload).subscribe({
+      next: () => {
+        this.isUpdatingClass.set(false);
+        this.successMessage.set(`Cập nhật thành công lớp học: ${this.editClassCode} - ${payload.className}`);
+        this.closeEditClassModal();
+        this.loadData();
+      },
+      error: err => {
+        this.isUpdatingClass.set(false);
+        this.editClassModalError.set(err.error?.message || 'Không thể cập nhật lớp học. Vui lòng thử lại.');
       }
     });
   }

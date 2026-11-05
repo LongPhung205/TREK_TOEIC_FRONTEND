@@ -112,3 +112,15 @@ export interface CreateClassRequest {
   teacherId?: number;
 }
 
+export interface UpdateClassRequest {
+  className: string;
+  learningFormat: LearningFormat;
+  scheduleText: string;
+  roomOrLink?: string;
+  startDate: string;
+  endDate: string;
+  maxStudents: number;
+  status: ClassStatus;
+  teacherId?: number;
+}
+

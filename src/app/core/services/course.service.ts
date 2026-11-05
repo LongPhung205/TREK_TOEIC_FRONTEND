@@ -12,6 +12,7 @@ import {
   CourseSummary,
   CreateClassRequest,
   CreateCourseRequest,
+  UpdateClassRequest,
   UpdateCourseRequest
 } from '../models/course.model';
 
@@ -89,6 +90,10 @@ export class CourseService {
 
   createClass(courseId: number, payload: CreateClassRequest): Observable<ApiResponse<CourseClass>> {
     return this.http.post<ApiResponse<CourseClass>>(`${environment.apiUrl}/admin/courses/${courseId}/classes`, payload);
+  }
+
+  updateClass(classId: number, payload: UpdateClassRequest): Observable<ApiResponse<CourseClass>> {
+    return this.http.put<ApiResponse<CourseClass>>(`${environment.apiUrl}/admin/courses/classes/${classId}`, payload);
   }
 
   updateClassStatus(classId: number, status: 'OPEN' | 'FULL' | 'CANCELLED'): Observable<ApiResponse<CourseClass>> {

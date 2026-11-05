@@ -358,6 +358,13 @@
                             Mở Lại Chỗ
                           </button>
                         }
+                        <button type="button" class="btn-action-sm edit" (click)="openEditClassModal(cls)" title="Sửa thông tin lớp học">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                          Sửa
+                        </button>
                         <button type="button" class="btn-action-sm danger" (click)="openDeleteClassModal(cls)" title="Xóa lớp học">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="3 6 5 6 21 6"></polyline>
@@ -769,6 +776,104 @@
               <button type="button" class="btn-cancel" (click)="closeEditCourseModal()">Hủy</button>
               <button type="submit" class="btn-submit" [disabled]="isUpdatingCourse()">
                 @if (isUpdatingCourse()) { Đang lưu... } @else { Lưu Thay Đổi }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CHỈNH SỬA LỚP HỌC -->
+  @if (isEditClassModalOpen()) {
+    <div class="modal-backdrop" (click)="closeEditClassModal()">
+      <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <div class="modal-badge-icon edit-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Chỉnh Sửa Lớp Học</h3>
+              <p>Mã lớp: <strong>{{ editClassCode }}</strong> &bull; Thuộc: {{ editClassCourseName }}</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closeEditClassModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (editClassModalError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ editClassModalError() }}</span>
+            </div>
+          }
+
+          <form class="form-grid" (ngSubmit)="submitUpdateClass()">
+            <div class="form-group col-half">
+              <label class="form-label">Mã lớp học (Không thể sửa)</label>
+              <input type="text" class="form-input readonly" [value]="editClassCode" disabled />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editClassStatus">Trạng thái lớp học *</label>
+              <select id="editClassStatus" class="form-select" [(ngModel)]="editClassStatus" name="editClassStatus" required>
+                <option value="OPEN">Đang mở nhận đăng ký (OPEN)</option>
+                <option value="FULL">Đã đủ sĩ số (FULL)</option>
+                <option value="IN_PROGRESS">Đang trong tiến trình học (IN_PROGRESS)</option>
+                <option value="CLOSED">Đã kết thúc / Đóng lớp (CLOSED)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editClassName">Tên lớp học *</label>
+              <input id="editClassName" type="text" class="form-input" [(ngModel)]="editClassName" name="editClassName" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editClassFormat">Hình thức đào tạo *</label>
+              <select id="editClassFormat" class="form-select" [(ngModel)]="editClassFormat" name="editClassFormat" required>
+                <option value="ONLINE">Trực tuyến (Online Live qua Meet / Zoom)</option>
+                <option value="OFFLINE">Tại trung tâm (Offline cơ sở)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editClassSchedule">Lịch học chi tiết *</label>
+              <input id="editClassSchedule" type="text" class="form-input" placeholder="VD: Thứ 2, 4, 6 (19:30 - 21:00)" [(ngModel)]="editClassScheduleText" name="editClassSchedule" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editClassRoom">Phòng học / Link Meet</label>
+              <input id="editClassRoom" type="text" class="form-input" placeholder="VD: Phòng Lab 302 hoặc https://meet.google.com/..." [(ngModel)]="editClassRoomOrLink" name="editClassRoom" />
+            </div>
+
+            <div class="form-group col-third">
+              <label class="form-label" for="editClassStart">Ngày khai giảng *</label>
+              <input id="editClassStart" type="date" class="form-input" [(ngModel)]="editClassStartDate" name="editClassStart" required />
+            </div>
+
+            <div class="form-group col-third">
+              <label class="form-label" for="editClassEnd">Ngày bế giảng *</label>
+              <input id="editClassEnd" type="date" class="form-input" [(ngModel)]="editClassEndDate" name="editClassEnd" required />
+            </div>
+
+            <div class="form-group col-third">
+              <label class="form-label" for="editClassMax">Sĩ số tối đa * (Hiện tại: {{ editClassCurrentStudents }} HV)</label>
+              <input id="editClassMax" type="number" class="form-input" [min]="editClassCurrentStudents || 1" max="100" [(ngModel)]="editClassMaxStudents" name="editClassMax" required />
+            </div>
+
+            <div class="form-actions col-full">
+              <button type="button" class="btn-cancel" (click)="closeEditClassModal()">Hủy</button>
+              <button type="submit" class="btn-submit" [disabled]="isUpdatingClass()">
+                @if (isUpdatingClass()) { Đang lưu... } @else { Lưu Thay Đổi Lớp Học }
               </button>
             </div>
           </form>
