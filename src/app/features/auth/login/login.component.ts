@@ -70,9 +70,9 @@ export class LoginComponent implements OnInit {
     this.authService.login(payload).subscribe({
       next: response => {
         this.isLoading.set(false);
-        const returnUrl = this.route.snapshot.queryParams['returnUrl'];
-        if (returnUrl) {
-          this.router.navigateByUrl(returnUrl);
+        const targetUrl = this.route.snapshot.queryParams['redirectUrl'] || this.route.snapshot.queryParams['returnUrl'];
+        if (targetUrl) {
+          this.router.navigateByUrl(targetUrl);
           return;
         }
 

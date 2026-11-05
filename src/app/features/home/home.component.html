@@ -12,6 +12,9 @@
       <nav class="nav-links">
         <a routerLink="/" class="nav-item active">Trang chủ</a>
         <a routerLink="/courses" class="nav-item">Khóa học</a>
+        @if (userState.isAuthenticated()) {
+          <a routerLink="/my-courses" class="nav-item">Khóa học của tôi</a>
+        }
         <a routerLink="/exams" class="nav-item">Thi trực tuyến</a>
         <a routerLink="/knowledge" class="nav-item">Kho tri thức</a>
       </nav>
@@ -43,6 +46,13 @@
                   <span class="role-tag">{{ getRoleLabel(userState.userRole()) }}</span>
                 </div>
                 <div class="dropdown-divider"></div>
+                <a routerLink="/my-courses" (click)="closeDropdown()" class="dropdown-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                  Khóa học của tôi
+                </a>
                 <a routerLink="/account/settings" (click)="closeDropdown()" class="dropdown-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3"></circle>

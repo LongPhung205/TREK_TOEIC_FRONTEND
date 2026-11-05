@@ -8,7 +8,10 @@
           <span class="brand-toeic">TOEIC</span>
         </a>
       </div>
-      <a routerLink="/courses" class="nav-back-link">Xem thêm khóa học khác &rarr;</a>
+      <div class="nav-links-right">
+        <a routerLink="/my-courses" class="nav-my-courses">Khóa học của tôi</a>
+        <a routerLink="/courses" class="nav-back-link">Xem thêm khóa học khác &rarr;</a>
+      </div>
     </div>
   </header>
 
@@ -222,12 +225,120 @@
           </div>
 
           <div class="actions-row">
+            @if (enrollment()?.status === 'PENDING_PAYMENT' && !isExpired()) {
+              <button type="button" class="btn-pay-online" (click)="openOnlinePayment()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                  <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                Thanh Toán Ngay Online (VNPAY / VietQR)
+              </button>
+              <button type="button" class="btn-cancel-enrollment" (click)="openCancelDialog()">
+                Hủy đơn giữ chỗ này
+              </button>
+            }
             <a routerLink="/" class="btn-home">Về Trang Chủ</a>
             <a routerLink="/courses" class="btn-view-courses">Xem Khóa Học Khác</a>
           </div>
         </div>
       </div>
     </main>
+  }
+
+  <!-- MODAL: XÁC NHẬN HỦY ĐƠN GIỮ CHỖ (DK04 Item 8) -->
+  @if (showCancelDialog()) {
+    <div class="modal-backdrop" (click)="closeCancelDialog()">
+      <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
+        <div class="dialog-icon-box danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="dialog-title">Xác Nhận Hủy Đơn Giữ Chỗ</h2>
+        <p class="dialog-desc">
+          Bạn có chắc chắn muốn hủy đơn giữ chỗ <strong>{{ enrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ enrollment()?.className }}</strong>?
+          Chỗ ngồi của lớp và mã ưu đãi đã áp dụng sẽ được hệ thống giải phóng ngay lập tức cho học viên khác.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-danger-confirm" [disabled]="isCancelling()" (click)="confirmCancel()">
+            @if (isCancelling()) { Đang hủy... } @else { Xác Nhận Hủy Giữ Chỗ }
+          </button>
+          <button type="button" class="btn-dialog-outline" (click)="closeCancelDialog()">
+            Đóng, Tôi Muốn Giữ Đơn
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CỔNG THANH TOÁN ONLINE FC_THANHTOAN (DK04 Item 7) -->
+  @if (showOnlinePaymentModal()) {
+    <div class="modal-backdrop" (click)="closeOnlinePayment()">
+      <div class="modal-card payment-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <h3>Cổng Thanh Toán Trực Tuyến TREK_TOEIC (FC_thanhtoan)</h3>
+          </div>
+          <button type="button" class="btn-close" (click)="closeOnlinePayment()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="order-summary-pill">
+            <div class="sum-row">
+              <span>Mã đơn:</span>
+              <strong>{{ enrollment()?.enrollmentCode }}</strong>
+            </div>
+            <div class="sum-row">
+              <span>Lớp học:</span>
+              <span>{{ enrollment()?.className }}</span>
+            </div>
+            <div class="sum-row fee">
+              <span>Số tiền thanh toán:</span>
+              <strong class="total">{{ formatCurrency(enrollment()?.finalFee) }}</strong>
+            </div>
+          </div>
+
+          <div class="payment-methods">
+            <div class="method-card active">
+              <div class="method-radio"></div>
+              <div class="method-info">
+                <strong>VNPAY / Quét Mã VietQR Chuyển Khoản Tự Động</strong>
+                <p>Quét mã qua ứng dụng ngân hàng hoặc ví VNPAY. Hệ thống tự động kích hoạt tài khoản trong 30 giây.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-preview-box">
+            <div class="qr-mock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Mã VietQR Tự Động Đối Soát</span>
+            </div>
+            <div class="qr-desc">
+              <p>Chủ TK: <strong>TRUNG TAM TIENG ANH TREK TOEIC</strong></p>
+              <p>Nội dung CK: <strong class="text-primary">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-dialog-outline" (click)="closeOnlinePayment()">Đóng</button>
+          <button type="button" class="btn-simulate-pay" [disabled]="isConfirmingPayment()" (click)="simulatePaymentSuccess()">
+            @if (isConfirmingPayment()) { Đang xử lý... } @else { Xác Nhận Đã Thanh Toán Trực Tuyến }
+          </button>
+        </div>
+      </div>
+    </div>
   }
 
   <!-- MODAL: CẢNH BÁO HẾT HẠN GIỮ CHỖ 24H -->

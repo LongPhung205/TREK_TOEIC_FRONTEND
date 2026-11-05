@@ -12,6 +12,9 @@
       <nav class="nav-links">
         <a routerLink="/" class="nav-item">Trang chủ</a>
         <a routerLink="/courses" class="nav-item active">Khóa học</a>
+        @if (userState.isAuthenticated()) {
+          <a routerLink="/my-courses" class="nav-item">Khóa học của tôi</a>
+        }
         <a routerLink="/exams" class="nav-item">Thi trực tuyến</a>
         <a routerLink="/knowledge" class="nav-item">Kho tri thức</a>
       </nav>
@@ -173,6 +176,14 @@
                   <div class="decor-pattern"></div>
                 </div>
               }
+              <!-- Promotional Badge (DK01 Item 5) -->
+              @if (course.targetScore >= 800) {
+                <span class="card-promo-badge badge-guarantee">Cam kết đầu ra</span>
+              } @else if (course.openClassesCount > 0 && course.targetScore >= 600) {
+                <span class="card-promo-badge badge-bestseller">Bán chạy nhất</span>
+              } @else if (course.openClassesCount > 0) {
+                <span class="card-promo-badge badge-hot">Hot tuyển sinh</span>
+              }
               <div class="card-badge-target">Mục tiêu: {{ course.targetScore }}+</div>
             </div>
 
@@ -212,7 +223,7 @@
               </div>
             </div>
 
-            <!-- Card Footer / Fee & CTA -->
+            <!-- Card Footer / Fee & CTA (DK01 Items 6 & 7) -->
             <div class="card-footer">
               <div class="fee-block">
                 @if (course.discountedFee && course.discountedFee < course.originalFee) {
@@ -223,12 +234,17 @@
                 }
               </div>
 
-              <a [routerLink]="['/courses', course.id]" class="btn-enroll">
-                Xem chi tiết
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </a>
+              <div class="cta-actions">
+                <a [routerLink]="['/courses', course.id]" class="btn-detail" title="Xem chi tiết lộ trình">
+                  Chi tiết
+                </a>
+                <a [routerLink]="['/courses', course.id]" [fragment]="'available-classes'" class="btn-enroll" title="Đăng ký lớp học ngay">
+                  Đăng ký ngay
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </a>
+              </div>
             </div>
           </div>
         }

@@ -31,6 +31,7 @@ export class EnrollmentConfirmComponent implements OnInit {
   readonly appliedVoucher = signal<VoucherApplyResponse | null>(null);
   readonly voucherError = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
+  readonly showPolicyModal = signal<boolean>(false);
 
   form!: FormGroup;
 
@@ -155,6 +156,17 @@ export class EnrollmentConfirmComponent implements OnInit {
         );
       }
     });
+  }
+
+  openPolicyModal(): void {
+    this.showPolicyModal.set(true);
+  }
+
+  closePolicyModal(agree: boolean = false): void {
+    this.showPolicyModal.set(false);
+    if (agree) {
+      this.form.get('termsAgreed')?.setValue(true);
+    }
   }
 
   formatCurrency(value?: number): string {

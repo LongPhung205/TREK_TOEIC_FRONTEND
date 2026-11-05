@@ -44,6 +44,11 @@ export class CourseDetailComponent implements OnInit {
         this.isLoading.set(false);
         if (res.data) {
           this.course.set(res.data);
+          if (this.route.snapshot.fragment === 'available-classes') {
+            setTimeout(() => {
+              document.getElementById('available-classes')?.scrollIntoView({ behavior: 'smooth' });
+            }, 300);
+          }
         } else {
           this.errorMsg.set('Khóa học không tồn tại');
         }

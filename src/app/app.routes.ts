@@ -28,6 +28,19 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'my-courses',
+    loadComponent: () =>
+      import('./features/enrollment/my-enrollments/my-enrollments.component').then(
+        m => m.MyEnrollmentsComponent
+      ),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'enrollments/my',
+    redirectTo: 'my-courses',
+    pathMatch: 'full'
+  },
+  {
     path: 'account/settings',
     loadComponent: () =>
       import('./features/account/account-settings/account-settings.component').then(

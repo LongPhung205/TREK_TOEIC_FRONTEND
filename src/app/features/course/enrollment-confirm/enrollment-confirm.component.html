@@ -81,13 +81,20 @@
               }
 
               <div class="form-group">
-                <label for="studentName">Họ và tên học viên <span class="required">*</span></label>
+                <label for="studentName">
+                  Họ và tên học viên <span class="required">*</span>
+                  @if (userState.isAuthenticated()) {
+                    <span class="locked-hint">(Cố định từ tài khoản)</span>
+                  }
+                </label>
                 <input
                   id="studentName"
                   type="text"
                   formControlName="studentName"
                   placeholder="Ví dụ: Nguyễn Văn An"
                   class="form-control"
+                  [readonly]="userState.isAuthenticated()"
+                  [class.locked-input]="userState.isAuthenticated()"
                   [class.is-invalid]="form.get('studentName')?.invalid && form.get('studentName')?.touched"
                 />
                 @if (form.get('studentName')?.invalid && form.get('studentName')?.touched) {
@@ -97,13 +104,20 @@
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="studentPhone">Số điện thoại liên hệ <span class="required">*</span></label>
+                  <label for="studentPhone">
+                    Số điện thoại liên hệ <span class="required">*</span>
+                    @if (userState.isAuthenticated()) {
+                      <span class="locked-hint">(Cố định từ tài khoản)</span>
+                    }
+                  </label>
                   <input
                     id="studentPhone"
                     type="tel"
                     formControlName="studentPhone"
                     placeholder="0987654321"
                     class="form-control"
+                    [readonly]="userState.isAuthenticated()"
+                    [class.locked-input]="userState.isAuthenticated()"
                     [class.is-invalid]="form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched"
                   />
                   @if (form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched) {
@@ -112,13 +126,20 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="studentEmail">Email nhận xác nhận giữ chỗ <span class="required">*</span></label>
+                  <label for="studentEmail">
+                    Email nhận xác nhận giữ chỗ <span class="required">*</span>
+                    @if (userState.isAuthenticated()) {
+                      <span class="locked-hint">(Cố định từ tài khoản)</span>
+                    }
+                  </label>
                   <input
                     id="studentEmail"
                     type="email"
                     formControlName="studentEmail"
                     placeholder="hocvien@gmail.com"
                     class="form-control"
+                    [readonly]="userState.isAuthenticated()"
+                    [class.locked-input]="userState.isAuthenticated()"
                     [class.is-invalid]="form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched"
                   />
                   @if (form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched) {
@@ -203,7 +224,7 @@
                 />
                 <label for="termsAgreed" class="checkbox-label">
                   Tôi đã đọc và đồng ý với
-                  <a href="javascript:void(0)" class="policy-link">Quy chế đào tạo</a>,
+                  <button type="button" class="policy-link-btn" (click)="openPolicyModal()">Quy chế đào tạo & Chính sách cam kết</button>,
                   chính sách bảo lưu và quy định thanh toán hoàn tất học phí trong vòng 24 giờ của TREK_TOEIC.
                   <span class="required">*</span>
                 </label>
@@ -309,6 +330,66 @@
         </div>
       </div>
     </main>
+  }
+
+  <!-- MODAL: QUY CHẾ ĐÀO TẠO & CAM KẾT ĐẦU RA (DK03 Item 10) -->
+  @if (showPolicyModal()) {
+    <div class="policy-modal-backdrop" (click)="closePolicyModal(false)">
+      <div class="policy-modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-title-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <h3>Quy Chế Đào Tạo & Chính Sách Cam Kết Đầu Ra</h3>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closePolicyModal(false)">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="policy-section">
+            <h4>1. Cam kết chuẩn đầu ra điểm thi TOEIC (450+ / 650+ / 800+)</h4>
+            <p>
+              Trung tâm TREK_TOEIC cam kết bảo đảm chuẩn đầu ra bằng văn bản cho học viên hoàn thành khóa học khi đáp ứng các tiêu chí:
+            </p>
+            <ul>
+              <li>Tham gia tối thiểu <strong>80%</strong> tổng số buổi học chính thức trên lớp.</li>
+              <li>Hoàn thành đầy đủ <strong>100%</strong> các bài tập về nhà và bài thi thử định kỳ trên hệ thống.</li>
+              <li>Tham gia kỳ thi TOEIC chính thức tại IIG trong vòng 30 ngày kể từ ngày bế giảng khóa học.</li>
+            </ul>
+            <p class="policy-note">
+              Trường hợp học viên chưa đạt mục tiêu cam kết, học viên được <strong>học lại hoàn toàn miễn phí 100%</strong> khóa học tương đương tiếp theo.
+            </p>
+          </div>
+
+          <div class="policy-section">
+            <h4>2. Chính sách bảo lưu khóa học</h4>
+            <ul>
+              <li>Mỗi học viên được quyền bảo lưu khóa học <strong>01 lần duy nhất</strong> trong thời hạn tối đa <strong>06 tháng</strong>.</li>
+              <li>Đơn xin bảo lưu phải được gửi cho bộ phận giáo vụ trước ngày khai giảng hoặc không quá 03 buổi học đầu tiên của khóa.</li>
+            </ul>
+          </div>
+
+          <div class="policy-section">
+            <h4>3. Quy định giữ chỗ và hoàn tất học phí 24 giờ</h4>
+            <ul>
+              <li>Đơn đăng ký giữ chỗ có hiệu lực trong vòng <strong>24 giờ</strong> (hoặc trước thời điểm lớp học bắt đầu).</li>
+              <li>Sau 24 giờ nếu học viên chưa thanh toán học phí, hệ thống sẽ tự động giải phóng chỗ ngồi và thu hồi mã ưu đãi để nhường cơ hội cho học viên khác.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-cancel" (click)="closePolicyModal(false)">Đóng</button>
+          <button type="button" class="btn-modal-agree" (click)="closePolicyModal(true)">
+            Tôi Đã Hiểu & Đồng Ý Quy Chế
+          </button>
+        </div>
+      </div>
+    </div>
   }
 </div>
 

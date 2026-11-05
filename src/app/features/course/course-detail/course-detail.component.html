@@ -20,6 +20,7 @@
 
       <div class="nav-right">
         @if (userState.isAuthenticated()) {
+          <a routerLink="/my-courses" class="nav-my-courses">Khóa học của tôi</a>
           <a routerLink="/account/settings" class="user-pill-link">
             <span class="user-name">{{ userState.userFullName() }}</span>
           </a>
@@ -226,6 +227,54 @@
               </div>
             </div>
           }
+        </div>
+      </section>
+
+      <!-- Section: Instructor Profiles (DK02 Item 4) -->
+      <section class="detail-section teacher-section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Đội Ngũ Giảng Viên Phụ Trách</h2>
+            <p class="section-subtitle">100% Giảng viên chuyên ngữ sở hữu chứng chỉ TOEIC 990 / IELTS 8.0+, tận tâm kèm cặp học viên</p>
+          </div>
+        </div>
+
+        <div class="teacher-grid">
+          <div class="teacher-card">
+            <div class="teacher-avatar-box">
+              <div class="teacher-avatar-fallback">HL</div>
+              <span class="score-pill">TOEIC 990/990</span>
+            </div>
+            <div class="teacher-body">
+              <h3 class="teacher-name">Thầy Hoàng Long</h3>
+              <p class="teacher-role">Trưởng ban Chuyên môn Luyện thi TOEIC</p>
+              <div class="teacher-badges">
+                <span class="t-badge">ETS Certified Master</span>
+                <span class="t-badge">8+ Năm Kinh Nghiệm</span>
+              </div>
+              <p class="teacher-bio">
+                Chuyên gia bẫy đề thi ETS mới nhất. Đã đào tạo thành công hơn 3,500 học viên đạt mục tiêu 650 - 850+ qua phương pháp giải đề thực chiến.
+              </p>
+            </div>
+          </div>
+
+          <div class="teacher-card">
+            <div class="teacher-avatar-box">
+              <div class="teacher-avatar-fallback">MT</div>
+              <span class="score-pill">IELTS 8.5 / TOEIC 985</span>
+            </div>
+            <div class="teacher-body">
+              <h3 class="teacher-name">Cô Minh Thư</h3>
+              <p class="teacher-role">Giảng viên Chuyên sâu Listening & Reading</p>
+              <div class="teacher-badges">
+                <span class="t-badge">Cựu Du Học Sinh Anh</span>
+                <span class="t-badge">Phản Xạ Bắt Âm 3S</span>
+              </div>
+              <p class="teacher-bio">
+                Sở hữu phương pháp luyện nghe "Bắt keyword 3 giây" độc quyền, giúp học viên mất gốc lấy lại căn bản thần tốc và tối ưu điểm số phần Listening.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

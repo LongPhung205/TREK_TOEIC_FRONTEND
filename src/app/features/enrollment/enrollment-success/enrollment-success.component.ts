@@ -28,6 +28,10 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   readonly secondsLeft = signal<number>(59);
   readonly isExpired = signal<boolean>(false);
   readonly isExpiredDismissed = signal<boolean>(false);
+  readonly showCancelDialog = signal<boolean>(false);
+  readonly isCancelling = signal<boolean>(false);
+  readonly showOnlinePaymentModal = signal<boolean>(false);
+  readonly isConfirmingPayment = signal<boolean>(false);
 
   private timerInterval: any;
 
@@ -107,6 +111,64 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     navigator.clipboard.writeText(content).then(() => {
       this.isCopiedTransfer.set(true);
       setTimeout(() => this.isCopiedTransfer.set(false), 2000);
+    });
+  }
+
+  openOnlinePayment(): void {
+    this.showOnlinePaymentModal.set(true);
+  }
+
+  closeOnlinePayment(): void {
+    this.showOnlinePaymentModal.set(false);
+  }
+
+  simulatePaymentSuccess(): void {
+    const code = this.enrollment()?.enrollmentCode;
+    if (!code) return;
+
+    this.isConfirmingPayment.set(true);
+    this.enrollmentService.confirmPayment(code).subscribe({
+      next: res => {
+        this.isConfirmingPayment.set(false);
+        this.showOnlinePaymentModal.set(false);
+        if (res.data) {
+          this.enrollment.set(res.data);
+          if (this.timerInterval) clearInterval(this.timerInterval);
+        }
+      },
+      error: err => {
+        this.isConfirmingPayment.set(false);
+        alert(err.error?.message || 'Không thể xác nhận thanh toán trực tuyến.');
+      }
+    });
+  }
+
+  openCancelDialog(): void {
+    this.showCancelDialog.set(true);
+  }
+
+  closeCancelDialog(): void {
+    this.showCancelDialog.set(false);
+  }
+
+  confirmCancel(): void {
+    const code = this.enrollment()?.enrollmentCode;
+    if (!code) return;
+
+    this.isCancelling.set(true);
+    this.enrollmentService.cancelEnrollment(code, 'Học viên chủ động hủy giữ chỗ trên giao diện DK04').subscribe({
+      next: res => {
+        this.isCancelling.set(false);
+        this.showCancelDialog.set(false);
+        if (res.data) {
+          this.enrollment.set(res.data);
+          if (this.timerInterval) clearInterval(this.timerInterval);
+        }
+      },
+      error: err => {
+        this.isCancelling.set(false);
+        alert(err.error?.message || 'Không thể hủy đơn giữ chỗ.');
+      }
     });
   }
 

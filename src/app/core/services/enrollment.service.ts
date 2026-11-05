@@ -39,6 +39,15 @@ export class EnrollmentService {
     return this.http.get<ApiResponse<PageResponse<EnrollmentResponse>>>(`${this.baseUrl}/my`, { params });
   }
 
+  cancelEnrollment(enrollmentCode: string, reason?: string): Observable<ApiResponse<EnrollmentResponse>> {
+    const params = reason ? new HttpParams().set('reason', reason) : new HttpParams();
+    return this.http.patch<ApiResponse<EnrollmentResponse>>(`${this.baseUrl}/${encodeURIComponent(enrollmentCode)}/cancel`, {}, { params });
+  }
+
+  confirmPayment(enrollmentCode: string): Observable<ApiResponse<EnrollmentResponse>> {
+    return this.http.patch<ApiResponse<EnrollmentResponse>>(`${this.baseUrl}/${encodeURIComponent(enrollmentCode)}/confirm-payment`, {});
+  }
+
   getAdminVouchers(): Observable<ApiResponse<AdminVoucher[]>> {
     return this.http.get<ApiResponse<AdminVoucher[]>>(`${environment.apiUrl}/admin/vouchers`);
   }
