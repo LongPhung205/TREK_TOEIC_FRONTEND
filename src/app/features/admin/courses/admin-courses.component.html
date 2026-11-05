@@ -550,12 +550,17 @@
 
         <div class="modal-body">
           @if (editModalError()) {
-            <div class="alert-box error">
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
               <span>{{ editModalError() }}</span>
             </div>
           }
 
-          <form class="modal-form-grid" (ngSubmit)="submitUpdateCourse()">
+          <form class="form-grid" (ngSubmit)="submitUpdateCourse()">
             <div class="form-group col-half">
               <label class="form-label">Mã khóa học (Không thể sửa)</label>
               <input type="text" class="form-input readonly" [value]="editCourseCode" disabled />
@@ -661,7 +666,12 @@
           </div>
 
           @if (deleteCourseError()) {
-            <div class="alert-box error" style="margin-top: 12px; text-align: left;">
+            <div class="modal-alert-error" style="margin-top: 12px; text-align: left;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
               <span>{{ deleteCourseError() }}</span>
             </div>
           }
@@ -706,7 +716,12 @@
           </div>
 
           @if (deleteClassError()) {
-            <div class="alert-box error" style="margin-top: 12px; text-align: left;">
+            <div class="modal-alert-error" style="margin-top: 12px; text-align: left;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
               <span>{{ deleteClassError() }}</span>
             </div>
           }

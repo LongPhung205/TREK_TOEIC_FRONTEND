@@ -621,7 +621,8 @@
   padding: 16px;
 }
 
-.modal-card {
+.modal-card,
+.modal-container {
   background: #ffffff;
   border-radius: 16px;
   width: 100%;
@@ -632,9 +633,15 @@
   overflow: hidden;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   border: 1px solid #e2e8f0;
+  position: relative;
+  z-index: 1001;
 
   &.modal-wide {
     max-width: 860px;
+  }
+
+  &.modal-sm {
+    max-width: 440px;
   }
 
   .modal-header {
@@ -645,6 +652,56 @@
     border-bottom: 1px solid #e2e8f0;
     background: #f8fafc;
     flex-shrink: 0;
+
+    .modal-title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .modal-badge-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+
+        &.edit-icon {
+          background: #fef9c3;
+          color: #ca8a04;
+        }
+
+        &.blue-icon {
+          background: #eff6ff;
+          color: #2563eb;
+        }
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #64748b;
+
+        strong {
+          color: #2563eb;
+          font-family: monospace;
+          font-size: 13px;
+        }
+      }
+    }
 
     .modal-tabs {
       display: flex;
@@ -669,7 +726,8 @@
       }
     }
 
-    .btn-close {
+    .btn-close,
+    .btn-close-modal {
       background: transparent;
       border: none;
       font-size: 24px;
@@ -752,103 +810,13 @@
         border-color: #2563eb;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
       }
-    }
 
-    .form-textarea {
-      resize: vertical;
-      font-family: inherit;
-    }
-  }
-
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 8px;
-
-    .btn-cancel {
-      padding: 9px 18px;
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-
-      &:hover {
-        background: #e2e8f0;
-      }
-    }
-
-    .btn-submit {
-      padding: 9px 20px;
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
-
-      &:hover:not(:disabled) {
-        background: #1d4ed8;
-      }
-
+      &.readonly,
       &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-    }
-  }
-}
-
-.modal-form-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 16px;
-
-  .col-full { grid-column: span 6; }
-  .col-half { grid-column: span 3; }
-  .col-third { grid-column: span 2; }
-
-  @media (max-width: 640px) {
-    .col-half, .col-third { grid-column: span 6; }
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    .form-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-    }
-
-    .form-input, .form-select, .form-textarea {
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #ffffff;
-      color: #0f172a;
-      outline: none;
-      box-sizing: border-box;
-      width: 100%;
-      transition: border-color 0.15s;
-
-      &:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-      }
-
-      &.readonly {
         background: #f1f5f9;
         color: #64748b;
         cursor: not-allowed;
+        border-color: #e2e8f0;
       }
     }
 
@@ -966,6 +934,17 @@
       display: flex;
       justify-content: space-between;
       color: #64748b;
+
+      .font-mono {
+        font-family: monospace;
+        font-size: 13px;
+        color: #2563eb;
+      }
+
+      .text-primary {
+        color: #2563eb;
+        font-weight: 700;
+      }
 
       strong {
         color: #0f172a;
