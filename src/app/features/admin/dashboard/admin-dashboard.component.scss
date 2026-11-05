@@ -156,6 +156,15 @@
         color: #ffffff;
       }
 
+      &.btn-nav {
+        background: transparent;
+        border: none;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
       &.active {
         background: #2563eb;
         color: #ffffff;
@@ -323,6 +332,32 @@
           color: #2563eb;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
+      }
+    }
+
+    .btn-refresh-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 0.5rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        color: #2563eb;
+      }
+
+      &:hover {
+        background: #e2e8f0;
+        color: #0f172a;
       }
     }
 

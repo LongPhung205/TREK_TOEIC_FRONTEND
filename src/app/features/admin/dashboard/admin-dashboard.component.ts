@@ -48,7 +48,6 @@ export class AdminDashboardComponent implements OnInit {
   readonly classCapacities = signal<AdminClassCapacity[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
-  readonly activeTimeRange = signal<'today' | '7days' | 'month'>('month');
 
   // Filter for enrollments table
   readonly enrollmentStatusFilter = signal<string>('ALL');
@@ -172,10 +171,6 @@ export class AdminDashboardComponent implements OnInit {
         checkAllLoaded();
       }
     });
-  }
-
-  setTimeRange(range: 'today' | '7days' | 'month'): void {
-    this.activeTimeRange.set(range);
   }
 
   setStatusFilter(status: string): void {

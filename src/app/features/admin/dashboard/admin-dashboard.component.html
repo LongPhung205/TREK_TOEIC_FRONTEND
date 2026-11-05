@@ -25,7 +25,7 @@
 
     <nav class="sidebar-nav">
       <div class="nav-group">
-        <span class="group-title">ĐIỀU HÀNH CHUNG</span>
+        <span class="group-title">ĐIỀU HÀNH TRUNG TÂM</span>
         <a routerLink="/admin" class="nav-item active">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="9"></rect>
@@ -33,20 +33,13 @@
             <rect x="14" y="12" width="7" height="9"></rect>
             <rect x="3" y="16" width="7" height="5"></rect>
           </svg>
-          <span>Dashboard Trung Tâm</span>
+          <span>Dashboard Tổng Quan</span>
           <span class="pulse-indicator"></span>
-        </a>
-        <a href="javascript:void(0)" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="1" x2="12" y2="23"></line>
-            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-          </svg>
-          <span>Đối Soát & Dòng Tiền (DS01)</span>
         </a>
       </div>
 
       <div class="nav-group">
-        <span class="group-title">HỌC VỤ & TUYỂN SINH</span>
+        <span class="group-title">QUẢN LÝ ĐÀO TẠO</span>
         <a routerLink="/courses" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -54,30 +47,25 @@
           </svg>
           <span>Danh Mục Khóa Học (DK01)</span>
         </a>
-        <a href="javascript:void(0)" class="nav-item">
+        <button type="button" class="nav-item btn-nav" (click)="openCreateCourseClassModal('class')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
           </svg>
-          <span>Lớp Học & Sĩ Số (LH01)</span>
-          <span class="badge-count">{{ stats()?.activeClasses ?? 0 }}</span>
-        </a>
-        <a href="javascript:void(0)" class="nav-item">
+          <span>Mở Lớp Học / Khóa Học</span>
+        </button>
+        <button type="button" class="nav-item btn-nav" (click)="openVoucherModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
+            <line x1="19" y1="5" x2="5" y2="19"></line>
+            <circle cx="6.5" cy="6.5" r="2.5"></circle>
+            <circle cx="17.5" cy="17.5" r="2.5"></circle>
           </svg>
-          <span>Giữ Chỗ 24H (DK03 - DK04)</span>
-          @if ((stats()?.pendingEnrollments ?? 0) > 0) {
-            <span class="badge-pending">{{ stats()?.pendingEnrollments }}</span>
-          }
-        </a>
+          <span>Quản Lý Voucher Ưu Đãi</span>
+        </button>
       </div>
 
       <div class="nav-group">
-        <span class="group-title">NGƯỜI DÙNG & BẢO MẬT</span>
+        <span class="group-title">TÀI KHOẢN & BẢO MẬT</span>
         <a routerLink="/admin/accounts" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -94,19 +82,6 @@
           <span>Nhật Ký Kiểm Toán (TK04)</span>
         </a>
       </div>
-
-      <div class="nav-group">
-        <span class="group-title">KHẢO THÍ & ĐỀ THI</span>
-        <a href="javascript:void(0)" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-          <span>Ngân Hàng Đề TOEIC (QD01)</span>
-        </a>
-      </div>
     </nav>
 
     <!-- Sidebar Footer -->
@@ -114,8 +89,8 @@
       <div class="system-status">
         <span class="status-dot online"></span>
         <div class="status-info">
-          <span class="status-title">Hệ Thống Hoạt Động</span>
-          <span class="status-sub">Uptime 99.98% &bull; v2.0</span>
+          <span class="status-title">Phiên Quản Trị</span>
+          <span class="status-sub">Đang hoạt động trực tuyến</span>
         </div>
       </div>
       <button type="button" class="btn-sidebar-logout" (click)="openLogoutConfirm()" title="Đăng xuất">
@@ -140,33 +115,14 @@
       </div>
 
       <div class="top-right">
-        <!-- Time Range Selector -->
-        <div class="time-range-picker">
-          <button
-            type="button"
-            class="range-btn"
-            [class.active]="activeTimeRange() === 'today'"
-            (click)="setTimeRange('today')"
-          >
-            Hôm nay
-          </button>
-          <button
-            type="button"
-            class="range-btn"
-            [class.active]="activeTimeRange() === '7days'"
-            (click)="setTimeRange('7days')"
-          >
-            7 ngày qua
-          </button>
-          <button
-            type="button"
-            class="range-btn"
-            [class.active]="activeTimeRange() === 'month'"
-            (click)="setTimeRange('month')"
-          >
-            Tháng này
-          </button>
-        </div>
+        <button type="button" class="btn-refresh-top" (click)="loadDashboardData()" title="Làm mới toàn bộ dữ liệu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Làm mới dữ liệu</span>
+        </button>
 
         <!-- Quick Back To Client -->
         <a routerLink="/" class="btn-home-link" title="Xem giao diện người dùng">
@@ -254,7 +210,7 @@
           <div class="kpi-body">
             <span class="kpi-val text-amber">{{ stats()?.pendingEnrollments ?? 0 }}</span>
             <div class="kpi-trend neutral">
-              <span class="badge-lock">Pessimistic Lock Active</span>
+              <span class="badge-lock">Chờ hoàn tất thanh toán</span>
             </div>
           </div>
           <div class="kpi-footer">
@@ -280,7 +236,7 @@
             </div>
           </div>
           <div class="kpi-footer">
-            <span>Khớp lệnh tự động &bull; Đối soát tức thì</span>
+            <span>Doanh thu thực nhận từ các lớp học</span>
           </div>
         </div>
 
