@@ -113,9 +113,18 @@
             </div>
           </div>
 
-          <a href="#available-classes" class="btn-scroll-classes">
+          <button type="button" class="btn-scroll-classes" (click)="openClassSelectModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
             Chọn Lớp Khai Giảng & Đăng Ký
-          </a>
+          </button>
+          <button type="button" class="btn-scroll-link" (click)="scrollToClasses($event)">
+            Hoặc xem lịch học bên dưới &darr;
+          </button>
         </div>
       </div>
     </section>
@@ -361,6 +370,109 @@
         }
       </section>
     </main>
+  }
+
+  <!-- MODAL: CHỌN LỚP KHAI GIẢNG & ĐĂNG KÝ (DK02 Action Chọn lớp) -->
+  @if (showClassSelectModal()) {
+    <div class="modal-backdrop" (click)="closeClassSelectModal()">
+      <div class="modal-card class-select-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <div class="header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">Chọn Lớp Khai Giảng & Đăng Ký Giữ Chỗ</h3>
+              <p class="modal-subtitle">{{ course()?.courseName }} (Mục tiêu: {{ course()?.targetScore }}+)</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" (click)="closeClassSelectModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (!course()?.classes || course()!.classes.length === 0) {
+            <div class="empty-classes">
+              <p>Hiện chưa có lớp học mới cho khóa này. Vui lòng liên hệ hotline để nhận lịch khai giảng mới nhất.</p>
+            </div>
+          } @else {
+            <p class="modal-instruction">
+              Vui lòng chọn 1 lớp học phù hợp với lịch trình của bạn. Sau khi chọn, bạn sẽ được chuyển đến trang xác nhận và áp dụng mã ưu đãi:
+            </p>
+            <div class="modal-classes-list">
+              @for (cls of course()!.classes; track cls.id) {
+                <div class="class-modal-card" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
+                  <div class="card-top">
+                    <span class="format-pill" [class.online]="cls.learningFormat === 'ONLINE'">
+                      {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến (Live)' : 'Tại trung tâm (Offline)' }}
+                    </span>
+                    <span class="class-code-tag">{{ cls.classCode }}</span>
+                    <span class="seat-badge" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
+                      @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
+                        Đã hết chỗ
+                      } @else if (cls.remainingSeats <= 5) {
+                        Chỉ còn {{ cls.remainingSeats }} chỗ!
+                      } @else {
+                        Còn {{ cls.remainingSeats }} chỗ trống
+                      }
+                    </span>
+                  </div>
+
+                  <h4 class="card-class-name">{{ cls.className }}</h4>
+
+                  <div class="card-details-grid">
+                    <div class="detail-row">
+                      <span class="label">Lịch học:</span>
+                      <span class="val font-bold">{{ cls.scheduleText }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="label">Khai giảng:</span>
+                      <span class="val text-primary font-bold">{{ formatDate(cls.startDate) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="label">Bế giảng:</span>
+                      <span class="val">{{ formatDate(cls.endDate) }}</span>
+                    </div>
+                    @if (cls.roomOrLink) {
+                      <div class="detail-row">
+                        <span class="label">Địa điểm/Link:</span>
+                        <span class="val">{{ cls.roomOrLink }}</span>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="card-action">
+                    @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+                      <button type="button" class="btn-modal-choose" (click)="onSelectClass(cls)">
+                        Đăng Ký Giữ Chỗ 24 Giờ
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      </button>
+                    } @else {
+                      <button type="button" class="btn-modal-choose disabled" disabled>
+                        Lớp Đã Đủ Sĩ Số
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-footer-scroll" (click)="scrollToClasses($event)">
+            Xem chi tiết bảng lớp học trên trang &darr;
+          </button>
+          <button type="button" class="btn-footer-close" (click)="closeClassSelectModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
   }
 </div>
 

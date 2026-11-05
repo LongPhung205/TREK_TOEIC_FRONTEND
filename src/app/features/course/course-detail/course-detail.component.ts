@@ -22,12 +22,16 @@ export class CourseDetailComponent implements OnInit {
   readonly course = signal<CourseDetail | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly errorMsg = signal<string | null>(null);
+  readonly showClassSelectModal = signal<boolean>(false);
 
   // Active tab in syllabus: 'overview' | 'listening' | 'reading'
   readonly activeSyllabusTab = signal<'overview' | 'listening' | 'reading'>('overview');
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
+    if (this.route.snapshot.queryParamMap.get('openSelect') === 'true') {
+      this.showClassSelectModal.set(true);
+    }
     if (idParam) {
       const courseId = Number(idParam);
       this.loadCourse(courseId);
@@ -44,10 +48,10 @@ export class CourseDetailComponent implements OnInit {
         this.isLoading.set(false);
         if (res.data) {
           this.course.set(res.data);
-          if (this.route.snapshot.fragment === 'available-classes') {
-            setTimeout(() => {
-              document.getElementById('available-classes')?.scrollIntoView({ behavior: 'smooth' });
-            }, 300);
+          if (this.route.snapshot.queryParamMap.get('openSelect') === 'true') {
+            this.showClassSelectModal.set(true);
+          } else if (this.route.snapshot.fragment === 'available-classes') {
+            this.scrollToClasses();
           }
         } else {
           this.errorMsg.set('Khóa học không tồn tại');
@@ -59,6 +63,27 @@ export class CourseDetailComponent implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  openClassSelectModal(): void {
+    this.showClassSelectModal.set(true);
+  }
+
+  closeClassSelectModal(): void {
+    this.showClassSelectModal.set(false);
+  }
+
+  scrollToClasses(event?: Event): void {
+    if (event) event.preventDefault();
+    this.showClassSelectModal.set(false);
+    setTimeout(() => {
+      const el = document.getElementById('available-classes');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.add('highlight-section');
+        setTimeout(() => el.classList.remove('highlight-section'), 2500);
+      }
+    }, 100);
   }
 
   setSyllabusTab(tab: 'overview' | 'listening' | 'reading'): void {

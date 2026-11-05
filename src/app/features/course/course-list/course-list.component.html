@@ -238,7 +238,7 @@
                 <a [routerLink]="['/courses', course.id]" class="btn-detail" title="Xem chi tiết lộ trình">
                   Chi tiết
                 </a>
-                <a [routerLink]="['/courses', course.id]" [fragment]="'available-classes'" class="btn-enroll" title="Đăng ký lớp học ngay">
+                <a [routerLink]="['/courses', course.id]" [queryParams]="{ openSelect: 'true' }" [fragment]="'available-classes'" class="btn-enroll" title="Đăng ký lớp học ngay">
                   Đăng ký ngay
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="9 18 15 12 9 6"></polyline>
