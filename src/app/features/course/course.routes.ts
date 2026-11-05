@@ -14,3 +14,4 @@ export const COURSE_ROUTES: Routes = [
     loadComponent: () => import('./enrollment-confirm/enrollment-confirm.component').then(m => m.EnrollmentConfirmComponent)
   }
 ];
+

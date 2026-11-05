@@ -66,3 +66,4 @@ export class CourseService {
     return this.http.get<ApiResponse<CourseClass>>(`${this.baseUrl}/classes/${classId}`);
   }
 }
+

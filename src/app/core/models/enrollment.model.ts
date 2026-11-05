@@ -53,3 +53,4 @@ export interface EnrollmentResponse {
   note?: string;
   createdAt: string;
 }
+

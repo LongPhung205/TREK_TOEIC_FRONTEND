@@ -36,6 +36,20 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'admin',
+    loadComponent: () =>
+      import('./features/admin/dashboard/admin-dashboard.component').then(
+        m => m.AdminDashboardComponent
+      ),
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN'] }
+  },
+  {
+    path: 'admin/dashboard',
+    redirectTo: 'admin',
+    pathMatch: 'full'
+  },
+  {
     path: 'admin/accounts',
     loadComponent: () =>
       import('./features/admin/accounts/admin-accounts.component').then(

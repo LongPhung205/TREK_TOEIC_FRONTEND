@@ -136,3 +136,4 @@ export class CourseListComponent implements OnInit {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
   }
 }
+

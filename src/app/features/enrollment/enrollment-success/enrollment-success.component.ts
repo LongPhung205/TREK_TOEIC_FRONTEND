@@ -124,3 +124,4 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     return num < 10 ? `0${num}` : `${num}`;
   }
 }
+

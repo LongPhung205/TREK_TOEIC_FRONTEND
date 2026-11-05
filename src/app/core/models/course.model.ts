@@ -71,3 +71,4 @@ export interface CourseFilter {
   sortBy?: string;
   sortDir?: 'ASC' | 'DESC';
 }
+
