@@ -452,8 +452,8 @@ export class AdminCoursesComponent implements OnInit {
     if (!input.files || input.files.length === 0) return;
     const file = input.files[0];
 
-    if (file.size > 5 * 1024 * 1024) {
-      const err = 'Kích thước tệp vượt quá 5MB. Vui lòng chọn tệp nhỏ hơn.';
+    if (file.size > 10 * 1024 * 1024) {
+      const err = 'Kích thước tệp vượt quá 10MB. Vui lòng chọn tệp nhỏ hơn.';
       if (target === 'create') {
         this.modalError.set(err);
       } else {
