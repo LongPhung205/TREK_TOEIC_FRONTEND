@@ -1,3 +1,10 @@
+export interface TargetScoreStat {
+  targetScore: number;
+  label: string;
+  studentCount: number;
+  percentage: number;
+}
+
 export interface AdminDashboardStats {
   totalAccounts: number;
   totalStudents: number;
@@ -11,6 +18,8 @@ export interface AdminDashboardStats {
   totalRevenue: number;
   totalVouchersUsed: number;
   classOccupancyRate: number;
+  nearlyFullClassesCount?: number;
+  targetScoreStats?: TargetScoreStat[];
 }
 
 export interface AdminRecentEnrollment {
@@ -42,4 +51,3 @@ export interface AdminClassCapacity {
   status: 'OPEN' | 'FULL' | 'CLOSED';
   occupancyRate: number;
 }
-
