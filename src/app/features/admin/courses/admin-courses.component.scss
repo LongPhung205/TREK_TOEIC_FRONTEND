@@ -306,6 +306,16 @@
   gap: 8px;
   min-width: 140px;
 
+  &.banner-only {
+    gap: 0;
+    min-width: 150px;
+
+    .thumb-wrapper {
+      width: 150px;
+      height: 84px; // Tỷ lệ chuẩn 16:9
+    }
+  }
+
   .thumb-wrapper {
     display: block;
     width: 140px;
@@ -371,6 +381,35 @@
   font-size: 14px;
   font-weight: 600;
   color: #0f172a;
+}
+
+.course-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+
+  .course-code-pill {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .bullet {
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+
+  .item-sub {
+    margin-top: 0;
+  }
 }
 
 .item-sub {

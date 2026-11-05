@@ -112,7 +112,7 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>MÃ KHÓA</th>
+                  <th>ẢNH KHÓA HỌC</th>
                   <th>TÊN KHÓA HỌC & LỘ TRÌNH</th>
                   <th>MỤC TIÊU ETS</th>
                   <th>THỜI LƯỢNG</th>
@@ -127,7 +127,7 @@
                 @for (c of filteredCourses(); track c.id) {
                   <tr>
                     <td>
-                      <div class="code-col">
+                      <div class="code-col banner-only">
                         @if (c.bannerUrl) {
                           <a [href]="c.bannerUrl" target="_blank" class="thumb-wrapper" title="Bấm để xem ảnh gốc">
                             <img [src]="c.bannerUrl" [alt]="c.courseName" class="course-thumb-img" />
@@ -141,12 +141,15 @@
                             </svg>
                           </div>
                         }
-                        <span class="code-badge">{{ c.courseCode }}</span>
                       </div>
                     </td>
                     <td>
                       <strong class="item-title">{{ c.courseName }}</strong>
-                      <span class="item-sub">{{ c.categoryName || 'Khóa Luyện Thi TOEIC' }}</span>
+                      <div class="course-meta">
+                        <span class="course-code-pill">{{ c.courseCode }}</span>
+                        <span class="bullet">&bull;</span>
+                        <span class="item-sub">{{ c.categoryName || 'Khóa Luyện Thi TOEIC' }}</span>
+                      </div>
                     </td>
                     <td>
                       <span class="target-chip" [class.high]="c.targetScore >= 800" [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
