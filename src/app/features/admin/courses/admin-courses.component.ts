@@ -73,6 +73,10 @@ export class AdminCoursesComponent implements OnInit {
   newClassEndDate = '';
   newClassMaxStudents: number = 30;
 
+  // Banner Upload to MinIO
+  readonly isUploadingBanner = signal<boolean>(false);
+  readonly bannerUploadTarget = signal<'create' | 'edit' | null>(null);
+
   // Modal Edit Course
   readonly isEditModalOpen = signal<boolean>(false);
   readonly editingCourseId = signal<number | null>(null);
@@ -440,6 +444,62 @@ export class AdminCoursesComponent implements OnInit {
         this.deleteClassError.set(err.error?.message || 'Không thể xóa lớp học này.');
       }
     });
+  }
+
+  // MinIO Banner Upload Methods
+  onBannerFileSelected(event: Event, target: 'create' | 'edit'): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+
+    if (file.size > 5 * 1024 * 1024) {
+      const err = 'Kích thước tệp vượt quá 5MB. Vui lòng chọn tệp nhỏ hơn.';
+      if (target === 'create') {
+        this.modalError.set(err);
+      } else {
+        this.editModalError.set(err);
+      }
+      input.value = '';
+      return;
+    }
+
+    this.isUploadingBanner.set(true);
+    this.bannerUploadTarget.set(target);
+
+    this.courseService.uploadBanner(file).subscribe({
+      next: res => {
+        this.isUploadingBanner.set(false);
+        this.bannerUploadTarget.set(null);
+        const uploadedUrl = res.data;
+        if (target === 'create') {
+          this.newCourseBannerUrl = uploadedUrl || '';
+          this.modalError.set(null);
+        } else {
+          this.editCourseBannerUrl = uploadedUrl || '';
+          this.editModalError.set(null);
+        }
+        input.value = '';
+      },
+      error: err => {
+        this.isUploadingBanner.set(false);
+        this.bannerUploadTarget.set(null);
+        const msg = err.error?.message || 'Tải ảnh lên MinIO thất bại. Vui lòng kiểm tra lại dịch vụ MinIO.';
+        if (target === 'create') {
+          this.modalError.set(msg);
+        } else {
+          this.editModalError.set(msg);
+        }
+        input.value = '';
+      }
+    });
+  }
+
+  removeBanner(target: 'create' | 'edit'): void {
+    if (target === 'create') {
+      this.newCourseBannerUrl = '';
+    } else {
+      this.editCourseBannerUrl = '';
+    }
   }
 
   onUpdateClassStatus(classId: number, status: 'OPEN' | 'FULL' | 'CANCELLED'): void {

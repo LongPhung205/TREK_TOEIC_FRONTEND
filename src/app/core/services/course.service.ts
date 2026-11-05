@@ -73,6 +73,12 @@ export class CourseService {
     return this.http.post<ApiResponse<CourseDetail>>(`${environment.apiUrl}/admin/courses`, payload);
   }
 
+  uploadBanner(file: File): Observable<ApiResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<string>>(`${environment.apiUrl}/admin/courses/upload-banner`, formData);
+  }
+
   updateCourse(id: number, payload: UpdateCourseRequest): Observable<ApiResponse<CourseDetail>> {
     return this.http.put<ApiResponse<CourseDetail>>(`${environment.apiUrl}/admin/courses/${id}`, payload);
   }

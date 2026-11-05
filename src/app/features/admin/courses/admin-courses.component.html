@@ -441,9 +441,76 @@
                 <input id="cDiscountedFee" type="number" class="form-input" placeholder="VD: 3900000" [(ngModel)]="newCourseDiscountedFee" name="cDiscountedFee" />
               </div>
 
-              <div class="form-group col-full">
-                <label class="form-label" for="cBanner">URL Banner / Ảnh đại diện</label>
-                <input id="cBanner" type="text" class="form-input" placeholder="https://example.com/banner.jpg" [(ngModel)]="newCourseBannerUrl" name="cBanner" />
+              <div class="form-group col-full banner-upload-group">
+                <label class="form-label">Ảnh Banner / Đại diện khóa học (Lưu trên MinIO S3)</label>
+                
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  #createBannerFileInput
+                  (change)="onBannerFileSelected($event, 'create')"
+                  style="display: none"
+                />
+
+                @if (newCourseBannerUrl) {
+                  <div class="banner-preview-box">
+                    <img [src]="newCourseBannerUrl" alt="Course Banner Preview" class="banner-thumb" />
+                    <div class="banner-meta">
+                      <span class="banner-url-txt" [title]="newCourseBannerUrl">{{ newCourseBannerUrl }}</span>
+                      <span class="minio-tag">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                          <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                          <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                        </svg>
+                        Lưu trữ MinIO S3
+                      </span>
+                      <div class="banner-actions">
+                        <button type="button" class="btn-change-banner" (click)="createBannerFileInput.click()">
+                          Đổi ảnh khác
+                        </button>
+                        <button type="button" class="btn-remove-banner" (click)="removeBanner('create')">
+                          Xóa ảnh
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="upload-dropzone" (click)="createBannerFileInput.click()">
+                    @if (isUploadingBanner() && bannerUploadTarget() === 'create') {
+                      <div class="upload-loading">
+                        <div class="spinner-small"></div>
+                        <span>Đang tải tệp lên MinIO S3 Storage...</span>
+                      </div>
+                    } @else {
+                      <div class="upload-idle">
+                        <div class="upload-icon-circle">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                          </svg>
+                        </div>
+                        <div class="upload-txt">
+                          <strong>Bấm vào đây để chọn ảnh từ máy tính (Folder)</strong>
+                          <span>Hỗ trợ tệp JPG, PNG, WEBP tối đa 5MB (Tự động tải lên MinIO)</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <div class="manual-url-row">
+                  <span class="or-label">Hoặc link ảnh URL:</span>
+                  <input
+                    type="text"
+                    class="form-input form-input-sm"
+                    placeholder="https://example.com/banner.jpg"
+                    [(ngModel)]="newCourseBannerUrl"
+                    name="cBanner"
+                  />
+                </div>
               </div>
 
               <div class="form-group col-full">
@@ -613,9 +680,76 @@
               <input id="editDiscountedFee" type="number" class="form-input" [(ngModel)]="editCourseDiscountedFee" name="editDiscountedFee" />
             </div>
 
-            <div class="form-group col-full">
-              <label class="form-label" for="editBannerUrl">Link ảnh Banner đại diện</label>
-              <input id="editBannerUrl" type="text" class="form-input" placeholder="https://..." [(ngModel)]="editCourseBannerUrl" name="editBannerUrl" />
+            <div class="form-group col-full banner-upload-group">
+              <label class="form-label">Ảnh Banner / Đại diện khóa học (Lưu trên MinIO S3)</label>
+              
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                #editBannerFileInput
+                (change)="onBannerFileSelected($event, 'edit')"
+                style="display: none"
+              />
+
+              @if (editCourseBannerUrl) {
+                <div class="banner-preview-box">
+                  <img [src]="editCourseBannerUrl" alt="Course Banner Preview" class="banner-thumb" />
+                  <div class="banner-meta">
+                    <span class="banner-url-txt" [title]="editCourseBannerUrl">{{ editCourseBannerUrl }}</span>
+                    <span class="minio-tag">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                      </svg>
+                      Lưu trữ MinIO S3
+                    </span>
+                    <div class="banner-actions">
+                      <button type="button" class="btn-change-banner" (click)="editBannerFileInput.click()">
+                        Đổi ảnh khác
+                      </button>
+                      <button type="button" class="btn-remove-banner" (click)="removeBanner('edit')">
+                        Xóa ảnh
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              } @else {
+                <div class="upload-dropzone" (click)="editBannerFileInput.click()">
+                  @if (isUploadingBanner() && bannerUploadTarget() === 'edit') {
+                    <div class="upload-loading">
+                      <div class="spinner-small"></div>
+                      <span>Đang tải tệp lên MinIO S3 Storage...</span>
+                    </div>
+                  } @else {
+                    <div class="upload-idle">
+                      <div class="upload-icon-circle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                          <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                      </div>
+                      <div class="upload-txt">
+                        <strong>Bấm vào đây để chọn ảnh từ máy tính (Folder)</strong>
+                        <span>Hỗ trợ tệp JPG, PNG, WEBP tối đa 5MB (Tự động tải lên MinIO)</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="manual-url-row">
+                <span class="or-label">Hoặc link ảnh URL:</span>
+                <input
+                  type="text"
+                  class="form-input form-input-sm"
+                  placeholder="https://example.com/banner.jpg"
+                  [(ngModel)]="editCourseBannerUrl"
+                  name="editBannerUrl"
+                />
+              </div>
             </div>
 
             <div class="form-group col-full">
