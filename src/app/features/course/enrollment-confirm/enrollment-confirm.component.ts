@@ -35,8 +35,14 @@ export class EnrollmentConfirmComponent implements OnInit {
   form!: FormGroup;
 
   ngOnInit(): void {
-    this.initForm();
     const classIdParam = this.route.snapshot.paramMap.get('classId');
+    if (!this.userState.isAuthenticated()) {
+      this.router.navigate(['/auth/login'], {
+        queryParams: { redirectUrl: classIdParam ? `/courses/enroll/${classIdParam}` : '/courses' }
+      });
+      return;
+    }
+    this.initForm();
     if (classIdParam) {
       const classId = Number(classIdParam);
       this.loadClass(classId);

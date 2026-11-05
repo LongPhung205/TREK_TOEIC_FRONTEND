@@ -62,6 +62,12 @@ export class CourseDetailComponent implements OnInit {
 
   onSelectClass(cls: CourseClass): void {
     if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+      if (!this.userState.isAuthenticated()) {
+        this.router.navigate(['/auth/login'], {
+          queryParams: { redirectUrl: `/courses/enroll/${cls.id}` }
+        });
+        return;
+      }
       this.router.navigate(['/courses/enroll', cls.id]);
     }
   }
