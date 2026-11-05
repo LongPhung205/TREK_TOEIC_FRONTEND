@@ -85,6 +85,19 @@ export interface CreateCourseRequest {
   syllabus?: string;
 }
 
+export interface UpdateCourseRequest {
+  courseName: string;
+  categoryId: number;
+  targetScore: number;
+  durationWeeks: number;
+  totalSessions: number;
+  originalFee: number;
+  discountedFee?: number;
+  bannerUrl?: string;
+  syllabus?: string;
+  status?: CourseStatus;
+}
+
 export interface CreateClassRequest {
   courseId: number;
   classCode: string;

@@ -6,10 +6,13 @@ import { CourseService } from '../../../core/services/course.service';
 import { AdminDashboardService } from '../../../core/services/admin-dashboard.service';
 import {
   CourseCategory,
+  CourseDetail,
+  CourseStatus,
   CourseSummary,
   CreateClassRequest,
   CreateCourseRequest,
-  LearningFormat
+  LearningFormat,
+  UpdateCourseRequest
 } from '../../../core/models/course.model';
 import { AdminClassCapacity } from '../../../core/models/admin-dashboard.model';
 
@@ -69,6 +72,36 @@ export class AdminCoursesComponent implements OnInit {
   newClassStartDate = '';
   newClassEndDate = '';
   newClassMaxStudents: number = 30;
+
+  // Modal Edit Course
+  readonly isEditModalOpen = signal<boolean>(false);
+  readonly editingCourseId = signal<number | null>(null);
+  readonly isUpdatingCourse = signal<boolean>(false);
+  readonly editModalError = signal<string | null>(null);
+
+  editCourseCode = '';
+  editCourseName = '';
+  editCourseCategoryId: number | null = null;
+  editCourseTargetScore: number = 650;
+  editCourseDurationWeeks: number = 10;
+  editCourseTotalSessions: number = 30;
+  editCourseOriginalFee: number | null = null;
+  editCourseDiscountedFee: number | null = null;
+  editCourseBannerUrl = '';
+  editCourseSyllabus = '';
+  editCourseStatus: CourseStatus = 'ACTIVE';
+
+  // Modal Delete Course
+  readonly isDeleteCourseModalOpen = signal<boolean>(false);
+  readonly deletingCourse = signal<CourseSummary | null>(null);
+  readonly isDeletingCourse = signal<boolean>(false);
+  readonly deleteCourseError = signal<string | null>(null);
+
+  // Modal Delete Class
+  readonly isDeleteClassModalOpen = signal<boolean>(false);
+  readonly deletingClass = signal<AdminClassCapacity | null>(null);
+  readonly isDeletingClass = signal<boolean>(false);
+  readonly deleteClassError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadData();
@@ -266,6 +299,145 @@ export class AdminCoursesComponent implements OnInit {
       error: err => {
         this.isSubmitting.set(false);
         this.modalError.set(err.error?.message || 'Không thể mở lớp học. Mã lớp học có thể đã tồn tại.');
+      }
+    });
+  }
+
+  // Edit Course Methods
+  openEditCourseModal(course: CourseSummary): void {
+    this.editingCourseId.set(course.id);
+    this.editCourseCode = course.courseCode;
+    this.editCourseName = course.courseName;
+    this.editCourseCategoryId = course.categoryId;
+    this.editCourseTargetScore = course.targetScore;
+    this.editCourseDurationWeeks = course.durationWeeks;
+    this.editCourseTotalSessions = course.totalSessions;
+    this.editCourseOriginalFee = course.originalFee;
+    this.editCourseDiscountedFee = course.discountedFee || null;
+    this.editCourseBannerUrl = course.bannerUrl || '';
+    this.editCourseStatus = course.status || 'ACTIVE';
+    this.editCourseSyllabus = '';
+    this.editModalError.set(null);
+    this.isEditModalOpen.set(true);
+
+    this.courseService.getCourseDetail(course.id).subscribe({
+      next: res => {
+        if (res.data?.syllabus) {
+          this.editCourseSyllabus = res.data.syllabus;
+        }
+      }
+    });
+  }
+
+  closeEditCourseModal(): void {
+    this.isEditModalOpen.set(false);
+    this.editingCourseId.set(null);
+    this.editModalError.set(null);
+  }
+
+  submitUpdateCourse(): void {
+    const courseId = this.editingCourseId();
+    if (!courseId) return;
+
+    if (!this.editCourseName || !this.editCourseCategoryId || !this.editCourseOriginalFee) {
+      this.editModalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
+      return;
+    }
+
+    const payload: UpdateCourseRequest = {
+      courseName: this.editCourseName.trim(),
+      categoryId: Number(this.editCourseCategoryId),
+      targetScore: Number(this.editCourseTargetScore),
+      durationWeeks: Number(this.editCourseDurationWeeks),
+      totalSessions: Number(this.editCourseTotalSessions),
+      originalFee: Number(this.editCourseOriginalFee),
+      discountedFee: this.editCourseDiscountedFee ? Number(this.editCourseDiscountedFee) : undefined,
+      bannerUrl: this.editCourseBannerUrl?.trim() || undefined,
+      syllabus: this.editCourseSyllabus?.trim() || undefined,
+      status: this.editCourseStatus
+    };
+
+    this.isUpdatingCourse.set(true);
+    this.editModalError.set(null);
+
+    this.courseService.updateCourse(courseId, payload).subscribe({
+      next: () => {
+        this.isUpdatingCourse.set(false);
+        this.successMessage.set(`Đã cập nhật thành công khóa học: ${payload.courseName}`);
+        this.closeEditCourseModal();
+        this.loadData();
+      },
+      error: err => {
+        this.isUpdatingCourse.set(false);
+        this.editModalError.set(err.error?.message || 'Không thể cập nhật khóa học. Vui lòng thử lại.');
+      }
+    });
+  }
+
+  // Delete Course Methods
+  openDeleteCourseModal(course: CourseSummary): void {
+    this.deletingCourse.set(course);
+    this.deleteCourseError.set(null);
+    this.isDeleteCourseModalOpen.set(true);
+  }
+
+  closeDeleteCourseModal(): void {
+    this.isDeleteCourseModalOpen.set(false);
+    this.deletingCourse.set(null);
+    this.deleteCourseError.set(null);
+  }
+
+  confirmDeleteCourse(): void {
+    const course = this.deletingCourse();
+    if (!course) return;
+
+    this.isDeletingCourse.set(true);
+    this.deleteCourseError.set(null);
+
+    this.courseService.deleteCourse(course.id).subscribe({
+      next: () => {
+        this.isDeletingCourse.set(false);
+        this.successMessage.set(`Đã xóa thành công khóa học: ${course.courseName} (${course.courseCode})`);
+        this.closeDeleteCourseModal();
+        this.loadData();
+      },
+      error: err => {
+        this.isDeletingCourse.set(false);
+        this.deleteCourseError.set(err.error?.message || 'Không thể xóa khóa học này.');
+      }
+    });
+  }
+
+  // Delete Class Methods
+  openDeleteClassModal(cls: AdminClassCapacity): void {
+    this.deletingClass.set(cls);
+    this.deleteClassError.set(null);
+    this.isDeleteClassModalOpen.set(true);
+  }
+
+  closeDeleteClassModal(): void {
+    this.isDeleteClassModalOpen.set(false);
+    this.deletingClass.set(null);
+    this.deleteClassError.set(null);
+  }
+
+  confirmDeleteClass(): void {
+    const cls = this.deletingClass();
+    if (!cls) return;
+
+    this.isDeletingClass.set(true);
+    this.deleteClassError.set(null);
+
+    this.courseService.deleteClass(cls.id).subscribe({
+      next: () => {
+        this.isDeletingClass.set(false);
+        this.successMessage.set(`Đã xóa thành công lớp học: ${cls.className} (${cls.classCode})`);
+        this.closeDeleteClassModal();
+        this.loadData();
+      },
+      error: err => {
+        this.isDeletingClass.set(false);
+        this.deleteClassError.set(err.error?.message || 'Không thể xóa lớp học này.');
       }
     });
   }

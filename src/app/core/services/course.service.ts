@@ -11,7 +11,8 @@ import {
   CourseFilter,
   CourseSummary,
   CreateClassRequest,
-  CreateCourseRequest
+  CreateCourseRequest,
+  UpdateCourseRequest
 } from '../models/course.model';
 
 @Injectable({
@@ -72,6 +73,14 @@ export class CourseService {
     return this.http.post<ApiResponse<CourseDetail>>(`${environment.apiUrl}/admin/courses`, payload);
   }
 
+  updateCourse(id: number, payload: UpdateCourseRequest): Observable<ApiResponse<CourseDetail>> {
+    return this.http.put<ApiResponse<CourseDetail>>(`${environment.apiUrl}/admin/courses/${id}`, payload);
+  }
+
+  deleteCourse(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${environment.apiUrl}/admin/courses/${id}`);
+  }
+
   createClass(courseId: number, payload: CreateClassRequest): Observable<ApiResponse<CourseClass>> {
     return this.http.post<ApiResponse<CourseClass>>(`${environment.apiUrl}/admin/courses/${courseId}/classes`, payload);
   }
@@ -82,6 +91,10 @@ export class CourseService {
       null,
       { params: new HttpParams().set('status', status) }
     );
+  }
+
+  deleteClass(classId: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${environment.apiUrl}/admin/courses/classes/${classId}`);
   }
 }
 

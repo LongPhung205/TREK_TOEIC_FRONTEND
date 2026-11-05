@@ -166,11 +166,25 @@
                     </td>
                     <td class="text-right">
                       <div class="actions-group">
-                        <button type="button" class="btn-action-sm primary" (click)="openCreateModal('class', c.id)">
-                          + Mở Lớp
+                        <button type="button" class="btn-action-sm primary" (click)="openCreateModal('class', c.id)" title="Mở lớp mới">
+                          + Lớp
+                        </button>
+                        <button type="button" class="btn-action-sm edit" (click)="openEditCourseModal(c)" title="Sửa thông tin khóa học">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                          Sửa
+                        </button>
+                        <button type="button" class="btn-action-sm danger" (click)="openDeleteCourseModal(c)" title="Xóa khóa học">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          </svg>
+                          Xóa
                         </button>
                         <a [routerLink]="['/courses', c.id]" target="_blank" class="btn-action-sm outline" title="Xem trên web học viên">
-                          Xem web &nearr;
+                          Web &nearr;
                         </a>
                       </div>
                     </td>
@@ -314,6 +328,13 @@
                             Mở Lại Chỗ
                           </button>
                         }
+                        <button type="button" class="btn-action-sm danger" (click)="openDeleteClassModal(cls)" title="Xóa lớp học">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          </svg>
+                          Xóa
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -502,6 +523,200 @@
               </div>
             </form>
           }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CHỈNH SỬA KHÓA HỌC -->
+  @if (isEditModalOpen()) {
+    <div class="modal-backdrop" (click)="closeEditCourseModal()">
+      <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <div class="modal-badge-icon edit-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Chỉnh Sửa Khóa Học</h3>
+              <p>Mã khóa học: <strong>{{ editCourseCode }}</strong></p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closeEditCourseModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (editModalError()) {
+            <div class="alert-box error">
+              <span>{{ editModalError() }}</span>
+            </div>
+          }
+
+          <form class="modal-form-grid" (ngSubmit)="submitUpdateCourse()">
+            <div class="form-group col-half">
+              <label class="form-label">Mã khóa học (Không thể sửa)</label>
+              <input type="text" class="form-input readonly" [value]="editCourseCode" disabled />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editCourseStatus">Trạng thái khóa học *</label>
+              <select id="editCourseStatus" class="form-select" [(ngModel)]="editCourseStatus" name="editCourseStatus">
+                <option value="ACTIVE">Đang tuyển sinh (ACTIVE)</option>
+                <option value="INACTIVE">Tạm dừng tuyển sinh (INACTIVE)</option>
+              </select>
+            </div>
+
+            <div class="form-group col-full">
+              <label class="form-label" for="editCourseName">Tên khóa học *</label>
+              <input id="editCourseName" type="text" class="form-input" [(ngModel)]="editCourseName" name="editCourseName" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editCourseCat">Danh mục phân loại *</label>
+              <select id="editCourseCat" class="form-select" [(ngModel)]="editCourseCategoryId" name="editCourseCat" required>
+                @for (cat of categories(); track cat.id) {
+                  <option [value]="cat.id">{{ cat.categoryName }} ({{ cat.categoryCode }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editTargetScore">Mục tiêu đầu ra (Score: 0-990) *</label>
+              <input id="editTargetScore" type="number" class="form-input" min="0" max="990" [(ngModel)]="editCourseTargetScore" name="editTargetScore" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editDurationWeeks">Thời lượng học (tuần) *</label>
+              <input id="editDurationWeeks" type="number" class="form-input" min="1" max="52" [(ngModel)]="editCourseDurationWeeks" name="editDurationWeeks" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editTotalSessions">Tổng số buổi học *</label>
+              <input id="editTotalSessions" type="number" class="form-input" min="1" max="200" [(ngModel)]="editCourseTotalSessions" name="editTotalSessions" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editOriginalFee">Học phí gốc (VNĐ) *</label>
+              <input id="editOriginalFee" type="number" class="form-input" [(ngModel)]="editCourseOriginalFee" name="editOriginalFee" required />
+            </div>
+
+            <div class="form-group col-half">
+              <label class="form-label" for="editDiscountedFee">Học phí ưu đãi (nếu có)</label>
+              <input id="editDiscountedFee" type="number" class="form-input" [(ngModel)]="editCourseDiscountedFee" name="editDiscountedFee" />
+            </div>
+
+            <div class="form-group col-full">
+              <label class="form-label" for="editBannerUrl">Link ảnh Banner đại diện</label>
+              <input id="editBannerUrl" type="text" class="form-input" placeholder="https://..." [(ngModel)]="editCourseBannerUrl" name="editBannerUrl" />
+            </div>
+
+            <div class="form-group col-full">
+              <label class="form-label" for="editSyllabus">Lộ trình & Đề cương đào tạo (tóm tắt / JSON)</label>
+              <textarea id="editSyllabus" class="form-textarea" rows="3" [(ngModel)]="editCourseSyllabus" name="editSyllabus"></textarea>
+            </div>
+
+            <div class="form-actions col-full">
+              <button type="button" class="btn-cancel" (click)="closeEditCourseModal()">Hủy</button>
+              <button type="submit" class="btn-submit" [disabled]="isUpdatingCourse()">
+                @if (isUpdatingCourse()) { Đang lưu... } @else { Lưu Thay Đổi }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: XÁC NHẬN XÓA KHÓA HỌC -->
+  @if (isDeleteCourseModalOpen() && deletingCourse()) {
+    <div class="modal-backdrop" (click)="closeDeleteCourseModal()">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="delete-modal-content">
+          <div class="delete-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              <line x1="10" y1="11" x2="10" y2="17"></line>
+              <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+          </div>
+
+          <h3 class="delete-title">Xác Nhận Xóa Khóa Học</h3>
+          <p class="delete-desc">
+            Bạn có chắc chắn muốn xóa khóa học <strong>{{ deletingCourse()!.courseName }}</strong> (Mã: <code>{{ deletingCourse()!.courseCode }}</code>)?
+          </p>
+
+          <div class="delete-info-card">
+            <div class="info-row">
+              <span>Học phí:</span>
+              <strong>{{ formatCurrency(deletingCourse()!.originalFee) }}</strong>
+            </div>
+            <div class="info-row">
+              <span>Số lớp đang mở:</span>
+              <strong>{{ deletingCourse()!.openClassesCount }} lớp</strong>
+            </div>
+          </div>
+
+          @if (deleteCourseError()) {
+            <div class="alert-box error" style="margin-top: 12px; text-align: left;">
+              <span>{{ deleteCourseError() }}</span>
+            </div>
+          }
+
+          <div class="delete-actions">
+            <button type="button" class="btn-cancel" (click)="closeDeleteCourseModal()">Hủy Bỏ</button>
+            <button type="button" class="btn-danger-confirm" [disabled]="isDeletingCourse()" (click)="confirmDeleteCourse()">
+              @if (isDeletingCourse()) { Đang xóa... } @else { Xác Nhận Xóa }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: XÁC NHẬN XÓA LỚP HỌC -->
+  @if (isDeleteClassModalOpen() && deletingClass()) {
+    <div class="modal-backdrop" (click)="closeDeleteClassModal()">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="delete-modal-content">
+          <div class="delete-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </div>
+
+          <h3 class="delete-title">Xác Nhận Xóa Lớp Học</h3>
+          <p class="delete-desc">
+            Bạn có chắc chắn muốn xóa lớp học <strong>{{ deletingClass()!.className }}</strong> (Mã: <code>{{ deletingClass()!.classCode }}</code>)?
+          </p>
+
+          <div class="delete-info-card">
+            <div class="info-row">
+              <span>Khóa học:</span>
+              <strong>{{ deletingClass()!.courseName }}</strong>
+            </div>
+            <div class="info-row">
+              <span>Sĩ số hiện tại:</span>
+              <strong>{{ deletingClass()!.currentStudents }} / {{ deletingClass()!.maxStudents }} học viên</strong>
+            </div>
+          </div>
+
+          @if (deleteClassError()) {
+            <div class="alert-box error" style="margin-top: 12px; text-align: left;">
+              <span>{{ deleteClassError() }}</span>
+            </div>
+          }
+
+          <div class="delete-actions">
+            <button type="button" class="btn-cancel" (click)="closeDeleteClassModal()">Hủy Bỏ</button>
+            <button type="button" class="btn-danger-confirm" [disabled]="isDeletingClass()" (click)="confirmDeleteClass()">
+              @if (isDeletingClass()) { Đang xóa... } @else { Xác Nhận Xóa Lớp }
+            </button>
+          </div>
         </div>
       </div>
     </div>
