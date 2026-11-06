@@ -4,6 +4,7 @@ import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 import { TokenService } from '../services/token.service';
+import { TranslationService } from '../services/translation.service';
 
 let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<string | null>(null);
@@ -11,22 +12,29 @@ const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 /**
  * Functional HTTP Interceptor following the jwt-spring-angular skill pattern:
  * 1. Attaches Bearer Access Token to outgoing API requests.
- * 2. Catches HTTP 401 Unauthorized errors and performs thread-safe silent refresh.
- * 3. Prevents race conditions using BehaviorSubject queue.
- * 4. Bypasses refresh loop on login, refresh-token, and logout endpoints.
+ * 2. Injects 'Accept-Language' header for backend internationalization (i18n).
+ * 3. Catches HTTP 401 Unauthorized errors and performs thread-safe silent refresh.
+ * 4. Prevents race conditions using BehaviorSubject queue.
+ * 5. Bypasses refresh loop on login, refresh-token, and logout endpoints.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenService = inject(TokenService);
   const authService = inject(AuthService);
+  const translationService = inject(TranslationService);
 
   const accessToken = tokenService.getAccessToken();
+  const currentLang = translationService.currentLang();
   let authReq = req;
 
-  if (accessToken && req.url.startsWith(environment.apiUrl)) {
+  if (req.url.startsWith(environment.apiUrl)) {
+    const headers: Record<string, string> = {
+      'Accept-Language': currentLang
+    };
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`;
+    }
     authReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${accessToken}`
-      }
+      setHeaders: headers
     });
   }
 
@@ -61,7 +69,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               return next(
                 req.clone({
                   setHeaders: {
-                    Authorization: `Bearer ${newAccessToken}`
+                    Authorization: `Bearer ${newAccessToken}`,
+                    'Accept-Language': currentLang
                   }
                 })
               );
@@ -80,7 +89,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               next(
                 req.clone({
                   setHeaders: {
-                    Authorization: `Bearer ${newToken}`
+                    Authorization: `Bearer ${newToken}`,
+                    'Accept-Language': currentLang
                   }
                 })
               )
@@ -93,4 +103,3 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     })
   );
 };
-
