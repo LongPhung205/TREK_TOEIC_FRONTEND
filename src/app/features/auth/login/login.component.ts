@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
 import { TuiCheckbox, TuiInputPassword } from '@taiga-ui/kit';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { LoginPayload } from '../../../core/models/auth.model';
 
 @Component({
@@ -20,7 +22,8 @@ import { LoginPayload } from '../../../core/models/auth.model';
     TuiNotification,
     TuiTextfield,
     TuiInputPassword,
-    TuiCheckbox
+    TuiCheckbox,
+    TranslatePipe
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
@@ -29,6 +32,7 @@ import { LoginPayload } from '../../../core/models/auth.model';
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -45,9 +49,9 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     const params = this.route.snapshot.queryParams;
     if (params['verified'] === 'true') {
-      this.infoMessage.set('Tài khoản đã được kích hoạt thành công! Vui lòng đăng nhập.');
+      this.infoMessage.set(this.translationService.translate('auth.verifiedSuccess'));
     } else if (params['reset'] === 'true') {
-      this.infoMessage.set('Mật khẩu mới đã được cập nhật thành công! Vui lòng đăng nhập.');
+      this.infoMessage.set(this.translationService.translate('auth.resetSuccess'));
     }
   }
 
@@ -87,7 +91,7 @@ export class LoginComponent implements OnInit {
       },
       error: err => {
         this.isLoading.set(false);
-        const msg = err.error?.message || 'Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản và mật khẩu.';
+        const msg = err.error?.message || this.translationService.translate('auth.defaultLoginError');
         this.errorMessage.set(msg);
       }
     });

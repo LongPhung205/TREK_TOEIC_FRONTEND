@@ -13,6 +13,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputPassword } from '@taiga-ui/kit';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { ResetPasswordPayload } from '../../../core/models/auth.model';
 
 export const resetPasswordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -33,7 +35,8 @@ export const resetPasswordMatchValidator: ValidatorFn = (control: AbstractContro
     TuiLabel,
     TuiNotification,
     TuiTextfield,
-    TuiInputPassword
+    TuiInputPassword,
+    TranslatePipe
   ],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.scss',
@@ -42,6 +45,7 @@ export const resetPasswordMatchValidator: ValidatorFn = (control: AbstractContro
 export class ResetPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 

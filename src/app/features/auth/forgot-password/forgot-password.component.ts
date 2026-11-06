@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-forgot-password',
@@ -16,7 +17,8 @@ import { AuthService } from '../../../core/services/auth.service';
     TuiError,
     TuiLabel,
     TuiNotification,
-    TuiTextfield
+    TuiTextfield,
+    TranslatePipe
   ],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss',

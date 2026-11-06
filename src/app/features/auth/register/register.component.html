@@ -1,8 +1,8 @@
 <div class="auth-container">
   <div class="auth-card">
     <div class="auth-header">
-      <h1 class="auth-title">Đăng Ký Tài Khoản</h1>
-      <p class="auth-subtitle">Trở thành học viên của trung tâm TREK TOEIC ngay hôm nay</p>
+      <h1 class="auth-title">{{ 'auth.registerTitle' | translate }}</h1>
+      <p class="auth-subtitle">{{ 'auth.registerSubtitle' | translate }}</p>
     </div>
 
     @if (errorMessage()) {
@@ -15,111 +15,111 @@
       <!-- Họ và tên -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Họ và tên *</label>
+          <label tuiLabel>{{ 'auth.fullName' | translate }}</label>
           <input
             tuiTextfield
             formControlName="fullName"
-            placeholder="Ví dụ: Nguyễn Văn An"
+            [placeholder]="'auth.fullNamePlaceholder' | translate"
           />
         </tui-textfield>
         @if (form.get('fullName')?.touched && form.get('fullName')?.errors?.['required']) {
-          <tui-error error="Họ và tên không được để trống" />
+          <tui-error [error]="'validation.requiredFullName' | translate" />
         }
       </div>
 
       <!-- Email -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Địa chỉ Email *</label>
+          <label tuiLabel>{{ 'auth.email' | translate }}</label>
           <input
             tuiTextfield
             type="email"
             formControlName="email"
-            placeholder="example@trektoeic.com"
+            [placeholder]="'auth.emailPlaceholder' | translate"
           />
         </tui-textfield>
         @if (form.get('email')?.touched && form.get('email')?.errors?.['required']) {
-          <tui-error error="Email không được để trống" />
+          <tui-error [error]="'validation.requiredEmail' | translate" />
         }
         @if (form.get('email')?.touched && form.get('email')?.errors?.['email']) {
-          <tui-error error="Định dạng email không hợp lệ" />
+          <tui-error [error]="'validation.invalidEmail' | translate" />
         }
       </div>
 
       <!-- Số điện thoại -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Số điện thoại *</label>
+          <label tuiLabel>{{ 'auth.phone' | translate }}</label>
           <input
             tuiTextfield
             type="tel"
             formControlName="phoneNumber"
-            placeholder="0912345678"
+            [placeholder]="'auth.phonePlaceholder' | translate"
             maxlength="10"
           />
         </tui-textfield>
         @if (form.get('phoneNumber')?.touched && form.get('phoneNumber')?.errors?.['required']) {
-          <tui-error error="Số điện thoại không được để trống" />
+          <tui-error [error]="'validation.requiredPhone' | translate" />
         }
         @if (form.get('phoneNumber')?.touched && form.get('phoneNumber')?.errors?.['pattern']) {
-          <tui-error error="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0" />
+          <tui-error [error]="'validation.invalidPhone' | translate" />
         }
       </div>
 
       <!-- Điểm mục tiêu -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Điểm mục tiêu TOEIC (Tùy chọn)</label>
+          <label tuiLabel>{{ 'auth.targetScore' | translate }}</label>
           <input
             tuiTextfield
             type="number"
             formControlName="targetScore"
-            placeholder="Ví dụ: 650, 750, 850"
+            [placeholder]="'auth.targetScorePlaceholder' | translate"
             step="5"
           />
         </tui-textfield>
         @if (form.get('targetScore')?.touched && form.get('targetScore')?.errors?.['invalidTargetScore']) {
-          <tui-error error="Điểm mục tiêu từ 10 đến 990 và phải chia hết cho 5" />
+          <tui-error [error]="'validation.invalidTargetScore' | translate" />
         }
       </div>
 
       <!-- Mật khẩu -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Mật khẩu *</label>
+          <label tuiLabel>{{ 'auth.password' | translate }}</label>
           <input
             tuiTextfield
             type="password"
             tuiPassword
             formControlName="password"
-            placeholder="Tối thiểu 8 ký tự (chữ hoa, số, ký tự đặc biệt)"
+            [placeholder]="'auth.passwordPlaceholder' | translate"
           />
         </tui-textfield>
         @if (form.get('password')?.touched && form.get('password')?.errors?.['required']) {
-          <tui-error error="Mật khẩu không được để trống" />
+          <tui-error [error]="'validation.requiredPassword' | translate" />
         }
         @if (form.get('password')?.touched && form.get('password')?.errors?.['pattern']) {
-          <tui-error error="Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt" />
+          <tui-error [error]="'validation.passwordComplexity' | translate" />
         }
       </div>
 
       <!-- Xác nhận mật khẩu -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Xác nhận mật khẩu *</label>
+          <label tuiLabel>{{ 'auth.confirmPassword' | translate }}</label>
           <input
             tuiTextfield
             type="password"
             tuiPassword
             formControlName="rePassword"
-            placeholder="Nhập lại mật khẩu vừa đặt"
+            [placeholder]="'auth.confirmPasswordPlaceholder' | translate"
           />
         </tui-textfield>
         @if (form.get('rePassword')?.touched && form.get('rePassword')?.errors?.['required']) {
-          <tui-error error="Vui lòng xác nhận lại mật khẩu" />
+          <tui-error [error]="'validation.requiredConfirmPassword' | translate" />
         }
         @if (form.errors?.['passwordMismatch'] && form.get('rePassword')?.touched) {
-          <tui-error error="Mật khẩu xác nhận không trùng khớp" />
+          <tui-error [error]="'validation.passwordMismatch' | translate" />
         }
       </div>
 
@@ -131,17 +131,16 @@
         [disabled]="isLoading()"
       >
         @if (isLoading()) {
-          Đang gửi mã xác thực...
+          {{ 'auth.sendingOtp' | translate }}
         } @else {
-          Tiếp tục (Nhận mã OTP)
+          {{ 'auth.registerBtn' | translate }}
         }
       </button>
     </form>
 
     <div class="auth-footer">
-      <span>Đã có tài khoản?</span>
-      <a routerLink="/auth/login" class="auth-link">Đăng nhập ngay</a>
+      <span>{{ 'auth.hasAccount' | translate }}</span>
+      <a routerLink="/auth/login" class="auth-link">{{ 'auth.loginNow' | translate }}</a>
     </div>
   </div>
 </div>
-

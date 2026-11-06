@@ -4,6 +4,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { VerifyOtpPayload } from '../../../core/models/auth.model';
 
 @Component({
@@ -17,7 +19,8 @@ import { VerifyOtpPayload } from '../../../core/models/auth.model';
     TuiError,
     TuiLabel,
     TuiNotification,
-    TuiTextfield
+    TuiTextfield,
+    TranslatePipe
   ],
   templateUrl: './verify-otp.component.html',
   styleUrl: './verify-otp.component.scss',
@@ -26,6 +29,7 @@ import { VerifyOtpPayload } from '../../../core/models/auth.model';
 export class VerifyOtpComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
 
   readonly email = signal<string>('');
@@ -78,7 +82,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.isLoading.set(false);
-        const msg = err.error?.message || 'Mã xác thực OTP không chính xác hoặc đã hết hạn.';
+        const msg = err.error?.message || this.translationService.translate('validation.invalidOtp');
         this.errorMessage.set(msg);
       }
     });
@@ -95,7 +99,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
     this.authService.resendOtp({ email: this.email() }).subscribe({
       next: () => {
         this.isResending.set(false);
-        this.successMessage.set('Mã xác thực mới đã được gửi về email của bạn.');
+        this.successMessage.set(this.translationService.translate('auth.resendOtp') + ' - ' + this.email());
         this.startCooldownTimer();
       },
       error: err => {

@@ -13,6 +13,8 @@ import { Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputPassword } from '@taiga-ui/kit';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { RegisterPayload } from '../../../core/models/auth.model';
 
 export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -45,7 +47,8 @@ export const targetScoreValidator: ValidatorFn = (control: AbstractControl): Val
     TuiLabel,
     TuiNotification,
     TuiTextfield,
-    TuiInputPassword
+    TuiInputPassword,
+    TranslatePipe
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
@@ -54,6 +57,7 @@ export const targetScoreValidator: ValidatorFn = (control: AbstractControl): Val
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
 
   readonly isLoading = signal(false);
