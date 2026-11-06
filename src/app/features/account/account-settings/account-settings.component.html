@@ -7,10 +7,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          Trang chủ
+          {{ 'header.home' | translate }}
         </a>
-        <h1>Cài Đặt Tài Khoản & Hồ Sơ</h1>
-        <p class="subtitle">Quản lý thông tin cá nhân, bảo mật và tùy chọn tài khoản của bạn</p>
+        <h1>{{ 'account.settingsTitle' | translate }}</h1>
+        <p class="subtitle">{{ 'account.settingsSubtitle' | translate }}</p>
       </div>
 
       <!-- Quick Role Badge -->
@@ -36,7 +36,7 @@
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        <span>Thông tin cá nhân</span>
+        <span>{{ 'account.tabProfile' | translate }}</span>
       </button>
 
       <button 
@@ -49,7 +49,7 @@
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
-        <span>Bảo mật & Thiết bị</span>
+        <span>{{ 'account.tabSecurity' | translate }}</span>
       </button>
 
       <button 
@@ -62,7 +62,7 @@
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
-        <span>Cài đặt thông báo</span>
+        <span>{{ 'account.tabNotifications' | translate }}</span>
       </button>
 
       <button 
@@ -75,7 +75,7 @@
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
-        <span>Đơn đăng ký & Khóa học</span>
+        <span>{{ 'account.tabEnrollments' | translate }}</span>
       </button>
 
       <button 
@@ -88,7 +88,7 @@
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        <span>Nhật ký hoạt động</span>
+        <span>{{ 'account.tabAuditLogs' | translate }}</span>
       </button>
     </nav>
 
@@ -132,7 +132,7 @@
               }
             </div>
             <div class="avatar-meta">
-              <h3>{{ profile()?.fullName || 'Người dùng' }}</h3>
+              <h3>{{ profile()?.fullName || ('account.roleUser' | translate) }}</h3>
               <p class="email-sub">{{ profile()?.email }}</p>
               <div class="upload-btn-wrap">
                 <label for="avatarUploadInput" class="btn btn-secondary">
@@ -140,7 +140,7 @@
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                     <circle cx="12" cy="13" r="4"></circle>
                   </svg>
-                  Đổi ảnh đại diện
+                  {{ 'account.uploadAvatarBtn' | translate }}
                 </label>
                 <input
                   id="avatarUploadInput"
@@ -149,7 +149,7 @@
                   (change)="onAvatarFileSelected($event)"
                   class="hidden-input"
                 />
-                <span class="upload-hint">Định dạng JPG, PNG, WEBP (Tối đa 5MB)</span>
+                <span class="upload-hint">{{ 'account.avatarNotice' | translate }}</span>
               </div>
             </div>
           </div>
@@ -160,18 +160,18 @@
           <div class="role-card student-card">
             <div class="card-icon">🎯</div>
             <div class="card-body">
-              <h4>Thông Tin Học Tập TOEIC</h4>
+              <h4>{{ 'account.studentInfoTitle' | translate }}</h4>
               <div class="student-metrics">
                 <div class="metric-item">
-                  <span class="metric-label">Điểm thi thử đầu vào:</span>
-                  <span class="metric-value">{{ profile()?.studentProfile?.placementScore ?? 'Chưa thi' }}</span>
+                  <span class="metric-label">{{ 'account.placementScore' | translate }}</span>
+                  <span class="metric-value">{{ profile()?.studentProfile?.placementScore ?? ('account.notTaken' | translate) }}</span>
                 </div>
                 <div class="metric-item">
-                  <span class="metric-label">Trình độ hiện tại:</span>
-                  <span class="metric-value badge">{{ profile()?.studentProfile?.currentLevel || 'Căn bản' }}</span>
+                  <span class="metric-label">{{ 'account.currentLevel' | translate }}</span>
+                  <span class="metric-value badge">{{ profile()?.studentProfile?.currentLevel || ('account.basicLevel' | translate) }}</span>
                 </div>
                 <div class="metric-item">
-                  <span class="metric-label">Mục tiêu điểm TOEIC:</span>
+                  <span class="metric-label">{{ 'account.targetScoreLabel' | translate }}</span>
                   <span class="metric-value highlight">{{ profile()?.studentProfile?.targetScore || 500 }}/990</span>
                 </div>
               </div>
@@ -181,14 +181,14 @@
           <div class="role-card teacher-card">
             <div class="card-icon">👨‍🏫</div>
             <div class="card-body">
-              <h4>Thông Tin Giảng Viên Chuyên Môn</h4>
+              <h4>{{ 'account.teacherInfoTitle' | translate }}</h4>
               <div class="teacher-metrics">
                 <div class="metric-item">
-                  <span class="metric-label">Mã giảng viên:</span>
+                  <span class="metric-label">{{ 'account.teacherCode' | translate }}</span>
                   <span class="metric-value">{{ profile()?.teacherProfile?.teacherCode || 'GV' + profile()?.id }}</span>
                 </div>
                 <div class="metric-item">
-                  <span class="metric-label">Điểm TOEIC chứng chỉ:</span>
+                  <span class="metric-label">{{ 'account.toeicScore' | translate }}</span>
                   <span class="metric-value highlight">{{ profile()?.teacherProfile?.toeicScore || 990 }}/990</span>
                 </div>
               </div>
@@ -198,18 +198,18 @@
           <div class="role-card admin-card">
             <div class="card-icon">🛡️</div>
             <div class="card-body">
-              <h4>Tài Khoản Quản Trị Viên Hệ Thống</h4>
-              <p>Bạn có toàn quyền quản lý thành viên, phân quyền và giám sát an toàn hệ thống.</p>
-              <a routerLink="/admin/accounts" class="btn btn-primary btn-sm">Vào Trang Quản Trị Thành Viên &rarr;</a>
+              <h4>{{ 'account.adminAccountTitle' | translate }}</h4>
+              <p>{{ 'account.adminAccountDesc' | translate }}</p>
+              <a routerLink="/admin/accounts" class="btn btn-primary btn-sm">{{ 'account.goToAdminPanel' | translate }}</a>
             </div>
           </div>
         } @else if (isRegularUser()) {
           <div class="role-card user-card">
             <div class="card-icon">💡</div>
             <div class="card-body">
-              <h4>Khám Phá Lộ Trình TOEIC Chuẩn Quốc Tế</h4>
-              <p>Bạn đang sử dụng tài khoản Người dùng. Hãy làm bài thi kiểm tra năng lực đầu vào hoặc đăng ký khóa học để kích hoạt hồ sơ Học viên!</p>
-              <a routerLink="/exams" class="btn btn-secondary btn-sm">Làm bài kiểm tra đầu vào</a>
+              <h4>{{ 'account.userExploreTitle' | translate }}</h4>
+              <p>{{ 'account.userExploreDesc' | translate }}</p>
+              <a routerLink="/exams" class="btn btn-secondary btn-sm">{{ 'account.takePlacementExam' | translate }}</a>
             </div>
           </div>
         }
@@ -217,90 +217,90 @@
         <!-- Profile Form -->
         <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="form-card">
           <div class="card-header">
-            <h3>Thông tin cá nhân</h3>
+            <h3>{{ 'account.personalInfoTitle' | translate }}</h3>
           </div>
 
           <div class="form-grid">
             <div class="form-group">
-              <label for="fullName">Họ và tên <span class="required">*</span></label>
+              <label for="fullName">{{ 'account.fullName' | translate }}</label>
               <input id="fullName" type="text" formControlName="fullName" placeholder="Nguyễn Văn A" class="form-input" />
               @if (profileForm.get('fullName')?.touched && profileForm.get('fullName')?.errors?.['required']) {
-                <span class="field-error">Họ và tên không được để trống</span>
+                <span class="field-error">{{ 'validation.requiredFullName' | translate }}</span>
               }
             </div>
 
             <div class="form-group">
-              <label for="email">Địa chỉ Email</label>
+              <label for="email">{{ 'account.email' | translate }}</label>
               <input id="email" type="email" formControlName="email" class="form-input disabled" />
-              <span class="field-hint">Email đăng nhập không thể thay đổi</span>
+              <span class="field-hint">{{ 'account.emailNotice' | translate }}</span>
             </div>
 
             <div class="form-group">
-              <label for="phoneNumber">Số điện thoại <span class="required">*</span></label>
+              <label for="phoneNumber">{{ 'account.phone' | translate }}</label>
               <input id="phoneNumber" type="tel" formControlName="phoneNumber" placeholder="0912345678" class="form-input" />
               @if (profileForm.get('phoneNumber')?.touched && profileForm.get('phoneNumber')?.errors?.['pattern']) {
-                <span class="field-error">Số điện thoại phải gồm đúng 10 số và bắt đầu bằng số 0</span>
+                <span class="field-error">{{ 'validation.invalidPhone' | translate }}</span>
               }
             </div>
 
             <div class="form-group">
-              <label for="dateOfBirth">Ngày sinh</label>
+              <label for="dateOfBirth">{{ 'account.dob' | translate }}</label>
               <input id="dateOfBirth" type="date" formControlName="dateOfBirth" class="form-input" />
             </div>
 
             <div class="form-group">
-              <label>Giới tính</label>
+              <label>{{ 'account.gender' | translate }}</label>
               <div class="radio-group">
                 <label class="radio-label">
                   <input type="radio" value="MALE" formControlName="gender" />
-                  <span>Nam</span>
+                  <span>{{ 'account.male' | translate }}</span>
                 </label>
                 <label class="radio-label">
                   <input type="radio" value="FEMALE" formControlName="gender" />
-                  <span>Nữ</span>
+                  <span>{{ 'account.female' | translate }}</span>
                 </label>
                 <label class="radio-label">
                   <input type="radio" value="OTHER" formControlName="gender" />
-                  <span>Khác</span>
+                  <span>{{ 'account.other' | translate }}</span>
                 </label>
               </div>
             </div>
 
             <div class="form-group full-width">
-              <label for="address">Địa chỉ liên hệ</label>
-              <input id="address" type="text" formControlName="address" placeholder="Số nhà, tên đường, quận/huyện, tỉnh/thành phố" class="form-input" />
+              <label for="address">{{ 'account.address' | translate }}</label>
+              <input id="address" type="text" formControlName="address" [placeholder]="'account.addressPlaceholder' | translate" class="form-input" />
             </div>
 
             <!-- Role-Specific Editable Fields -->
             @if (isStudent()) {
               <div class="form-group">
-                <label for="targetScore">Mục tiêu điểm TOEIC mong muốn (10 - 990)</label>
+                <label for="targetScore">{{ 'account.targetScore' | translate }} (10 - 990)</label>
                 <input id="targetScore" type="number" step="5" min="10" max="990" formControlName="targetScore" class="form-input" />
-                <span class="field-hint">Điểm mục tiêu phải chia hết cho 5</span>
+                <span class="field-hint">{{ 'account.targetScoreHint' | translate }}</span>
               </div>
             }
 
             @if (isTeacher()) {
               <div class="form-group">
-                <label for="specialization">Lĩnh vực chuyên môn</label>
+                <label for="specialization">{{ 'account.specialization' | translate }}</label>
                 <input id="specialization" type="text" formControlName="specialization" placeholder="TOEIC 4 Kỹ năng, Luyện đề cấp tốc" class="form-input" />
               </div>
 
               <div class="form-group">
-                <label for="experienceYears">Số năm kinh nghiệm giảng dạy</label>
+                <label for="experienceYears">{{ 'account.experienceYears' | translate }}</label>
                 <input id="experienceYears" type="number" formControlName="experienceYears" placeholder="3" class="form-input" />
               </div>
             }
 
             <div class="form-group full-width">
-              <label for="bio">Tiểu sử / Giới thiệu bản thân</label>
-              <textarea id="bio" rows="3" formControlName="bio" placeholder="Chia sẻ đôi nét về mục tiêu học tập hoặc phương pháp của bạn..." class="form-input"></textarea>
+              <label for="bio">{{ 'account.bio' | translate }}</label>
+              <textarea id="bio" rows="3" formControlName="bio" [placeholder]="'account.bioPlaceholder' | translate" class="form-input"></textarea>
             </div>
           </div>
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
-              {{ isSaving() ? 'Đang lưu...' : 'Lưu thay đổi' }}
+              {{ isSaving() ? ('account.saving' | translate) : ('account.saveProfileBtn' | translate) }}
             </button>
           </div>
         </form>
@@ -313,39 +313,39 @@
         <!-- Change Password Card -->
         <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="form-card">
           <div class="card-header">
-            <h3>Đổi mật khẩu tài khoản</h3>
-            <p class="subtitle">Đảm bảo mật khẩu của bạn có độ dài tối thiểu 8 ký tự và chứa ký tự đặc biệt để an toàn nhất.</p>
+            <h3>{{ 'account.changePasswordTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.changePasswordSubtitle' | translate }}</p>
           </div>
 
           <div class="password-form-grid">
             <div class="form-group">
-              <label for="currentPassword">Mật khẩu hiện tại <span class="required">*</span></label>
+              <label for="currentPassword">{{ 'account.currentPassword' | translate }}</label>
               <div class="password-input-wrap">
                 <input
                   id="currentPassword"
                   [type]="showCurrentPassword() ? 'text' : 'password'"
                   formControlName="currentPassword"
                   class="form-input"
-                  placeholder="Nhập mật khẩu đang dùng"
+                  [placeholder]="'account.currentPasswordPlaceholder' | translate"
                 />
                 <button type="button" class="eye-btn" (click)="showCurrentPassword.set(!showCurrentPassword())">
-                  {{ showCurrentPassword() ? 'Ẩn' : 'Hiện' }}
+                  {{ showCurrentPassword() ? ('account.hide' | translate) : ('account.show' | translate) }}
                 </button>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="newPassword">Mật khẩu mới <span class="required">*</span></label>
+              <label for="newPassword">{{ 'account.newPassword' | translate }}</label>
               <div class="password-input-wrap">
                 <input
                   id="newPassword"
                   [type]="showNewPassword() ? 'text' : 'password'"
                   formControlName="newPassword"
                   class="form-input"
-                  placeholder="Nhập mật khẩu mới"
+                  [placeholder]="'account.newPasswordPlaceholder' | translate"
                 />
                 <button type="button" class="eye-btn" (click)="showNewPassword.set(!showNewPassword())">
-                  {{ showNewPassword() ? 'Ẩn' : 'Hiện' }}
+                  {{ showNewPassword() ? ('account.hide' | translate) : ('account.show' | translate) }}
                 </button>
               </div>
 
@@ -360,24 +360,24 @@
                     ></div>
                   </div>
                   <span class="meter-label" [style.color]="passwordStrength().color">
-                    Độ mạnh: {{ passwordStrength().label }}
+                    {{ 'account.passwordStrength' | translate }}: {{ passwordStrength().label }}
                   </span>
                 </div>
               }
             </div>
 
             <div class="form-group">
-              <label for="confirmPassword">Nhập lại mật khẩu mới <span class="required">*</span></label>
+              <label for="confirmPassword">{{ 'account.confirmNewPassword' | translate }}</label>
               <div class="password-input-wrap">
                 <input
                   id="confirmPassword"
                   [type]="showConfirmPassword() ? 'text' : 'password'"
                   formControlName="confirmPassword"
                   class="form-input"
-                  placeholder="Nhập lại mật khẩu mới"
+                  [placeholder]="'account.confirmNewPasswordPlaceholder' | translate"
                 />
                 <button type="button" class="eye-btn" (click)="showConfirmPassword.set(!showConfirmPassword())">
-                  {{ showConfirmPassword() ? 'Ẩn' : 'Hiện' }}
+                  {{ showConfirmPassword() ? ('account.hide' | translate) : ('account.show' | translate) }}
                 </button>
               </div>
             </div>
@@ -385,7 +385,7 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
-              {{ isSaving() ? 'Đang cập nhật...' : 'Cập nhật mật khẩu' }}
+              {{ isSaving() ? ('account.updating' | translate) : ('account.updatePasswordBtn' | translate) }}
             </button>
           </div>
         </form>
@@ -394,18 +394,18 @@
         <div class="form-card sessions-card">
           <div class="card-header session-header">
             <div>
-              <h3>Thiết bị & Phiên hoạt động</h3>
-              <p class="subtitle">Quản lý các thiết bị đang đăng nhập vào tài khoản của bạn.</p>
+              <h3>{{ 'account.sessionsTitle' | translate }}</h3>
+              <p class="subtitle">{{ 'account.sessionsSubtitle' | translate }}</p>
             </div>
             @if (sessions().length > 1) {
               <button type="button" class="btn btn-outline-danger btn-sm" (click)="onRevokeOtherSessions()">
-                Đăng xuất khỏi tất cả thiết bị khác
+                {{ 'account.logoutOtherSessionsBtn' | translate }}
               </button>
             }
           </div>
 
           @if (isSessionLoading()) {
-            <p class="loading-text">Đang tải danh sách thiết bị...</p>
+            <p class="loading-text">{{ 'account.loadingDevices' | translate }}</p>
           } @else {
             <div class="sessions-list">
               @for (s of sessions(); track s.id) {
@@ -419,23 +419,23 @@
                   </div>
                   <div class="session-info">
                     <div class="session-title">
-                      <strong>{{ s.browser || 'Trình duyệt Web' }} trên {{ s.os || 'Hệ điều hành' }}</strong>
+                      <strong>{{ s.browser || 'Browser' }} trên {{ s.os || 'OS' }}</strong>
                       @if (s.isCurrentSession) {
-                        <span class="badge current-badge">Thiết bị này</span>
+                        <span class="badge current-badge">{{ 'account.currentDeviceBadge' | translate }}</span>
                       }
                     </div>
                     <div class="session-meta">
-                      <span>IP: {{ s.ipAddress }}</span>
+                      <span>{{ 'account.ipAddress' | translate }} {{ s.ipAddress }}</span>
                       @if (s.location) {
                         <span>&bull; {{ s.location }}</span>
                       }
-                      <span>&bull; Hoạt động: {{ s.lastActiveAt | date:'HH:mm dd/MM/yyyy' }}</span>
+                      <span>&bull; {{ 'account.lastActive' | translate }} {{ s.lastActiveAt | date:'HH:mm dd/MM/yyyy' }}</span>
                     </div>
                   </div>
                   <div class="session-action">
                     @if (!s.isCurrentSession) {
                       <button type="button" class="btn-text-danger" (click)="onRevokeSession(s.id)">
-                        Thu hồi
+                        {{ 'account.revokeSessionBtn' | translate }}
                       </button>
                     }
                   </div>
@@ -452,15 +452,15 @@
       <section class="tab-pane">
         <form [formGroup]="notificationForm" (ngSubmit)="onSaveNotifications()" class="form-card">
           <div class="card-header">
-            <h3>Tùy chọn nhận thông báo</h3>
-            <p class="subtitle">Tùy chỉnh thông tin bạn muốn nhận qua Email và Thông báo đẩy trên trình duyệt.</p>
+            <h3>{{ 'account.notificationTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.notificationSubtitle' | translate }}</p>
           </div>
 
           <div class="notification-list">
             <div class="notif-item">
               <div class="notif-text">
-                <strong>Nhắc lịch học & Lịch thi qua Email</strong>
-                <p>Nhận email nhắc nhở trước 24 giờ và trước 1 giờ khi có ca học hoặc bài thi thử TOEIC.</p>
+                <strong>{{ 'account.notifySchedule' | translate }}</strong>
+                <p>{{ 'account.notifyScheduleDesc' | translate }}</p>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" formControlName="notifyScheduleEmail" />
@@ -470,8 +470,8 @@
 
             <div class="notif-item">
               <div class="notif-text">
-                <strong>Thông báo điểm thi & Kết quả chấm bài</strong>
-                <p>Gửi email ngay khi có kết quả bài thi thử hoặc giáo viên hoàn thành chấm bài tập về nhà.</p>
+                <strong>{{ 'account.notifyExam' | translate }}</strong>
+                <p>{{ 'account.notifyExamDesc' | translate }}</p>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" formControlName="notifyExamEmail" />
@@ -481,8 +481,8 @@
 
             <div class="notif-item">
               <div class="notif-text">
-                <strong>Email ưu đãi khóa học & Tin tức trung tâm</strong>
-                <p>Nhận các chương trình khuyến mãi học phí, bài viết chia sẻ mẹo thi và sự kiện workshop.</p>
+                <strong>{{ 'account.notifyMarketing' | translate }}</strong>
+                <p>{{ 'account.notifyMarketingDesc' | translate }}</p>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" formControlName="notifyMarketingEmail" />
@@ -492,8 +492,8 @@
 
             <div class="notif-item">
               <div class="notif-text">
-                <strong>Thông báo đẩy trên trình duyệt (Web Push Notification)</strong>
-                <p>Hiển thị popup thông báo nhanh trên màn hình khi bạn đang mở trình duyệt.</p>
+                <strong>{{ 'account.notifyPush' | translate }}</strong>
+                <p>{{ 'account.notifyPushDesc' | translate }}</p>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" formControlName="notifyWebPush" />
@@ -503,8 +503,8 @@
 
             <div class="notif-item disabled">
               <div class="notif-text">
-                <strong>Cảnh báo an toàn & Bảo mật tài khoản</strong>
-                <p>Luôn gửi email cảnh báo khi có đăng nhập từ thiết bị lạ hoặc khi mật khẩu tài khoản bị thay đổi.</p>
+                <strong>{{ 'account.notifySecurity' | translate }}</strong>
+                <p>{{ 'account.notifySecurityDesc' | translate }}</p>
               </div>
               <label class="toggle-switch">
                 <input type="checkbox" [checked]="true" disabled />
@@ -515,7 +515,7 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
-              {{ isSaving() ? 'Đang lưu...' : 'Lưu cấu hình thông báo' }}
+              {{ isSaving() ? ('account.saving' | translate) : ('account.saveNotificationBtn' | translate) }}
             </button>
           </div>
         </form>
@@ -527,14 +527,14 @@
       <section class="tab-pane">
         <div class="form-card">
           <div class="card-header">
-            <h3>Đơn Đăng Ký & Khóa Học Của Tôi</h3>
-            <p class="subtitle">Theo dõi tình trạng ghi danh, hạn giữ chỗ 24 giờ và thông tin lớp học bạn đã tham gia.</p>
+            <h3>{{ 'account.enrollmentHistoryTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.enrollmentHistorySubtitle' | translate }}</p>
           </div>
 
           @if (isEnrollmentLoading()) {
             <div class="loading-state">
               <span class="spinner"></span>
-              <p>Đang tải danh sách đơn đăng ký...</p>
+              <p>{{ 'account.loadingEnrollments' | translate }}</p>
             </div>
           } @else if (myEnrollments().length === 0) {
             <div class="empty-feed">
@@ -542,9 +542,9 @@
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
               </svg>
-              <h4>Bạn chưa có đơn đăng ký khóa học nào</h4>
-              <p>Hãy khám phá các khóa học luyện thi TOEIC chuẩn ETS để nâng cao điểm số ngay hôm nay!</p>
-              <a routerLink="/courses" class="btn btn-primary">Khám Phá Khóa Học</a>
+              <h4>{{ 'account.noEnrollments' | translate }}</h4>
+              <p>{{ 'account.noEnrollmentsDesc' | translate }}</p>
+              <a routerLink="/courses" class="btn btn-primary">{{ 'account.exploreCoursesBtn' | translate }}</a>
             </div>
           } @else {
             <div class="enrollment-list">
@@ -559,26 +559,26 @@
 
                     <div class="status-wrap">
                       @if (item.status === 'PENDING_PAYMENT') {
-                        <span class="badge-status pending">Chờ thanh toán 24h</span>
+                        <span class="badge-status pending">{{ 'account.statusPending' | translate }}</span>
                       } @else if (item.status === 'PAID') {
-                        <span class="badge-status paid">Đã thanh toán</span>
+                        <span class="badge-status paid">{{ 'account.statusPaid' | translate }}</span>
                       } @else if (item.status === 'EXPIRED') {
-                        <span class="badge-status expired">Đã quá hạn</span>
+                        <span class="badge-status expired">{{ 'account.statusExpired' | translate }}</span>
                       } @else {
-                        <span class="badge-status cancelled">Đã hủy</span>
+                        <span class="badge-status cancelled">{{ 'account.statusCancelled' | translate }}</span>
                       }
                     </div>
                   </div>
 
                   <div class="card-bottom">
                     <div class="fee-info">
-                      <span class="fee-lbl">Học phí:</span>
+                      <span class="fee-lbl">{{ 'account.tuition' | translate }}:</span>
                       <strong class="fee-val">{{ formatCurrency(item.finalFee) }}</strong>
                     </div>
 
                     <div class="card-actions">
                       <a [routerLink]="['/enrollments/success', item.enrollmentCode]" class="btn-link">
-                        Xem chi tiết & chuyển khoản
+                        {{ 'account.viewDetailsAndPay' | translate }}
                       </a>
                     </div>
                   </div>
@@ -595,32 +595,32 @@
       <section class="tab-pane">
         <div class="form-card">
           <div class="card-header">
-            <h3>Nhật ký hoạt động tài khoản</h3>
-            <p class="subtitle">Theo dõi lịch sử các sự kiện bảo mật để kịp thời phát hiện các hành vi bất thường.</p>
+            <h3>{{ 'account.auditLogsTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.auditLogsSubtitle' | translate }}</p>
           </div>
 
           <!-- Filters -->
           <div class="filter-bar">
             <div class="filter-item">
-              <label>Loại sự kiện:</label>
+              <label>{{ 'account.filterAction' | translate }}:</label>
               <select #actionSelect class="filter-select" (change)="onFilterAuditLogs(actionSelect.value, startDateInput.value, endDateInput.value)">
-                <option value="">-- Tất cả sự kiện --</option>
-                <option value="LOGIN_SUCCESS">Đăng nhập thành công</option>
-                <option value="LOGIN_FAILED">Đăng nhập thất bại</option>
-                <option value="CHANGE_PASSWORD">Đổi mật khẩu</option>
-                <option value="UPDATE_PROFILE">Cập nhật hồ sơ</option>
-                <option value="UPDATE_AVATAR">Đổi ảnh đại diện</option>
-                <option value="REVOKE_SESSION">Thu hồi phiên thiết bị</option>
+                <option value="">-- {{ 'account.allActions' | translate }} --</option>
+                <option value="LOGIN_SUCCESS">{{ 'account.actionLoginSuccess' | translate }}</option>
+                <option value="LOGIN_FAILED">{{ 'account.actionLoginFailed' | translate }}</option>
+                <option value="CHANGE_PASSWORD">{{ 'account.actionChangePassword' | translate }}</option>
+                <option value="UPDATE_PROFILE">{{ 'account.actionUpdateProfile' | translate }}</option>
+                <option value="UPDATE_AVATAR">{{ 'account.actionUpdateAvatar' | translate }}</option>
+                <option value="REVOKE_SESSION">{{ 'account.actionRevokeSession' | translate }}</option>
               </select>
             </div>
 
             <div class="filter-item">
-              <label>Từ ngày:</label>
+              <label>{{ 'account.fromDate' | translate }}:</label>
               <input #startDateInput type="date" class="filter-input" (change)="onFilterAuditLogs(actionSelect.value, startDateInput.value, endDateInput.value)" />
             </div>
 
             <div class="filter-item">
-              <label>Đến ngày:</label>
+              <label>{{ 'account.toDate' | translate }}:</label>
               <input #endDateInput type="date" class="filter-input" (change)="onFilterAuditLogs(actionSelect.value, startDateInput.value, endDateInput.value)" />
             </div>
           </div>
@@ -630,17 +630,17 @@
             <table class="audit-table">
               <thead>
                 <tr>
-                  <th>Thời gian</th>
-                  <th>Hành động</th>
-                  <th>Chi tiết</th>
-                  <th>Địa chỉ IP</th>
-                  <th>Trạng thái</th>
+                  <th>{{ 'account.time' | translate }}</th>
+                  <th>{{ 'account.action' | translate }}</th>
+                  <th>{{ 'account.details' | translate }}</th>
+                  <th>{{ 'account.ipAddress' | translate }}</th>
+                  <th>{{ 'account.status' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
                 @if (auditLogs().length === 0) {
                   <tr>
-                    <td colspan="5" class="empty-cell">Chưa có nhật ký hoạt động nào ghi nhận.</td>
+                    <td colspan="5" class="empty-cell">{{ 'account.noLogs' | translate }}</td>
                   </tr>
                 } @else {
                   @for (log of auditLogs(); track log.id) {
@@ -653,7 +653,7 @@
                       <td><code>{{ log.ipAddress }}</code></td>
                       <td>
                         <span class="status-badge" [class.success]="log.status === 'SUCCESS'" [class.failed]="log.status === 'FAILED'">
-                          {{ log.status === 'SUCCESS' ? 'Thành công' : 'Thất bại' }}
+                          {{ log.status === 'SUCCESS' ? ('account.logSuccess' | translate) : ('account.logFailed' | translate) }}
                         </span>
                       </td>
                     </tr>
@@ -672,16 +672,16 @@
                 [disabled]="auditLogPage() === 0"
                 (click)="loadAuditLogs(auditLogPage() - 1)"
               >
-                &larr; Trước
+                &larr; {{ 'account.prevPage' | translate }}
               </button>
-              <span class="page-info">Trang {{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }} ({{ auditLogTotalElements() }} bản ghi)</span>
+              <span class="page-info">{{ 'account.pageInfo' | translate : { current: auditLogPage() + 1, total: auditLogTotalPages(), elements: auditLogTotalElements() } }}</span>
               <button
                 type="button"
                 class="page-btn"
                 [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
                 (click)="loadAuditLogs(auditLogPage() + 1)"
               >
-                Sau &rarr;
+                {{ 'account.nextPage' | translate }} &rarr;
               </button>
             </div>
           }
@@ -695,7 +695,7 @@
     <div class="modal-backdrop">
       <div class="modal-dialog">
         <div class="modal-header">
-          <h3>Cắt & Xem trước ảnh đại diện</h3>
+          <h3>{{ 'account.changeAvatarModalTitle' | translate }}</h3>
           <button type="button" class="close-modal-btn" (click)="closeAvatarModal()">&times;</button>
         </div>
         <div class="modal-body">
@@ -705,12 +705,12 @@
               <div class="crop-circle-mask"></div>
             }
           </div>
-          <p class="crop-tip">Ảnh đại diện sẽ được hiển thị theo tỷ lệ tròn 1:1 trên toàn bộ hệ thống TREK TOEIC.</p>
+          <p class="crop-tip">{{ 'account.avatarCropNotice' | translate }}</p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeAvatarModal()">Hủy bỏ</button>
+          <button type="button" class="btn btn-secondary" (click)="closeAvatarModal()">{{ 'common.cancel' | translate }}</button>
           <button type="button" class="btn btn-primary" (click)="confirmAvatarUpload()" [disabled]="isUploadingAvatar()">
-            {{ isUploadingAvatar() ? 'Đang tải lên...' : 'Xác nhận tải lên' }}
+            {{ isUploadingAvatar() ? ('common.loading' | translate) : ('account.confirmUploadBtn' | translate) }}
           </button>
         </div>
       </div>

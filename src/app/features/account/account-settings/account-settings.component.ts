@@ -15,11 +15,13 @@ import { AccountService } from '../../../core/services/account.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-account-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './account-settings.component.html',
   styleUrls: ['./account-settings.component.scss']
 })
@@ -28,6 +30,7 @@ export class AccountSettingsComponent implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly userStateService = inject(UserStateService);
   private readonly enrollmentService = inject(EnrollmentService);
+  private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
 
   // Active Tab
@@ -84,8 +87,9 @@ export class AccountSettingsComponent implements OnInit {
 
   // Password strength calculation
   readonly passwordStrength = computed(() => {
+    this.translationService.currentLang();
     const pw = this.passwordForm?.get('newPassword')?.value || '';
-    if (!pw) return { score: 0, label: 'Chưa nhập', color: '#94a3b8', percent: 0 };
+    if (!pw) return { score: 0, label: this.translationService.translate('account.strengthNotEntered'), color: '#94a3b8', percent: 0 };
 
     let score = 0;
     if (pw.length >= 8) score++;
@@ -96,13 +100,13 @@ export class AccountSettingsComponent implements OnInit {
     switch (score) {
       case 1:
       case 2:
-        return { score, label: 'Yếu', color: '#ef4444', percent: 35 };
+        return { score, label: this.translationService.translate('account.strengthWeak'), color: '#ef4444', percent: 35 };
       case 3:
-        return { score, label: 'Trung bình', color: '#f59e0b', percent: 70 };
+        return { score, label: this.translationService.translate('account.strengthMedium'), color: '#f59e0b', percent: 70 };
       case 4:
-        return { score, label: 'Mạnh', color: '#10b981', percent: 100 };
+        return { score, label: this.translationService.translate('account.strengthStrong'), color: '#10b981', percent: 100 };
       default:
-        return { score: 0, label: 'Yếu', color: '#ef4444', percent: 20 };
+        return { score: 0, label: this.translationService.translate('account.strengthWeak'), color: '#ef4444', percent: 20 };
     }
   });
 
@@ -251,7 +255,7 @@ export class AccountSettingsComponent implements OnInit {
       next: res => {
         this.isSaving.set(false);
         this.profile.set(res.data);
-        this.successMessage.set('Cập nhật hồ sơ cá nhân thành công!');
+        this.successMessage.set(this.translationService.translate('account.updateProfileSuccess'));
 
         // Cập nhật trạng thái người dùng trong UserStateService
         const current = this.userStateService.currentUser();
@@ -321,7 +325,7 @@ export class AccountSettingsComponent implements OnInit {
         }
 
         this.closeAvatarModal();
-        this.successMessage.set('Đổi ảnh đại diện thành công!');
+        this.successMessage.set(this.translationService.translate('account.avatarSuccess'));
       },
       error: err => {
         this.isUploadingAvatar.set(false);
@@ -353,7 +357,7 @@ export class AccountSettingsComponent implements OnInit {
       next: () => {
         this.isSaving.set(false);
         this.passwordForm.reset();
-        this.successMessage.set('Đổi mật khẩu thành công! Hệ thống đã gửi email cảnh báo an toàn tới hòm thư của bạn.');
+        this.successMessage.set(this.translationService.translate('account.changePasswordSuccess'));
       },
       error: err => {
         this.isSaving.set(false);
@@ -376,11 +380,11 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   onRevokeSession(sessionId: number): void {
-    if (!confirm('Bạn có chắc muốn đăng xuất khỏi thiết bị này?')) return;
+    if (!confirm(this.translationService.translate('account.confirmRevokeSession'))) return;
 
     this.accountService.revokeSession(sessionId).subscribe({
       next: () => {
-        this.successMessage.set('Đã thu hồi phiên đăng nhập thành công.');
+        this.successMessage.set(this.translationService.translate('account.revokeSessionSuccess'));
         this.loadSessions();
       },
       error: err => {
@@ -390,11 +394,11 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   onRevokeOtherSessions(): void {
-    if (!confirm('Bạn có chắc muốn đăng xuất khỏi TẤT CẢ các thiết bị khác?')) return;
+    if (!confirm(this.translationService.translate('account.confirmRevokeOtherSessions'))) return;
 
     this.accountService.revokeOtherSessions().subscribe({
       next: () => {
-        this.successMessage.set('Đã đăng xuất khỏi toàn bộ các thiết bị khác thành công.');
+        this.successMessage.set(this.translationService.translate('account.revokeOtherSuccess'));
         this.loadSessions();
       },
       error: err => {
@@ -426,7 +430,7 @@ export class AccountSettingsComponent implements OnInit {
     this.accountService.updateNotificationSettings(this.notificationForm.value).subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.successMessage.set('Đã lưu cấu hình nhận thông báo thành công!');
+        this.successMessage.set(this.translationService.translate('account.saveNotificationsSuccess'));
       },
       error: err => {
         this.isSaving.set(false);
@@ -467,25 +471,25 @@ export class AccountSettingsComponent implements OnInit {
   getActionLabel(type: AuditActionType): string {
     switch (type) {
       case 'LOGIN_SUCCESS':
-        return 'Đăng nhập thành công';
+        return this.translationService.translate('account.actionLoginSuccess');
       case 'LOGIN_FAILED':
-        return 'Đăng nhập thất bại';
+        return this.translationService.translate('account.actionLoginFailed');
       case 'CHANGE_PASSWORD':
-        return 'Đổi mật khẩu';
+        return this.translationService.translate('account.actionChangePassword');
       case 'UPDATE_PROFILE':
-        return 'Cập nhật hồ sơ';
+        return this.translationService.translate('account.actionUpdateProfile');
       case 'UPDATE_AVATAR':
-        return 'Đổi ảnh đại diện';
+        return this.translationService.translate('account.actionUpdateAvatar');
       case 'REVOKE_SESSION':
-        return 'Thu hồi phiên thiết bị';
+        return this.translationService.translate('account.actionRevokeSession');
       case 'UPDATE_NOTIFICATION_SETTING':
-        return 'Cập nhật thông báo';
+        return this.translationService.translate('account.actionUpdateNotification');
       case 'ADMIN_LOCK_ACCOUNT':
-        return 'Admin khóa tài khoản';
+        return this.translationService.translate('account.actionAdminLockAccount');
       case 'ADMIN_UNLOCK_ACCOUNT':
-        return 'Admin mở khóa';
+        return this.translationService.translate('account.actionAdminUnlockAccount');
       case 'ADMIN_CHANGE_ROLE':
-        return 'Admin đổi vai trò';
+        return this.translationService.translate('account.actionAdminChangeRole');
       default:
         return type;
     }
@@ -494,13 +498,13 @@ export class AccountSettingsComponent implements OnInit {
   getRoleLabel(role?: RoleType): string {
     switch (role) {
       case 'ADMIN':
-        return 'Quản trị viên';
+        return this.translationService.translate('account.roleAdmin');
       case 'TEACHER':
-        return 'Giảng viên';
+        return this.translationService.translate('account.roleTeacher');
       case 'STUDENT':
-        return 'Học viên';
+        return this.translationService.translate('account.roleStudent');
       default:
-        return 'Người dùng';
+        return this.translationService.translate('account.roleUser');
     }
   }
 
