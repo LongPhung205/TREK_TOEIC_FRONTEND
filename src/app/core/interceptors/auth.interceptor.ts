@@ -4,7 +4,6 @@ import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 import { TokenService } from '../services/token.service';
-import { TranslationService } from '../services/translation.service';
 
 let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<string | null>(null);
@@ -20,10 +19,9 @@ const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenService = inject(TokenService);
   const authService = inject(AuthService);
-  const translationService = inject(TranslationService);
 
   const accessToken = tokenService.getAccessToken();
-  const currentLang = translationService.currentLang();
+  const currentLang = localStorage.getItem('trek_lang') || 'vi';
   let authReq = req;
 
   if (req.url.startsWith(environment.apiUrl)) {

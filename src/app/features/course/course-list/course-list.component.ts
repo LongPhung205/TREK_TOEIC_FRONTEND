@@ -18,7 +18,7 @@ import { TranslationService } from '../../../core/services/translation.service';
 })
 export class CourseListComponent implements OnInit {
   private readonly courseService = inject(CourseService);
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   readonly userState = inject(UserStateService);
   private readonly router = inject(Router);
 
@@ -132,6 +132,12 @@ export class CourseListComponent implements OnInit {
       this.loadCourses();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }
+
+  getCourseName(course: CourseSummary): string {
+    return (this.translationService.currentLang() === 'en' && course.courseNameEn)
+      ? course.courseNameEn
+      : course.courseName;
   }
 
   formatCurrency(value?: number): string {

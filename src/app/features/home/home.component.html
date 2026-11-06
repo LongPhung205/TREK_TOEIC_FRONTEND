@@ -15,8 +15,8 @@
         @if (userState.isAuthenticated()) {
           <a routerLink="/my-courses" class="nav-item">{{ 'header.myEnrollments' | translate }}</a>
         }
-        <a routerLink="/exams" class="nav-item">Thi trực tuyến</a>
-        <a routerLink="/knowledge" class="nav-item">Kho tri thức</a>
+        <a routerLink="/exams" class="nav-item">{{ 'header.onlineExams' | translate }}</a>
+        <a routerLink="/knowledge" class="nav-item">{{ 'header.knowledgeBase' | translate }}</a>
       </nav>
 
       <div class="nav-actions">
@@ -52,21 +52,21 @@
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                   </svg>
-                  Khóa học của tôi
+                  {{ 'header.myCourses' | translate }}
                 </a>
                 <a routerLink="/account/settings" (click)="closeDropdown()" class="dropdown-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                   </svg>
-                  Cài đặt tài khoản & hồ sơ
+                  {{ 'header.profile' | translate }}
                 </a>
                 @if (userState.userRole() === 'ADMIN') {
                   <a routerLink="/admin" (click)="closeDropdown()" class="dropdown-item admin-item">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
-                    Quản trị hệ thống
+                    {{ 'header.adminPanel' | translate }}
                   </a>
                 }
                 <div class="dropdown-divider"></div>
@@ -98,31 +98,30 @@
   <!-- Hero Section -->
   <main class="main-content">
     <section class="hero-section">
-      <div class="hero-badge">Hệ thống Luyện thi TOEIC Chuẩn Quốc Tế</div>
+      <div class="hero-badge">{{ 'home.badge' | translate }}</div>
       <h1 class="hero-title">
-        Chinh Phục Mục Tiêu TOEIC
+        {{ 'home.title' | translate }}
         <br />
-        <span class="hero-highlight">Bứt Phá Điểm Số Cùng TREK TOEIC</span>
+        <span class="hero-highlight">{{ 'home.highlight' | translate }}</span>
       </h1>
       <p class="hero-description">
-        Lộ trình học cá nhân hóa theo từng cấp độ, hệ thống thi thử trực tuyến sát đề thi thật,
-        và kho tri thức từ vựng - ngữ pháp toàn diện.
+        {{ 'home.desc' | translate }}
       </p>
 
       <div class="hero-cta">
         @if (userState.isAuthenticated()) {
           <a routerLink="/exams" tuiButton size="l" appearance="primary">
-            Vào phòng thi thử ngay
+            {{ 'home.examRoom' | translate }}
           </a>
           <a routerLink="/courses" tuiButton size="l" appearance="secondary">
-            Khám phá khóa học & Lớp khai giảng
+            {{ 'home.exploreCourses' | translate }}
           </a>
         } @else {
           <a routerLink="/auth/register" tuiButton size="l" appearance="primary">
-            Bắt đầu học miễn phí
+            {{ 'home.startFree' | translate }}
           </a>
           <a routerLink="/auth/login" tuiButton size="l" appearance="secondary">
-            Đăng nhập tài khoản
+            {{ 'home.loginAccount' | translate }}
           </a>
         }
       </div>
@@ -131,40 +130,40 @@
     <!-- Features Bento Grid -->
     <section class="features-section">
       <div class="section-header">
-        <h2 class="section-title">Tính Năng Nổi Bật</h2>
-        <p class="section-subtitle">Mọi công cụ bạn cần để đạt band điểm mơ ước</p>
+        <h2 class="section-title">{{ 'home.featuresTitle' | translate }}</h2>
+        <p class="section-subtitle">{{ 'home.featuresSubtitle' | translate }}</p>
       </div>
 
       <div class="feature-grid">
         <div class="feature-card">
           <div class="feature-icon">📝</div>
-          <h3 class="feature-title">Thi Trực Tuyến & Chấm Điểm</h3>
+          <h3 class="feature-title">{{ 'home.feature1Title' | translate }}</h3>
           <p class="feature-desc">
-            Kho đề thi phong phú format mới nhất, làm bài có bấm giờ và giải thích đáp án chi tiết.
+            {{ 'home.feature1Desc' | translate }}
           </p>
         </div>
 
         <a routerLink="/courses" class="feature-card feature-link">
           <div class="feature-icon">📚</div>
-          <h3 class="feature-title">Khóa Học & Lớp Khai Giảng</h3>
+          <h3 class="feature-title">{{ 'home.feature2Title' | translate }}</h3>
           <p class="feature-desc">
-            Tham gia các lớp học trực tuyến & offline cùng giảng viên TOEIC 990, tương tác hai chiều, giữ chỗ 24h.
+            {{ 'home.feature2Desc' | translate }}
           </p>
         </a>
 
         <div class="feature-card">
           <div class="feature-icon">🧠</div>
-          <h3 class="feature-title">Kho Tri Thức Flashcard</h3>
+          <h3 class="feature-title">{{ 'home.feature3Title' | translate }}</h3>
           <p class="feature-desc">
-            Học từ vựng theo chủ đề ETS kèm audio phát âm chuẩn, thẻ ghi nhớ thông minh lặp lại ngắt quãng.
+            {{ 'home.feature3Desc' | translate }}
           </p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon">📊</div>
-          <h3 class="feature-title">Theo Dõi Tiến Độ Cá Nhân</h3>
+          <h3 class="feature-title">{{ 'home.feature4Title' | translate }}</h3>
           <p class="feature-desc">
-            Biểu đồ phân tích điểm mạnh - điểm yếu từng Part, dự đoán điểm thi thật chính xác.
+            {{ 'home.feature4Desc' | translate }}
           </p>
         </div>
       </div>
@@ -173,7 +172,7 @@
 
   <footer class="footer">
     <div class="footer-container">
-      <p>© 2026 TREK TOEIC Center. Nền tảng học và thi TOEIC thông minh.</p>
+      <p>{{ 'home.footerText' | translate }}</p>
     </div>
   </footer>
 </div>

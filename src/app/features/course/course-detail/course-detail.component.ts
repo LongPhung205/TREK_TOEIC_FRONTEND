@@ -19,7 +19,7 @@ export class CourseDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
   readonly userState = inject(UserStateService);
 
   readonly course = signal<CourseDetail | null>(null);
@@ -103,6 +103,20 @@ export class CourseDetailComponent implements OnInit {
       }
       this.router.navigate(['/courses/enroll', cls.id]);
     }
+  }
+
+  getCourseName(): string {
+    const c = this.course();
+    if (!c) return '';
+    return (this.translationService.currentLang() === 'en' && c.courseNameEn)
+      ? c.courseNameEn
+      : c.courseName;
+  }
+
+  getClassName(item: CourseClass): string {
+    return (this.translationService.currentLang() === 'en' && item.classNameEn)
+      ? item.classNameEn
+      : item.className;
   }
 
   formatCurrency(value?: number): string {

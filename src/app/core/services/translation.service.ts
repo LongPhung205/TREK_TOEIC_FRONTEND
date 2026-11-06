@@ -1,5 +1,6 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { HttpBackend, HttpClient } from '@angular/common/http';
+import { ApplicationRef, Injectable, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
 
 export type LanguageCode = 'vi' | 'en';
 
@@ -7,19 +8,53 @@ export type LanguageCode = 'vi' | 'en';
   providedIn: 'root'
 })
 export class TranslationService {
-  private readonly http = inject(HttpClient);
+  private readonly httpBackend = inject(HttpBackend);
+  private readonly http = new HttpClient(this.httpBackend);
+  private readonly appRef = inject(ApplicationRef);
   private readonly STORAGE_KEY = 'trek_lang';
 
-  // In-memory cache for O(1) instant translation lookup
-  private dictionaryCache: Record<LanguageCode, Record<string, any>> = {
+  // In-memory Signal cache for O(1) instant translation lookup with reactive updates
+  readonly dictionary = signal<Record<LanguageCode, Record<string, any>>>({
     vi: {},
     en: {}
-  };
+  });
 
   readonly currentLang = signal<LanguageCode>(this.getInitialLang());
 
   constructor() {
-    this.loadDictionaries();
+    this.loadInitialTranslations();
+  }
+
+  loadInitialTranslations(): Promise<void> {
+    return new Promise((resolve) => {
+      forkJoin({
+        vi: this.http.get<Record<string, any>>('/i18n/vi.json'),
+        en: this.http.get<Record<string, any>>('/i18n/en.json')
+      }).subscribe({
+        next: ({ vi, en }) => {
+          this.dictionary.set({ vi, en });
+          this.appRef.tick();
+          resolve();
+        },
+        error: (err) => {
+          console.warn('Could not load i18n files, retrying relative path', err);
+          forkJoin({
+            vi: this.http.get<Record<string, any>>('i18n/vi.json'),
+            en: this.http.get<Record<string, any>>('i18n/en.json')
+          }).subscribe({
+            next: ({ vi, en }) => {
+              this.dictionary.set({ vi, en });
+              this.appRef.tick();
+              resolve();
+            },
+            error: (fallbackErr) => {
+              console.error('Failed to load i18n files', fallbackErr);
+              resolve();
+            }
+          });
+        }
+      });
+    });
   }
 
   private getInitialLang(): LanguageCode {
@@ -33,9 +68,14 @@ export class TranslationService {
   }
 
   setLanguage(lang: LanguageCode): void {
-    if (this.currentLang() === lang) return;
+    if (this.currentLang() === lang) {
+      // Force change detection tick even if same language (e.g. initial re-trigger)
+      this.appRef.tick();
+      return;
+    }
     this.currentLang.set(lang);
     localStorage.setItem(this.STORAGE_KEY, lang);
+    this.appRef.tick();
   }
 
   toggleLanguage(): void {
@@ -45,13 +85,13 @@ export class TranslationService {
 
   translate(key: string, params?: Record<string, any> | any[]): string {
     const lang = this.currentLang();
-    const dict = this.dictionaryCache[lang] || {};
+    const dict = this.dictionary()[lang] || {};
 
     let val = this.resolveNestedKey(dict, key);
 
     // Fallback to Vietnamese if English key is missing
     if (val === undefined && lang !== 'vi') {
-      val = this.resolveNestedKey(this.dictionaryCache['vi'] || {}, key);
+      val = this.resolveNestedKey(this.dictionary()['vi'] || {}, key);
     }
 
     if (val === undefined) {
@@ -87,19 +127,6 @@ export class TranslationService {
       curr = curr[part];
     }
     return curr;
-  }
-
-  private loadDictionaries(): void {
-    // Load local JSON from /i18n/
-    this.http.get<Record<string, any>>('/i18n/vi.json').subscribe({
-      next: (data) => (this.dictionaryCache.vi = data),
-      error: () => console.warn('Could not load /i18n/vi.json')
-    });
-
-    this.http.get<Record<string, any>>('/i18n/en.json').subscribe({
-      next: (data) => (this.dictionaryCache.en = data),
-      error: () => console.warn('Could not load /i18n/en.json')
-    });
   }
 }
 

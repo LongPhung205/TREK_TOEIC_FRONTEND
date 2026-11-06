@@ -169,7 +169,7 @@
             <!-- Card Header / Badge -->
             <div class="card-visual">
               @if (course.bannerUrl) {
-                <img [src]="course.bannerUrl" [alt]="course.courseName" class="card-banner-img" />
+                <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="card-banner-img" />
               } @else {
                 <div class="card-banner-gradient" [ngClass]="'target-' + course.targetScore">
                   <div class="target-flag">TOEIC {{ course.targetScore }}+</div>
@@ -190,7 +190,7 @@
             <!-- Card Body -->
             <div class="card-body">
               <span class="category-tag">{{ course.categoryName || 'Khóa Luyện Thi' }}</span>
-              <h2 class="course-title" [title]="course.courseName">{{ course.courseName }}</h2>
+              <h2 class="course-title" [title]="getCourseName(course)">{{ getCourseName(course) }}</h2>
               <div class="course-code-tag">{{ 'course.courseCode' | translate : { code: course.courseCode } }}</div>
 
               <div class="meta-row">

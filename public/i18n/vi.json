@@ -37,6 +37,27 @@
     "logout": "Đăng xuất",
     "adminPanel": "Trang quản trị"
   },
+  "home": {
+    "badge": "Hệ thống Luyện thi TOEIC Chuẩn Quốc Tế",
+    "title": "Chinh Phục Mục Tiêu TOEIC",
+    "highlight": "Bứt Phá Điểm Số Cùng TREK TOEIC",
+    "desc": "Lộ trình học cá nhân hóa theo từng cấp độ, hệ thống thi thử trực tuyến sát đề thi thật, và kho tri thức từ vựng - ngữ pháp toàn diện.",
+    "startFree": "Bắt đầu học miễn phí",
+    "loginAccount": "Đăng nhập tài khoản",
+    "examRoom": "Vào phòng thi thử ngay",
+    "exploreCourses": "Khám phá khóa học & Lớp khai giảng",
+    "featuresTitle": "Tính Năng Nổi Bật",
+    "featuresSubtitle": "Mọi công cụ bạn cần để đạt band điểm mơ ước",
+    "feature1Title": "Thi Trực Tuyến & Chấm Điểm",
+    "feature1Desc": "Kho đề thi phong phú format mới nhất, làm bài có bấm giờ và giải thích đáp án chi tiết.",
+    "feature2Title": "Khóa Học & Lớp Khai Giảng",
+    "feature2Desc": "Tham gia các lớp học trực tuyến & offline cùng giảng viên TOEIC 990, tương tác hai chiều, giữ chỗ 24h.",
+    "feature3Title": "Kho Tri Thức Flashcard",
+    "feature3Desc": "Học từ vựng theo chủ đề ETS kèm audio phát âm chuẩn, thẻ ghi nhớ thông minh lặp lại ngắt quãng.",
+    "feature4Title": "Theo Dõi Tiến Độ Cá Nhân",
+    "feature4Desc": "Biểu đồ phân tích điểm mạnh - điểm yếu từng Part, dự đoán điểm thi thật chính xác.",
+    "footerText": "© 2026 TREK TOEIC Center. Nền tảng học và thi TOEIC thông minh."
+  },
   "auth": {
     "loginTitle": "Đăng Nhập",
     "loginSubtitle": "Chào mừng bạn trở lại với hệ thống TREK TOEIC",

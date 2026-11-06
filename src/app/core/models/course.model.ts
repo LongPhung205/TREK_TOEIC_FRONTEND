@@ -23,11 +23,13 @@ export interface CourseClass {
   id: number;
   courseId: number;
   courseName: string;
+  courseNameEn?: string;
   courseBannerUrl?: string;
   teacherId?: number;
   teacherName?: string;
   classCode: string;
   className: string;
+  classNameEn?: string;
   learningFormat: LearningFormat;
   scheduleText: string;
   roomOrLink?: string;
@@ -43,6 +45,7 @@ export interface CourseSummary {
   id: number;
   courseCode: string;
   courseName: string;
+  courseNameEn?: string;
   categoryId: number;
   categoryName: string;
   targetScore: number;
@@ -59,6 +62,7 @@ export interface CourseDetail {
   id: number;
   courseCode: string;
   courseName: string;
+  courseNameEn?: string;
   categoryId: number;
   categoryName: string;
   targetScore: number;
@@ -86,6 +90,7 @@ export interface CourseFilter {
 export interface CreateCourseRequest {
   courseCode: string;
   courseName: string;
+  courseNameEn?: string;
   categoryId: number;
   targetScore: number;
   durationWeeks: number;
@@ -98,6 +103,7 @@ export interface CreateCourseRequest {
 
 export interface UpdateCourseRequest {
   courseName: string;
+  courseNameEn?: string;
   categoryId: number;
   targetScore: number;
   durationWeeks: number;
@@ -113,6 +119,7 @@ export interface CreateClassRequest {
   courseId: number;
   classCode: string;
   className: string;
+  classNameEn?: string;
   learningFormat: LearningFormat;
   scheduleText: string;
   roomOrLink?: string;
@@ -124,6 +131,7 @@ export interface CreateClassRequest {
 
 export interface UpdateClassRequest {
   className: string;
+  classNameEn?: string;
   learningFormat: LearningFormat;
   scheduleText: string;
   roomOrLink?: string;

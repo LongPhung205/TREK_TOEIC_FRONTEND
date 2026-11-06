@@ -465,6 +465,11 @@
                 <input id="cName" type="text" class="form-input" placeholder="VD: Khóa Luyện Thi TOEIC 750+ Cấp Tốc" [(ngModel)]="newCourseName" name="cName" required />
               </div>
 
+              <div class="form-group col-full">
+                <label class="form-label" for="cNameEn">Tên khóa học (Tiếng Anh - Tự động hiển thị khi học viên chọn EN)</label>
+                <input id="cNameEn" type="text" class="form-input" placeholder="VD: TOEIC 750+ Fast-Track Mastery" [(ngModel)]="newCourseNameEn" name="cNameEn" />
+              </div>
+
               <div class="form-group col-third">
                 <label class="form-label" for="cTarget">Mục tiêu điểm ETS *</label>
                 <input id="cTarget" type="number" class="form-input" min="200" max="990" [(ngModel)]="newCourseTargetScore" name="cTarget" required />
@@ -692,6 +697,11 @@
             <div class="form-group col-full">
               <label class="form-label" for="editCourseName">Tên khóa học *</label>
               <input id="editCourseName" type="text" class="form-input" [(ngModel)]="editCourseName" name="editCourseName" required />
+            </div>
+
+            <div class="form-group col-full">
+              <label class="form-label" for="editCourseNameEn">Tên khóa học (Tiếng Anh)</label>
+              <input id="editCourseNameEn" type="text" class="form-input" placeholder="VD: TOEIC 750+ Fast-Track Mastery" [(ngModel)]="editCourseNameEn" name="editCourseNameEn" />
             </div>
 
             <div class="form-group col-half">

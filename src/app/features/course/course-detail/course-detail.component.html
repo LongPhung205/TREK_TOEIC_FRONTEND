@@ -52,7 +52,7 @@
             <span class="target-pill">{{ 'course.target' | translate }}: {{ course()?.targetScore }}+</span>
           </div>
 
-          <h1 class="course-title">{{ course()?.courseName }}</h1>
+          <h1 class="course-title">{{ getCourseName() }}</h1>
           <p class="course-code">{{ 'course.courseCodeLabel' | translate }} <strong>{{ course()?.courseCode }}</strong></p>
 
           <div class="stats-row">
@@ -315,7 +315,7 @@
                     }
                   </div>
 
-                  <h3 class="class-name">{{ cls.className }}</h3>
+                  <h3 class="class-name">{{ getClassName(cls) }}</h3>
 
                   <div class="schedule-info">
                     <div class="info-cell">
@@ -388,7 +388,7 @@
             </div>
             <div>
               <h3 class="modal-title">{{ 'course.modalSelectClassTitle' | translate }}</h3>
-              <p class="modal-subtitle">{{ course()?.courseName }} ({{ 'course.target' | translate }}: {{ course()?.targetScore }}+)</p>
+              <p class="modal-subtitle">{{ getCourseName() }} ({{ 'course.target' | translate }}: {{ course()?.targetScore }}+)</p>
             </div>
           </div>
           <button type="button" class="btn-close" (click)="closeClassSelectModal()">&times;</button>
@@ -422,7 +422,7 @@
                     </span>
                   </div>
 
-                  <h4 class="card-class-name">{{ cls.className }}</h4>
+                  <h4 class="card-class-name">{{ getClassName(cls) }}</h4>
 
                   <div class="card-details-grid">
                     <div class="detail-row">

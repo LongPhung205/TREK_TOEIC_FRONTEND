@@ -37,10 +37,10 @@ import { LanguageCode, TranslationService } from '../../../core/services/transla
     .lang-switcher {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      gap: 2px;
+      padding: 3px 5px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       border-radius: 20px;
       font-size: 13px;
       user-select: none;
@@ -50,22 +50,22 @@ import { LanguageCode, TranslationService } from '../../../core/services/transla
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: none;
+      background: transparent;
       border: none;
-      padding: 2px 6px;
-      border-radius: 12px;
+      padding: 3px 8px;
+      border-radius: 14px;
       cursor: pointer;
-      color: rgba(255, 255, 255, 0.65);
+      color: #64748b;
       font-weight: 500;
       transition: all 0.2s ease;
 
       &:hover {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.12);
+        color: #0f172a;
+        background: #e2e8f0;
       }
 
       &.active {
-        color: #fff;
+        color: #ffffff;
         background: #2563eb;
         font-weight: 700;
         box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
@@ -83,7 +83,7 @@ import { LanguageCode, TranslationService } from '../../../core/services/transla
     }
 
     .divider {
-      color: rgba(255, 255, 255, 0.25);
+      color: #cbd5e1;
       font-size: 12px;
     }
   `]

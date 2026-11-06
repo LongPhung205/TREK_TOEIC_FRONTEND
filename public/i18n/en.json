@@ -37,6 +37,27 @@
     "logout": "Sign Out",
     "adminPanel": "Admin Dashboard"
   },
+  "home": {
+    "badge": "International Standard TOEIC Preparation System",
+    "title": "Conquer Your TOEIC Goals",
+    "highlight": "Breakthrough Your Score with TREK TOEIC",
+    "desc": "Personalized study paths for each level, real-format mock test system, and comprehensive vocabulary & grammar knowledge base.",
+    "startFree": "Start Learning Free",
+    "loginAccount": "Sign In to Account",
+    "examRoom": "Enter Mock Test Now",
+    "exploreCourses": "Explore Courses & Schedules",
+    "featuresTitle": "Key Features",
+    "featuresSubtitle": "Every tool you need to achieve your dream band score",
+    "feature1Title": "Online Exams & Auto Grading",
+    "feature1Desc": "Rich test repository in the latest ETS format, timed practice, and detailed answer explanations.",
+    "feature2Title": "Courses & Open Classes",
+    "feature2Desc": "Join online & offline classes with TOEIC 990 instructors, two-way interaction, 24h seat reservation.",
+    "feature3Title": "Flashcard Knowledge Base",
+    "feature3Desc": "Topic-based vocabulary with native audio pronunciation and smart spaced repetition flashcards.",
+    "feature4Title": "Personal Progress Tracking",
+    "feature4Desc": "Analytics charts highlighting strengths and weaknesses per Part with accurate score prediction.",
+    "footerText": "© 2026 TREK TOEIC Center. Smart TOEIC learning and testing platform."
+  },
   "auth": {
     "loginTitle": "Sign In",
     "loginSubtitle": "Welcome back to TREK TOEIC Center",

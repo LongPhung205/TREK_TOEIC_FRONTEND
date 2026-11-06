@@ -61,6 +61,7 @@ export class AdminCoursesComponent implements OnInit {
   newCourseCategoryId: number | null = null;
   newCourseCode = '';
   newCourseName = '';
+  newCourseNameEn = '';
   newCourseTargetScore: number = 650;
   newCourseDurationWeeks: number = 10;
   newCourseTotalSessions: number = 30;
@@ -93,6 +94,7 @@ export class AdminCoursesComponent implements OnInit {
 
   editCourseCode = '';
   editCourseName = '';
+  editCourseNameEn = '';
   editCourseCategoryId: number | null = null;
   editCourseTargetScore: number = 650;
   editCourseDurationWeeks: number = 10;
@@ -281,6 +283,7 @@ export class AdminCoursesComponent implements OnInit {
     const payload: CreateCourseRequest = {
       courseCode: this.newCourseCode.trim().toUpperCase(),
       courseName: this.newCourseName.trim(),
+      courseNameEn: this.newCourseNameEn.trim() || undefined,
       categoryId: Number(this.newCourseCategoryId),
       targetScore: Number(this.newCourseTargetScore),
       durationWeeks: Number(this.newCourseDurationWeeks),
@@ -352,6 +355,7 @@ export class AdminCoursesComponent implements OnInit {
     this.editingCourseId.set(course.id);
     this.editCourseCode = course.courseCode;
     this.editCourseName = course.courseName;
+    this.editCourseNameEn = course.courseNameEn || '';
     this.editCourseCategoryId = course.categoryId;
     this.editCourseTargetScore = course.targetScore;
     this.editCourseDurationWeeks = course.durationWeeks;
@@ -390,6 +394,7 @@ export class AdminCoursesComponent implements OnInit {
 
     const payload: UpdateCourseRequest = {
       courseName: this.editCourseName.trim(),
+      courseNameEn: this.editCourseNameEn.trim() || undefined,
       categoryId: Number(this.editCourseCategoryId),
       targetScore: Number(this.editCourseTargetScore),
       durationWeeks: Number(this.editCourseDurationWeeks),
@@ -637,6 +642,7 @@ export class AdminCoursesComponent implements OnInit {
   private resetCourseForm(): void {
     this.newCourseCode = '';
     this.newCourseName = '';
+    this.newCourseNameEn = '';
     this.newCourseOriginalFee = null;
     this.newCourseDiscountedFee = null;
     this.newCourseBannerUrl = '';
