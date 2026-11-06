@@ -13,16 +13,19 @@ import {
   RoleType
 } from '../../../core/models/account.model';
 import { AccountService } from '../../../core/services/account.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-accounts',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './admin-accounts.component.html',
   styleUrls: ['./admin-accounts.component.scss']
 })
 export class AdminAccountsComponent implements OnInit {
   private readonly accountService = inject(AccountService);
+  readonly translationService = inject(TranslationService);
 
   readonly activeView = signal<'accounts' | 'audit-logs'>('accounts');
   readonly isLoading = signal<boolean>(false);
@@ -403,39 +406,46 @@ export class AdminAccountsComponent implements OnInit {
   getStatusLabel(status: AccountStatusType): string {
     switch (status) {
       case 'ACTIVE':
-        return 'Hoạt động';
+        return this.translationService.currentLang() === 'en' ? 'Active' : 'Hoạt động';
       case 'PENDING':
-        return 'Chờ kích hoạt';
+        return this.translationService.currentLang() === 'en' ? 'Pending' : 'Chờ kích hoạt';
       case 'BANNED':
-        return 'Bị khóa';
+        return this.translationService.currentLang() === 'en' ? 'Suspended' : 'Bị khóa';
     }
   }
 
   getActionLabel(type: AuditActionType): string {
     switch (type) {
       case 'LOGIN_SUCCESS':
-        return 'Đăng nhập thành công';
+        return this.translationService.translate('account.actionLoginSuccess');
       case 'LOGIN_FAILED':
-        return 'Đăng nhập thất bại';
+        return this.translationService.translate('account.actionLoginFailed');
       case 'CHANGE_PASSWORD':
-        return 'Đổi mật khẩu';
+        return this.translationService.translate('account.actionChangePassword');
       case 'UPDATE_PROFILE':
-        return 'Cập nhật hồ sơ';
+        return this.translationService.translate('account.actionUpdateProfile');
       case 'UPDATE_AVATAR':
-        return 'Đổi avatar';
+        return this.translationService.translate('account.actionUpdateAvatar');
       case 'REVOKE_SESSION':
-        return 'Thu hồi phiên thiết bị';
+        return this.translationService.translate('account.actionRevokeSession');
       case 'UPDATE_NOTIFICATION_SETTING':
-        return 'Cập nhật thông báo';
+        return this.translationService.translate('account.actionUpdateNotification');
       case 'ADMIN_LOCK_ACCOUNT':
-        return 'Khóa tài khoản';
+        return this.translationService.translate('account.actionAdminLockAccount');
       case 'ADMIN_UNLOCK_ACCOUNT':
-        return 'Mở khóa tài khoản';
+        return this.translationService.translate('account.actionAdminUnlockAccount');
       case 'ADMIN_CHANGE_ROLE':
-        return 'Đổi vai trò';
+        return this.translationService.translate('account.actionAdminChangeRole');
       default:
         return type;
     }
+  }
+
+  formatDate(dateStr?: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   clearAlerts(): void {

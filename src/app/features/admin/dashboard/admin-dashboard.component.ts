@@ -25,11 +25,13 @@ import {
 } from '../../../core/models/enrollment.model';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -41,6 +43,7 @@ export class AdminDashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly userState = inject(UserStateService);
+  readonly translationService = inject(TranslationService);
 
   // 100% genuine dynamic data signals initialized cleanly without any mock data
   readonly stats = signal<AdminDashboardStats | null>(null);
@@ -236,19 +239,22 @@ export class AdminDashboardComponent implements OnInit {
   // --- FORMAT HELPERS ---
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   formatDateTime(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleString('vi-VN', {
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleString(locale, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -260,10 +266,11 @@ export class AdminDashboardComponent implements OnInit {
   getHoldRemainingTime(expiresAtStr?: string): string {
     if (!expiresAtStr) return '';
     const diff = new Date(expiresAtStr).getTime() - new Date().getTime();
-    if (diff <= 0) return 'Đã hết hạn';
+    if (diff <= 0) return this.translationService.translate('admin.statusExpired');
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    return `Còn ${hours}h ${mins}m`;
+    const prefix = this.translationService.currentLang() === 'en' ? 'Left ' : 'Còn ';
+    return `${prefix}${hours}h ${mins}m`;
   }
 
   // --- ENROLLMENT ACTION MODAL ---
