@@ -3,11 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-enrollment-success',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './enrollment-success.component.html',
   styleUrl: './enrollment-success.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -15,6 +17,7 @@ import { EnrollmentResponse } from '../../../core/models/enrollment.model';
 export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly enrollmentService = inject(EnrollmentService);
+  readonly translationService = inject(TranslationService);
 
   readonly enrollment = signal<EnrollmentResponse | null>(null);
   readonly isLoading = signal<boolean>(true);
@@ -174,13 +177,15 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
 
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   dismissExpiredDialog(): void {

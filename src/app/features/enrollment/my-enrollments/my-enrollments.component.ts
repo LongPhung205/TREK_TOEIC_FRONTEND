@@ -3,18 +3,21 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { UserStateService } from '../../../core/services/user-state.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
 
 @Component({
   selector: 'app-my-enrollments',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TranslatePipe],
   templateUrl: './my-enrollments.component.html',
   styleUrls: ['./my-enrollments.component.scss']
 })
 export class MyEnrollmentsComponent implements OnInit {
   private readonly enrollmentService = inject(EnrollmentService);
   readonly userState = inject(UserStateService);
+  readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
 
   readonly enrollments = signal<EnrollmentResponse[]>([]);
@@ -133,13 +136,15 @@ export class MyEnrollmentsComponent implements OnInit {
 
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   getStatusBadgeClass(status?: string): string {
@@ -154,10 +159,10 @@ export class MyEnrollmentsComponent implements OnInit {
 
   getStatusText(status?: string): string {
     switch (status) {
-      case 'PENDING_PAYMENT': return 'Đang giữ chỗ 24h';
-      case 'PAID': return 'Đã nộp học phí';
-      case 'CANCELLED': return 'Đã hủy bỏ';
-      case 'EXPIRED': return 'Hết hạn giữ chỗ';
+      case 'PENDING_PAYMENT': return this.translationService.translate('account.statusPending');
+      case 'PAID': return this.translationService.translate('account.statusPaid');
+      case 'CANCELLED': return this.translationService.translate('account.statusCancelled');
+      case 'EXPIRED': return this.translationService.translate('account.statusExpired');
       default: return status || '';
     }
   }
