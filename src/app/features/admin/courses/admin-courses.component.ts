@@ -18,11 +18,13 @@ import {
   UpdateCourseRequest
 } from '../../../core/models/course.model';
 import { AdminClassCapacity } from '../../../core/models/admin-dashboard.model';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-courses',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-courses.component.html',
   styleUrl: './admin-courses.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -30,6 +32,7 @@ import { AdminClassCapacity } from '../../../core/models/admin-dashboard.model';
 export class AdminCoursesComponent implements OnInit {
   private readonly courseService = inject(CourseService);
   private readonly dashboardService = inject(AdminDashboardService);
+  readonly translationService = inject(TranslationService);
 
   readonly activeView = signal<'courses' | 'classes'>('courses');
   readonly courses = signal<CourseSummary[]>([]);
@@ -652,13 +655,15 @@ export class AdminCoursesComponent implements OnInit {
 
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 }
 
