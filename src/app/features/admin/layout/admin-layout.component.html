@@ -1,0 +1,120 @@
+<div class="admin-shell">
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <a routerLink="/" class="brand-link" title="Về trang chủ website">
+        <span class="brand-trek">TREK</span>
+        <span class="brand-toeic">TOEIC</span>
+        <span class="admin-tag">ADMIN</span>
+      </a>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        @if (userState.currentUser()?.avatarUrl) {
+          <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-img" />
+        } @else {
+          {{ userState.userFullName().charAt(0) || 'A' }}
+        }
+      </div>
+      <div class="user-meta">
+        <span class="user-name">{{ userState.userFullName() || 'Quản Trị Viên' }}</span>
+        <span class="user-role-badge">SUPER ADMIN</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <span class="group-title">ĐIỀU HÀNH TRUNG TÂM</span>
+        <a
+          routerLink="/admin"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-item"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9"></rect>
+            <rect x="14" y="3" width="7" height="5"></rect>
+            <rect x="14" y="12" width="7" height="9"></rect>
+            <rect x="3" y="16" width="7" height="5"></rect>
+          </svg>
+          <span>Dashboard Tổng Quan</span>
+          <span class="pulse-indicator"></span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <span class="group-title">QUẢN LÝ ĐÀO TẠO</span>
+        <a routerLink="/admin/courses" routerLinkActive="active" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Khóa Học & Lịch Mở Lớp</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <span class="group-title">TÀI KHOẢN & BẢO MẬT</span>
+        <a routerLink="/admin/accounts" routerLinkActive="active" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+          </svg>
+          <span>Tài Khoản & Phân Quyền</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <span class="status-dot online"></span>
+        <div class="status-info">
+          <span class="status-title">Phiên Quản Trị</span>
+          <span class="status-sub">Đang hoạt động trực tuyến</span>
+        </div>
+      </div>
+      <button type="button" class="btn-sidebar-logout" (click)="openLogoutConfirm()" title="Đăng xuất khỏi hệ thống">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT (RIGHT SIDE) -->
+  <main class="admin-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- MODAL: XÁC NHẬN ĐĂNG XUẤT -->
+  @if (isLogoutConfirmOpen()) {
+    <div class="modal-backdrop" (click)="closeLogoutConfirm()">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="logout-confirm-content">
+          <div class="logout-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </div>
+          <h3 class="confirm-title">Xác Nhận Đăng Xuất</h3>
+          <p class="confirm-desc">
+            Bạn có chắc chắn muốn kết thúc phiên làm việc Quản trị viên không? Mọi thay đổi chưa lưu có thể bị mất.
+          </p>
+          <div class="confirm-actions">
+            <button type="button" class="btn-modal-cancel" (click)="closeLogoutConfirm()">Hủy Bỏ</button>
+            <button type="button" class="btn-modal-danger" (click)="confirmLogout()">Đăng Xuất Ngay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+

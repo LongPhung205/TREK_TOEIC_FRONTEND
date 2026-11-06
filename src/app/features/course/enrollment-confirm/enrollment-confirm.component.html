@@ -1,0 +1,395 @@
+<div class="enrollment-confirm-page">
+  <!-- Top Navigation Header -->
+  <header class="page-header">
+    <div class="header-container">
+      <div class="nav-left">
+        @if (courseClass()) {
+          <a [routerLink]="['/courses', courseClass()?.courseId]" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            Quay lại chi tiết khóa học
+          </a>
+        } @else {
+          <a routerLink="/courses" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            Danh sách khóa học
+          </a>
+        }
+      </div>
+
+      <div class="brand">
+        <a routerLink="/" class="brand-link">
+          <span class="brand-trek">TREK</span>
+          <span class="brand-toeic">TOEIC</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Đang tải thông tin đăng ký giữ chỗ...</p>
+    </div>
+  } @else {
+    <main class="page-container">
+      <div class="page-title-group">
+        <span class="step-badge">Bước 1: Điền thông tin & Xác nhận giữ chỗ 24h</span>
+        <h1 class="page-title">Đăng Ký Ghi Danh Khóa Học</h1>
+        <p class="page-subtitle">
+          Giữ chỗ trong 24 giờ để đảm bảo sĩ số lớp học và khóa mức học phí ưu đãi tốt nhất.
+        </p>
+      </div>
+
+      @if (submitError()) {
+        <div class="error-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ submitError() }}</span>
+        </div>
+      }
+
+      <div class="enrollment-grid">
+        <!-- Left Column: Registration Form -->
+        <div class="form-column">
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="enrollment-form">
+            <!-- Student Information Section -->
+            <div class="form-card">
+              <h2 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Thông Tin Học Viên
+              </h2>
+
+              @if (userState.isAuthenticated()) {
+                <div class="auto-fill-note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span>Hệ thống đã tự động điền thông tin từ tài khoản <strong>{{ userState.userFullName() }}</strong></span>
+                </div>
+              }
+
+              <div class="form-group">
+                <label for="studentName">
+                  Họ và tên học viên <span class="required">*</span>
+                  @if (userState.isAuthenticated()) {
+                    <span class="locked-hint">(Cố định từ tài khoản)</span>
+                  }
+                </label>
+                <input
+                  id="studentName"
+                  type="text"
+                  formControlName="studentName"
+                  placeholder="Ví dụ: Nguyễn Văn An"
+                  class="form-control"
+                  [readonly]="userState.isAuthenticated()"
+                  [class.locked-input]="userState.isAuthenticated()"
+                  [class.is-invalid]="form.get('studentName')?.invalid && form.get('studentName')?.touched"
+                />
+                @if (form.get('studentName')?.invalid && form.get('studentName')?.touched) {
+                  <span class="field-error">Vui lòng nhập họ và tên học viên</span>
+                }
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="studentPhone">
+                    Số điện thoại liên hệ <span class="required">*</span>
+                    @if (userState.isAuthenticated()) {
+                      <span class="locked-hint">(Cố định từ tài khoản)</span>
+                    }
+                  </label>
+                  <input
+                    id="studentPhone"
+                    type="tel"
+                    formControlName="studentPhone"
+                    placeholder="0987654321"
+                    class="form-control"
+                    [readonly]="userState.isAuthenticated()"
+                    [class.locked-input]="userState.isAuthenticated()"
+                    [class.is-invalid]="form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched"
+                  />
+                  @if (form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched) {
+                    <span class="field-error">Số điện thoại phải gồm 10 chữ số bắt đầu bằng số 0</span>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label for="studentEmail">
+                    Email nhận xác nhận giữ chỗ <span class="required">*</span>
+                    @if (userState.isAuthenticated()) {
+                      <span class="locked-hint">(Cố định từ tài khoản)</span>
+                    }
+                  </label>
+                  <input
+                    id="studentEmail"
+                    type="email"
+                    formControlName="studentEmail"
+                    placeholder="hocvien@gmail.com"
+                    class="form-control"
+                    [readonly]="userState.isAuthenticated()"
+                    [class.locked-input]="userState.isAuthenticated()"
+                    [class.is-invalid]="form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched"
+                  />
+                  @if (form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched) {
+                    <span class="field-error">Vui lòng nhập đúng định dạng email</span>
+                  }
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="note">Ghi chú thêm cho trung tâm (nếu có)</label>
+                <textarea
+                  id="note"
+                  formControlName="note"
+                  rows="3"
+                  placeholder="Ghi chú về mục tiêu thời gian thi, xuất hóa đơn VAT, hoặc yêu cầu đặc biệt..."
+                  class="form-control"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Promotion Voucher Card -->
+            <div class="form-card">
+              <h2 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="19" y1="5" x2="5" y2="19"></line>
+                  <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                  <circle cx="17.5" cy="17.5" r="2.5"></circle>
+                </svg>
+                Mã Giảm Giá / Voucher Ưu Đãi
+              </h2>
+
+              @if (!appliedVoucher()) {
+                <div class="voucher-input-group">
+                  <input
+                    type="text"
+                    formControlName="voucherCodeInput"
+                    placeholder="Nhập mã ưu đãi (ví dụ: TREKTOEIC10, EARLYBIRD)"
+                    class="form-control voucher-input"
+                    [class.is-invalid]="voucherError()"
+                  />
+                  <button
+                    type="button"
+                    class="btn-apply-voucher"
+                    [disabled]="isApplyingVoucher()"
+                    (click)="onApplyVoucher()"
+                  >
+                    @if (isApplyingVoucher()) {
+                      Đang kiểm tra...
+                    } @else {
+                      Áp dụng
+                    }
+                  </button>
+                </div>
+                @if (voucherError()) {
+                  <span class="field-error voucher-err">{{ voucherError() }}</span>
+                }
+              } @else {
+                <div class="voucher-applied-box">
+                  <div class="voucher-info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <div>
+                      <strong>{{ appliedVoucher()?.voucherCode }}</strong> &bull; {{ appliedVoucher()?.voucherName }}
+                      <span class="discount-pill">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-remove-voucher" (click)="onRemoveVoucher()">Hủy bỏ</button>
+                </div>
+              }
+            </div>
+
+            <!-- Training Policy Checkbox -->
+            <div class="form-card policy-card">
+              <div class="checkbox-group">
+                <input
+                  id="termsAgreed"
+                  type="checkbox"
+                  formControlName="termsAgreed"
+                  class="custom-checkbox"
+                />
+                <label for="termsAgreed" class="checkbox-label">
+                  Tôi đã đọc và đồng ý với
+                  <button type="button" class="policy-link-btn" (click)="openPolicyModal()">Quy chế đào tạo & Chính sách cam kết</button>,
+                  chính sách bảo lưu và quy định thanh toán hoàn tất học phí trong vòng 24 giờ của TREK_TOEIC.
+                  <span class="required">*</span>
+                </label>
+              </div>
+              @if (form.get('termsAgreed')?.invalid && form.get('termsAgreed')?.touched) {
+                <span class="field-error">Bạn cần đồng ý với quy chế đào tạo trước khi đăng ký giữ chỗ</span>
+              }
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="btn-submit-enrollment"
+              [disabled]="isSubmitting() || courseClass()?.status !== 'OPEN' || courseClass()?.remainingSeats === 0"
+            >
+              @if (isSubmitting()) {
+                <span class="btn-spinner"></span>
+                Đang xử lý đăng ký giữ chỗ...
+              } @else {
+                Xác Nhận Đăng Ký Giữ Chỗ (24 Giờ)
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              }
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Column: Order & Class Summary -->
+        <div class="summary-column">
+          <div class="summary-card">
+            <h2 class="summary-title">Thông Tin Đơn Ghi Danh</h2>
+
+            <div class="summary-class-box">
+              <span class="class-badge">{{ courseClass()?.classCode }}</span>
+              <h3 class="class-title">{{ courseClass()?.className }}</h3>
+              <p class="course-sub">{{ courseClass()?.courseName }}</p>
+
+              <div class="summary-details">
+                <div class="detail-row">
+                  <span class="detail-label">Hình thức:</span>
+                  <span class="detail-val font-semibold">
+                    {{ courseClass()?.learningFormat === 'ONLINE' ? 'Trực tuyến (Online)' : 'Tại trung tâm (Offline)' }}
+                  </span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Lịch học:</span>
+                  <span class="detail-val">{{ courseClass()?.scheduleText }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Khai giảng:</span>
+                  <span class="detail-val">{{ formatDate(courseClass()?.startDate) }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">Chỗ trống còn lại:</span>
+                  <span class="detail-val seat-highlight">
+                    Còn {{ courseClass()?.remainingSeats }} chỗ
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pricing Breakdown -->
+            <div class="pricing-breakdown">
+              <div class="breakdown-row">
+                <span>Học phí khóa học:</span>
+                <span class="amount">{{ formatCurrency(appliedVoucher() ? appliedVoucher()?.originalFee : courseClass()?.remainingSeats ? 3990000 : 0) }}</span>
+              </div>
+
+              @if (appliedVoucher()) {
+                <div class="breakdown-row discount-row">
+                  <span>Ưu đãi Voucher ({{ appliedVoucher()?.voucherCode }}):</span>
+                  <span class="amount discount">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
+                </div>
+              }
+
+              <div class="breakdown-divider"></div>
+
+              <div class="breakdown-row total-row">
+                <span>Tổng học phí cần thanh toán:</span>
+                <span class="amount total">
+                  {{ formatCurrency(appliedVoucher() ? appliedVoucher()?.finalFee : 3990000) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- 24h Hold Notice -->
+            <div class="hold-notice-box">
+              <div class="notice-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="notice-text">
+                <strong>Chính sách giữ chỗ 24 giờ</strong>
+                <p>
+                  Sau khi xác nhận đăng ký, hệ thống sẽ bảo lưu chỗ học của bạn trong đúng 24h. Thông tin tài khoản ngân hàng và mã thanh toán sẽ được hiển thị ngay tại bước tiếp theo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  }
+
+  <!-- MODAL: QUY CHẾ ĐÀO TẠO & CAM KẾT ĐẦU RA (DK03 Item 10) -->
+  @if (showPolicyModal()) {
+    <div class="policy-modal-backdrop" (click)="closePolicyModal(false)">
+      <div class="policy-modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-title-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <h3>Quy Chế Đào Tạo & Chính Sách Cam Kết Đầu Ra</h3>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closePolicyModal(false)">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="policy-section">
+            <h4>1. Cam kết chuẩn đầu ra điểm thi TOEIC (450+ / 650+ / 800+)</h4>
+            <p>
+              Trung tâm TREK_TOEIC cam kết bảo đảm chuẩn đầu ra bằng văn bản cho học viên hoàn thành khóa học khi đáp ứng các tiêu chí:
+            </p>
+            <ul>
+              <li>Tham gia tối thiểu <strong>80%</strong> tổng số buổi học chính thức trên lớp.</li>
+              <li>Hoàn thành đầy đủ <strong>100%</strong> các bài tập về nhà và bài thi thử định kỳ trên hệ thống.</li>
+              <li>Tham gia kỳ thi TOEIC chính thức tại IIG trong vòng 30 ngày kể từ ngày bế giảng khóa học.</li>
+            </ul>
+            <p class="policy-note">
+              Trường hợp học viên chưa đạt mục tiêu cam kết, học viên được <strong>học lại hoàn toàn miễn phí 100%</strong> khóa học tương đương tiếp theo.
+            </p>
+          </div>
+
+          <div class="policy-section">
+            <h4>2. Chính sách bảo lưu khóa học</h4>
+            <ul>
+              <li>Mỗi học viên được quyền bảo lưu khóa học <strong>01 lần duy nhất</strong> trong thời hạn tối đa <strong>06 tháng</strong>.</li>
+              <li>Đơn xin bảo lưu phải được gửi cho bộ phận giáo vụ trước ngày khai giảng hoặc không quá 03 buổi học đầu tiên của khóa.</li>
+            </ul>
+          </div>
+
+          <div class="policy-section">
+            <h4>3. Quy định giữ chỗ và hoàn tất học phí 24 giờ</h4>
+            <ul>
+              <li>Đơn đăng ký giữ chỗ có hiệu lực trong vòng <strong>24 giờ</strong> (hoặc trước thời điểm lớp học bắt đầu).</li>
+              <li>Sau 24 giờ nếu học viên chưa thanh toán học phí, hệ thống sẽ tự động giải phóng chỗ ngồi và thu hồi mã ưu đãi để nhường cơ hội cho học viên khác.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-cancel" (click)="closePolicyModal(false)">Đóng</button>
+          <button type="button" class="btn-modal-agree" (click)="closePolicyModal(true)">
+            Tôi Đã Hiểu & Đồng Ý Quy Chế
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+

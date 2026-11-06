@@ -1,0 +1,376 @@
+<div class="success-page">
+  <!-- Top Navigation Header -->
+  <header class="page-header">
+    <div class="header-container">
+      <div class="brand">
+        <a routerLink="/" class="brand-link">
+          <span class="brand-trek">TREK</span>
+          <span class="brand-toeic">TOEIC</span>
+        </a>
+      </div>
+      <div class="nav-links-right">
+        <a routerLink="/my-courses" class="nav-my-courses">Khóa học của tôi</a>
+        <a routerLink="/courses" class="nav-back-link">Xem thêm khóa học khác &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Đang tải thông tin đơn đăng ký...</p>
+    </div>
+  } @else if (errorMsg() || !enrollment()) {
+    <div class="error-state">
+      <h3>Có lỗi xảy ra</h3>
+      <p>{{ errorMsg() || 'Không tìm thấy đơn đăng ký' }}</p>
+      <a routerLink="/" class="btn-home">Về trang chủ</a>
+    </div>
+  } @else {
+    <main class="page-container">
+      <!-- Status Banner -->
+      <div class="celebrate-banner">
+        <div class="success-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h1 class="celebrate-title">Đăng Ký Giữ Chỗ Thành Công!</h1>
+        <p class="celebrate-desc">
+          Chỗ học của bạn trong lớp <strong>{{ enrollment()?.className }}</strong> đã được bảo lưu thành công.
+          Vui lòng hoàn tất học phí để kích hoạt trạng thái chính thức.
+        </p>
+
+        <!-- Enrollment Code Box -->
+        <div class="code-badge-box">
+          <span class="code-label">MÃ ĐƠN ĐĂNG KÝ:</span>
+          <span class="code-value">{{ enrollment()?.enrollmentCode }}</span>
+          <button type="button" class="btn-copy-code" (click)="copyCode()">
+            @if (isCopied()) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Đã sao chép!
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Sao chép mã
+            }
+          </button>
+        </div>
+
+        <!-- 24h Countdown Timer -->
+        <div class="countdown-card" [class.expired]="isExpired()">
+          <div class="timer-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            @if (isExpired()) {
+              <span>Hạn giữ chỗ đã hết hiệu lực!</span>
+            } @else {
+              <span>Thời hạn giữ chỗ còn lại:</span>
+            }
+          </div>
+
+          @if (!isExpired()) {
+            <div class="timer-digits">
+              <div class="digit-box">
+                <span class="num">{{ padZero(hoursLeft()) }}</span>
+                <span class="unit">Giờ</span>
+              </div>
+              <span class="colon">:</span>
+              <div class="digit-box">
+                <span class="num">{{ padZero(minutesLeft()) }}</span>
+                <span class="unit">Phút</span>
+              </div>
+              <span class="colon">:</span>
+              <div class="digit-box">
+                <span class="num">{{ padZero(secondsLeft()) }}</span>
+                <span class="unit">Giây</span>
+              </div>
+            </div>
+            <p class="timer-note">
+              Nếu sau thời gian này học phí chưa được thanh toán, hệ thống sẽ tự động hủy đơn và nhường chỗ cho học viên khác.
+            </p>
+          } @else {
+            <p class="timer-note expired-note">
+              Chỗ ngồi trong lớp đã được giải phóng tự động. Vui lòng thực hiện đăng ký lại nếu bạn vẫn muốn tham gia khóa học.
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Two-column Layout: Details & Payment Transfer Guide -->
+      <div class="details-grid">
+        <!-- Column 1: Order Details -->
+        <div class="card-box">
+          <h2 class="card-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            Chi Tiết Đơn Đăng Ký
+          </h2>
+
+          <div class="info-table">
+            <div class="info-row">
+              <span class="info-label">Khóa học:</span>
+              <span class="info-val font-bold">{{ enrollment()?.courseName }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Lớp học:</span>
+              <span class="info-val">{{ enrollment()?.className }} ({{ enrollment()?.classCode }})</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Hình thức đào tạo:</span>
+              <span class="info-val">
+                {{ enrollment()?.learningFormat === 'ONLINE' ? 'Trực tuyến (Online)' : 'Tại trung tâm (Offline)' }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Lịch học hàng tuần:</span>
+              <span class="info-val">{{ enrollment()?.scheduleText }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Ngày khai giảng:</span>
+              <span class="info-val">{{ formatDate(enrollment()?.startDate) }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Họ tên học viên:</span>
+              <span class="info-val">{{ enrollment()?.studentName }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Số điện thoại:</span>
+              <span class="info-val">{{ enrollment()?.studentPhone }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Email thông báo:</span>
+              <span class="info-val">{{ enrollment()?.studentEmail }}</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="info-row">
+              <span class="info-label">Học phí gốc:</span>
+              <span class="info-val">{{ formatCurrency(enrollment()?.originalFee) }}</span>
+            </div>
+            @if (enrollment()?.discountAmount && enrollment()!.discountAmount > 0) {
+              <div class="info-row discount-text">
+                <span class="info-label">Giảm giá voucher:</span>
+                <span class="info-val">-{{ formatCurrency(enrollment()?.discountAmount) }}</span>
+              </div>
+            }
+            <div class="info-row total-row">
+              <span class="info-label">Số tiền cần thanh toán:</span>
+              <span class="info-val total-amount">{{ formatCurrency(enrollment()?.finalFee) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Bank Transfer Instructions -->
+        <div class="card-box payment-guide-card">
+          <h2 class="card-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            Hướng Dẫn Chuyển Khoản Học Phí
+          </h2>
+
+          <div class="bank-card">
+            <div class="bank-row">
+              <span class="bank-label">Ngân hàng thụ hưởng:</span>
+              <span class="bank-val font-bold">MB Bank (Ngân hàng TMCP Quân Đội)</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-label">Số tài khoản:</span>
+              <span class="bank-val acc-num">0987654321</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-label">Tên chủ tài khoản:</span>
+              <span class="bank-val">TRUNG TAM TIENG ANH TREK TOEIC</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-label">Số tiền:</span>
+              <span class="bank-val font-bold text-primary">{{ formatCurrency(enrollment()?.finalFee) }}</span>
+            </div>
+            <div class="bank-row memo-row">
+              <div>
+                <span class="bank-label">Nội dung chuyển khoản (bắt buộc):</span>
+                <span class="bank-val memo-code">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</span>
+              </div>
+              <button type="button" class="btn-copy-transfer" (click)="copyTransferContent()">
+                @if (isCopiedTransfer()) {
+                  Đã copy!
+                } @else {
+                  Sao chép nội dung
+                }
+              </button>
+            </div>
+          </div>
+
+          <div class="email-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <p>
+              Email xác nhận giữ chỗ đã được gửi về hòm thư <strong>{{ enrollment()?.studentEmail }}</strong>. Sau khi chuyển khoản xong, bộ phận giáo vụ sẽ đối soát và gửi thông tin lớp học qua email trong vòng 2-4 giờ làm việc.
+            </p>
+          </div>
+
+          <div class="actions-row">
+            @if (enrollment()?.status === 'PENDING_PAYMENT' && !isExpired()) {
+              <button type="button" class="btn-pay-online" (click)="openOnlinePayment()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                  <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                Thanh Toán Ngay Online (VNPAY / VietQR)
+              </button>
+              <button type="button" class="btn-cancel-enrollment" (click)="openCancelDialog()">
+                Hủy đơn giữ chỗ này
+              </button>
+            }
+            <a routerLink="/" class="btn-home">Về Trang Chủ</a>
+            <a routerLink="/courses" class="btn-view-courses">Xem Khóa Học Khác</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  }
+
+  <!-- MODAL: XÁC NHẬN HỦY ĐƠN GIỮ CHỖ (DK04 Item 8) -->
+  @if (showCancelDialog()) {
+    <div class="modal-backdrop" (click)="closeCancelDialog()">
+      <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
+        <div class="dialog-icon-box danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="dialog-title">Xác Nhận Hủy Đơn Giữ Chỗ</h2>
+        <p class="dialog-desc">
+          Bạn có chắc chắn muốn hủy đơn giữ chỗ <strong>{{ enrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ enrollment()?.className }}</strong>?
+          Chỗ ngồi của lớp và mã ưu đãi đã áp dụng sẽ được hệ thống giải phóng ngay lập tức cho học viên khác.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-danger-confirm" [disabled]="isCancelling()" (click)="confirmCancel()">
+            @if (isCancelling()) { Đang hủy... } @else { Xác Nhận Hủy Giữ Chỗ }
+          </button>
+          <button type="button" class="btn-dialog-outline" (click)="closeCancelDialog()">
+            Đóng, Tôi Muốn Giữ Đơn
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CỔNG THANH TOÁN ONLINE FC_THANHTOAN (DK04 Item 7) -->
+  @if (showOnlinePaymentModal()) {
+    <div class="modal-backdrop" (click)="closeOnlinePayment()">
+      <div class="modal-card payment-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <h3>Cổng Thanh Toán Trực Tuyến TREK_TOEIC (FC_thanhtoan)</h3>
+          </div>
+          <button type="button" class="btn-close" (click)="closeOnlinePayment()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="order-summary-pill">
+            <div class="sum-row">
+              <span>Mã đơn:</span>
+              <strong>{{ enrollment()?.enrollmentCode }}</strong>
+            </div>
+            <div class="sum-row">
+              <span>Lớp học:</span>
+              <span>{{ enrollment()?.className }}</span>
+            </div>
+            <div class="sum-row fee">
+              <span>Số tiền thanh toán:</span>
+              <strong class="total">{{ formatCurrency(enrollment()?.finalFee) }}</strong>
+            </div>
+          </div>
+
+          <div class="payment-methods">
+            <div class="method-card active">
+              <div class="method-radio"></div>
+              <div class="method-info">
+                <strong>VNPAY / Quét Mã VietQR Chuyển Khoản Tự Động</strong>
+                <p>Quét mã qua ứng dụng ngân hàng hoặc ví VNPAY. Hệ thống tự động kích hoạt tài khoản trong 30 giây.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-preview-box">
+            <div class="qr-mock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Mã VietQR Tự Động Đối Soát</span>
+            </div>
+            <div class="qr-desc">
+              <p>Chủ TK: <strong>TRUNG TAM TIENG ANH TREK TOEIC</strong></p>
+              <p>Nội dung CK: <strong class="text-primary">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-dialog-outline" (click)="closeOnlinePayment()">Đóng</button>
+          <button type="button" class="btn-simulate-pay" [disabled]="isConfirmingPayment()" (click)="simulatePaymentSuccess()">
+            @if (isConfirmingPayment()) { Đang xử lý... } @else { Xác Nhận Đã Thanh Toán Trực Tuyến }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CẢNH BÁO HẾT HẠN GIỮ CHỖ 24H -->
+  @if ((isExpired() || enrollment()?.status === 'EXPIRED') && !isExpiredDismissed()) {
+    <div class="expired-dialog-backdrop">
+      <div class="expired-dialog-card">
+        <div class="dialog-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <h2 class="dialog-title">Hạn Giữ Chỗ 24 Giờ Đã Hết Hiệu Lực</h2>
+        <p class="dialog-desc">
+          Rất tiếc, đơn đăng ký <strong>{{ enrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ enrollment()?.className }}</strong> đã quá hạn thanh toán 24 giờ.
+          Chỗ học và mã ưu đãi đã được hệ thống tự động giải phóng để nhường cơ hội cho học viên khác.
+        </p>
+        <div class="dialog-actions">
+          @if (enrollment()?.classId) {
+            <a [routerLink]="['/courses/enroll', enrollment()?.classId]" class="btn-dialog-primary">
+              Đăng Ký Lại Lớp Này
+            </a>
+          }
+          <a routerLink="/courses" class="btn-dialog-outline">
+            Xem Các Khóa Học Khác
+          </a>
+          <button type="button" class="btn-dialog-text" (click)="dismissExpiredDialog()">
+            Xem lại thông tin đơn cũ
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+

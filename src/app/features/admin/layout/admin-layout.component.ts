@@ -1,0 +1,35 @@
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { UserStateService } from '../../../core/services/user-state.service';
+
+@Component({
+  selector: 'app-admin-layout',
+  standalone: true,
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
+  templateUrl: './admin-layout.component.html',
+  styleUrl: './admin-layout.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class AdminLayoutComponent {
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  readonly userState = inject(UserStateService);
+
+  readonly isLogoutConfirmOpen = signal<boolean>(false);
+
+  openLogoutConfirm(): void {
+    this.isLogoutConfirmOpen.set(true);
+  }
+
+  closeLogoutConfirm(): void {
+    this.isLogoutConfirmOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this.authService.logout();
+    this.router.navigate(['/auth/login']);
+  }
+}
+
