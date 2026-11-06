@@ -5,17 +5,20 @@ import { Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/services/course.service';
 import { CourseCategory, CourseFilter, CourseSummary, LearningFormat } from '../../../core/models/course.model';
 import { UserStateService } from '../../../core/services/user-state.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-course-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './course-list.component.html',
   styleUrl: './course-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CourseListComponent implements OnInit {
   private readonly courseService = inject(CourseService);
+  private readonly translationService = inject(TranslationService);
   readonly userState = inject(UserStateService);
   private readonly router = inject(Router);
 
@@ -34,16 +37,16 @@ export class CourseListComponent implements OnInit {
   readonly pageSize = signal<number>(9);
 
   readonly targetScoreOptions = [
-    { label: 'Tất cả mục tiêu', value: undefined },
-    { label: 'TOEIC 450+', value: 450 },
-    { label: 'TOEIC 650+', value: 650 },
-    { label: 'TOEIC 800+', value: 800 }
+    { key: 'course.allTargets', label: 'Tất cả mục tiêu', value: undefined },
+    { key: '', label: 'TOEIC 450+', value: 450 },
+    { key: '', label: 'TOEIC 650+', value: 650 },
+    { key: '', label: 'TOEIC 800+', value: 800 }
   ];
 
-  readonly formatOptions: { label: string; value: LearningFormat | undefined }[] = [
-    { label: 'Tất cả hình thức', value: undefined },
-    { label: 'Học Online', value: 'ONLINE' },
-    { label: 'Học Offline', value: 'OFFLINE' }
+  readonly formatOptions: { key: string; label: string; value: LearningFormat | undefined }[] = [
+    { key: 'course.allFormats', label: 'Tất cả hình thức', value: undefined },
+    { key: 'course.formatOnline', label: 'Học Online', value: 'ONLINE' },
+    { key: 'course.formatOffline', label: 'Học Offline', value: 'OFFLINE' }
   ];
 
   ngOnInit(): void {
@@ -133,7 +136,8 @@ export class CourseListComponent implements OnInit {
 
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 }
 

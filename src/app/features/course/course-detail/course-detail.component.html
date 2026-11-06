@@ -7,7 +7,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          Danh sách khóa học
+          {{ 'course.backToList' | translate }}
         </a>
       </div>
 
@@ -20,12 +20,12 @@
 
       <div class="nav-right">
         @if (userState.isAuthenticated()) {
-          <a routerLink="/my-courses" class="nav-my-courses">Khóa học của tôi</a>
+          <a routerLink="/my-courses" class="nav-my-courses">{{ 'header.myCourses' | translate }}</a>
           <a routerLink="/account/settings" class="user-pill-link">
             <span class="user-name">{{ userState.userFullName() }}</span>
           </a>
         } @else {
-          <a routerLink="/auth/login" class="login-btn">Đăng nhập</a>
+          <a routerLink="/auth/login" class="login-btn">{{ 'header.login' | translate }}</a>
         }
       </div>
     </div>
@@ -34,13 +34,13 @@
   @if (isLoading()) {
     <div class="loading-state">
       <div class="spinner"></div>
-      <p>Đang tải thông tin chi tiết khóa học...</p>
+      <p>{{ 'course.loadingDetail' | translate }}</p>
     </div>
   } @else if (errorMsg() || !course()) {
     <div class="error-state">
-      <h3>Có lỗi xảy ra</h3>
-      <p>{{ errorMsg() || 'Không tìm thấy khóa học' }}</p>
-      <a routerLink="/courses" class="btn-back">Quay lại danh sách</a>
+      <h3>{{ 'course.errorTitle' | translate }}</h3>
+      <p>{{ errorMsg() || ('course.courseNotFound' | translate) }}</p>
+      <a routerLink="/courses" class="btn-back">{{ 'course.backToCatalog' | translate }}</a>
     </div>
   } @else {
     <!-- Hero Banner -->
@@ -49,24 +49,24 @@
         <div class="hero-info">
           <div class="badge-row">
             <span class="category-pill">{{ course()?.categoryName || 'Khóa Luyện Thi' }}</span>
-            <span class="target-pill">Mục tiêu: {{ course()?.targetScore }}+ Điểm</span>
+            <span class="target-pill">{{ 'course.target' | translate }}: {{ course()?.targetScore }}+</span>
           </div>
 
           <h1 class="course-title">{{ course()?.courseName }}</h1>
-          <p class="course-code">Mã khóa học: <strong>{{ course()?.courseCode }}</strong></p>
+          <p class="course-code">{{ 'course.courseCodeLabel' | translate }} <strong>{{ course()?.courseCode }}</strong></p>
 
           <div class="stats-row">
             <div class="stat-box">
               <span class="stat-value">{{ course()?.durationWeeks }}</span>
-              <span class="stat-label">Tuần đào tạo</span>
+              <span class="stat-label">{{ 'course.trainingWeeks' | translate }}</span>
             </div>
             <div class="stat-box">
               <span class="stat-value">{{ course()?.totalSessions }}</span>
-              <span class="stat-label">Buổi học trực tiếp</span>
+              <span class="stat-label">{{ 'course.liveSessions' | translate }}</span>
             </div>
             <div class="stat-box">
               <span class="stat-value">{{ course()?.targetScore }}+</span>
-              <span class="stat-label">Cam kết đầu ra</span>
+              <span class="stat-label">{{ 'course.commitment' | translate }}</span>
             </div>
           </div>
         </div>
@@ -74,12 +74,12 @@
         <!-- Sticky Pricing & CTA Card -->
         <div class="pricing-card">
           <div class="price-header">
-            <span class="price-title">Học phí trọn khóa</span>
+            <span class="price-title">{{ 'course.totalTuition' | translate }}</span>
             <div class="fee-group">
               @if (course()?.discountedFee && course()!.discountedFee! < course()!.originalFee) {
                 <span class="original-fee">{{ formatCurrency(course()?.originalFee) }}</span>
                 <span class="final-fee">{{ formatCurrency(course()?.discountedFee) }}</span>
-                <span class="save-badge">Tiết kiệm ưu đãi</span>
+                <span class="save-badge">{{ 'course.savePromo' | translate }}</span>
               } @else {
                 <span class="final-fee">{{ formatCurrency(course()?.originalFee) }}</span>
               }
@@ -91,25 +91,25 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Giáo trình chuẩn ETS cập nhật mới nhất</span>
+              <span>{{ 'course.featureEts' | translate }}</span>
             </div>
             <div class="feature-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Được thi thử & chấm chữa chi tiết không giới hạn</span>
+              <span>{{ 'course.featureExams' | translate }}</span>
             </div>
             <div class="feature-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Cam kết hỗ trợ học lại miễn phí nếu chưa đạt mục tiêu</span>
+              <span>{{ 'course.featureRetake' | translate }}</span>
             </div>
             <div class="feature-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Giữ chỗ ngay 24 giờ không lo mất lượt voucher</span>
+              <span>{{ 'course.featureHold24h' | translate }}</span>
             </div>
           </div>
 
@@ -120,10 +120,10 @@
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            Chọn Lớp Khai Giảng & Đăng Ký
+            {{ 'course.btnSelectClass' | translate }}
           </button>
           <button type="button" class="btn-scroll-link" (click)="scrollToClasses($event)">
-            Hoặc xem lịch học bên dưới &darr;
+            {{ 'course.orScrollDown' | translate }}
           </button>
         </div>
       </div>
@@ -133,7 +133,7 @@
     <main class="content-container">
       <!-- Section 1: Syllabus & Modules -->
       <section class="detail-section">
-        <h2 class="section-title">Khung Chương Trình Đào Tạo</h2>
+        <h2 class="section-title">{{ 'course.syllabusTitle' | translate }}</h2>
 
         <!-- Syllabus Tabs -->
         <div class="syllabus-tabs">
@@ -143,7 +143,7 @@
             [class.active]="activeSyllabusTab() === 'overview'"
             (click)="setSyllabusTab('overview')"
           >
-            Tổng quan khóa học
+            {{ 'course.tabOverview' | translate }}
           </button>
           <button
             type="button"
@@ -151,7 +151,7 @@
             [class.active]="activeSyllabusTab() === 'listening'"
             (click)="setSyllabusTab('listening')"
           >
-            Listening (Part 1 - 4)
+            {{ 'course.tabListening' | translate }}
           </button>
           <button
             type="button"
@@ -159,7 +159,7 @@
             [class.active]="activeSyllabusTab() === 'reading'"
             (click)="setSyllabusTab('reading')"
           >
-            Reading (Part 5 - 7)
+            {{ 'course.tabReading' | translate }}
           </button>
         </div>
 
@@ -243,8 +243,8 @@
       <section class="detail-section teacher-section">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Đội Ngũ Giảng Viên Phụ Trách</h2>
-            <p class="section-subtitle">100% Giảng viên chuyên ngữ sở hữu chứng chỉ TOEIC 990 / IELTS 8.0+, tận tâm kèm cặp học viên</p>
+            <h2 class="section-title">{{ 'course.teachersTitle' | translate }}</h2>
+            <p class="section-subtitle">{{ 'course.teachersSubtitle' | translate }}</p>
           </div>
         </div>
 
@@ -291,14 +291,14 @@
       <section id="available-classes" class="detail-section classes-section">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Lịch Khai Giảng & Danh Sách Lớp Học</h2>
-            <p class="section-subtitle">Vui lòng chọn lớp học phù hợp với thời gian biểu của bạn để đăng ký giữ chỗ 24 giờ</p>
+            <h2 class="section-title">{{ 'course.classesTitle' | translate }}</h2>
+            <p class="section-subtitle">{{ 'course.classesSubtitle' | translate }}</p>
           </div>
         </div>
 
         @if (!course()?.classes || course()!.classes.length === 0) {
           <div class="no-classes">
-            <p>Hiện chưa có lớp học mới cho khóa này. Vui lòng liên hệ hotline trung tâm để nhận thông báo lịch khai giảng sớm nhất.</p>
+            <p>{{ 'course.noClasses' | translate }}</p>
           </div>
         } @else {
           <div class="class-cards-list">
@@ -308,7 +308,7 @@
                   <div class="code-and-format">
                     <span class="class-code">{{ cls.classCode }}</span>
                     <span class="format-badge" [class.online]="cls.learningFormat === 'ONLINE'">
-                      {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến (Zoom/Meet)' : 'Tại trung tâm (Offline)' }}
+                      {{ cls.learningFormat === 'ONLINE' ? ('course.formatOnlineLive' | translate) : ('course.formatOfflineCenter' | translate) }}
                     </span>
                     @if (cls.roomOrLink) {
                       <span class="room-tag">{{ cls.roomOrLink }}</span>
@@ -323,7 +323,7 @@
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                       </svg>
-                      <span><strong>Lịch học:</strong> {{ cls.scheduleText }}</span>
+                      <span><strong>{{ 'course.scheduleLabel' | translate }}</strong> {{ cls.scheduleText }}</span>
                     </div>
                     <div class="info-cell">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -332,7 +332,7 @@
                         <line x1="8" y1="2" x2="8" y2="6"></line>
                         <line x1="3" y1="10" x2="21" y2="10"></line>
                       </svg>
-                      <span><strong>Khai giảng:</strong> {{ formatDate(cls.startDate) }} &bull; <strong>Bế giảng:</strong> {{ formatDate(cls.endDate) }}</span>
+                      <span><strong>{{ 'course.startDateLabel' | translate }}</strong> {{ formatDate(cls.startDate) }} &bull; <strong>{{ 'course.endDateLabel' | translate }}</strong> {{ formatDate(cls.endDate) }}</span>
                     </div>
                   </div>
                 </div>
@@ -340,11 +340,11 @@
                 <div class="class-actions">
                   <div class="seat-status-box">
                     @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
-                      <span class="badge-seats full">Lớp đã đủ học viên (30/30)</span>
+                      <span class="badge-seats full">{{ 'course.seatsFull' | translate : { current: cls.currentStudents, max: cls.maxStudents } }}</span>
                     } @else if (cls.remainingSeats <= 5) {
-                      <span class="badge-seats urgent">Chỉ còn {{ cls.remainingSeats }} chỗ cuối!</span>
+                      <span class="badge-seats urgent">{{ 'course.seatsUrgent' | translate : { count: cls.remainingSeats } }}</span>
                     } @else {
-                      <span class="badge-seats available">Còn {{ cls.remainingSeats }} chỗ trống</span>
+                      <span class="badge-seats available">{{ 'course.seatsAvailable' | translate : { count: cls.remainingSeats } }}</span>
                     }
                     <div class="seat-progress">
                       <div class="progress-bar" [style.width.%]="(cls.currentStudents / cls.maxStudents) * 100"></div>
@@ -353,14 +353,14 @@
 
                   @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
                     <button type="button" class="btn-select-class" (click)="onSelectClass(cls)">
-                      Đăng Ký Giữ Chỗ
+                      {{ 'course.btnReserve' | translate }}
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="9 18 15 12 9 6"></polyline>
                       </svg>
                     </button>
                   } @else {
                     <button type="button" class="btn-select-class disabled" disabled>
-                      Đã Đủ Sĩ Số
+                      {{ 'course.btnFull' | translate }}
                     </button>
                   }
                 </div>
@@ -387,8 +387,8 @@
               </svg>
             </div>
             <div>
-              <h3 class="modal-title">Chọn Lớp Khai Giảng & Đăng Ký Giữ Chỗ</h3>
-              <p class="modal-subtitle">{{ course()?.courseName }} (Mục tiêu: {{ course()?.targetScore }}+)</p>
+              <h3 class="modal-title">{{ 'course.modalSelectClassTitle' | translate }}</h3>
+              <p class="modal-subtitle">{{ course()?.courseName }} ({{ 'course.target' | translate }}: {{ course()?.targetScore }}+)</p>
             </div>
           </div>
           <button type="button" class="btn-close" (click)="closeClassSelectModal()">&times;</button>
@@ -397,27 +397,27 @@
         <div class="modal-body">
           @if (!course()?.classes || course()!.classes.length === 0) {
             <div class="empty-classes">
-              <p>Hiện chưa có lớp học mới cho khóa này. Vui lòng liên hệ hotline để nhận lịch khai giảng mới nhất.</p>
+              <p>{{ 'course.noClasses' | translate }}</p>
             </div>
           } @else {
             <p class="modal-instruction">
-              Vui lòng chọn 1 lớp học phù hợp với lịch trình của bạn. Sau khi chọn, bạn sẽ được chuyển đến trang xác nhận và áp dụng mã ưu đãi:
+              {{ 'course.modalInstruction' | translate }}
             </p>
             <div class="modal-classes-list">
               @for (cls of course()!.classes; track cls.id) {
                 <div class="class-modal-card" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
                   <div class="card-top">
                     <span class="format-pill" [class.online]="cls.learningFormat === 'ONLINE'">
-                      {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến (Live)' : 'Tại trung tâm (Offline)' }}
+                      {{ cls.learningFormat === 'ONLINE' ? ('course.onlineLive' | translate) : ('course.offlineCenter' | translate) }}
                     </span>
                     <span class="class-code-tag">{{ cls.classCode }}</span>
                     <span class="seat-badge" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
                       @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
-                        Đã hết chỗ
+                        {{ 'course.seatsEmpty' | translate }}
                       } @else if (cls.remainingSeats <= 5) {
-                        Chỉ còn {{ cls.remainingSeats }} chỗ!
+                        {{ 'course.seatsUrgent' | translate : { count: cls.remainingSeats } }}
                       } @else {
-                        Còn {{ cls.remainingSeats }} chỗ trống
+                        {{ 'course.seatsAvailable' | translate : { count: cls.remainingSeats } }}
                       }
                     </span>
                   </div>
@@ -426,20 +426,20 @@
 
                   <div class="card-details-grid">
                     <div class="detail-row">
-                      <span class="label">Lịch học:</span>
+                      <span class="label">{{ 'course.scheduleLabel' | translate }}</span>
                       <span class="val font-bold">{{ cls.scheduleText }}</span>
                     </div>
                     <div class="detail-row">
-                      <span class="label">Khai giảng:</span>
+                      <span class="label">{{ 'course.startDateLabel' | translate }}</span>
                       <span class="val text-primary font-bold">{{ formatDate(cls.startDate) }}</span>
                     </div>
                     <div class="detail-row">
-                      <span class="label">Bế giảng:</span>
+                      <span class="label">{{ 'course.endDateLabel' | translate }}</span>
                       <span class="val">{{ formatDate(cls.endDate) }}</span>
                     </div>
                     @if (cls.roomOrLink) {
                       <div class="detail-row">
-                        <span class="label">Địa điểm/Link:</span>
+                        <span class="label">{{ 'course.locationOrLink' | translate }}</span>
                         <span class="val">{{ cls.roomOrLink }}</span>
                       </div>
                     }
@@ -448,14 +448,14 @@
                   <div class="card-action">
                     @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
                       <button type="button" class="btn-modal-choose" (click)="onSelectClass(cls)">
-                        Đăng Ký Giữ Chỗ 24 Giờ
+                        {{ 'course.btnReserve24h' | translate }}
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                       </button>
                     } @else {
                       <button type="button" class="btn-modal-choose disabled" disabled>
-                        Lớp Đã Đủ Sĩ Số
+                        {{ 'course.btnFull' | translate }}
                       </button>
                     }
                   </div>
@@ -467,9 +467,9 @@
 
         <div class="modal-footer">
           <button type="button" class="btn-footer-scroll" (click)="scrollToClasses($event)">
-            Xem chi tiết bảng lớp học trên trang &darr;
+            {{ 'course.viewTableBelow' | translate }}
           </button>
-          <button type="button" class="btn-footer-close" (click)="closeClassSelectModal()">Đóng</button>
+          <button type="button" class="btn-footer-close" (click)="closeClassSelectModal()">{{ 'common.close' | translate }}</button>
         </div>
       </div>
     </div>

@@ -4,11 +4,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/services/course.service';
 import { CourseClass, CourseDetail } from '../../../core/models/course.model';
 import { UserStateService } from '../../../core/services/user-state.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-course-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './course-detail.component.html',
   styleUrl: './course-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,6 +19,7 @@ export class CourseDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
+  private readonly translationService = inject(TranslationService);
   readonly userState = inject(UserStateService);
 
   readonly course = signal<CourseDetail | null>(null);
@@ -36,7 +39,7 @@ export class CourseDetailComponent implements OnInit {
       const courseId = Number(idParam);
       this.loadCourse(courseId);
     } else {
-      this.errorMsg.set('Không tìm thấy thông tin khóa học');
+      this.errorMsg.set(this.translationService.translate('course.courseNotFound'));
       this.isLoading.set(false);
     }
   }
@@ -54,12 +57,12 @@ export class CourseDetailComponent implements OnInit {
             this.scrollToClasses();
           }
         } else {
-          this.errorMsg.set('Khóa học không tồn tại');
+          this.errorMsg.set(this.translationService.translate('course.courseNotFound'));
         }
       },
       error: err => {
         this.isLoading.set(false);
-        this.errorMsg.set('Không thể tải thông tin khóa học. Vui lòng thử lại sau.');
+        this.errorMsg.set(this.translationService.translate('course.courseLoadError'));
         console.error(err);
       }
     });
@@ -104,13 +107,15 @@ export class CourseDetailComponent implements OnInit {
 
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 }
 

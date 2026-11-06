@@ -10,13 +10,13 @@
       </div>
 
       <nav class="nav-links">
-        <a routerLink="/" class="nav-item">Trang chủ</a>
-        <a routerLink="/courses" class="nav-item active">Khóa học</a>
+        <a routerLink="/" class="nav-item">{{ 'header.home' | translate }}</a>
+        <a routerLink="/courses" class="nav-item active">{{ 'header.courses' | translate }}</a>
         @if (userState.isAuthenticated()) {
-          <a routerLink="/my-courses" class="nav-item">Khóa học của tôi</a>
+          <a routerLink="/my-courses" class="nav-item">{{ 'header.myCourses' | translate }}</a>
         }
-        <a routerLink="/exams" class="nav-item">Thi trực tuyến</a>
-        <a routerLink="/knowledge" class="nav-item">Kho tri thức</a>
+        <a routerLink="/exams" class="nav-item">{{ 'header.onlineExams' | translate }}</a>
+        <a routerLink="/knowledge" class="nav-item">{{ 'header.knowledgeBase' | translate }}</a>
       </nav>
 
       <div class="nav-actions">
@@ -32,7 +32,7 @@
             <span class="user-name">{{ userState.userFullName() }}</span>
           </a>
         } @else {
-          <a routerLink="/auth/login" class="login-btn">Đăng nhập</a>
+          <a routerLink="/auth/login" class="login-btn">{{ 'header.login' | translate }}</a>
         }
       </div>
     </div>
@@ -41,10 +41,10 @@
   <!-- Hero Header -->
   <section class="catalog-hero">
     <div class="hero-content">
-      <span class="hero-badge">Lộ Trình Đào Tạo Chuẩn ETS</span>
-      <h1 class="hero-title">Khám Phá Các Khóa Học TOEIC Chuyên Sâu</h1>
+      <span class="hero-badge">{{ 'course.heroBadge' | translate }}</span>
+      <h1 class="hero-title">{{ 'course.heroTitle' | translate }}</h1>
       <p class="hero-subtitle">
-        Phương pháp độc quyền giúp tăng 150 - 300 điểm chỉ sau một khóa học. Giảng viên 900+ TOEIC tận tâm kèm cặp.
+        {{ 'course.heroSubtitle' | translate }}
       </p>
 
       <!-- Search Bar -->
@@ -55,12 +55,12 @@
         </svg>
         <input
           type="text"
-          placeholder="Tìm kiếm khóa học theo tên hoặc mã khóa..."
+          [placeholder]="'course.searchPlaceholder' | translate"
           [ngModel]="keyword()"
           (ngModelChange)="keyword.set($event)"
           (keyup.enter)="onSearch()"
         />
-        <button type="button" class="btn-search" (click)="onSearch()">Tìm kiếm</button>
+        <button type="button" class="btn-search" (click)="onSearch()">{{ 'course.searchBtn' | translate }}</button>
       </div>
     </div>
   </section>
@@ -70,7 +70,7 @@
     <!-- Filter Bar -->
     <div class="filter-section">
       <div class="filter-group">
-        <span class="filter-label">Mục tiêu điểm số:</span>
+        <span class="filter-label">{{ 'course.filterTargetScore' | translate }}</span>
         <div class="filter-pills">
           @for (opt of targetScoreOptions; track opt.label) {
             <button
@@ -79,14 +79,14 @@
               [class.active]="selectedTargetScore() === opt.value"
               (click)="setTargetScore(opt.value)"
             >
-              {{ opt.label }}
+              {{ opt.key ? (opt.key | translate) : opt.label }}
             </button>
           }
         </div>
       </div>
 
       <div class="filter-group">
-        <span class="filter-label">Hình thức học:</span>
+        <span class="filter-label">{{ 'course.filterFormat' | translate }}</span>
         <div class="filter-pills">
           @for (opt of formatOptions; track opt.label) {
             <button
@@ -95,14 +95,14 @@
               [class.active]="selectedFormat() === opt.value"
               (click)="setFormat(opt.value)"
             >
-              {{ opt.label }}
+              {{ opt.key ? (opt.key | translate) : opt.label }}
             </button>
           }
         </div>
       </div>
 
       <div class="filter-group">
-        <span class="filter-label">Danh mục:</span>
+        <span class="filter-label">{{ 'course.filterCategory' | translate }}</span>
         <div class="filter-pills">
           <button
             type="button"
@@ -110,7 +110,7 @@
             [class.active]="selectedCategoryId() === undefined"
             (click)="setCategory(undefined)"
           >
-            Tất cả danh mục
+            {{ 'course.allCategories' | translate }}
           </button>
           @for (cat of categories(); track cat.id) {
             <button
@@ -129,7 +129,7 @@
     <!-- Active Filter Summary & Result Count -->
     <div class="results-header">
       <div class="result-count">
-        Hiển thị <strong>{{ courses().length }}</strong> trong tổng số <strong>{{ totalElements() }}</strong> khóa học phù hợp
+        {{ 'course.resultCount' | translate : { count: courses().length, total: totalElements() } }}
       </div>
       @if (keyword() || selectedTargetScore() !== undefined || selectedFormat() !== undefined || selectedCategoryId() !== undefined) {
         <button type="button" class="btn-reset-filters" (click)="resetFilters()">
@@ -137,7 +137,7 @@
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-          Xóa tất cả bộ lọc
+          {{ 'course.clearFilters' | translate }}
         </button>
       }
     </div>
@@ -146,7 +146,7 @@
     @if (isLoading()) {
       <div class="loading-state">
         <div class="spinner"></div>
-        <p>Đang tải danh sách khóa học...</p>
+        <p>{{ 'course.loadingCourses' | translate }}</p>
       </div>
     } @else if (courses().length === 0) {
       <!-- Empty State -->
@@ -157,9 +157,9 @@
             <line x1="8" y1="12" x2="16" y2="12"></line>
           </svg>
         </div>
-        <h3>Không tìm thấy khóa học phù hợp</h3>
-        <p>Vui lòng thử điều chỉnh lại từ khóa hoặc các tiêu chí bộ lọc của bạn.</p>
-        <button type="button" class="btn-reset-empty" (click)="resetFilters()">Đặt lại bộ lọc</button>
+        <h3>{{ 'course.noCoursesFound' | translate }}</h3>
+        <p>{{ 'course.noCoursesHint' | translate }}</p>
+        <button type="button" class="btn-reset-empty" (click)="resetFilters()">{{ 'course.resetFilterBtn' | translate }}</button>
       </div>
     } @else {
       <!-- Course Cards Grid -->
@@ -178,20 +178,20 @@
               }
               <!-- Promotional Badge (DK01 Item 5) -->
               @if (course.targetScore >= 800) {
-                <span class="card-promo-badge badge-guarantee">Cam kết đầu ra</span>
+                <span class="card-promo-badge badge-guarantee">{{ 'course.badgeGuarantee' | translate }}</span>
               } @else if (course.openClassesCount > 0 && course.targetScore >= 600) {
-                <span class="card-promo-badge badge-bestseller">Bán chạy nhất</span>
+                <span class="card-promo-badge badge-bestseller">{{ 'course.badgeBestseller' | translate }}</span>
               } @else if (course.openClassesCount > 0) {
-                <span class="card-promo-badge badge-hot">Hot tuyển sinh</span>
+                <span class="card-promo-badge badge-hot">{{ 'course.badgeHot' | translate }}</span>
               }
-              <div class="card-badge-target">Mục tiêu: {{ course.targetScore }}+</div>
+              <div class="card-badge-target">{{ 'course.target' | translate }}: {{ course.targetScore }}+</div>
             </div>
 
             <!-- Card Body -->
             <div class="card-body">
               <span class="category-tag">{{ course.categoryName || 'Khóa Luyện Thi' }}</span>
               <h2 class="course-title" [title]="course.courseName">{{ course.courseName }}</h2>
-              <div class="course-code-tag">Mã: {{ course.courseCode }}</div>
+              <div class="course-code-tag">{{ 'course.courseCode' | translate : { code: course.courseCode } }}</div>
 
               <div class="meta-row">
                 <div class="meta-item">
@@ -199,14 +199,14 @@
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
-                  <span>{{ course.durationWeeks }} tuần</span>
+                  <span>{{ 'course.weeks' | translate : { count: course.durationWeeks } }}</span>
                 </div>
                 <div class="meta-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                   </svg>
-                  <span>{{ course.totalSessions }} buổi học</span>
+                  <span>{{ 'course.sessionsCount' | translate : { count: course.totalSessions } }}</span>
                 </div>
               </div>
 
@@ -215,10 +215,10 @@
                 @if (course.openClassesCount > 0) {
                   <span class="badge-open">
                     <span class="pulse-dot"></span>
-                    {{ course.openClassesCount }} lớp đang mở nhận đăng ký
+                    {{ 'course.openClassesCount' | translate : { count: course.openClassesCount } }}
                   </span>
                 } @else {
-                  <span class="badge-waiting">Đang cập nhật lịch khai giảng mới</span>
+                  <span class="badge-waiting">{{ 'course.updatingSchedule' | translate }}</span>
                 }
               </div>
             </div>
@@ -236,10 +236,10 @@
 
               <div class="cta-actions">
                 <a [routerLink]="['/courses', course.id]" class="btn-detail" title="Xem chi tiết lộ trình">
-                  Chi tiết
+                  {{ 'course.detailBtn' | translate }}
                 </a>
                 <a [routerLink]="['/courses', course.id]" [queryParams]="{ openSelect: 'true' }" [fragment]="'available-classes'" class="btn-enroll" title="Đăng ký lớp học ngay">
-                  Đăng ký ngay
+                  {{ 'course.enrollNow' | translate }}
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="9 18 15 12 9 6"></polyline>
                   </svg>
@@ -259,7 +259,7 @@
             [disabled]="currentPage() === 0"
             (click)="goToPage(currentPage() - 1)"
           >
-            &laquo; Trang trước
+            {{ 'course.prevPage' | translate }}
           </button>
 
           <div class="page-numbers">
@@ -281,7 +281,7 @@
             [disabled]="currentPage() === totalPages() - 1"
             (click)="goToPage(currentPage() + 1)"
           >
-            Trang sau &raquo;
+            {{ 'course.nextPage' | translate }}
           </button>
         </div>
       }
