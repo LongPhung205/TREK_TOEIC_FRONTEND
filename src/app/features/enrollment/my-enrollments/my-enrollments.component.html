@@ -10,9 +10,9 @@
       </div>
 
       <nav class="nav-links">
-        <a routerLink="/" class="nav-item">Trang chủ</a>
-        <a routerLink="/courses" class="nav-item">Khóa học</a>
-        <a routerLink="/my-courses" class="nav-item active">Khóa học của tôi</a>
+        <a routerLink="/" class="nav-item">{{ 'header.home' | translate }}</a>
+        <a routerLink="/courses" class="nav-item">{{ 'header.courses' | translate }}</a>
+        <a routerLink="/my-courses" class="nav-item active">{{ 'enrollment.navMyCourses' | translate }}</a>
       </nav>
 
       <div class="nav-actions">
@@ -26,10 +26,10 @@
   <!-- Hero Header -->
   <section class="page-hero">
     <div class="hero-container">
-      <span class="badge-sub">Khu Vực Học Viên</span>
-      <h1 class="page-title">Khóa Học & Lịch Sử Ghi Danh Của Tôi</h1>
+      <span class="badge-sub">{{ 'enrollment.myAreaBadge' | translate }}</span>
+      <h1 class="page-title">{{ 'enrollment.myPageTitle' | translate }}</h1>
       <p class="page-subtitle">
-        Quản lý các lớp học đang giữ chỗ 24 giờ, thanh toán học phí trực tuyến và theo dõi lịch học chính thức.
+        {{ 'enrollment.myPageSubtitle' | translate }}
       </p>
     </div>
   </section>
@@ -48,7 +48,7 @@
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        Đang Giữ Chỗ (24 Giờ)
+        {{ 'enrollment.tabPending' | translate }}
         @if (pendingCount() > 0) {
           <span class="count-pill warning">{{ pendingCount() }}</span>
         }
@@ -64,7 +64,7 @@
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
-        Lớp Đang Học Chính Thức
+        {{ 'enrollment.tabPaid' | translate }}
         @if (paidCount() > 0) {
           <span class="count-pill success">{{ paidCount() }}</span>
         }
@@ -84,7 +84,7 @@
           <line x1="3" y1="12" x2="3.01" y2="12"></line>
           <line x1="3" y1="18" x2="3.01" y2="18"></line>
         </svg>
-        Tất Cả Lịch Sử Đơn
+        {{ 'enrollment.tabAll' | translate }}
       </button>
     </div>
 
@@ -92,13 +92,13 @@
     @if (isLoading()) {
       <div class="loading-state">
         <div class="spinner"></div>
-        <p>Đang tải danh sách khóa học của bạn...</p>
+        <p>{{ 'enrollment.myLoadingList' | translate }}</p>
       </div>
     } @else if (errorMsg()) {
       <div class="error-state">
-        <h3>Có lỗi xảy ra</h3>
+        <h3>{{ 'enrollment.errorTitle' | translate }}</h3>
         <p>{{ errorMsg() }}</p>
-        <button type="button" class="btn-retry" (click)="loadMyEnrollments()">Thử lại</button>
+        <button type="button" class="btn-retry" (click)="loadMyEnrollments()">{{ 'course.resetFilterBtn' | translate }}</button>
       </div>
     } @else if (filteredEnrollments().length === 0) {
       <!-- Empty State -->
@@ -110,15 +110,15 @@
           </svg>
         </div>
         @if (activeTab() === 'PENDING') {
-          <h3>Bạn hiện không có đơn giữ chỗ nào đang chờ nộp phí</h3>
-          <p>Các khóa học bạn đăng ký giữ chỗ trong 24 giờ sẽ hiển thị tại đây.</p>
+          <h3>{{ 'enrollment.emptyPendingTitle' | translate }}</h3>
+          <p>{{ 'enrollment.emptyPendingDesc' | translate }}</p>
         } @else if (activeTab() === 'PAID') {
-          <h3>Bạn chưa tham gia lớp học chính thức nào</h3>
-          <p>Hãy hoàn tất nộp học phí cho các lớp đã giữ chỗ để bắt đầu học ngay.</p>
+          <h3>{{ 'enrollment.emptyPaidTitle' | translate }}</h3>
+          <p>{{ 'enrollment.emptyPaidDesc' | translate }}</p>
         } @else {
-          <h3>Chưa có dữ liệu ghi danh</h3>
+          <h3>{{ 'enrollment.emptyAllTitle' | translate }}</h3>
         }
-        <a routerLink="/courses" class="btn-find-course">Khám Phá Các Khóa Học TOEIC &rarr;</a>
+        <a routerLink="/courses" class="btn-find-course">{{ 'enrollment.findCourseBtn' | translate }}</a>
       </div>
     } @else {
       <!-- Enrollment Cards Grid (DK05 Items 2 & 5) -->
@@ -133,7 +133,7 @@
                   {{ getStatusText(item.status) }}
                 </span>
               </div>
-              <span class="item-date">Tạo ngày: {{ formatDate(item.createdAt) }}</span>
+              <span class="item-date">{{ 'enrollment.createdAtLabel' | translate:{ date: formatDate(item.createdAt) } }}</span>
             </div>
 
             <!-- Card Body -->
@@ -141,19 +141,19 @@
               <div class="course-info">
                 <h3 class="course-title">{{ item.courseName }}</h3>
                 <div class="class-badge-row">
-                  <span class="class-name">Lớp: {{ item.className }} ({{ item.classCode }})</span>
+                  <span class="class-name">{{ 'enrollment.classInfoLabel' | translate:{ name: item.className, code: item.classCode } }}</span>
                   <span class="format-pill" [class.online]="item.learningFormat === 'ONLINE'">
-                    {{ item.learningFormat === 'ONLINE' ? 'Trực tuyến (Zoom/LiveKit)' : 'Tại cơ sở trung tâm' }}
+                    {{ item.learningFormat === 'ONLINE' ? ('enrollment.formatOnlineBadge' | translate) : ('enrollment.formatOfflineBadge' | translate) }}
                   </span>
                 </div>
 
                 <div class="meta-grid">
                   <div class="meta-item">
-                    <span class="meta-label">Lịch học hàng tuần:</span>
+                    <span class="meta-label">{{ 'enrollment.weeklyScheduleLabel' | translate }}</span>
                     <span class="meta-val font-semibold">{{ item.scheduleText }}</span>
                   </div>
                   <div class="meta-item">
-                    <span class="meta-label">Ngày khai giảng:</span>
+                    <span class="meta-label">{{ 'enrollment.startDateLabel' | translate }}</span>
                     <span class="meta-val">{{ formatDate(item.startDate) }}</span>
                   </div>
                 </div>
@@ -161,10 +161,10 @@
 
               <!-- Pricing & Hold Time Block -->
               <div class="item-pricing">
-                <span class="price-label">Học phí cần thanh toán:</span>
+                <span class="price-label">{{ 'enrollment.totalPayableLabel' | translate }}</span>
                 <span class="price-val">{{ formatCurrency(item.finalFee) }}</span>
                 @if (item.discountAmount && item.discountAmount > 0) {
-                  <span class="discount-saved">Đã giảm {{ formatCurrency(item.discountAmount) }}</span>
+                  <span class="discount-saved">{{ 'enrollment.discountSavedLabel' | translate:{ amount: formatCurrency(item.discountAmount) } }}</span>
                 }
               </div>
             </div>
@@ -178,13 +178,13 @@
                       <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
                       <line x1="1" y1="10" x2="23" y2="10"></line>
                     </svg>
-                    Thanh Toán Trực Tuyến Ngay
+                    {{ 'enrollment.btnPayOnlineNow' | translate }}
                   </button>
                   <a [routerLink]="['/enrollments/success', item.enrollmentCode]" class="btn-view-detail">
-                    Xem Chi Tiết & STK Chuyển Khoản
+                    {{ 'enrollment.btnViewDetailBank' | translate }}
                   </a>
                   <button type="button" class="btn-cancel" (click)="openCancelDialog(item)">
-                    Hủy Giữ Chỗ
+                    {{ 'enrollment.btnCancelHoldText' | translate }}
                   </button>
                 </div>
               } @else if (item.status === 'PAID') {
@@ -193,18 +193,18 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
-                    Đã thanh toán chính thức &bull; Sẵn sàng vào học
+                    {{ 'enrollment.paidReadyBadge' | translate }}
                   </span>
                   @if (item.learningFormat === 'ONLINE') {
                     <a href="javascript:void(0)" class="btn-join-room" title="Vào phòng học ảo LiveKit khi đến giờ học">
-                      Vào Phòng Học Trực Tuyến LiveKit &rarr;
+                      {{ 'enrollment.joinLiveRoom' | translate }}
                     </a>
                   }
                 </div>
               } @else {
                 <div class="other-actions">
                   <span class="closed-status">{{ getStatusText(item.status) }}</span>
-                  <a [routerLink]="['/courses']" class="btn-re-enroll">Đăng Ký Khóa Khác &rarr;</a>
+                  <a [routerLink]="['/courses']" class="btn-re-enroll">{{ 'enrollment.reEnrollOther' | translate }}</a>
                 </div>
               }
             </div>
@@ -225,17 +225,16 @@
             <line x1="9" y1="9" x2="15" y2="15"></line>
           </svg>
         </div>
-        <h2 class="modal-title">Xác Nhận Hủy Giữ Chỗ Lớp Học</h2>
+        <h2 class="modal-title">{{ 'enrollment.cancelDialogTitle' | translate }}</h2>
         <p class="modal-desc">
-          Bạn có chắc chắn muốn hủy đơn giữ chỗ <strong>{{ selectedCancelEnrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ selectedCancelEnrollment()?.className }}</strong>?
-          Chỗ ngồi và mã ưu đãi đã áp dụng sẽ được giải phóng ngay lập tức cho học viên khác.
+          {{ 'enrollment.cancelMyEnrollmentDesc' | translate:{ code: selectedCancelEnrollment()?.enrollmentCode, className: selectedCancelEnrollment()?.className } }}
         </p>
         <div class="modal-actions">
           <button type="button" class="btn-danger-confirm" [disabled]="isCancelling()" (click)="confirmCancel()">
-            @if (isCancelling()) { Đang hủy... } @else { Xác Nhận Hủy Đơn }
+            @if (isCancelling()) { {{ 'enrollment.cancellingBtn' | translate }} } @else { {{ 'enrollment.cancelConfirmBtn' | translate }} }
           </button>
           <button type="button" class="btn-outline-cancel" (click)="closeCancelDialog()">
-            Đóng, Tôi Muốn Giữ Lại
+            {{ 'enrollment.cancelKeepBtn' | translate }}
           </button>
         </div>
       </div>
@@ -247,32 +246,31 @@
     <div class="modal-backdrop" (click)="closePayDialog()">
       <div class="modal-card payment-modal" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Thanh Toán Trực Tuyến Cho Đơn {{ selectedPayEnrollment()?.enrollmentCode }}</h3>
+          <h3>{{ 'enrollment.onlinePaymentForOrder' | translate:{ code: selectedPayEnrollment()?.enrollmentCode } }}</h3>
           <button type="button" class="btn-close" (click)="closePayDialog()">&times;</button>
         </div>
         <div class="modal-body">
           <div class="pay-summary">
             <div>
-              <span>Khóa học:</span>
+              <span>{{ 'course.details' | translate }}:</span>
               <strong>{{ selectedPayEnrollment()?.courseName }}</strong>
             </div>
             <div>
-              <span>Số tiền cần thanh toán:</span>
+              <span>{{ 'enrollment.totalPayableLabel' | translate }}</span>
               <strong class="total">{{ formatCurrency(selectedPayEnrollment()?.finalFee) }}</strong>
             </div>
           </div>
           <p class="pay-note">
-            Hệ thống kết nối Cổng thanh toán VNPAY / VietQR đối soát tự động theo thời gian thực.
+            {{ 'enrollment.realtimeCheckNotice' | translate }}
           </p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-outline-cancel" (click)="closePayDialog()">Đóng</button>
+          <button type="button" class="btn-outline-cancel" (click)="closePayDialog()">{{ 'enrollment.paymentBtnClose' | translate }}</button>
           <button type="button" class="btn-pay-confirm" [disabled]="isPaying()" (click)="confirmPayment()">
-            @if (isPaying()) { Đang xử lý... } @else { Xác Nhận Đã Thanh Toán }
+            @if (isPaying()) { {{ 'enrollment.paymentBtnProcessing' | translate }} } @else { {{ 'enrollment.paymentBtnSimulate' | translate }} }
           </button>
         </div>
       </div>
     </div>
   }
 </div>
-

@@ -1,9 +1,9 @@
 <div class="auth-container">
   <div class="auth-card">
     <div class="auth-header">
-      <h1 class="auth-title">Xác Thực Tài Khoản</h1>
+      <h1 class="auth-title">{{ 'auth.verifyOtpTitle' | translate }}</h1>
       <p class="auth-subtitle">
-        Mã xác thực gồm 6 chữ số đã được gửi đến:
+        {{ 'auth.verifyOtpSubtitle' | translate }}
         <br />
         <strong class="email-highlight">{{ email() }}</strong>
       </p>
@@ -24,21 +24,21 @@
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Mã xác thực OTP (6 chữ số) *</label>
+          <label tuiLabel>{{ 'auth.otpCode' | translate }}</label>
           <input
             tuiTextfield
             formControlName="otp"
-            placeholder="Ví dụ: 123456"
+            [placeholder]="'auth.otpPlaceholder' | translate"
             maxlength="6"
             autocomplete="one-time-code"
             class="otp-input"
           />
         </tui-textfield>
         @if (form.get('otp')?.touched && form.get('otp')?.errors?.['required']) {
-          <tui-error error="Vui lòng nhập mã OTP" />
+          <tui-error [error]="'validation.requiredOtp' | translate" />
         }
         @if (form.get('otp')?.touched && form.get('otp')?.errors?.['pattern']) {
-          <tui-error error="Mã OTP phải gồm đúng 6 chữ số" />
+          <tui-error [error]="'validation.invalidOtp' | translate" />
         }
       </div>
 
@@ -50,14 +50,14 @@
         [disabled]="isLoading()"
       >
         @if (isLoading()) {
-          Đang xác thực...
+          {{ 'auth.verifying' | translate }}
         } @else {
-          Kích hoạt tài khoản
+          {{ 'auth.verifyBtn' | translate }}
         }
       </button>
 
       <div class="resend-section">
-        <span>Không nhận được mã?</span>
+        <span>{{ 'auth.didNotReceiveOtp' | translate }}</span>
         <button
           type="button"
           (click)="onResendOtp()"
@@ -65,19 +65,18 @@
           class="resend-button"
         >
           @if (cooldown() > 0) {
-            Gửi lại sau ({{ cooldown() }}s)
+            {{ 'auth.resendCooldown' | translate:{ seconds: cooldown().toString() } }}
           } @else if (isResending()) {
-            Đang gửi...
+            {{ 'auth.resending' | translate }}
           } @else {
-            Gửi lại mã OTP
+            {{ 'auth.resendOtp' | translate }}
           }
         </button>
       </div>
     </form>
 
     <div class="auth-footer">
-      <a routerLink="/auth/register" class="auth-link">← Quay lại trang đăng ký</a>
+      <a routerLink="/auth/register" class="auth-link">← {{ 'auth.backToRegister' | translate }}</a>
     </div>
   </div>
 </div>
-

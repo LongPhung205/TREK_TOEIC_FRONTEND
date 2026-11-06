@@ -1,8 +1,8 @@
 <div class="auth-container">
   <div class="auth-card">
     <div class="auth-header">
-      <h1 class="auth-title">Đăng Nhập</h1>
-      <p class="auth-subtitle">Chào mừng bạn trở lại với hệ thống TREK TOEIC</p>
+      <h1 class="auth-title">{{ 'auth.loginTitle' | translate }}</h1>
+      <p class="auth-subtitle">{{ 'auth.loginSubtitle' | translate }}</p>
     </div>
 
     @if (infoMessage()) {
@@ -21,34 +21,34 @@
       <!-- Identifier (Email hoặc SĐT) -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Email hoặc Số điện thoại *</label>
+          <label tuiLabel>{{ 'auth.emailOrPhone' | translate }}</label>
           <input
             tuiTextfield
             formControlName="identifier"
-            placeholder="example@trektoeic.com hoặc 0912345678"
+            [placeholder]="'auth.emailOrPhonePlaceholder' | translate"
             autocomplete="username"
           />
         </tui-textfield>
         @if (form.get('identifier')?.touched && form.get('identifier')?.errors?.['required']) {
-          <tui-error error="Vui lòng nhập email hoặc số điện thoại" />
+          <tui-error [error]="'validation.requiredEmailOrPhone' | translate" />
         }
       </div>
 
       <!-- Mật khẩu -->
       <div class="form-field">
         <tui-textfield>
-          <label tuiLabel>Mật khẩu *</label>
+          <label tuiLabel>{{ 'auth.password' | translate }}</label>
           <input
             tuiTextfield
             type="password"
             tuiPassword
             formControlName="password"
-            placeholder="Nhập mật khẩu của bạn"
+            [placeholder]="'auth.loginPasswordPlaceholder' | translate"
             autocomplete="current-password"
           />
         </tui-textfield>
         @if (form.get('password')?.touched && form.get('password')?.errors?.['required']) {
-          <tui-error error="Vui lòng nhập mật khẩu" />
+          <tui-error [error]="'validation.requiredPassword' | translate" />
         }
       </div>
 
@@ -61,10 +61,10 @@
             formControlName="rememberMe"
             size="s"
           />
-          <span>Ghi nhớ đăng nhập</span>
+          <span>{{ 'auth.rememberMe' | translate }}</span>
         </label>
 
-        <a routerLink="/auth/forgot-password" class="forgot-link">Quên mật khẩu?</a>
+        <a routerLink="/auth/forgot-password" class="forgot-link">{{ 'auth.forgotPassword' | translate }}</a>
       </div>
 
       <button
@@ -75,17 +75,16 @@
         [disabled]="isLoading()"
       >
         @if (isLoading()) {
-          Đang đăng nhập...
+          {{ 'auth.loggingIn' | translate }}
         } @else {
-          Đăng nhập
+          {{ 'auth.loginBtn' | translate }}
         }
       </button>
     </form>
 
     <div class="auth-footer">
-      <span>Chưa có tài khoản?</span>
-      <a routerLink="/auth/register" class="auth-link">Đăng ký tài khoản mới</a>
+      <span>{{ 'auth.noAccount' | translate }}</span>
+      <a routerLink="/auth/register" class="auth-link">{{ 'auth.registerNow' | translate }}</a>
     </div>
   </div>
 </div>
-

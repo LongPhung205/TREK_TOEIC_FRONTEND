@@ -9,8 +9,8 @@
         </a>
       </div>
       <div class="nav-links-right">
-        <a routerLink="/my-courses" class="nav-my-courses">Khóa học của tôi</a>
-        <a routerLink="/courses" class="nav-back-link">Xem thêm khóa học khác &rarr;</a>
+        <a routerLink="/my-courses" class="nav-my-courses">{{ 'enrollment.navMyCourses' | translate }}</a>
+        <a routerLink="/courses" class="nav-back-link">{{ 'enrollment.navSeeMoreCourses' | translate }}</a>
       </div>
     </div>
   </header>
@@ -18,13 +18,13 @@
   @if (isLoading()) {
     <div class="loading-state">
       <div class="spinner"></div>
-      <p>Đang tải thông tin đơn đăng ký...</p>
+      <p>{{ 'enrollment.loadingDetail' | translate }}</p>
     </div>
   } @else if (errorMsg() || !enrollment()) {
     <div class="error-state">
-      <h3>Có lỗi xảy ra</h3>
-      <p>{{ errorMsg() || 'Không tìm thấy đơn đăng ký' }}</p>
-      <a routerLink="/" class="btn-home">Về trang chủ</a>
+      <h3>{{ 'enrollment.errorTitle' | translate }}</h3>
+      <p>{{ errorMsg() || ('enrollment.notFound' | translate) }}</p>
+      <a routerLink="/" class="btn-home">{{ 'enrollment.btnHome' | translate }}</a>
     </div>
   } @else {
     <main class="page-container">
@@ -35,28 +35,27 @@
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         </div>
-        <h1 class="celebrate-title">Đăng Ký Giữ Chỗ Thành Công!</h1>
+        <h1 class="celebrate-title">{{ 'enrollment.celebrateTitle' | translate }}</h1>
         <p class="celebrate-desc">
-          Chỗ học của bạn trong lớp <strong>{{ enrollment()?.className }}</strong> đã được bảo lưu thành công.
-          Vui lòng hoàn tất học phí để kích hoạt trạng thái chính thức.
+          {{ 'enrollment.celebrateDesc' | translate:{ className: enrollment()?.className } }}
         </p>
 
         <!-- Enrollment Code Box -->
         <div class="code-badge-box">
-          <span class="code-label">MÃ ĐƠN ĐĂNG KÝ:</span>
+          <span class="code-label">{{ 'enrollment.codeBadgeLabel' | translate }}</span>
           <span class="code-value">{{ enrollment()?.enrollmentCode }}</span>
           <button type="button" class="btn-copy-code" (click)="copyCode()">
             @if (isCopied()) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              Đã sao chép!
+              {{ 'enrollment.copiedBtn' | translate }}
             } @else {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
-              Sao chép mã
+              {{ 'enrollment.copyCodeBtn' | translate }}
             }
           </button>
         </div>
@@ -69,9 +68,9 @@
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
             @if (isExpired()) {
-              <span>Hạn giữ chỗ đã hết hiệu lực!</span>
+              <span>{{ 'enrollment.timerExpiredHeader' | translate }}</span>
             } @else {
-              <span>Thời hạn giữ chỗ còn lại:</span>
+              <span>{{ 'enrollment.timerHeader' | translate }}</span>
             }
           </div>
 
@@ -79,25 +78,25 @@
             <div class="timer-digits">
               <div class="digit-box">
                 <span class="num">{{ padZero(hoursLeft()) }}</span>
-                <span class="unit">Giờ</span>
+                <span class="unit">{{ 'enrollment.unitHours' | translate }}</span>
               </div>
               <span class="colon">:</span>
               <div class="digit-box">
                 <span class="num">{{ padZero(minutesLeft()) }}</span>
-                <span class="unit">Phút</span>
+                <span class="unit">{{ 'enrollment.unitMinutes' | translate }}</span>
               </div>
               <span class="colon">:</span>
               <div class="digit-box">
                 <span class="num">{{ padZero(secondsLeft()) }}</span>
-                <span class="unit">Giây</span>
+                <span class="unit">{{ 'enrollment.unitSeconds' | translate }}</span>
               </div>
             </div>
             <p class="timer-note">
-              Nếu sau thời gian này học phí chưa được thanh toán, hệ thống sẽ tự động hủy đơn và nhường chỗ cho học viên khác.
+              {{ 'enrollment.timerNote' | translate }}
             </p>
           } @else {
             <p class="timer-note expired-note">
-              Chỗ ngồi trong lớp đã được giải phóng tự động. Vui lòng thực hiện đăng ký lại nếu bạn vẫn muốn tham gia khóa học.
+              {{ 'enrollment.timerExpiredNote' | translate }}
             </p>
           }
         </div>
@@ -114,59 +113,59 @@
               <line x1="16" y1="13" x2="8" y2="13"></line>
               <line x1="16" y1="17" x2="8" y2="17"></line>
             </svg>
-            Chi Tiết Đơn Đăng Ký
+            {{ 'enrollment.detailsHeading' | translate }}
           </h2>
 
           <div class="info-table">
             <div class="info-row">
-              <span class="info-label">Khóa học:</span>
+              <span class="info-label">{{ 'course.details' | translate }}:</span>
               <span class="info-val font-bold">{{ enrollment()?.courseName }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Lớp học:</span>
+              <span class="info-label">{{ 'enrollment.classInfoLabel' | translate:{ name: '', code: '' } }}:</span>
               <span class="info-val">{{ enrollment()?.className }} ({{ enrollment()?.classCode }})</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Hình thức đào tạo:</span>
+              <span class="info-label">{{ 'enrollment.formatLabel' | translate }}</span>
               <span class="info-val">
-                {{ enrollment()?.learningFormat === 'ONLINE' ? 'Trực tuyến (Online)' : 'Tại trung tâm (Offline)' }}
+                {{ enrollment()?.learningFormat === 'ONLINE' ? ('enrollment.formatOnline' | translate) : ('enrollment.formatOffline' | translate) }}
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">Lịch học hàng tuần:</span>
+              <span class="info-label">{{ 'enrollment.weeklyScheduleLabel' | translate }}</span>
               <span class="info-val">{{ enrollment()?.scheduleText }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Ngày khai giảng:</span>
+              <span class="info-label">{{ 'enrollment.startDateLabel' | translate }}</span>
               <span class="info-val">{{ formatDate(enrollment()?.startDate) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Họ tên học viên:</span>
+              <span class="info-label">{{ 'enrollment.studentNameLabel' | translate }}:</span>
               <span class="info-val">{{ enrollment()?.studentName }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Số điện thoại:</span>
+              <span class="info-label">{{ 'enrollment.studentPhoneLabel' | translate }}:</span>
               <span class="info-val">{{ enrollment()?.studentPhone }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Email thông báo:</span>
+              <span class="info-label">{{ 'enrollment.studentEmailLabel' | translate }}:</span>
               <span class="info-val">{{ enrollment()?.studentEmail }}</span>
             </div>
 
             <div class="divider"></div>
 
             <div class="info-row">
-              <span class="info-label">Học phí gốc:</span>
+              <span class="info-label">{{ 'enrollment.originalFee' | translate }}:</span>
               <span class="info-val">{{ formatCurrency(enrollment()?.originalFee) }}</span>
             </div>
             @if (enrollment()?.discountAmount && enrollment()!.discountAmount > 0) {
               <div class="info-row discount-text">
-                <span class="info-label">Giảm giá voucher:</span>
+                <span class="info-label">{{ 'enrollment.discount' | translate }}:</span>
                 <span class="info-val">-{{ formatCurrency(enrollment()?.discountAmount) }}</span>
               </div>
             }
             <div class="info-row total-row">
-              <span class="info-label">Số tiền cần thanh toán:</span>
+              <span class="info-label">{{ 'enrollment.totalPayableLabel' | translate }}</span>
               <span class="info-val total-amount">{{ formatCurrency(enrollment()?.finalFee) }}</span>
             </div>
           </div>
@@ -179,36 +178,36 @@
               <rect x="2" y="5" width="20" height="14" rx="2"></rect>
               <line x1="2" y1="10" x2="22" y2="10"></line>
             </svg>
-            Hướng Dẫn Chuyển Khoản Học Phí
+            {{ 'enrollment.paymentGuideHeading' | translate }}
           </h2>
 
           <div class="bank-card">
             <div class="bank-row">
-              <span class="bank-label">Ngân hàng thụ hưởng:</span>
+              <span class="bank-label">{{ 'enrollment.bankReceiverLabel' | translate }}</span>
               <span class="bank-val font-bold">MB Bank (Ngân hàng TMCP Quân Đội)</span>
             </div>
             <div class="bank-row">
-              <span class="bank-label">Số tài khoản:</span>
+              <span class="bank-label">{{ 'enrollment.bankAccountLabel' | translate }}</span>
               <span class="bank-val acc-num">0987654321</span>
             </div>
             <div class="bank-row">
-              <span class="bank-label">Tên chủ tài khoản:</span>
+              <span class="bank-label">{{ 'enrollment.bankHolderLabel' | translate }}</span>
               <span class="bank-val">TRUNG TAM TIENG ANH TREK TOEIC</span>
             </div>
             <div class="bank-row">
-              <span class="bank-label">Số tiền:</span>
+              <span class="bank-label">{{ 'enrollment.transferAmountLabel' | translate }}</span>
               <span class="bank-val font-bold text-primary">{{ formatCurrency(enrollment()?.finalFee) }}</span>
             </div>
             <div class="bank-row memo-row">
               <div>
-                <span class="bank-label">Nội dung chuyển khoản (bắt buộc):</span>
+                <span class="bank-label">{{ 'enrollment.transferMemoLabel' | translate }}</span>
                 <span class="bank-val memo-code">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</span>
               </div>
               <button type="button" class="btn-copy-transfer" (click)="copyTransferContent()">
                 @if (isCopiedTransfer()) {
-                  Đã copy!
+                  {{ 'enrollment.copiedMemoBtn' | translate }}
                 } @else {
-                  Sao chép nội dung
+                  {{ 'enrollment.copyMemoBtn' | translate }}
                 }
               </button>
             </div>
@@ -220,7 +219,7 @@
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
             <p>
-              Email xác nhận giữ chỗ đã được gửi về hòm thư <strong>{{ enrollment()?.studentEmail }}</strong>. Sau khi chuyển khoản xong, bộ phận giáo vụ sẽ đối soát và gửi thông tin lớp học qua email trong vòng 2-4 giờ làm việc.
+              {{ 'enrollment.emailSentNotice' | translate:{ email: enrollment()?.studentEmail } }}
             </p>
           </div>
 
@@ -231,14 +230,14 @@
                   <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
                   <line x1="1" y1="10" x2="23" y2="10"></line>
                 </svg>
-                Thanh Toán Ngay Online (VNPAY / VietQR)
+                {{ 'enrollment.btnPayOnline' | translate }}
               </button>
               <button type="button" class="btn-cancel-enrollment" (click)="openCancelDialog()">
-                Hủy đơn giữ chỗ này
+                {{ 'enrollment.btnCancelHold' | translate }}
               </button>
             }
-            <a routerLink="/" class="btn-home">Về Trang Chủ</a>
-            <a routerLink="/courses" class="btn-view-courses">Xem Khóa Học Khác</a>
+            <a routerLink="/" class="btn-home">{{ 'enrollment.btnHome' | translate }}</a>
+            <a routerLink="/courses" class="btn-view-courses">{{ 'enrollment.btnViewCourses' | translate }}</a>
           </div>
         </div>
       </div>
@@ -256,17 +255,16 @@
             <line x1="9" y1="9" x2="15" y2="15"></line>
           </svg>
         </div>
-        <h2 class="dialog-title">Xác Nhận Hủy Đơn Giữ Chỗ</h2>
+        <h2 class="dialog-title">{{ 'enrollment.cancelDialogTitle' | translate }}</h2>
         <p class="dialog-desc">
-          Bạn có chắc chắn muốn hủy đơn giữ chỗ <strong>{{ enrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ enrollment()?.className }}</strong>?
-          Chỗ ngồi của lớp và mã ưu đãi đã áp dụng sẽ được hệ thống giải phóng ngay lập tức cho học viên khác.
+          {{ 'enrollment.cancelDialogDesc' | translate:{ code: enrollment()?.enrollmentCode, className: enrollment()?.className } }}
         </p>
         <div class="dialog-actions">
           <button type="button" class="btn-danger-confirm" [disabled]="isCancelling()" (click)="confirmCancel()">
-            @if (isCancelling()) { Đang hủy... } @else { Xác Nhận Hủy Giữ Chỗ }
+            @if (isCancelling()) { {{ 'enrollment.cancellingBtn' | translate }} } @else { {{ 'enrollment.cancelConfirmBtn' | translate }} }
           </button>
           <button type="button" class="btn-dialog-outline" (click)="closeCancelDialog()">
-            Đóng, Tôi Muốn Giữ Đơn
+            {{ 'enrollment.cancelKeepBtn' | translate }}
           </button>
         </div>
       </div>
@@ -283,7 +281,7 @@
               <rect x="2" y="5" width="20" height="14" rx="2"></rect>
               <line x1="2" y1="10" x2="22" y2="10"></line>
             </svg>
-            <h3>Cổng Thanh Toán Trực Tuyến TREK_TOEIC (FC_thanhtoan)</h3>
+            <h3>{{ 'enrollment.paymentModalTitle' | translate }}</h3>
           </div>
           <button type="button" class="btn-close" (click)="closeOnlinePayment()">&times;</button>
         </div>
@@ -291,15 +289,15 @@
         <div class="modal-body">
           <div class="order-summary-pill">
             <div class="sum-row">
-              <span>Mã đơn:</span>
+              <span>{{ 'enrollment.orderCode' | translate }}:</span>
               <strong>{{ enrollment()?.enrollmentCode }}</strong>
             </div>
             <div class="sum-row">
-              <span>Lớp học:</span>
+              <span>{{ 'enrollment.classInfoLabel' | translate:{ name: '', code: '' } }}:</span>
               <span>{{ enrollment()?.className }}</span>
             </div>
             <div class="sum-row fee">
-              <span>Số tiền thanh toán:</span>
+              <span>{{ 'enrollment.totalPayableLabel' | translate }}</span>
               <strong class="total">{{ formatCurrency(enrollment()?.finalFee) }}</strong>
             </div>
           </div>
@@ -308,8 +306,8 @@
             <div class="method-card active">
               <div class="method-radio"></div>
               <div class="method-info">
-                <strong>VNPAY / Quét Mã VietQR Chuyển Khoản Tự Động</strong>
-                <p>Quét mã qua ứng dụng ngân hàng hoặc ví VNPAY. Hệ thống tự động kích hoạt tài khoản trong 30 giây.</p>
+                <strong>{{ 'enrollment.paymentMethodVietQR' | translate }}</strong>
+                <p>{{ 'enrollment.paymentMethodVietQRDesc' | translate }}</p>
               </div>
             </div>
           </div>
@@ -322,19 +320,19 @@
                 <rect x="3" y="14" width="7" height="7"></rect>
                 <rect x="14" y="14" width="7" height="7"></rect>
               </svg>
-              <span>Mã VietQR Tự Động Đối Soát</span>
+              <span>{{ 'enrollment.qrMockText' | translate }}</span>
             </div>
             <div class="qr-desc">
-              <p>Chủ TK: <strong>TRUNG TAM TIENG ANH TREK TOEIC</strong></p>
-              <p>Nội dung CK: <strong class="text-primary">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</strong></p>
+              <p><strong>{{ 'enrollment.qrAccountOwner' | translate }}</strong></p>
+              <p>{{ 'enrollment.qrMemoLabel' | translate }} <strong class="text-primary">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</strong></p>
             </div>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-dialog-outline" (click)="closeOnlinePayment()">Đóng</button>
+          <button type="button" class="btn-dialog-outline" (click)="closeOnlinePayment()">{{ 'enrollment.paymentBtnClose' | translate }}</button>
           <button type="button" class="btn-simulate-pay" [disabled]="isConfirmingPayment()" (click)="simulatePaymentSuccess()">
-            @if (isConfirmingPayment()) { Đang xử lý... } @else { Xác Nhận Đã Thanh Toán Trực Tuyến }
+            @if (isConfirmingPayment()) { {{ 'enrollment.paymentBtnProcessing' | translate }} } @else { {{ 'enrollment.paymentBtnSimulate' | translate }} }
           </button>
         </div>
       </div>
@@ -351,26 +349,24 @@
             <polyline points="12 6 12 12 16 14"></polyline>
           </svg>
         </div>
-        <h2 class="dialog-title">Hạn Giữ Chỗ 24 Giờ Đã Hết Hiệu Lực</h2>
+        <h2 class="dialog-title">{{ 'enrollment.expiredDialogTitle' | translate }}</h2>
         <p class="dialog-desc">
-          Rất tiếc, đơn đăng ký <strong>{{ enrollment()?.enrollmentCode }}</strong> vào lớp <strong>{{ enrollment()?.className }}</strong> đã quá hạn thanh toán 24 giờ.
-          Chỗ học và mã ưu đãi đã được hệ thống tự động giải phóng để nhường cơ hội cho học viên khác.
+          {{ 'enrollment.expiredDialogDesc' | translate:{ code: enrollment()?.enrollmentCode, className: enrollment()?.className } }}
         </p>
         <div class="dialog-actions">
           @if (enrollment()?.classId) {
             <a [routerLink]="['/courses/enroll', enrollment()?.classId]" class="btn-dialog-primary">
-              Đăng Ký Lại Lớp Này
+              {{ 'enrollment.expiredReEnrollBtn' | translate }}
             </a>
           }
           <a routerLink="/courses" class="btn-dialog-outline">
-            Xem Các Khóa Học Khác
+            {{ 'enrollment.expiredViewOtherBtn' | translate }}
           </a>
           <button type="button" class="btn-dialog-text" (click)="dismissExpiredDialog()">
-            Xem lại thông tin đơn cũ
+            {{ 'enrollment.expiredReviewOldBtn' | translate }}
           </button>
         </div>
       </div>
     </div>
   }
 </div>
-

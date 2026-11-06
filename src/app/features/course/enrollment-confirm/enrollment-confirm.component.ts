@@ -7,11 +7,13 @@ import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { CourseClass } from '../../../core/models/course.model';
 import { VoucherApplyResponse } from '../../../core/models/enrollment.model';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-enrollment-confirm',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './enrollment-confirm.component.html',
   styleUrl: './enrollment-confirm.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,6 +25,7 @@ export class EnrollmentConfirmComponent implements OnInit {
   private readonly courseService = inject(CourseService);
   private readonly enrollmentService = inject(EnrollmentService);
   readonly userState = inject(UserStateService);
+  readonly translationService = inject(TranslationService);
 
   readonly courseClass = signal<CourseClass | null>(null);
   readonly isLoading = signal<boolean>(true);
@@ -171,13 +174,15 @@ export class EnrollmentConfirmComponent implements OnInit {
 
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
+    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 }
 
