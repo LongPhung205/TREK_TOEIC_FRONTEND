@@ -157,7 +157,7 @@ export class CourseListComponent implements OnInit {
   scrollRow(courseId: number, direction: 'left' | 'right'): void {
     const el = document.getElementById(`row-track-${courseId}`);
     if (!el) return;
-    const scrollAmount = 310;
+    const scrollAmount = 300;
     el.scrollBy({
       left: direction === 'left' ? -scrollAmount : scrollAmount,
       behavior: 'smooth'
@@ -167,7 +167,7 @@ export class CourseListComponent implements OnInit {
   onRowScroll(courseId: number, event: Event): void {
     const el = event.target as HTMLElement;
     if (!el) return;
-    const cardWidth = 310;
+    const cardWidth = 300;
     const index = Math.round(el.scrollLeft / cardWidth);
     this.scrollIndexMap.update(map => ({
       ...map,
@@ -178,7 +178,7 @@ export class CourseListComponent implements OnInit {
   scrollToDot(courseId: number, dotIndex: number): void {
     const el = document.getElementById(`row-track-${courseId}`);
     if (!el) return;
-    const cardWidth = 310;
+    const cardWidth = 300;
     el.scrollTo({
       left: dotIndex * cardWidth,
       behavior: 'smooth'
@@ -192,7 +192,7 @@ export class CourseListComponent implements OnInit {
   getDotList(classesCount: number): number[] {
     const totalItems = classesCount + 1;
     const maxDots = Math.min(6, totalItems);
-    return Array.from({ length: Math.max(0, maxDots - 1) }, (_, i) => i);
+    return Array.from({ length: maxDots }, (_, i) => i);
   }
 
   getClassBanner(course: CourseSummary, cls: CourseClass): string {
