@@ -241,6 +241,11 @@
       <div class="classes-grid">
         @for (c of data.assignedClasses; track c.classId) {
           <div class="class-card">
+            @if (c.bannerUrl) {
+              <div class="class-card-banner">
+                <img [src]="c.bannerUrl" [alt]="c.className" />
+              </div>
+            }
             <div class="card-top">
               <div class="top-left">
                 <span class="target-badge">TOEIC {{ c.targetScore || 450 }}+</span>

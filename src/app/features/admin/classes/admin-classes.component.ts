@@ -131,6 +131,8 @@ export class AdminClassesComponent implements OnInit {
   formStatus: ClassStatus = 'OPEN';
   formScheduleText: string = '';
   formCalculatedEndDate?: string;
+  formBannerUrl: string = '';
+  readonly isUploadingBanner = signal<boolean>(false);
   formSchedules: ScheduleFormItem[] = [];
 
   // Preview schedule
@@ -333,6 +335,7 @@ export class AdminClassesComponent implements OnInit {
     this.previewResult.set(null);
     this.formScheduleText = '';
     this.formCalculatedEndDate = undefined;
+    this.formBannerUrl = '';
 
     const firstCourse = this.courses()[0];
     this.formCourseId = firstCourse ? firstCourse.id : 0;
@@ -371,6 +374,7 @@ export class AdminClassesComponent implements OnInit {
     this.formStatus = classItem.status;
     this.formScheduleText = classItem.scheduleText || '';
     this.formCalculatedEndDate = classItem.endDate;
+    this.formBannerUrl = classItem.bannerUrl || '';
 
     if (classItem.schedules && classItem.schedules.length > 0) {
       this.formSchedules = classItem.schedules.map(s => ({
@@ -560,6 +564,7 @@ export class AdminClassesComponent implements OnInit {
         maxStudents: this.formMaxStudents,
         status: this.formStatus,
         teacherId: this.formTeacherId ? Number(this.formTeacherId) : undefined,
+        bannerUrl: this.formBannerUrl?.trim() || undefined,
         schedules: formattedSchedules
       };
 
@@ -585,6 +590,7 @@ export class AdminClassesComponent implements OnInit {
         startDate: this.formStartDate,
         maxStudents: this.formMaxStudents,
         teacherId: this.formTeacherId ? Number(this.formTeacherId) : undefined,
+        bannerUrl: this.formBannerUrl?.trim() || undefined,
         schedules: formattedSchedules
       };
 
@@ -602,6 +608,38 @@ export class AdminClassesComponent implements OnInit {
         }
       });
     }
+  }
+
+  // Banner upload for class
+  onBannerFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+
+    if (file.size > 10 * 1024 * 1024) {
+      this.modalError.set('Kích thước tệp vượt quá 10MB. Vui lòng chọn tệp nhỏ hơn.');
+      input.value = '';
+      return;
+    }
+
+    this.isUploadingBanner.set(true);
+    this.courseService.uploadBanner(file).subscribe({
+      next: res => {
+        this.isUploadingBanner.set(false);
+        this.formBannerUrl = res.data || '';
+        this.modalError.set(null);
+        input.value = '';
+      },
+      error: err => {
+        this.isUploadingBanner.set(false);
+        this.modalError.set(err.error?.message || 'Tải ảnh lên MinIO thất bại. Vui lòng thử lại.');
+        input.value = '';
+      }
+    });
+  }
+
+  removeBanner(): void {
+    this.formBannerUrl = '';
   }
 
   // ===================================================================
