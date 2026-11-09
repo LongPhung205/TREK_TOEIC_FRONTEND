@@ -128,6 +128,7 @@ export class AdminClassesComponent implements OnInit {
   formMaxStudents: number = 25;
   formLearningFormat: RoomType = 'OFFLINE';
   formStatus: ClassStatus = 'OPEN';
+  formScheduleText: string = '';
   formSchedules: ScheduleFormItem[] = [];
 
   // Preview schedule
@@ -323,6 +324,7 @@ export class AdminClassesComponent implements OnInit {
     this.selectedClassId.set(null);
     this.modalError.set(null);
     this.previewResult.set(null);
+    this.formScheduleText = '';
 
     const firstCourse = this.courses()[0];
     this.formCourseId = firstCourse ? firstCourse.id : 0;
@@ -359,6 +361,7 @@ export class AdminClassesComponent implements OnInit {
     this.formMaxStudents = classItem.maxStudents;
     this.formLearningFormat = classItem.learningFormat;
     this.formStatus = classItem.status;
+    this.formScheduleText = classItem.scheduleText || '';
 
     if (classItem.schedules && classItem.schedules.length > 0) {
       this.formSchedules = classItem.schedules.map(s => ({
@@ -367,11 +370,58 @@ export class AdminClassesComponent implements OnInit {
         endTime: s.endTime.substring(0, 5),
         defaultClassroomId: s.classroomId
       }));
+    } else if (classItem.scheduleText) {
+      // Tự động phân tích scheduleText có sẵn (ví dụ: Thứ 3, 5, 7 (18:00 - 19:30))
+      this.formSchedules = this.parseScheduleText(classItem.scheduleText, classItem.learningFormat);
     } else {
       this.formSchedules = [];
     }
 
     this.isModalOpen.set(true);
+  }
+
+  parseScheduleText(text: string, learningFormat?: string): ScheduleFormItem[] {
+    if (!text) return [];
+
+    const timeMatch = text.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+    const startTime = timeMatch ? timeMatch[1].padStart(5, '0') : '18:00';
+    const endTime = timeMatch ? timeMatch[2].padStart(5, '0') : '20:00';
+
+    const dayPart = text.includes('(') ? text.split('(')[0] : text;
+    const days: number[] = [];
+
+    const matches = dayPart.match(/[2-7]/g);
+    if (matches) {
+      for (const m of matches) {
+        const val = Number(m);
+        if (!days.includes(val)) {
+          days.push(val);
+        }
+      }
+    }
+
+    if (/chủ nhật|cn/i.test(dayPart)) {
+      if (!days.includes(8)) {
+        days.push(8);
+      }
+    }
+
+    days.sort((a, b) => a - b);
+
+    const defaultRoom = learningFormat === 'ONLINE' ? undefined : this.availableRooms()[0]?.id;
+
+    return days.map(d => ({
+      dayOfWeek: d,
+      startTime,
+      endTime,
+      defaultClassroomId: defaultRoom
+    }));
+  }
+
+  applyScheduleFromText(): void {
+    if (this.formScheduleText) {
+      this.formSchedules = this.parseScheduleText(this.formScheduleText, this.formLearningFormat);
+    }
   }
 
   closeModal(): void {

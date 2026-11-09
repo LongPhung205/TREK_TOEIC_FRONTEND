@@ -818,6 +818,14 @@
                 <div>
                   <h4>Khuôn Mẫu Lịch Học Định Kỳ Hàng Tuần</h4>
                   <p class="section-hint">Hệ thống sẽ dựa vào lịch này để tự động sinh đúng N buổi học và né tất cả các ngày nghỉ lễ/nghỉ bù.</p>
+                  @if (formScheduleText) {
+                    <div class="current-schedule-badge">
+                      <span>Lịch học tuần ghi nhận: <strong>{{ formScheduleText }}</strong></span>
+                      <button type="button" class="btn-apply-text-schedule" (click)="applyScheduleFromText()" title="Tự động đồng bộ các ca học theo chuỗi lịch này">
+                        Đồng bộ lại từ lịch tuần
+                      </button>
+                    </div>
+                  }
                 </div>
                 <button type="button" class="btn-add-schedule" (click)="addScheduleItem()">
                   + Thêm Ca Học
@@ -899,14 +907,38 @@
                 <div class="preview-box">
                   <div class="preview-header">
                     <span class="preview-badge-success">Đã tính toán thành công: {{ previewResult()?.totalSessions }} buổi</span>
-                    <span class="preview-end-date">Ngày Bế Giảng dự kiến: <strong>{{ previewResult()?.calculatedEndDate }}</strong></span>
+                    <span class="preview-end-date">Ngày Bế Giảng dự kiến: <strong>{{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</strong></span>
                   </div>
                   <div class="preview-sessions-preview">
-                    <span>Buổi 1: {{ previewResult()?.sessions?.[0]?.sessionDate }}</span>
+                    <span>Buổi 1: {{ previewResult()?.sessions?.[0]?.sessionDate | date:'dd/MM/yyyy' }}</span>
                     <span>→</span>
-                    <span>Buổi {{ previewResult()?.totalSessions }}: {{ previewResult()?.calculatedEndDate }}</span>
-                    <span class="text-hint">(Tự động bỏ qua các ngày nghỉ lễ Âm & Dương lịch)</span>
+                    <span>Buổi {{ previewResult()?.totalSessions }}: {{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</span>
+                    <span class="text-hint">(Tự động bỏ qua các ngày nghỉ lễ Âm & Dương lịch theo chuẩn Bộ Lao động)</span>
                   </div>
+
+                  @if (previewResult()?.skippedHolidays && previewResult()!.skippedHolidays!.length > 0) {
+                    <div class="skipped-holidays-box">
+                      <div class="skipped-holidays-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="12" y1="8" x2="12" y2="12"></line>
+                          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span>Hệ thống đã tự động né <strong>{{ previewResult()!.skippedHolidays!.length }} ngày nghỉ lễ/nghỉ bù</strong>:</span>
+                      </div>
+                      <div class="skipped-holidays-list">
+                        @for (h of previewResult()!.skippedHolidays; track h.date) {
+                          <span class="holiday-pill">
+                            <strong>{{ h.date | date:'dd/MM/yyyy' }}</strong>: {{ h.holidayName }} (<em>{{ h.reason }}</em>)
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="no-holidays-box">
+                      <span>Khóa học này không bị gián đoạn bởi bất kỳ ngày nghỉ lễ/nghỉ bù nào.</span>
+                    </div>
+                  }
                 </div>
               }
             </div>

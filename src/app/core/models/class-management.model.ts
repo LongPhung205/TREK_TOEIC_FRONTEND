@@ -81,11 +81,18 @@ export interface PreviewScheduleRequest {
   }[];
 }
 
+export interface SkippedHoliday {
+  date: string;
+  holidayName: string;
+  reason: string;
+}
+
 export interface PreviewScheduleResponse {
   totalSessions: number;
   startDate: string;
   calculatedEndDate: string;
   sessions: ScheduledSession[];
+  skippedHolidays?: SkippedHoliday[];
 }
 
 export interface ClassFilter {
