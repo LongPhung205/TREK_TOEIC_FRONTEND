@@ -33,6 +33,11 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
         <div class="classes-grid">
           @for (c of classes(); track c.classId) {
             <div class="class-card">
+              @if (c.bannerUrl) {
+                <div class="class-card-banner">
+                  <img [src]="c.bannerUrl" [alt]="c.className" />
+                </div>
+              }
               <div class="card-head">
                 <span class="badge score">TOEIC {{ c.targetScore }}+</span>
                 <span class="badge format">{{ c.learningFormat }}</span>
@@ -86,7 +91,8 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
     .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; color: #64748b; .spinner { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #059669; border-radius: 50%; animation: spin 0.8s linear infinite; } }
     @keyframes spin { to { transform: rotate(360deg); } }
     .classes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); } @media (max-width: 640px) { grid-template-columns: 1fr; } }
-    .class-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.875rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.85rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
+    .class-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.875rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.85rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); overflow: hidden; position: relative; }
+    .class-card-banner { margin: -1.5rem -1.5rem 0.5rem -1.5rem; height: 130px; overflow: hidden; img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; } &:hover img { transform: scale(1.05); } }
     .card-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; .badge { font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 0.25rem; &.score { background: #eff6ff; color: #1d4ed8; } &.format { background: #f1f5f9; color: #475569; } &.status { margin-left: auto; border-radius: 9999px; background: #f1f5f9; color: #475569; &.open { background: #ecfdf5; color: #059669; } } } }
     .class-name { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0; }
     .class-code { font-size: 0.8rem; font-weight: 600; color: #94a3b8; margin: -0.25rem 0 0; }

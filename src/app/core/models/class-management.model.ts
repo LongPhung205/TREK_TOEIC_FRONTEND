@@ -52,6 +52,7 @@ export interface ClassSummary {
   learningFormat: RoomType;
   scheduleText: string;
   roomOrLink?: string;
+  bannerUrl?: string;
   startDate: string;
   endDate: string;
   maxStudents: number;
@@ -113,6 +114,7 @@ export interface CreateClassPayload {
   learningFormat: RoomType;
   scheduleText?: string;
   roomOrLink?: string;
+  bannerUrl?: string;
   startDate: string;
   endDate?: string;
   maxStudents: number;
@@ -131,6 +133,7 @@ export interface UpdateClassPayload {
   learningFormat: RoomType;
   scheduleText?: string;
   roomOrLink?: string;
+  bannerUrl?: string;
   startDate: string;
   endDate?: string;
   maxStudents: number;

@@ -199,6 +199,7 @@
         <table class="admin-table">
           <thead>
             <tr>
+              <th>ẢNH LỚP</th>
               <th>Mã Lớp</th>
               <th>Khóa Học</th>
               <th>Giảng Viên</th>
@@ -213,14 +214,14 @@
           <tbody>
             @if (isLoading()) {
               <tr>
-                <td colspan="9" class="loading-state">
+                <td colspan="10" class="loading-state">
                   <div class="spinner"></div>
                   <span>Đang tải danh sách lớp học...</span>
                 </td>
               </tr>
             } @else if (classes().length === 0) {
               <tr>
-                <td colspan="9" class="empty-state">
+                <td colspan="10" class="empty-state">
                   <div class="empty-icon-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -234,6 +235,23 @@
             } @else {
               @for (c of classes(); track c.id) {
                 <tr>
+                  <td>
+                    <div class="class-thumb-wrapper">
+                      @if (c.bannerUrl) {
+                        <a [href]="c.bannerUrl" target="_blank" class="thumb-link" title="Bấm để xem ảnh gốc">
+                          <img [src]="c.bannerUrl" [alt]="c.className" class="class-thumb-img" />
+                        </a>
+                      } @else {
+                        <div class="class-thumb-placeholder" title="Chưa có ảnh riêng cho lớp">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                          </svg>
+                        </div>
+                      }
+                    </div>
+                  </td>
                   <td>
                     <span class="class-code-badge">{{ c.classCode }}</span>
                     <div class="class-name-sub">{{ c.className }}</div>
@@ -774,6 +792,68 @@
                   name="formClassName"
                   required
                 />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group full-width banner-upload-group">
+                <label class="form-label">Ảnh Đại Diện / Banner Riêng Cho Lớp Học (Lưu trên MinIO S3)</label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  #classBannerFileInput
+                  (change)="onBannerFileSelected($event)"
+                  style="display: none"
+                />
+
+                @if (formBannerUrl) {
+                  <div class="banner-preview-box">
+                    <img [src]="formBannerUrl" alt="Class Banner Preview" class="banner-thumb" />
+                    <div class="banner-meta">
+                      <span class="banner-url-txt" [title]="formBannerUrl">{{ formBannerUrl }}</span>
+                      <span class="minio-tag">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                          <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                          <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                        </svg>
+                        Lưu trữ MinIO S3
+                      </span>
+                      <div class="banner-actions">
+                        <button type="button" class="btn-change-banner" (click)="classBannerFileInput.click()">
+                          Đổi ảnh khác
+                        </button>
+                        <button type="button" class="btn-remove-banner" (click)="removeBanner()">
+                          Xóa ảnh
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="upload-dropzone" (click)="classBannerFileInput.click()">
+                    @if (isUploadingBanner()) {
+                      <div class="upload-loading">
+                        <div class="spinner-small"></div>
+                        <span>Đang tải ảnh lớp lên MinIO S3 Storage...</span>
+                      </div>
+                    } @else {
+                      <div class="upload-idle">
+                        <div class="upload-icon-circle">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                          </svg>
+                        </div>
+                        <div class="upload-txt">
+                          <strong>Bấm vào đây để chọn ảnh riêng cho lớp học</strong>
+                          <span>Hỗ trợ JPG, PNG, WEBP tối đa 10MB (Nếu để trống sẽ tự động lấy ảnh banner của khóa học)</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
               </div>
             </div>
 

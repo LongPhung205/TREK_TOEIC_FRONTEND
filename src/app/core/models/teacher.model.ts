@@ -32,6 +32,7 @@ export interface TeacherClassSummary {
   learningFormat: 'ONLINE' | 'OFFLINE';
   classroomName?: string;
   roomOrLink?: string;
+  bannerUrl?: string;
   currentStudents: number;
   maxStudents: number;
   capacityRatePercent: number;
