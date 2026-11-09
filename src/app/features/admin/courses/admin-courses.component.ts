@@ -3,21 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/services/course.service';
-import { AdminDashboardService } from '../../../core/services/admin-dashboard.service';
 import {
   CourseCategory,
-  CourseDetail,
   CourseStatus,
   CourseSummary,
-  CreateClassRequest,
   CreateCourseRequest,
-  LearningFormat,
-  ClassStatus,
-  TeacherSummary,
-  UpdateClassRequest,
   UpdateCourseRequest
 } from '../../../core/models/course.model';
-import { AdminClassCapacity } from '../../../core/models/admin-dashboard.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
@@ -31,14 +23,10 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 })
 export class AdminCoursesComponent implements OnInit {
   private readonly courseService = inject(CourseService);
-  private readonly dashboardService = inject(AdminDashboardService);
   readonly translationService = inject(TranslationService);
 
-  readonly activeView = signal<'courses' | 'classes'>('courses');
   readonly courses = signal<CourseSummary[]>([]);
   readonly categories = signal<CourseCategory[]>([]);
-  readonly classes = signal<AdminClassCapacity[]>([]);
-  readonly teachers = signal<TeacherSummary[]>([]);
   readonly isLoading = signal<boolean>(true);
 
   readonly successMessage = signal<string | null>(null);
@@ -47,13 +35,9 @@ export class AdminCoursesComponent implements OnInit {
   // Filters
   readonly courseSearch = signal<string>('');
   readonly targetFilter = signal<number | 'ALL'>('ALL');
-  readonly classSearch = signal<string>('');
-  readonly formatFilter = signal<'ALL' | 'ONLINE' | 'OFFLINE'>('ALL');
-  readonly classStatusFilter = signal<'ALL' | 'OPEN' | 'FULL' | 'CANCELLED'>('ALL');
 
-  // Modal create
+  // Modal Create Course
   readonly isCreateModalOpen = signal<boolean>(false);
-  readonly createModalTab = signal<'course' | 'class'>('course');
   readonly isSubmitting = signal<boolean>(false);
   readonly modalError = signal<string | null>(null);
 
@@ -69,18 +53,6 @@ export class AdminCoursesComponent implements OnInit {
   newCourseDiscountedFee: number | null = null;
   newCourseBannerUrl = '';
   newCourseSyllabus = '';
-
-  // Form Class
-  newClassCourseId: number | null = null;
-  newClassCode = '';
-  newClassName = '';
-  newClassFormat: LearningFormat = 'ONLINE';
-  newClassScheduleText = '';
-  newClassRoomOrLink = '';
-  newClassStartDate = '';
-  newClassEndDate = '';
-  newClassMaxStudents: number = 30;
-  newClassTeacherId: number | null = null;
 
   // Banner Upload to MinIO
   readonly isUploadingBanner = signal<boolean>(false);
@@ -111,31 +83,6 @@ export class AdminCoursesComponent implements OnInit {
   readonly isDeletingCourse = signal<boolean>(false);
   readonly deleteCourseError = signal<string | null>(null);
 
-  // Modal Delete Class
-  readonly isDeleteClassModalOpen = signal<boolean>(false);
-  readonly deletingClass = signal<AdminClassCapacity | null>(null);
-  readonly isDeletingClass = signal<boolean>(false);
-  readonly deleteClassError = signal<string | null>(null);
-
-  // Modal Edit Class
-  readonly isEditClassModalOpen = signal<boolean>(false);
-  readonly editingClassId = signal<number | null>(null);
-  readonly isUpdatingClass = signal<boolean>(false);
-  readonly editClassModalError = signal<string | null>(null);
-
-  editClassCode = '';
-  editClassName = '';
-  editClassCourseName = '';
-  editClassFormat: LearningFormat = 'ONLINE';
-  editClassScheduleText = '';
-  editClassRoomOrLink = '';
-  editClassStartDate = '';
-  editClassEndDate = '';
-  editClassMaxStudents = 30;
-  editClassCurrentStudents = 0;
-  editClassStatus: ClassStatus = 'OPEN';
-  editClassTeacherId: number | null = null;
-
   ngOnInit(): void {
     this.loadData();
   }
@@ -147,7 +94,7 @@ export class AdminCoursesComponent implements OnInit {
     let completed = 0;
     const checkDone = () => {
       completed++;
-      if (completed >= 4) {
+      if (completed >= 2) {
         this.isLoading.set(false);
       }
     };
@@ -156,9 +103,6 @@ export class AdminCoursesComponent implements OnInit {
     this.courseService.getCourses({ size: 100 }).subscribe({
       next: res => {
         this.courses.set(res.data?.content || []);
-        if (this.courses().length > 0 && !this.newClassCourseId) {
-          this.newClassCourseId = this.courses()[0].id;
-        }
         checkDone();
       },
       error: () => {
@@ -181,35 +125,6 @@ export class AdminCoursesComponent implements OnInit {
         checkDone();
       }
     });
-
-    // 3. Classes
-    this.dashboardService.getClassCapacities().subscribe({
-      next: res => {
-        this.classes.set(res.data || []);
-        checkDone();
-      },
-      error: () => {
-        this.classes.set([]);
-        checkDone();
-      }
-    });
-
-    // 4. Teachers
-    this.courseService.getActiveTeachers().subscribe({
-      next: res => {
-        this.teachers.set(res.data || []);
-        checkDone();
-      },
-      error: () => {
-        this.teachers.set([]);
-        checkDone();
-      }
-    });
-  }
-
-  setView(view: 'courses' | 'classes'): void {
-    this.activeView.set(view);
-    this.clearAlerts();
   }
 
   clearAlerts(): void {
@@ -237,34 +152,7 @@ export class AdminCoursesComponent implements OnInit {
     return list;
   }
 
-  // Filtered Classes
-  filteredClasses(): AdminClassCapacity[] {
-    let list = this.classes();
-    const query = this.classSearch().toLowerCase().trim();
-    if (query) {
-      list = list.filter(
-        cls =>
-          cls.className.toLowerCase().includes(query) ||
-          cls.classCode.toLowerCase().includes(query) ||
-          (cls.roomOrLink && cls.roomOrLink.toLowerCase().includes(query))
-      );
-    }
-    const format = this.formatFilter();
-    if (format !== 'ALL') {
-      list = list.filter(cls => cls.learningFormat === format);
-    }
-    const status = this.classStatusFilter();
-    if (status !== 'ALL') {
-      list = list.filter(cls => cls.status === status);
-    }
-    return list;
-  }
-
-  openCreateModal(tab: 'course' | 'class', presetCourseId?: number): void {
-    this.createModalTab.set(tab);
-    if (presetCourseId) {
-      this.newClassCourseId = presetCourseId;
-    }
+  openCreateModal(): void {
     this.modalError.set(null);
     this.isCreateModalOpen.set(true);
   }
@@ -308,44 +196,6 @@ export class AdminCoursesComponent implements OnInit {
       error: err => {
         this.isSubmitting.set(false);
         this.modalError.set(err.error?.message || 'Không thể tạo khóa học. Mã khóa học có thể đã tồn tại.');
-      }
-    });
-  }
-
-  submitCreateClass(): void {
-    if (!this.newClassCourseId || !this.newClassCode || !this.newClassName || !this.newClassScheduleText || !this.newClassStartDate || !this.newClassMaxStudents) {
-      this.modalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
-      return;
-    }
-
-    const courseId = Number(this.newClassCourseId);
-    const payload: CreateClassRequest = {
-      courseId,
-      classCode: this.newClassCode.trim().toUpperCase(),
-      className: this.newClassName.trim(),
-      learningFormat: this.newClassFormat,
-      scheduleText: this.newClassScheduleText.trim(),
-      roomOrLink: this.newClassRoomOrLink?.trim() || undefined,
-      startDate: this.newClassStartDate,
-      endDate: this.newClassEndDate ? this.newClassEndDate : undefined as any,
-      maxStudents: Number(this.newClassMaxStudents),
-      teacherId: this.newClassTeacherId ? Number(this.newClassTeacherId) : undefined
-    };
-
-    this.isSubmitting.set(true);
-    this.modalError.set(null);
-
-    this.courseService.createClass(courseId, payload).subscribe({
-      next: () => {
-        this.isSubmitting.set(false);
-        this.successMessage.set(`Mở thành công lớp học: ${payload.className}`);
-        this.closeCreateModal();
-        this.resetClassForm();
-        this.loadData();
-      },
-      error: err => {
-        this.isSubmitting.set(false);
-        this.modalError.set(err.error?.message || 'Không thể mở lớp học. Mã lớp học có thể đã tồn tại.');
       }
     });
   }
@@ -457,115 +307,6 @@ export class AdminCoursesComponent implements OnInit {
     });
   }
 
-  // Delete Class Methods
-  openDeleteClassModal(cls: AdminClassCapacity): void {
-    this.deletingClass.set(cls);
-    this.deleteClassError.set(null);
-    this.isDeleteClassModalOpen.set(true);
-  }
-
-  closeDeleteClassModal(): void {
-    this.isDeleteClassModalOpen.set(false);
-    this.deletingClass.set(null);
-    this.deleteClassError.set(null);
-  }
-
-  confirmDeleteClass(): void {
-    const cls = this.deletingClass();
-    if (!cls) return;
-
-    this.isDeletingClass.set(true);
-    this.deleteClassError.set(null);
-
-    this.courseService.deleteClass(cls.id).subscribe({
-      next: () => {
-        this.isDeletingClass.set(false);
-        this.successMessage.set(`Đã xóa thành công lớp học: ${cls.className} (${cls.classCode})`);
-        this.closeDeleteClassModal();
-        this.loadData();
-      },
-      error: err => {
-        this.isDeletingClass.set(false);
-        this.deleteClassError.set(err.error?.message || 'Không thể xóa lớp học này.');
-      }
-    });
-  }
-
-  // Edit Class Methods
-  openEditClassModal(cls: AdminClassCapacity): void {
-    this.editingClassId.set(cls.id);
-    this.editClassCode = cls.classCode;
-    this.editClassName = cls.className;
-    this.editClassCourseName = cls.courseName;
-    this.editClassFormat = cls.learningFormat;
-    this.editClassScheduleText = cls.scheduleText;
-    this.editClassRoomOrLink = cls.roomOrLink || '';
-    this.editClassStartDate = cls.startDate;
-    this.editClassEndDate = cls.endDate || '';
-    this.editClassMaxStudents = cls.maxStudents;
-    this.editClassCurrentStudents = cls.currentStudents;
-    this.editClassStatus = cls.status;
-    this.editClassTeacherId = cls.teacherId || null;
-    this.editClassModalError.set(null);
-    this.isEditClassModalOpen.set(true);
-  }
-
-  closeEditClassModal(): void {
-    this.isEditClassModalOpen.set(false);
-    this.editingClassId.set(null);
-    this.editClassModalError.set(null);
-  }
-
-  submitUpdateClass(): void {
-    const classId = this.editingClassId();
-    if (!classId) return;
-
-    if (!this.editClassName || !this.editClassScheduleText || !this.editClassStartDate || !this.editClassEndDate || !this.editClassMaxStudents) {
-      this.editClassModalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
-      return;
-    }
-
-    if (this.editClassMaxStudents < this.editClassCurrentStudents) {
-      this.editClassModalError.set(
-        `Sĩ số tối đa (${this.editClassMaxStudents} HV) không được nhỏ hơn số học viên hiện tại (${this.editClassCurrentStudents} HV)`
-      );
-      return;
-    }
-
-    if (this.editClassEndDate < this.editClassStartDate) {
-      this.editClassModalError.set('Ngày bế giảng không được trước ngày khai giảng');
-      return;
-    }
-
-    const payload: UpdateClassRequest = {
-      className: this.editClassName.trim(),
-      learningFormat: this.editClassFormat,
-      scheduleText: this.editClassScheduleText.trim(),
-      roomOrLink: this.editClassRoomOrLink?.trim() || undefined,
-      startDate: this.editClassStartDate,
-      endDate: this.editClassEndDate,
-      maxStudents: Number(this.editClassMaxStudents),
-      status: this.editClassStatus,
-      teacherId: this.editClassTeacherId ? Number(this.editClassTeacherId) : undefined
-    };
-
-    this.isUpdatingClass.set(true);
-    this.editClassModalError.set(null);
-
-    this.courseService.updateClass(classId, payload).subscribe({
-      next: () => {
-        this.isUpdatingClass.set(false);
-        this.successMessage.set(`Cập nhật thành công lớp học: ${this.editClassCode} - ${payload.className}`);
-        this.closeEditClassModal();
-        this.loadData();
-      },
-      error: err => {
-        this.isUpdatingClass.set(false);
-        this.editClassModalError.set(err.error?.message || 'Không thể cập nhật lớp học. Vui lòng thử lại.');
-      }
-    });
-  }
-
   // MinIO Banner Upload Methods
   onBannerFileSelected(event: Event, target: 'create' | 'edit'): void {
     const input = event.target as HTMLInputElement;
@@ -622,23 +363,6 @@ export class AdminCoursesComponent implements OnInit {
     }
   }
 
-  onUpdateClassStatus(classId: number, status: 'OPEN' | 'FULL' | 'CANCELLED'): void {
-    const label = status === 'OPEN' ? 'Mở nhận đăng ký' : status === 'FULL' ? 'Đã đủ sĩ số' : 'Hủy lớp học';
-    if (!confirm(`Bạn có chắc chắn muốn đổi trạng thái lớp này sang: "${label}"?`)) {
-      return;
-    }
-
-    this.courseService.updateClassStatus(classId, status).subscribe({
-      next: () => {
-        this.successMessage.set(`Đã cập nhật trạng thái lớp học sang: ${label}`);
-        this.loadData();
-      },
-      error: err => {
-        this.errorMessage.set(err.error?.message || 'Không thể cập nhật trạng thái lớp học.');
-      }
-    });
-  }
-
   private resetCourseForm(): void {
     this.newCourseCode = '';
     this.newCourseName = '';
@@ -647,16 +371,6 @@ export class AdminCoursesComponent implements OnInit {
     this.newCourseDiscountedFee = null;
     this.newCourseBannerUrl = '';
     this.newCourseSyllabus = '';
-  }
-
-  private resetClassForm(): void {
-    this.newClassCode = '';
-    this.newClassName = '';
-    this.newClassScheduleText = '';
-    this.newClassRoomOrLink = '';
-    this.newClassStartDate = '';
-    this.newClassEndDate = '';
-    this.newClassTeacherId = null;
   }
 
   formatCurrency(value?: number): string {
@@ -672,4 +386,3 @@ export class AdminCoursesComponent implements OnInit {
     return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 }
-
