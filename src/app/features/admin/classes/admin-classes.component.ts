@@ -10,10 +10,15 @@ import {
   ClassKpiStats,
   ClassStatus,
   ClassSummary,
+  ClassTransfer,
   CreateClassPayload,
   PreviewScheduleRequest,
   PreviewScheduleResponse,
   ScheduledSession,
+  StudentSuspension,
+  SuggestedClassForResume,
+  SuspensionStatus,
+  TransferStatus,
   UpdateClassPayload
 } from '../../../core/models/class-management.model';
 import { CourseSummary, TeacherSummary } from '../../../core/models/course.model';
@@ -57,6 +62,37 @@ export class AdminClassesComponent implements OnInit {
 
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
+
+  // Main Tab Navigation ('CLASSES' | 'REQUESTS')
+  readonly activeTab = signal<'CLASSES' | 'REQUESTS'>('CLASSES');
+
+  // Academic Requests Sub-tabs ('TRANSFERS' | 'SUSPENSIONS')
+  readonly academicSubTab = signal<'TRANSFERS' | 'SUSPENSIONS'>('TRANSFERS');
+
+  // Transfers (Chuyển Lớp)
+  readonly transfers = signal<ClassTransfer[]>([]);
+  readonly transferStatusFilter = signal<TransferStatus | 'ALL'>('ALL');
+  readonly isTransfersLoading = signal<boolean>(false);
+
+  // Reject Transfer Modal
+  readonly isRejectModalOpen = signal<boolean>(false);
+  readonly selectedTransferToReject = signal<ClassTransfer | null>(null);
+  readonly rejectionReason = signal<string>('');
+  readonly isRejecting = signal<boolean>(false);
+
+  // Suspensions (Bảo Lưu)
+  readonly suspensions = signal<StudentSuspension[]>([]);
+  readonly suspensionStatusFilter = signal<SuspensionStatus | 'ALL'>('ALL');
+  readonly isSuspensionsLoading = signal<boolean>(false);
+
+  // Resume Study Modal (LH05)
+  readonly isResumeModalOpen = signal<boolean>(false);
+  readonly selectedSuspensionToResume = signal<StudentSuspension | null>(null);
+  readonly suggestedClasses = signal<SuggestedClassForResume[]>([]);
+  readonly isSuggestionsLoading = signal<boolean>(false);
+  readonly selectedTargetClassId = signal<number | null>(null);
+  readonly resumeNote = signal<string>('');
+  readonly isResuming = signal<boolean>(false);
 
   // Filters
   readonly searchKeyword = signal<string>('');
@@ -527,6 +563,184 @@ export class AdminClassesComponent implements OnInit {
       error: err => {
         this.isDeleting.set(false);
         this.errorMessage.set(err.error?.message || 'Không thể xóa lớp học');
+      }
+    });
+  }
+
+  // ===================================================================
+  // ACADEMIC REQUESTS WORKSPACE (Tab 2: Transfers & Suspensions)
+  // ===================================================================
+
+  switchMainTab(tab: 'CLASSES' | 'REQUESTS'): void {
+    this.activeTab.set(tab);
+    if (tab === 'REQUESTS') {
+      if (this.academicSubTab() === 'TRANSFERS') {
+        this.loadTransfers();
+      } else {
+        this.loadSuspensions();
+      }
+    }
+  }
+
+  switchSubTab(subTab: 'TRANSFERS' | 'SUSPENSIONS'): void {
+    this.academicSubTab.set(subTab);
+    if (subTab === 'TRANSFERS') {
+      this.loadTransfers();
+    } else {
+      this.loadSuspensions();
+    }
+  }
+
+  loadTransfers(): void {
+    this.isTransfersLoading.set(true);
+    const status = this.transferStatusFilter() !== 'ALL' ? (this.transferStatusFilter() as TransferStatus) : undefined;
+    this.classService.getTransfers(status).subscribe({
+      next: res => {
+        if (res.code === 1000 && res.data) {
+          this.transfers.set(res.data);
+        }
+        this.isTransfersLoading.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('Không thể tải danh sách đơn chuyển lớp');
+        this.isTransfersLoading.set(false);
+      }
+    });
+  }
+
+  onTransferFilterChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value as TransferStatus | 'ALL';
+    this.transferStatusFilter.set(val);
+    this.loadTransfers();
+  }
+
+  approveTransfer(t: ClassTransfer): void {
+    if (!confirm(`Bạn có chắc muốn duyệt chuyển lớp cho học viên ${t.studentName} sang lớp ${t.toClassCode}?`)) {
+      return;
+    }
+    this.classService.approveTransfer(t.id).subscribe({
+      next: () => {
+        this.successMessage.set(`Đã duyệt chuyển lớp cho học viên ${t.studentName} thành công. Sĩ số hai lớp đã được tự động cân bằng.`);
+        this.loadTransfers();
+        this.loadClasses();
+        this.loadStats();
+      },
+      error: err => {
+        this.errorMessage.set(err.error?.message || 'Không thể duyệt chuyển lớp');
+      }
+    });
+  }
+
+  openRejectModal(t: ClassTransfer): void {
+    this.selectedTransferToReject.set(t);
+    this.rejectionReason.set('');
+    this.isRejectModalOpen.set(true);
+  }
+
+  closeRejectModal(): void {
+    this.selectedTransferToReject.set(null);
+    this.rejectionReason.set('');
+    this.isRejectModalOpen.set(false);
+  }
+
+  confirmRejectTransfer(): void {
+    const t = this.selectedTransferToReject();
+    if (!t) return;
+    const reason = this.rejectionReason().trim();
+    if (!reason) {
+      alert('Vui lòng nhập lý do từ chối');
+      return;
+    }
+    this.isRejecting.set(true);
+    this.classService.rejectTransfer(t.id, { rejectionNote: reason }).subscribe({
+      next: () => {
+        this.isRejecting.set(false);
+        this.closeRejectModal();
+        this.successMessage.set(`Đã từ chối đơn chuyển lớp của học viên ${t.studentName}`);
+        this.loadTransfers();
+      },
+      error: err => {
+        this.isRejecting.set(false);
+        this.errorMessage.set(err.error?.message || 'Không thể từ chối chuyển lớp');
+      }
+    });
+  }
+
+  loadSuspensions(): void {
+    this.isSuspensionsLoading.set(true);
+    const status = this.suspensionStatusFilter() !== 'ALL' ? (this.suspensionStatusFilter() as SuspensionStatus) : undefined;
+    this.classService.getSuspensions(status).subscribe({
+      next: res => {
+        if (res.code === 1000 && res.data) {
+          this.suspensions.set(res.data);
+        }
+        this.isSuspensionsLoading.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('Không thể tải danh sách hồ sơ bảo lưu');
+        this.isSuspensionsLoading.set(false);
+      }
+    });
+  }
+
+  onSuspensionFilterChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value as SuspensionStatus | 'ALL';
+    this.suspensionStatusFilter.set(val);
+    this.loadSuspensions();
+  }
+
+  openResumeModal(s: StudentSuspension): void {
+    this.selectedSuspensionToResume.set(s);
+    this.selectedTargetClassId.set(null);
+    this.resumeNote.set('');
+    this.suggestedClasses.set([]);
+    this.isResumeModalOpen.set(true);
+    this.isSuggestionsLoading.set(true);
+
+    this.classService.getSuggestedClassesForResume(s.id).subscribe({
+      next: res => {
+        if (res.code === 1000 && res.data) {
+          this.suggestedClasses.set(res.data);
+          if (res.data.length > 0) {
+            this.selectedTargetClassId.set(res.data[0].classId);
+          }
+        }
+        this.isSuggestionsLoading.set(false);
+      },
+      error: () => {
+        this.isSuggestionsLoading.set(false);
+      }
+    });
+  }
+
+  closeResumeModal(): void {
+    this.selectedSuspensionToResume.set(null);
+    this.selectedTargetClassId.set(null);
+    this.suggestedClasses.set([]);
+    this.isResumeModalOpen.set(false);
+  }
+
+  confirmResumeStudy(): void {
+    const s = this.selectedSuspensionToResume();
+    const targetClassId = this.selectedTargetClassId();
+    if (!s || !targetClassId) {
+      alert('Vui lòng chọn lớp học tiếp nhận');
+      return;
+    }
+
+    this.isResuming.set(true);
+    this.classService.resumeStudy(s.id, { targetClassId, note: this.resumeNote() }).subscribe({
+      next: () => {
+        this.isResuming.set(false);
+        this.closeResumeModal();
+        this.successMessage.set(`Đã kích hoạt học lại thành công cho học viên ${s.studentName}. Sĩ số lớp tiếp nhận đã được cộng 1.`);
+        this.loadSuspensions();
+        this.loadClasses();
+        this.loadStats();
+      },
+      error: err => {
+        this.isResuming.set(false);
+        this.errorMessage.set(err.error?.message || 'Không thể kích hoạt học lại');
       }
     });
   }

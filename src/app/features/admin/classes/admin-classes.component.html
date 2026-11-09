@@ -106,8 +106,41 @@
       </div>
     </section>
 
-    <!-- Toolbar & Filter -->
-    <section class="toolbar-card">
+    <!-- Main Workspace Tabs: LH01 Classes vs Academic Requests (LH01 Tab 2 / LH05) -->
+    <div class="workspace-tabs-nav">
+      <button
+        type="button"
+        class="workspace-tab-btn"
+        [class.active]="activeTab() === 'CLASSES'"
+        (click)="switchMainTab('CLASSES')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        Danh Sách Lớp Học & Buổi Học (LH01)
+      </button>
+
+      <button
+        type="button"
+        class="workspace-tab-btn"
+        [class.active]="activeTab() === 'REQUESTS'"
+        (click)="switchMainTab('REQUESTS')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        Xử Lý Yêu Cầu Học Vụ (Academic Requests)
+      </button>
+    </div>
+
+    @if (activeTab() === 'CLASSES') {
+      <!-- Toolbar & Filter -->
+      <section class="toolbar-card">
       <div class="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
@@ -326,6 +359,248 @@
         </div>
       }
     </section>
+    }
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: XỬ LÝ YÊU CẦU HỌC VỤ (ACADEMIC REQUESTS)                   -->
+    <!-- ================================================================= -->
+    @if (activeTab() === 'REQUESTS') {
+      <div class="academic-requests-workspace">
+        <!-- Sub-tabs bar -->
+        <div class="academic-subtabs-bar">
+          <button
+            type="button"
+            class="subtab-btn"
+            [class.active]="academicSubTab() === 'TRANSFERS'"
+            (click)="switchSubTab('TRANSFERS')"
+          >
+            Đơn Xin Chuyển Lớp
+            <span class="subtab-badge">{{ transfers().length }}</span>
+          </button>
+          <button
+            type="button"
+            class="subtab-btn"
+            [class.active]="academicSubTab() === 'SUSPENSIONS'"
+            (click)="switchSubTab('SUSPENSIONS')"
+          >
+            Hồ Sơ Bảo Lưu & Kích Hoạt Học Lại (LH05)
+            <span class="subtab-badge">{{ suspensions().length }}</span>
+          </button>
+        </div>
+
+        <!-- SUB-TAB 1: TRANSFERS -->
+        @if (academicSubTab() === 'TRANSFERS') {
+          <section class="toolbar-card">
+            <div class="select-wrapper">
+              <select [value]="transferStatusFilter()" (change)="onTransferFilterChange($event)">
+                <option value="ALL">-- Tất Cả Trạng Thái Đơn Chuyển Lớp --</option>
+                <option value="PENDING">Chờ Duyệt (Pending)</option>
+                <option value="APPROVED">Đã Duyệt (Approved)</option>
+                <option value="REJECTED">Đã Từ Chối (Rejected)</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Học Viên</th>
+                    <th>Lớp Hiện Tại</th>
+                    <th>Lớp Chuyển Đến</th>
+                    <th>Lý Do Chuyển Lớp</th>
+                    <th>Trạng Thái</th>
+                    <th>Người Duyệt / Ghi Chú</th>
+                    <th class="text-right">Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (isTransfersLoading()) {
+                    <tr>
+                      <td colspan="7" class="loading-cell">
+                        <div class="spinner"></div>
+                        <span>Đang tải danh sách đơn chuyển lớp...</span>
+                      </td>
+                    </tr>
+                  } @else if (transfers().length === 0) {
+                    <tr>
+                      <td colspan="7" class="empty-cell">Không có đơn chuyển lớp nào</td>
+                    </tr>
+                  } @else {
+                    @for (t of transfers(); track t.id) {
+                      <tr>
+                        <td>
+                          <div class="student-name"><strong>{{ t.studentName }}</strong></div>
+                          <div class="student-email text-muted">{{ t.studentEmail }}</div>
+                        </td>
+                        <td>
+                          <span class="class-chip from">{{ t.fromClassCode }}</span>
+                          <div class="class-title">{{ t.fromClassName }}</div>
+                        </td>
+                        <td>
+                          <span class="class-chip to">{{ t.toClassCode }}</span>
+                          <div class="class-title">{{ t.toClassName }}</div>
+                        </td>
+                        <td class="reason-cell">
+                          <p class="reason-text">{{ t.requestReason }}</p>
+                          <div class="created-at text-muted">{{ t.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
+                        </td>
+                        <td>
+                          @if (t.status === 'PENDING') {
+                            <span class="status-badge full"><span class="dot"></span> Chờ Duyệt</span>
+                          } @else if (t.status === 'APPROVED') {
+                            <span class="status-badge open"><span class="dot"></span> Đã Duyệt</span>
+                          } @else {
+                            <span class="status-badge closed"><span class="dot"></span> Đã Từ Chối</span>
+                          }
+                        </td>
+                        <td>
+                          @if (t.approvedByName) {
+                            <div><strong>{{ t.approvedByName }}</strong></div>
+                          }
+                          @if (t.approvalNote) {
+                            <small class="note-text">{{ t.approvalNote }}</small>
+                          }
+                          @if (!t.approvedByName && !t.approvalNote) {
+                            <span class="text-muted">-</span>
+                          }
+                        </td>
+                        <td class="text-right">
+                          @if (t.status === 'PENDING') {
+                            <div class="action-buttons">
+                              <button
+                                type="button"
+                                class="btn-action-small success"
+                                (click)="approveTransfer(t)"
+                                title="Phê duyệt chuyển lớp & cân bằng sĩ số hai lớp"
+                              >
+                                Duyệt
+                              </button>
+                              <button
+                                type="button"
+                                class="btn-action-small danger"
+                                (click)="openRejectModal(t)"
+                                title="Từ chối đơn chuyển lớp"
+                              >
+                                Từ Chối
+                              </button>
+                            </div>
+                          } @else {
+                            <span class="text-muted">Đã xử lý</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        <!-- SUB-TAB 2: SUSPENSIONS & RESUME STUDY (LH05) -->
+        @if (academicSubTab() === 'SUSPENSIONS') {
+          <section class="toolbar-card">
+            <div class="select-wrapper">
+              <select [value]="suspensionStatusFilter()" (change)="onSuspensionFilterChange($event)">
+                <option value="ALL">-- Tất Cả Trạng Thái Hồ Sơ Bảo Lưu --</option>
+                <option value="SUSPENDED">Đang Bảo Lưu</option>
+                <option value="RESUMED">Đã Học Lại</option>
+                <option value="EXPIRED">Đã Hết Hạn</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Học Viên</th>
+                    <th>Khóa & Lớp Đã Học</th>
+                    <th>Tiến Độ Lúc Bảo Lưu</th>
+                    <th>Ngày Bảo Lưu / Hết Hạn</th>
+                    <th>Lý Do</th>
+                    <th>Trạng Thái</th>
+                    <th>Lớp Tiếp Nhận</th>
+                    <th class="text-right">Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (isSuspensionsLoading()) {
+                    <tr>
+                      <td colspan="8" class="loading-cell">
+                        <div class="spinner"></div>
+                        <span>Đang tải danh sách hồ sơ bảo lưu...</span>
+                      </td>
+                    </tr>
+                  } @else if (suspensions().length === 0) {
+                    <tr>
+                      <td colspan="8" class="empty-cell">Không có hồ sơ bảo lưu nào</td>
+                    </tr>
+                  } @else {
+                    @for (s of suspensions(); track s.id) {
+                      <tr>
+                        <td>
+                          <div class="student-name"><strong>{{ s.studentName }}</strong></div>
+                          <div class="student-email text-muted">{{ s.studentEmail }}</div>
+                        </td>
+                        <td>
+                          <span class="class-chip from">{{ s.classCode }}</span>
+                          <div class="class-title">{{ s.courseName }}</div>
+                        </td>
+                        <td>
+                          <span class="progress-badge">
+                            Buổi {{ s.completedSessionsCount }} / {{ s.totalSessions }}
+                          </span>
+                        </td>
+                        <td>
+                          <div>Bắt đầu: <strong>{{ s.suspendedAt | date:'dd/MM/yyyy' }}</strong></div>
+                          <div>Hết hạn: <strong class="text-danger">{{ s.expiredDate | date:'dd/MM/yyyy' }}</strong></div>
+                        </td>
+                        <td class="reason-cell">{{ s.reason }}</td>
+                        <td>
+                          @if (s.status === 'SUSPENDED') {
+                            <span class="status-badge full"><span class="dot"></span> Đang Bảo Lưu</span>
+                          } @else if (s.status === 'RESUMED') {
+                            <span class="status-badge open"><span class="dot"></span> Đã Học Lại</span>
+                          } @else {
+                            <span class="status-badge closed"><span class="dot"></span> Hết Hạn</span>
+                          }
+                        </td>
+                        <td>
+                          @if (s.resumedClassCode) {
+                            <span class="class-chip to">{{ s.resumedClassCode }}</span>
+                            <div class="class-title">{{ s.resumedClassName }}</div>
+                          } @else {
+                            <span class="text-muted">-</span>
+                          }
+                        </td>
+                        <td class="text-right">
+                          @if (s.status === 'SUSPENDED') {
+                            <button
+                              type="button"
+                              class="btn-action-small primary"
+                              (click)="openResumeModal(s)"
+                              title="Gợi ý lớp học có tiến độ tương đồng & kích hoạt học lại"
+                            >
+                              Kích Hoạt Học Lại
+                            </button>
+                          } @else {
+                            <span class="text-muted">-</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      </div>
+    }
   </div>
 
   <!-- ================================================================= -->
@@ -688,6 +963,155 @@
               }
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ================================================================= -->
+  <!-- MODAL: TỪ CHỐI CHUYỂN LỚP                                          -->
+  <!-- ================================================================= -->
+  @if (isRejectModalOpen() && selectedTransferToReject()) {
+    <div class="modal-backdrop" (click)="closeRejectModal()">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Từ Chối Đơn Chuyển Lớp</h3>
+          <button type="button" class="modal-close-btn" (click)="closeRejectModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin-bottom: 1rem; font-size: 0.9rem; color: #475569;">
+            Từ chối chuyển lớp cho học viên <strong>{{ selectedTransferToReject()?.studentName }}</strong>
+            từ lớp <strong>{{ selectedTransferToReject()?.fromClassCode }}</strong> sang <strong>{{ selectedTransferToReject()?.toClassCode }}</strong>.
+          </p>
+          <div class="form-group">
+            <label class="form-label required">Lý do từ chối</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="VD: Lớp chuyển đến đã đủ sĩ số tối đa, không xếp được lịch..."
+              [value]="rejectionReason()"
+              (input)="rejectionReason.set($any($event.target).value)"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeRejectModal()" [disabled]="isRejecting()">Hủy</button>
+          <button type="button" class="btn-danger" (click)="confirmRejectTransfer()" [disabled]="isRejecting()">
+            @if (isRejecting()) {
+              <span class="btn-spinner"></span> Đang xử lý...
+            } @else {
+              Xác Nhận Từ Chối
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ================================================================= -->
+  <!-- MODAL: KÍCH HOẠT HỌC LẠI & GỢI Ý LỚP HỌC (LH05)                   -->
+  <!-- ================================================================= -->
+  @if (isResumeModalOpen() && selectedSuspensionToResume()) {
+    <div class="modal-backdrop" (click)="closeResumeModal()">
+      <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3>Kích Hoạt Học Lại & Gợi Ý Lớp Học Tương Đồng</h3>
+            <p class="modal-subtitle">
+              Học viên: <strong>{{ selectedSuspensionToResume()?.studentName }}</strong> ({{ selectedSuspensionToResume()?.studentEmail }})
+              &bull; Đã dừng tại: <strong style="color: #2563eb;">Buổi {{ selectedSuspensionToResume()?.completedSessionsCount }} / {{ selectedSuspensionToResume()?.totalSessions }}</strong>
+            </p>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="closeResumeModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="resume-algorithm-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <div>
+              <strong>Thuật toán Gợi ý Lớp theo Tiến độ thực tế (Lean Resume Engine):</strong>
+              Hệ thống lọc các lớp cùng khóa đang chạy và xếp theo mức chênh lệch buổi ít nhất (|Buổi lớp - Buổi học viên|). Chọn lớp tối ưu để học viên tiếp tục chương trình liền mạch.
+            </div>
+          </div>
+
+          @if (isSuggestionsLoading()) {
+            <div class="loading-state" style="padding: 2rem; text-align: center;">
+              <div class="spinner"></div>
+              <span>Đang tính toán các lớp học có tiến độ tương đồng...</span>
+            </div>
+          } @else if (suggestedClasses().length === 0) {
+            <div class="empty-state" style="padding: 2rem; text-align: center; color: #64748b;">
+              <p>Hiện không tìm thấy lớp học nào cùng khóa đang mở hoặc có chỗ trống để tiếp nhận học viên.</p>
+            </div>
+          } @else {
+            <div class="suggested-classes-list">
+              @for (c of suggestedClasses(); track c.classId) {
+                <label
+                  class="candidate-class-card"
+                  [class.selected]="selectedTargetClassId() === c.classId"
+                >
+                  <input
+                    type="radio"
+                    name="candidateClass"
+                    [value]="c.classId"
+                    [checked]="selectedTargetClassId() === c.classId"
+                    (change)="selectedTargetClassId.set(c.classId)"
+                  />
+                  <div class="candidate-info">
+                    <div class="candidate-header">
+                      <span class="candidate-code">{{ c.classCode }}</span>
+                      <span class="candidate-name">{{ c.className }}</span>
+                      @if (c.matchDelta === 0) {
+                        <span class="match-badge exact">Khớp Tuyệt Đối (0 buổi)</span>
+                      } @else if (c.matchDelta <= 2) {
+                        <span class="match-badge good">Lệch {{ c.matchDelta }} buổi</span>
+                      } @else {
+                        <span class="match-badge fair">Lệch {{ c.matchDelta }} buổi</span>
+                      }
+                    </div>
+
+                    <div class="candidate-details">
+                      <span>Lịch: <strong>{{ c.scheduleText || 'Đang cập nhật' }}</strong></span>
+                      <span>Khai giảng: <strong>{{ c.startDate | date:'dd/MM/yyyy' }}</strong></span>
+                      <span>Tiến độ lớp: <strong>Buổi {{ c.completedSessions }} / {{ c.totalSessions }}</strong></span>
+                      <span>Sĩ số: <strong>{{ c.currentStudents }} / {{ c.maxStudents }}</strong></span>
+                    </div>
+                  </div>
+                </label>
+              }
+            </div>
+
+            <div class="form-group" style="margin-top: 1.25rem;">
+              <label class="form-label">Ghi chú kích hoạt học lại (tùy chọn)</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="VD: Học viên đồng ý bù 1 buổi ngữ pháp trước khi vào học chính thức..."
+                [value]="resumeNote()"
+                (input)="resumeNote.set($any($event.target).value)"
+              />
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeResumeModal()" [disabled]="isResuming()">Hủy</button>
+          <button
+            type="button"
+            class="btn-submit"
+            (click)="confirmResumeStudy()"
+            [disabled]="isResuming() || !selectedTargetClassId() || suggestedClasses().length === 0"
+          >
+            @if (isResuming()) {
+              <span class="btn-spinner"></span> Đang Kích Hoạt...
+            } @else {
+              Xác Nhận Kích Hoạt Học Lại
+            }
+          </button>
         </div>
       </div>
     </div>
