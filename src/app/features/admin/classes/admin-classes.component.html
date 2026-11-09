@@ -777,7 +777,7 @@
               </div>
             </div>
 
-            <div class="form-row three-cols">
+            <div class="form-row four-cols">
               <div class="form-group">
                 <label for="formStartDate">Ngày Khai Giảng <span class="required">*</span></label>
                 <input
@@ -785,8 +785,24 @@
                   type="date"
                   [(ngModel)]="formStartDate"
                   name="formStartDate"
+                  (change)="onStartDateChange()"
                   required
                 />
+              </div>
+
+              <div class="form-group form-group-readonly">
+                <label>Ngày Bế Giảng (Tự Động)</label>
+                <div class="auto-calc-badge">
+                  @if (previewResult()?.calculatedEndDate) {
+                    <span class="calc-date">{{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</span>
+                    <span class="calc-tag tag-success">Đã dãn né lễ</span>
+                  } @else if (isEditing() && formCalculatedEndDate) {
+                    <span class="calc-date">{{ formCalculatedEndDate | date:'dd/MM/yyyy' }}</span>
+                    <span class="calc-tag tag-info">Theo ca đã lưu</span>
+                  } @else {
+                    <span class="calc-placeholder">Tự tính toán (Né lễ)</span>
+                  }
+                </div>
               </div>
 
               <div class="form-group">
@@ -817,7 +833,7 @@
               <div class="schedule-header">
                 <div>
                   <h4>Khuôn Mẫu Lịch Học Định Kỳ Hàng Tuần</h4>
-                  <p class="section-hint">Hệ thống sẽ dựa vào lịch này để tự động sinh đúng N buổi học và né tất cả các ngày nghỉ lễ/nghỉ bù.</p>
+                  <p class="section-hint">Hệ thống sẽ dựa vào lịch này để tự động sinh đúng N buổi học, tự động dãn cách các tuần để né tất cả các ngày nghỉ lễ/nghỉ bù toàn quốc và xác định ngày bế giảng chính xác mà không cần nhập tay.</p>
                   @if (formScheduleText) {
                     <div class="current-schedule-badge">
                       <span>Lịch học tuần ghi nhận: <strong>{{ formScheduleText }}</strong></span>

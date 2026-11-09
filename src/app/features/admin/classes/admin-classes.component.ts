@@ -129,6 +129,7 @@ export class AdminClassesComponent implements OnInit {
   formLearningFormat: RoomType = 'OFFLINE';
   formStatus: ClassStatus = 'OPEN';
   formScheduleText: string = '';
+  formCalculatedEndDate?: string;
   formSchedules: ScheduleFormItem[] = [];
 
   // Preview schedule
@@ -325,6 +326,7 @@ export class AdminClassesComponent implements OnInit {
     this.modalError.set(null);
     this.previewResult.set(null);
     this.formScheduleText = '';
+    this.formCalculatedEndDate = undefined;
 
     const firstCourse = this.courses()[0];
     this.formCourseId = firstCourse ? firstCourse.id : 0;
@@ -362,6 +364,7 @@ export class AdminClassesComponent implements OnInit {
     this.formLearningFormat = classItem.learningFormat;
     this.formStatus = classItem.status;
     this.formScheduleText = classItem.scheduleText || '';
+    this.formCalculatedEndDate = classItem.endDate;
 
     if (classItem.schedules && classItem.schedules.length > 0) {
       this.formSchedules = classItem.schedules.map(s => ({
@@ -378,6 +381,11 @@ export class AdminClassesComponent implements OnInit {
     }
 
     this.isModalOpen.set(true);
+
+    // Tự động kích hoạt xem trước để hiển thị ngày bế giảng chính xác và các ngày lễ né được
+    if (this.formCourseId && this.formStartDate && this.formSchedules.length > 0) {
+      this.previewSchedule();
+    }
   }
 
   parseScheduleText(text: string, learningFormat?: string): ScheduleFormItem[] {
@@ -490,6 +498,7 @@ export class AdminClassesComponent implements OnInit {
         this.isPreviewLoading.set(false);
         if (res.code === 1000 && res.data) {
           this.previewResult.set(res.data);
+          this.formCalculatedEndDate = res.data.calculatedEndDate;
         }
       },
       error: err => {
@@ -497,6 +506,12 @@ export class AdminClassesComponent implements OnInit {
         this.modalError.set(err.error?.message || 'Không thể xem trước lịch học');
       }
     });
+  }
+
+  onStartDateChange(): void {
+    if (this.formCourseId && this.formStartDate && this.formSchedules.length > 0) {
+      this.previewSchedule();
+    }
   }
 
   submitModal(): void {
