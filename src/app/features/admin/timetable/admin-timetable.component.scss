@@ -774,6 +774,25 @@
   }
 }
 
+.btn-coordinate {
+  padding: 8px 16px;
+  background: #f59e0b;
+  border: 1px solid #d97706;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #d97706;
+  }
+}
+
 .btn-view-class {
   padding: 8px 16px;
   background: #2563eb;

@@ -11,7 +11,7 @@ import { TimetableGridResponse } from '../models/timetable.model';
 })
 export class TimetableService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = `${environment.apiUrl}/api/v1/admin/timetable`;
+  private readonly apiUrl = `${environment.apiUrl}/admin/timetable`;
 
   getWeeklyTimetable(campus?: Campus | 'ALL', date?: string): Observable<ApiResponse<TimetableGridResponse>> {
     let params = new HttpParams();

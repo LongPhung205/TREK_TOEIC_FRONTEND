@@ -20,6 +20,7 @@ import { CourseSummary, TeacherSummary } from '../../../core/models/course.model
 import { Classroom, RoomType } from '../../../core/models/classroom.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SessionCoordinationModalComponent } from './modals/session-coordination-modal.component';
 
 interface ScheduleFormItem {
   dayOfWeek: number;
@@ -31,7 +32,7 @@ interface ScheduleFormItem {
 @Component({
   selector: 'app-admin-classes',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, SessionCoordinationModalComponent],
   templateUrl: './admin-classes.component.html',
   styleUrl: './admin-classes.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -250,6 +251,31 @@ export class AdminClassesComponent implements OnInit {
     this.isDrawerOpen.set(false);
     this.selectedClassForDrawer.set(null);
     this.drawerSessions.set([]);
+  }
+
+  // ===================================================================
+  // MODAL ĐIỀU PHỐI CA HỌC (LH-M02)
+  // ===================================================================
+  readonly isCoordinationModalOpen = signal<boolean>(false);
+  readonly selectedSessionForCoordination = signal<ScheduledSession | null>(null);
+
+  openCoordinationModal(session: ScheduledSession): void {
+    this.selectedSessionForCoordination.set(session);
+    this.isCoordinationModalOpen.set(true);
+  }
+
+  closeCoordinationModal(): void {
+    this.isCoordinationModalOpen.set(false);
+    this.selectedSessionForCoordination.set(null);
+  }
+
+  onSessionCoordinated(updated: ScheduledSession): void {
+    this.successMessage.set(`Đã điều phối ca học #${updated.sessionNumber} thành công!`);
+    const cls = this.selectedClassForDrawer();
+    if (cls) {
+      this.openDrawer(cls);
+    }
+    this.loadClasses();
   }
 
   // ===================================================================

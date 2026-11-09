@@ -360,6 +360,13 @@
           <button type="button" class="btn-cancel" (click)="closeSessionModal()">
             Đóng
           </button>
+          <button
+            type="button"
+            class="btn-coordinate"
+            (click)="openCoordinationFromTimetable()"
+          >
+            Điều Phối Ca Học &rsaquo;
+          </button>
           <a
             routerLink="/admin/classes"
             class="btn-view-class"
@@ -371,4 +378,12 @@
       </div>
     </div>
   }
+
+  <!-- MODAL: ĐIỀU PHỐI CA HỌC (LH-M02) -->
+  <app-session-coordination-modal
+    [isOpen]="isCoordinationModalOpen()"
+    [session]="selectedSessionForCoordination()"
+    (closed)="closeCoordinationModal()"
+    (sessionUpdated)="onSessionCoordinated($event)"
+  ></app-session-coordination-modal>
 </div>
