@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ClassManagementService } from '../../../core/services/class-management.service';
 import { CourseService } from '../../../core/services/course.service';
 import { ClassroomService } from '../../../core/services/classroom.service';
@@ -46,6 +46,7 @@ export class AdminClassesComponent implements OnInit {
   private readonly classService = inject(ClassManagementService);
   private readonly courseService = inject(CourseService);
   private readonly classroomService = inject(ClassroomService);
+  private readonly route = inject(ActivatedRoute);
   readonly translationService = inject(TranslationService);
 
   readonly classes = signal<ClassSummary[]>([]);
@@ -153,6 +154,11 @@ export class AdminClassesComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['courseId']) {
+        this.courseFilter.set(Number(params['courseId']));
+      }
+    });
     this.loadStats();
     this.loadDropdownData();
     this.loadClasses();
