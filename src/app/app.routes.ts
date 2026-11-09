@@ -108,6 +108,44 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'teacher',
+    loadComponent: () =>
+      import('./features/teacher/layout/teacher-layout.component').then(
+        m => m.TeacherLayoutComponent
+      ),
+    canActivate: [authGuard],
+    data: { roles: ['TEACHER', 'ADMIN'] },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/teacher/dashboard/teacher-dashboard.component').then(
+            m => m.TeacherDashboardComponent
+          )
+      },
+      {
+        path: 'dashboard',
+        redirectTo: '',
+        pathMatch: 'full'
+      },
+      {
+        path: 'classes',
+        loadComponent: () =>
+          import('./features/teacher/classes/teacher-classes.component').then(
+            m => m.TeacherClassesComponent
+          )
+      },
+      {
+        path: 'schedule',
+        loadComponent: () =>
+          import('./features/teacher/schedule/teacher-schedule.component').then(
+            m => m.TeacherScheduleComponent
+          )
+      }
+    ]
+  },
+  {
     path: '**',
     redirectTo: ''
   }
