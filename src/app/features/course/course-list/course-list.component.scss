@@ -297,6 +297,16 @@
 }
 
 /* Grid & Cards */
+/* Host SVG styling */
+:host {
+  display: block;
+
+  svg {
+    box-sizing: content-box;
+    max-width: 100%;
+  }
+}
+
 /* Horizontal Course Sections */
 .courses-catalog-sections {
   display: flex;
@@ -322,15 +332,15 @@
       gap: 0.35rem;
 
       .section-title {
-        font-size: 1.45rem;
+        font-size: 1.35rem;
         font-weight: 800;
         color: #1e293b;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.015em;
         margin: 0;
       }
 
       .title-underline {
-        width: 64px;
+        width: 48px;
         height: 4px;
         background: #2563eb;
         border-radius: 9999px;
@@ -340,37 +350,36 @@
     .section-nav-arrows {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
 
       .btn-nav-arrow {
-        width: 38px;
-        height: 38px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
         background: #ffffff;
-        color: #334155;
+        color: #374151;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.15s ease;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
         svg {
           width: 16px;
           height: 16px;
+          flex-shrink: 0;
         }
 
         &:hover {
-          background: #f8fafc;
-          border-color: #94a3b8;
-          color: #0f172a;
-          transform: translateY(-1px);
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          background: #f3f4f6;
+          border-color: #9ca3af;
+          color: #111827;
         }
 
         &:active {
-          transform: scale(0.96);
+          transform: scale(0.95);
         }
       }
     }
@@ -383,11 +392,11 @@
 
   .horizontal-track {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.25rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
-    padding: 0.5rem 0.25rem 1.25rem 0.25rem;
+    padding: 0.5rem 0.25rem 1rem 0.25rem;
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
 
@@ -406,311 +415,315 @@
   }
 }
 
-/* 1. COURSE SPOTLIGHT CARD */
-.course-spotlight-card {
-  flex: 0 0 310px;
-  width: 310px;
-  background: #ffffff;
-  border-radius: 1rem;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+/* 1. COURSE POSTER CARD (Vuihoc-style full poster card) */
+.course-poster-card {
+  flex: 0 0 280px;
+  width: 280px;
+  height: 395px;
+  border-radius: 16px;
   overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
   scroll-snap-align: start;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
-    border-color: #93c5fd;
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.2);
   }
 
-  .spotlight-visual {
+  .poster-image-box {
     position: relative;
-    height: 180px;
     width: 100%;
-    background: #0f172a;
-    overflow: hidden;
+    height: 100%;
 
-    .spotlight-banner-img {
+    .poster-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      display: block;
       transition: transform 0.35s ease;
     }
 
-    &:hover .spotlight-banner-img {
+    &:hover .poster-img {
       transform: scale(1.03);
     }
 
-    .spotlight-placeholder-banner {
-      width: 100%;
-      height: 100%;
+    .poster-overlay-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0) 35%, rgba(15, 23, 42, 0.88) 100%);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      justify-content: space-between;
+      padding: 1.15rem 1rem;
       color: #ffffff;
-      padding: 1rem;
-      text-align: center;
 
-      &.target-450 {
-        background: linear-gradient(135deg, #0284c7, #38bdf8);
-      }
-      &.target-650 {
-        background: linear-gradient(135deg, #2563eb, #60a5fa);
-      }
-      &.target-800 {
-        background: linear-gradient(135deg, #7c3aed, #a855f7);
-      }
-
-      .spotlight-badge-brand {
+      .poster-target-badge {
+        align-self: flex-start;
+        background: #2563eb;
+        color: #ffffff;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
         font-size: 0.75rem;
         font-weight: 800;
-        letter-spacing: 0.1em;
-        opacity: 0.85;
+        letter-spacing: 0.05em;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       }
 
-      .spotlight-target-score {
-        font-size: 1.85rem;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        margin-top: 0.25rem;
-      }
-    }
+      .poster-info-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
 
-    .spotlight-target-tag {
-      position: absolute;
-      top: 0.65rem;
-      right: 0.65rem;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(4px);
-      color: #ffffff;
-      padding: 0.25rem 0.6rem;
-      border-radius: 0.375rem;
-      font-size: 0.725rem;
-      font-weight: 700;
-      z-index: 2;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
+        .poster-course-name {
+          font-size: 1.15rem;
+          font-weight: 800;
+          color: #ffffff;
+          line-height: 1.3;
+          margin: 0;
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
 
-    .spotlight-pill-badge {
-      position: absolute;
-      top: 0.65rem;
-      left: 0.65rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 0.375rem;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.025em;
-      z-index: 2;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        .poster-cta-text {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          font-size: 0.825rem;
+          font-weight: 700;
+          color: #93c5fd;
 
-      &.badge-guarantee {
-        background: linear-gradient(135deg, #10b981, #059669);
-        color: #ffffff;
+          svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            transition: transform 0.2s;
+          }
+        }
       }
-      &.badge-bestseller {
-        background: linear-gradient(135deg, #f59e0b, #d97706);
-        color: #ffffff;
-      }
-      &.badge-hot {
-        background: linear-gradient(135deg, #ef4444, #dc2626);
-        color: #ffffff;
+
+      &:hover .poster-cta-text svg {
+        transform: translateX(3px);
       }
     }
   }
 
-  .spotlight-info {
-    padding: 1.15rem 1.25rem;
-    flex: 1;
+  .poster-graphic-box {
+    width: 100%;
+    height: 100%;
+    position: relative;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    color: #ffffff;
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 55%, #075985 100%);
+    overflow: hidden;
 
-    .spotlight-category-name {
-      font-size: 0.725rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #2563eb;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.35rem;
+    &.target-450 {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 55%, #075985 100%);
     }
 
-    .spotlight-course-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.35;
-      margin-bottom: 0.75rem;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    &.target-650 {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
     }
 
-    .spotlight-meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
+    &.target-800, &.target-900 {
+      background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 55%, #5b21b6 100%);
+    }
 
-      .meta-item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.825rem;
-        color: #475569;
+    .decor-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
 
-        svg {
-          width: 15px;
-          height: 15px;
-          color: #2563eb;
-          flex-shrink: 0;
+      .sparkle {
+        position: absolute;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 1rem;
+
+        &.sp-1 { top: 12px; left: 16px; }
+        &.sp-2 { top: 28px; right: 20px; font-size: 1.25rem; color: #fde047; }
+        &.sp-3 { bottom: 65px; left: 18px; }
+      }
+
+      .number-tag {
+        position: absolute;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.12);
+        user-select: none;
+
+        &.tag-score {
+          font-size: 4.5rem;
+          top: 40px;
+          right: 5px;
+          line-height: 1;
         }
 
-        strong {
-          color: #1e293b;
+        &.tag-plus {
+          font-size: 3rem;
+          bottom: 70px;
+          right: 25px;
         }
       }
     }
 
-    .spotlight-perks-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-bottom: 0.95rem;
+    .poster-center-badge {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 0.85rem 1.5rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      margin-top: 0.5rem;
 
-      .spotlight-perk {
-        font-size: 0.7rem;
-        font-weight: 600;
-        color: #2563eb;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        border-radius: 9999px;
-        padding: 0.2rem 0.55rem;
-      }
-    }
-
-    .spotlight-fee-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      margin-top: auto;
-      margin-bottom: 0.85rem;
-      padding-top: 0.65rem;
-      border-top: 1px dashed #e2e8f0;
-
-      .fee-title-label {
+      .brand-sub {
         font-size: 0.725rem;
-        color: #64748b;
-        font-weight: 600;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        color: #bae6fd;
+        display: block;
       }
 
-      .fee-number-group {
-        display: flex;
-        align-items: baseline;
-        gap: 0.5rem;
+      .brand-main {
+        font-size: 2.15rem;
+        font-weight: 900;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+        margin: 0.1rem 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      }
 
-        .fee-original {
-          font-size: 0.8rem;
-          color: #94a3b8;
-          text-decoration: line-through;
-        }
-
-        .fee-discounted {
-          font-size: 1.25rem;
-          font-weight: 800;
-          color: #2563eb;
-        }
+      .target-sub {
+        background: #ffffff;
+        color: #0369a1;
+        font-weight: 800;
+        font-size: 0.775rem;
+        padding: 0.2rem 0.65rem;
+        border-radius: 9999px;
+        display: inline-block;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
       }
     }
 
-    .btn-spotlight-detail {
+    .poster-mascot-row {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      padding: 0.65rem 1rem;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
+      gap: 1.25rem;
+      margin: auto 0;
+
+      .mascot-trophy, .mascot-cap {
+        color: #ffffff;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+
+        svg {
+          flex-shrink: 0;
+        }
+      }
+
+      .mascot-trophy {
+        color: #fde047;
+      }
+    }
+
+    .poster-footer-cta {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
       border-radius: 9999px;
-      font-weight: 700;
+      padding: 0.45rem 1.15rem;
       font-size: 0.825rem;
-      text-decoration: none;
-      transition: all 0.2s;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #ffffff;
+      transition: background 0.2s, transform 0.2s;
 
       svg {
         width: 15px;
         height: 15px;
+        flex-shrink: 0;
         transition: transform 0.2s;
       }
+    }
 
-      &:hover {
-        background: #2563eb;
-        color: #ffffff;
-        border-color: #2563eb;
+    &:hover .poster-footer-cta {
+      background: rgba(255, 255, 255, 0.3);
 
-        svg {
-          transform: translateX(3px);
-        }
+      svg {
+        transform: translateX(3px);
       }
     }
   }
 }
 
-/* 2. CLASS ITEM CARD */
+/* 2. CLASS ITEM CARD (Vuihoc-style class cards) */
 .class-item-card {
-  flex: 0 0 310px;
-  width: 310px;
+  flex: 0 0 280px;
+  width: 280px;
+  height: 395px;
   background: #ffffff;
-  border-radius: 1rem;
-  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  border: 1px solid #eef2f6;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   scroll-snap-align: start;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s;
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
     border-color: #cbd5e1;
   }
 
-  .class-visual-header {
+  .class-card-header {
     position: relative;
-    height: 180px;
+    height: 140px;
     width: 100%;
-    background: #f1f5f9;
+    background: #e0f2fe;
     overflow: hidden;
-    border-bottom: 1px solid #f1f5f9;
+    flex-shrink: 0;
 
-    .class-banner-img {
+    .class-card-banner-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
       transition: transform 0.35s ease;
+      display: block;
     }
 
-    &:hover .class-banner-img {
+    &:hover .class-card-banner-img {
       transform: scale(1.04);
     }
 
-    .class-banner-graphic {
+    .class-header-graphic {
       width: 100%;
       height: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      justify-content: space-between;
+      padding: 0 0.85rem;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
       color: #ffffff;
 
       &.target-450 {
@@ -719,37 +732,58 @@
       &.target-650 {
         background: linear-gradient(135deg, #2563eb, #60a5fa);
       }
-      &.target-800 {
+      &.target-800, &.target-900 {
         background: linear-gradient(135deg, #7c3aed, #a855f7);
       }
 
-      .class-brand-text {
-        font-size: 0.75rem;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        opacity: 0.9;
+      .graphic-decor-left, .graphic-decor-right {
+        color: rgba(255, 255, 255, 0.85);
+
+        svg {
+          flex-shrink: 0;
+        }
       }
 
-      .class-code-tag {
-        font-size: 1.15rem;
-        font-weight: 800;
-        margin-top: 0.25rem;
+      .graphic-center-card {
+        background: #ffffff;
+        padding: 0.45rem 0.85rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        .graphic-pill-target {
+          font-size: 0.675rem;
+          font-weight: 800;
+          color: #0284c7;
+          background: #e0f2fe;
+          padding: 0.15rem 0.5rem;
+          border-radius: 9999px;
+          margin-bottom: 0.2rem;
+        }
+
+        .graphic-code-text {
+          font-size: 0.85rem;
+          font-weight: 800;
+          color: #0f172a;
+        }
       }
     }
 
-    .class-header-badges {
+    .class-card-badges {
       position: absolute;
-      top: 0.65rem;
-      left: 0.65rem;
-      right: 0.65rem;
+      top: 0.6rem;
+      left: 0.6rem;
+      right: 0.6rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      pointer-events: none;
       z-index: 2;
+      pointer-events: none;
 
       .badge-format {
-        padding: 0.25rem 0.6rem;
+        padding: 0.2rem 0.55rem;
         border-radius: 9999px;
         font-size: 0.7rem;
         font-weight: 700;
@@ -768,11 +802,11 @@
         }
       }
 
-      .badge-urgency {
+      .badge-urgent {
         background: #fef2f2;
-        color: #b91c1c;
+        color: #dc2626;
         border: 1px solid #fecaca;
-        padding: 0.25rem 0.55rem;
+        padding: 0.2rem 0.55rem;
         border-radius: 9999px;
         font-size: 0.7rem;
         font-weight: 700;
@@ -783,42 +817,26 @@
         background: #f1f5f9;
         color: #64748b;
         border: 1px solid #cbd5e1;
-        padding: 0.25rem 0.55rem;
+        padding: 0.2rem 0.55rem;
         border-radius: 9999px;
         font-size: 0.7rem;
         font-weight: 700;
       }
     }
-
-    .class-header-code-pill {
-      position: absolute;
-      bottom: 0.65rem;
-      left: 0.75rem;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(4px);
-      color: #ffffff;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      font-size: 0.725rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      z-index: 2;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
   }
 
-  .class-item-body {
-    padding: 1.15rem 1.25rem;
+  .class-card-body {
+    padding: 1rem 1.15rem;
     flex: 1;
     display: flex;
     flex-direction: column;
 
-    .class-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #0f172a;
+    .class-card-title {
+      font-size: 1.025rem;
+      font-weight: 700;
+      color: #1e293b;
       line-height: 1.35;
-      margin: 0 0 0.85rem 0;
+      margin: 0 0 0.55rem 0;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -826,206 +844,125 @@
       min-height: 2.7rem;
     }
 
-    .class-teacher-info {
+    .class-teacher-row {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      margin-bottom: 0.85rem;
-      padding: 0.5rem 0.7rem;
-      background: #f8fafc;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
 
-      .teacher-avatar-circle {
-        width: 36px;
-        height: 36px;
+      .teacher-avatar-box {
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         background: #e0e7ff;
-        color: #4f46e5;
-        overflow: hidden;
-        flex-shrink: 0;
+        color: #4338ca;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 1.5px solid #ffffff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        flex-shrink: 0;
+        overflow: hidden;
 
-        .teacher-img {
+        .teacher-mini-img {
           width: 100%;
           height: 100%;
           object-fit: cover;
         }
 
-        svg {
-          width: 20px;
-          height: 20px;
+        .teacher-icon-svg {
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
         }
       }
 
-      .teacher-text-col {
+      .teacher-name-col {
+        overflow: hidden;
+
+        .teacher-name-text {
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: #475569;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: block;
+        }
+      }
+    }
+
+    .class-card-desc {
+      font-size: 0.825rem;
+      color: #64748b;
+      line-height: 1.45;
+      margin: 0 0 0.85rem 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .class-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 0.65rem;
+      border-top: 1px dashed #e2e8f0;
+
+      .class-card-fee {
         display: flex;
         flex-direction: column;
-        overflow: hidden;
 
-        .teacher-label {
-          font-size: 0.675rem;
+        .fee-strike {
+          font-size: 0.725rem;
           color: #94a3b8;
-          font-weight: 500;
+          text-decoration: line-through;
         }
 
-        .teacher-fullname {
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #1e293b;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-    }
-
-    .class-details-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
-
-      .detail-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.5rem;
-        font-size: 0.825rem;
-        color: #475569;
-        line-height: 1.4;
-
-        svg {
-          width: 15px;
-          height: 15px;
+        .fee-main {
+          font-size: 1.05rem;
+          font-weight: 800;
           color: #2563eb;
-          flex-shrink: 0;
-          margin-top: 2px;
-        }
-
-        .detail-text {
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-
-          strong {
-            color: #1e293b;
-            font-weight: 600;
-          }
-        }
-      }
-    }
-
-    .class-seat-meter {
-      margin-top: auto;
-      padding-top: 0.5rem;
-
-      .seat-label-row {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.75rem;
-        margin-bottom: 0.35rem;
-
-        .seat-title {
-          color: #64748b;
-          font-weight: 500;
-        }
-
-        .seat-nums {
-          color: #334155;
-
-          strong {
-            color: #059669;
-          }
-
-          &.urgent strong {
-            color: #dc2626;
-          }
         }
       }
 
-      .seat-track {
-        height: 7px;
-        background: #e2e8f0;
+      .btn-vuihoc-green {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.45rem 1rem;
+        background: #70b83b;
+        color: #ffffff;
         border-radius: 9999px;
-        overflow: hidden;
+        font-weight: 700;
+        font-size: 0.825rem;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(112, 184, 59, 0.35);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        white-space: nowrap;
 
-        .seat-fill {
-          height: 100%;
-          background: linear-gradient(90deg, #10b981, #059669);
-          border-radius: 9999px;
-          transition: width 0.3s;
+        .arrow-svg {
+          width: 14px;
+          height: 14px;
+          flex-shrink: 0;
+          transition: transform 0.2s;
+        }
 
-          &.urgent {
-            background: linear-gradient(90deg, #f59e0b, #ef4444);
+        &:hover {
+          background: #5ea02a;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 10px rgba(112, 184, 59, 0.45);
+
+          .arrow-svg {
+            transform: translateX(2px);
           }
         }
-      }
-    }
-  }
 
-  .class-item-footer {
-    padding: 0.85rem 1.25rem;
-    background: #f8fafc;
-    border-top: 1px solid #f1f5f9;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-
-    .class-fee-box {
-      display: flex;
-      flex-direction: column;
-
-      .fee-strike {
-        font-size: 0.725rem;
-        color: #94a3b8;
-        text-decoration: line-through;
-      }
-
-      .fee-active {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: #2563eb;
-      }
-    }
-
-    .btn-cta-green {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.55rem 1.1rem;
-      background: #65a30d;
-      color: #ffffff;
-      border-radius: 9999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-decoration: none;
-      box-shadow: 0 2px 6px rgba(101, 163, 13, 0.35);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      white-space: nowrap;
-
-      svg {
-        width: 14px;
-        height: 14px;
-        transition: transform 0.2s;
-      }
-
-      &:hover {
-        background: #4d7c0f;
-        transform: translateX(3px);
-        box-shadow: 0 4px 12px rgba(101, 163, 13, 0.45);
-
-        svg {
-          transform: translateX(2px);
+        &:active {
+          transform: scale(0.96);
         }
-      }
-
-      &:active {
-        transform: scale(0.96);
       }
     }
   }
@@ -1033,9 +970,9 @@
 
 /* Empty classes state in a course section */
 .class-item-empty {
-  flex: 0 0 320px;
+  flex: 0 0 300px;
   background: #ffffff;
-  border-radius: 1rem;
+  border-radius: 16px;
   border: 2px dashed #cbd5e1;
   display: flex;
   flex-direction: column;
@@ -1054,6 +991,7 @@
     svg {
       width: 100%;
       height: 100%;
+      flex-shrink: 0;
     }
   }
 
@@ -1096,27 +1034,29 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
 
   .dot-btn {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #cbd5e1;
-    border: none;
+    border: 1.5px solid #cbd5e1;
+    background: transparent;
     padding: 0;
     cursor: pointer;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
-    &.active {
-      width: 24px;
-      border-radius: 9999px;
-      background: #ea580c;
+    &:hover:not(.active) {
+      border-color: #f97316;
     }
 
-    &:hover:not(.active) {
-      background: #94a3b8;
+    &.active {
+      width: 18px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #ff5722;
+      border-color: #ff5722;
     }
   }
 }

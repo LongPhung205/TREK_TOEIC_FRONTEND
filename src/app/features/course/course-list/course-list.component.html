@@ -50,7 +50,7 @@
 
       <!-- Search Bar -->
       <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
@@ -134,7 +134,7 @@
       </div>
       @if (keyword() || selectedTargetScore() !== undefined || selectedFormat() !== undefined || selectedCategoryId() !== undefined) {
         <button type="button" class="btn-reset-filters" (click)="resetFilters()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -153,7 +153,7 @@
       <!-- Empty State -->
       <div class="empty-state">
         <div class="empty-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="8" y1="12" x2="16" y2="12"></line>
           </svg>
@@ -184,7 +184,7 @@
                   [title]="'Trượt sang trái'"
                   aria-label="Previous classes"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <polyline points="15 18 9 12 15 6"></polyline>
                   </svg>
                 </button>
@@ -195,7 +195,7 @@
                   [title]="'Trượt sang phải'"
                   aria-label="Next classes"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <polyline points="9 18 15 12 9 6"></polyline>
                   </svg>
                 </button>
@@ -205,221 +205,168 @@
             <!-- Horizontal Track -->
             <div class="horizontal-scroll-area">
               <div class="horizontal-track" [id]="'row-track-' + course.id" (scroll)="onRowScroll(course.id, $event)">
-                <!-- 1. COURSE SPOTLIGHT CARD (Cái đầu tiên hiển thị ảnh/banner của khóa đấy) -->
-                <div class="course-spotlight-card">
-                  <div class="spotlight-visual">
-                    @if (course.bannerUrl) {
-                      <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="spotlight-banner-img" />
-                    } @else {
-                      <div class="spotlight-placeholder-banner" [ngClass]="'target-' + course.targetScore">
-                        <span class="spotlight-badge-brand">TREK TOEIC</span>
-                        <div class="spotlight-target-score">TOEIC {{ course.targetScore }}+</div>
-                        <div class="spotlight-decor-wave"></div>
-                      </div>
-                    }
-
-                    @if (course.targetScore >= 800) {
-                      <span class="spotlight-pill-badge badge-guarantee">{{ 'course.badgeGuarantee' | translate }}</span>
-                    } @else if (course.openClassesCount > 0 && course.targetScore >= 600) {
-                      <span class="spotlight-pill-badge badge-bestseller">{{ 'course.badgeBestseller' | translate }}</span>
-                    } @else if (course.openClassesCount > 0) {
-                      <span class="spotlight-pill-badge badge-hot">{{ 'course.badgeHot' | translate }}</span>
-                    }
-
-                    <div class="spotlight-target-tag">Mục tiêu: {{ course.targetScore }}+</div>
-                  </div>
-
-                  <div class="spotlight-info">
-                    <span class="spotlight-category-name">
-                      {{ getCategoryName(course.categoryName, course.categoryNameEn) || ('course.defaultCategory' | translate) }}
-                    </span>
-                    <h3 class="spotlight-course-title" [title]="getCourseName(course)">
-                      {{ getCourseName(course) }}
-                    </h3>
-
-                    <div class="spotlight-meta-list">
-                      <div class="meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                        <span><strong>Thời lượng:</strong> {{ course.durationWeeks }} tuần ({{ course.totalSessions }} buổi)</span>
-                      </div>
-                      <div class="meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                          <circle cx="9" cy="7" r="4"></circle>
-                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                        <span><strong>Tuyển sinh:</strong> {{ course.openClassesCount }} lớp đang mở</span>
-                      </div>
-                      <div class="meta-item">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                        <span><strong>Cam kết:</strong> Chuẩn ETS {{ course.targetScore }}+</span>
+                <!-- 1. COURSE POSTER CARD (Cái đầu tiên hiển thị ảnh poster của khóa đấy chuẩn mẫu Vuihoc) -->
+                <a
+                  [routerLink]="['/courses', course.id]"
+                  class="course-poster-card"
+                  [title]="'Xem chi tiết lộ trình khóa ' + getCourseName(course)"
+                >
+                  @if (course.bannerUrl) {
+                    <div class="poster-image-box">
+                      <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="poster-img" />
+                      <div class="poster-overlay-gradient">
+                        <span class="poster-target-badge">MỤC TIÊU {{ course.targetScore }}+</span>
+                        <div class="poster-info-bottom">
+                          <h3 class="poster-course-name">{{ getCourseName(course) }}</h3>
+                          <span class="poster-cta-text">
+                            Khám phá khóa học
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                              <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                          </span>
+                        </div>
                       </div>
                     </div>
+                  } @else {
+                    <div class="poster-graphic-box" [ngClass]="'target-' + course.targetScore">
+                      <div class="decor-sparkles">
+                        <span class="sparkle sp-1">✦</span>
+                        <span class="sparkle sp-2">★</span>
+                        <span class="sparkle sp-3">✦</span>
+                        <span class="number-tag tag-score">{{ course.targetScore }}</span>
+                        <span class="number-tag tag-plus">+</span>
+                      </div>
 
-                    <div class="spotlight-perks-wrap">
-                      <span class="spotlight-perk">Tài liệu ETS 2024</span>
-                      <span class="spotlight-perk">Thi thử mô phỏng</span>
-                    </div>
+                      <div class="poster-center-badge">
+                        <span class="brand-sub">TREK TOEIC</span>
+                        <h2 class="brand-main">TOEIC</h2>
+                        <span class="target-sub">MỤC TIÊU {{ course.targetScore }}+</span>
+                      </div>
 
-                    <div class="spotlight-fee-row">
-                      <span class="fee-title-label">Học phí trọn gói:</span>
-                      <div class="fee-number-group">
-                        @if (course.discountedFee && course.discountedFee < course.originalFee) {
-                          <span class="fee-original">{{ formatCurrency(course.originalFee) }}</span>
-                          <span class="fee-discounted">{{ formatCurrency(course.discountedFee) }}</span>
-                        } @else {
-                          <span class="fee-discounted">{{ formatCurrency(course.originalFee) }}</span>
-                        }
+                      <div class="poster-mascot-row">
+                        <div class="mascot-trophy">
+                          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                            <path d="M4 22h16"></path>
+                            <path d="M10 14.66V17c0 .55-.45 1-1 1H7"></path>
+                            <path d="M14 14.66V17c0 .55.45 1 1 1h2"></path>
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                          </svg>
+                        </div>
+                        <div class="mascot-cap">
+                          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                          </svg>
+                        </div>
+                      </div>
+
+                      <div class="poster-footer-cta">
+                        <span>Khám Phá Khóa Học</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
                       </div>
                     </div>
+                  }
+                </a>
 
-                    <a [routerLink]="['/courses', course.id]" class="btn-spotlight-detail" title="Xem đề cương khóa học">
-                      <span>Xem Đề Cương Khóa Học</span>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                      </svg>
-                    </a>
-                  </div>
-                </div>
-
-                <!-- 2. CLASS CARDS OF THIS COURSE (Mỗi card bên trong hiển thị thông tin của lớp trong khóa đấy) -->
+                <!-- 2. CLASS CARDS (Mỗi card hiển thị thông tin lớp trong khóa học chuẩn mẫu Vuihoc) -->
                 @if (course.classes && course.classes.length > 0) {
                   @for (cls of course.classes; track cls.id) {
                     <div class="class-item-card">
-                      <!-- Class Visual Header (Chiều cao 180px, hiển thị đầy đủ ảnh, không bị cắt) -->
-                      <div class="class-visual-header">
+                      <!-- Top Visual Banner Header -->
+                      <div class="class-card-header">
                         @if (getClassBanner(course, cls)) {
-                          <img [src]="getClassBanner(course, cls)" [alt]="cls.className" class="class-banner-img" />
+                          <img [src]="getClassBanner(course, cls)" [alt]="getClassName(cls)" class="class-card-banner-img" />
                         } @else {
-                          <div class="class-banner-graphic" [ngClass]="'target-' + course.targetScore">
-                            <span class="class-brand-text">TREK TOEIC</span>
-                            <div class="class-code-tag">{{ cls.classCode }}</div>
+                          <div class="class-header-graphic" [ngClass]="'target-' + course.targetScore">
+                            <div class="graphic-decor-left">
+                              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                              </svg>
+                            </div>
+                            <div class="graphic-center-card">
+                              <span class="graphic-pill-target">TOEIC {{ course.targetScore }}+</span>
+                              <span class="graphic-code-text">{{ cls.classCode }}</span>
+                            </div>
+                            <div class="graphic-decor-right">
+                              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                              </svg>
+                            </div>
                           </div>
                         }
 
-                        <div class="class-header-badges">
+                        <div class="class-card-badges">
                           <span class="badge-format" [class.online]="cls.learningFormat === 'ONLINE'" [class.offline]="cls.learningFormat === 'OFFLINE'">
                             {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại lớp' }}
                           </span>
                           @if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
-                            <span class="badge-urgency">Sắp hết chỗ (còn {{ cls.remainingSeats }})</span>
+                            <span class="badge-urgent">Còn {{ cls.remainingSeats }} chỗ</span>
                           } @else if (cls.remainingSeats <= 0) {
                             <span class="badge-full">Đã đủ sĩ số</span>
                           }
                         </div>
-
-                        <div class="class-header-code-pill">{{ cls.classCode }}</div>
                       </div>
 
-                      <!-- Class Body (Đầy đủ thông tin, không bị trống) -->
-                      <div class="class-item-body">
-                        <h4 class="class-title" [title]="getClassName(cls)">{{ getClassName(cls) }}</h4>
+                      <!-- Card Body -->
+                      <div class="class-card-body">
+                        <!-- Class Title -->
+                        <h4 class="class-card-title" [title]="getClassName(cls)">
+                          {{ getClassName(cls) }}
+                        </h4>
 
-                        <!-- Teacher info (Ảnh đại diện & Tên giảng viên) -->
-                        <div class="class-teacher-info">
-                          <div class="teacher-avatar-circle">
+                        <!-- Teacher Row (Avatar / SVG icon + Name) -->
+                        <div class="class-teacher-row">
+                          <div class="teacher-avatar-box">
                             @if (cls.teacherAvatarUrl) {
-                              <img [src]="cls.teacherAvatarUrl" [alt]="cls.teacherName" class="teacher-img" />
+                              <img [src]="cls.teacherAvatarUrl" [alt]="cls.teacherName" class="teacher-mini-img" />
                             } @else {
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="teacher-icon-svg">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="12" cy="7" r="4"></circle>
                               </svg>
                             }
                           </div>
-                          <div class="teacher-text-col">
-                            <span class="teacher-label">Giảng viên phụ trách:</span>
-                            <span class="teacher-fullname">{{ cls.teacherName || 'Đang phân công GV' }}</span>
+                          <div class="teacher-name-col">
+                            <span class="teacher-name-text">{{ cls.teacherName || 'Giảng viên TREK TOEIC' }}</span>
                           </div>
                         </div>
 
-                        <!-- Class Details List (Lịch học, Khai giảng, Phòng học/Cơ sở, Thời lượng) -->
-                        <div class="class-details-list">
-                          <div class="detail-row">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <polyline points="12 6 12 12 16 14"></polyline>
-                            </svg>
-                            <span class="detail-text"><strong>Lịch học:</strong> {{ cls.scheduleText }}</span>
+                        <!-- Class Description / Details -->
+                        <p class="class-card-desc">
+                          Lịch học: {{ cls.scheduleText }} • Khai giảng: {{ formatDate(cls.startDate) }}. Lộ trình {{ course.durationWeeks }} tuần cam kết đầu ra TOEIC {{ course.targetScore }}+.
+                        </p>
+
+                        <!-- Bottom Section (Fee on left, Green Pill Button on right) -->
+                        <div class="class-card-bottom">
+                          <div class="class-card-fee">
+                            @if (course.discountedFee && course.discountedFee < course.originalFee) {
+                              <span class="fee-strike">{{ formatCurrency(course.originalFee) }}</span>
+                              <span class="fee-main">{{ formatCurrency(course.discountedFee) }}</span>
+                            } @else {
+                              <span class="fee-main">{{ formatCurrency(course.originalFee) }}</span>
+                            }
                           </div>
 
-                          <div class="detail-row">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                              <line x1="16" y1="2" x2="16" y2="6"></line>
-                              <line x1="8" y1="2" x2="8" y2="6"></line>
-                              <line x1="3" y1="10" x2="21" y2="10"></line>
+                          <a
+                            [routerLink]="['/courses', course.id]"
+                            [queryParams]="{ selectClass: cls.id }"
+                            class="btn-vuihoc-green"
+                            title="Xem thêm chi tiết lớp học"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="arrow-svg">
+                              <line x1="5" y1="12" x2="19" y2="12"></line>
+                              <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
-                            <span class="detail-text"><strong>Khai giảng:</strong> {{ formatDate(cls.startDate) }}</span>
-                          </div>
-
-                          <div class="detail-row">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                              <circle cx="12" cy="10" r="3"></circle>
-                            </svg>
-                            <span class="detail-text" [title]="cls.roomOrLink || 'Tại trung tâm'">
-                              <strong>Địa điểm:</strong> {{ cls.roomOrLink || (cls.learningFormat === 'ONLINE' ? 'Trực tuyến LiveKit / Zoom' : 'Trực tiếp tại cơ sở TREK') }}
-                            </span>
-                          </div>
-
-                          <div class="detail-row">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                            </svg>
-                            <span class="detail-text"><strong>Lộ trình:</strong> {{ course.durationWeeks }} tuần ({{ course.totalSessions }} buổi)</span>
-                          </div>
+                            <span>Xem thêm</span>
+                          </a>
                         </div>
-
-                        <!-- Enrollment Progress Meter -->
-                        <div class="class-seat-meter">
-                          <div class="seat-label-row">
-                            <span class="seat-title">Tuyển sinh:</span>
-                            <span class="seat-nums" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0">
-                              Còn <strong>{{ cls.remainingSeats }}</strong>/{{ cls.maxStudents }} chỗ
-                            </span>
-                          </div>
-                          <div class="seat-track">
-                            <div
-                              class="seat-fill"
-                              [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0"
-                              [style.width.%]="getSeatFillPercentage(cls)"
-                            ></div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- Class Footer CTA (Học phí + Nút Xem thêm xanh lá chuẩn mẫu) -->
-                      <div class="class-item-footer">
-                        <div class="class-fee-box">
-                          @if (course.discountedFee && course.discountedFee < course.originalFee) {
-                            <span class="fee-strike">{{ formatCurrency(course.originalFee) }}</span>
-                            <span class="fee-active">{{ formatCurrency(course.discountedFee) }}</span>
-                          } @else {
-                            <span class="fee-active">{{ formatCurrency(course.originalFee) }}</span>
-                          }
-                        </div>
-
-                        <a
-                          [routerLink]="['/courses', course.id]"
-                          [queryParams]="{ selectClass: cls.id }"
-                          class="btn-cta-green"
-                          title="Xem chi tiết và đăng ký lớp học này"
-                        >
-                          <span>Xem thêm</span>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                          </svg>
-                        </a>
                       </div>
                     </div>
                   }
@@ -427,7 +374,7 @@
                   <!-- Empty classes in this course -->
                   <div class="class-item-empty">
                     <div class="empty-calendar-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                         <line x1="16" y1="2" x2="16" y2="6"></line>
                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -435,9 +382,9 @@
                       </svg>
                     </div>
                     <h5>Lớp học sắp khai giảng</h5>
-                    <p>Các lớp học mới của khóa đang được sắp xếp lịch học tối ưu. Bạn có thể xem trước lộ trình giáo trình.</p>
+                    <p>Các lớp học mới của khóa đang được sắp xếp lịch học tối ưu. Bạn có thể xem trước lộ trình và đề cương.</p>
                     <a [routerLink]="['/courses', course.id]" class="btn-empty-outline">
-                      Xem Đề Cương & Đăng Ký Tư Vấn
+                      Xem Đề Cương Khóa Học
                     </a>
                   </div>
                 }
@@ -446,20 +393,13 @@
               <!-- Pagination Dots Indicator below horizontal row -->
               @if (course.classes && course.classes.length > 0) {
                 <div class="row-indicator-dots">
-                  <button
-                    type="button"
-                    class="dot-btn"
-                    [class.active]="(scrollIndexMap()[course.id] || 0) === 0"
-                    (click)="scrollToDot(course.id, 0)"
-                    [attr.aria-label]="'Dot 0'"
-                  ></button>
-                  @for (idx of getDotList(course.classes.length); track idx) {
+                  @for (dotIdx of getDotList(course.classes.length); track dotIdx) {
                     <button
                       type="button"
                       class="dot-btn"
-                      [class.active]="(scrollIndexMap()[course.id] || 0) === (idx + 1)"
-                      (click)="scrollToDot(course.id, idx + 1)"
-                      [attr.aria-label]="'Dot ' + (idx + 1)"
+                      [class.active]="(scrollIndexMap()[course.id] || 0) === dotIdx"
+                      (click)="scrollToDot(course.id, dotIdx)"
+                      [attr.aria-label]="'Chuyển đến card ' + (dotIdx + 1)"
                     ></button>
                   }
                 </div>
