@@ -968,3 +968,258 @@
     opacity: 1;
   }
 }
+
+/* ==========================================
+   WORKSPACE TABS & CAMPUS MANAGEMENT STYLES
+   ========================================== */
+.workspace-tabs-row {
+  display: flex;
+  gap: 12px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+
+  .workspace-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      color: #475569;
+
+      &.primary {
+        background: #eff6ff;
+        color: #2563eb;
+      }
+    }
+
+    &:hover {
+      color: #1e293b;
+    }
+
+    &.active {
+      color: #2563eb;
+      border-bottom-color: #2563eb;
+
+      .tab-badge {
+        background: #eff6ff;
+        color: #2563eb;
+      }
+    }
+  }
+}
+
+.btn-add-campus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  background: #10b981;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: #059669;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+  }
+}
+
+.campus-code-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.campus-name-text {
+  font-size: 14px;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.address-text-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: #475569;
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+}
+
+.phone-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: #2563eb;
+    flex-shrink: 0;
+  }
+}
+
+.campus-room-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #64748b;
+
+  &.has-rooms {
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 700;
+  }
+}
+
+.block-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  text-align: left;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    color: #dc2626;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    color: #7f1d1d;
+  }
+}
+
+.modal-confirm {
+  max-width: 480px;
+
+  .modal-body {
+    text-align: center;
+    padding: 24px;
+  }
+
+  .confirm-icon-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+
+    &.danger {
+      background: #fef2f2;
+      color: #dc2626;
+
+      svg {
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+
+  .confirm-message {
+    font-size: 15px;
+    color: #1e293b;
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+
+  .confirm-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+}
+
+.btn-danger-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

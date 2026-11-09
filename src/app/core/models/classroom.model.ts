@@ -1,6 +1,33 @@
-export type Campus = 'CAU_GIAY' | 'BACH_KHOA';
+export type Campus = string;
 export type RoomType = 'OFFLINE' | 'ONLINE' | 'HYBRID';
 export type ClassroomStatus = 'AVAILABLE' | 'MAINTENANCE';
+
+export interface CampusItem {
+  id: number;
+  code: string;
+  name: string;
+  address?: string;
+  phone?: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  classroomCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateCampusRequest {
+  code: string;
+  name: string;
+  address?: string;
+  phone?: string;
+  status: 'ACTIVE' | 'INACTIVE';
+}
+
+export interface UpdateCampusRequest {
+  name: string;
+  address?: string;
+  phone?: string;
+  status: 'ACTIVE' | 'INACTIVE';
+}
 
 export interface Classroom {
   id: number;
