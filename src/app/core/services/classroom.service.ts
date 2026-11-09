@@ -6,11 +6,14 @@ import { ApiResponse } from '../models/api-response.model';
 import { PageResponse } from '../models/page-response.model';
 import {
   Campus,
+  CampusItem,
   Classroom,
   ClassroomFilter,
   ClassroomStats,
+  CreateCampusRequest,
   CreateClassroomRequest,
   RoomType,
+  UpdateCampusRequest,
   UpdateClassroomRequest
 } from '../models/classroom.model';
 
@@ -20,6 +23,41 @@ import {
 export class ClassroomService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/admin/classrooms`;
+  private readonly campusBaseUrl = `${environment.apiUrl}/admin/campuses`;
+
+  // ==========================================
+  // CAMPUS MANAGEMENT APIS
+  // ==========================================
+  getCampuses(keyword?: string, status?: string): Observable<ApiResponse<CampusItem[]>> {
+    let params = new HttpParams();
+    if (keyword && keyword.trim()) {
+      params = params.set('keyword', keyword.trim());
+    }
+    if (status && status !== 'ALL') {
+      params = params.set('status', status);
+    }
+    return this.http.get<ApiResponse<CampusItem[]>>(this.campusBaseUrl, { params });
+  }
+
+  getCampusById(id: number): Observable<ApiResponse<CampusItem>> {
+    return this.http.get<ApiResponse<CampusItem>>(`${this.campusBaseUrl}/${id}`);
+  }
+
+  createCampus(request: CreateCampusRequest): Observable<ApiResponse<CampusItem>> {
+    return this.http.post<ApiResponse<CampusItem>>(this.campusBaseUrl, request);
+  }
+
+  updateCampus(id: number, request: UpdateCampusRequest): Observable<ApiResponse<CampusItem>> {
+    return this.http.put<ApiResponse<CampusItem>>(`${this.campusBaseUrl}/${id}`, request);
+  }
+
+  deleteCampus(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${this.campusBaseUrl}/${id}`);
+  }
+
+  // ==========================================
+  // CLASSROOM MANAGEMENT APIS
+  // ==========================================
 
   getClassrooms(
     filter: ClassroomFilter = {},
