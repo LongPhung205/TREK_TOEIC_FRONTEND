@@ -133,3 +133,36 @@ export interface UpdateClassPayload {
     defaultClassroomId?: number;
   }[];
 }
+
+export interface AvailableTeacher {
+  id: number;
+  fullName: string;
+  email: string;
+  phone?: string;
+}
+
+export interface AvailableClassroom {
+  id: number;
+  code: string;
+  campus: Campus;
+  capacity: number;
+  roomType: RoomType;
+}
+
+export interface AssignSubstitutePayload {
+  substituteTeacherId: number;
+  reason?: string;
+}
+
+export interface RescheduleSessionPayload {
+  newDate: string;
+  newStartTime: string;
+  newEndTime: string;
+  newClassroomId?: number;
+  newTeacherId?: number;
+  reason?: string;
+}
+
+export interface CancelSessionPayload {
+  reason?: string;
+}

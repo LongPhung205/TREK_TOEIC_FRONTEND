@@ -12,11 +12,13 @@ import {
 } from '../../../core/models/timetable.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SessionCoordinationModalComponent } from '../classes/modals/session-coordination-modal.component';
+import { ScheduledSession } from '../../../core/models/class-management.model';
 
 @Component({
   selector: 'app-admin-timetable',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, SessionCoordinationModalComponent],
   templateUrl: './admin-timetable.component.html',
   styleUrl: './admin-timetable.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -105,6 +107,45 @@ export class AdminTimetableComponent implements OnInit {
   closeSessionModal(): void {
     this.isSessionModalOpen.set(false);
     this.selectedSession.set(null);
+  }
+
+  // Session Coordination (LH-M02)
+  readonly isCoordinationModalOpen = signal<boolean>(false);
+  readonly selectedSessionForCoordination = signal<ScheduledSession | null>(null);
+
+  openCoordinationFromTimetable(): void {
+    const s = this.selectedSession();
+    if (!s) return;
+    const scheduledSession: ScheduledSession = {
+      id: s.sessionId,
+      classId: s.classId,
+      classCode: s.classCode,
+      sessionNumber: s.sessionNumber,
+      sessionDate: s.sessionDate,
+      startTime: s.startTime,
+      endTime: s.endTime,
+      classroomId: s.classroomId,
+      classroomCode: s.classroomCode,
+      classroomCampus: s.campus,
+      teacherId: s.teacherId,
+      teacherName: s.teacherName,
+      isSubstitute: s.isSubstitute,
+      sessionType: s.sessionType,
+      status: s.status,
+      livekitRoomName: s.livekitRoomName
+    };
+    this.closeSessionModal();
+    this.selectedSessionForCoordination.set(scheduledSession);
+    this.isCoordinationModalOpen.set(true);
+  }
+
+  closeCoordinationModal(): void {
+    this.isCoordinationModalOpen.set(false);
+    this.selectedSessionForCoordination.set(null);
+  }
+
+  onSessionCoordinated(updated: ScheduledSession): void {
+    this.loadTimetable();
   }
 
   exportExcel(): void {

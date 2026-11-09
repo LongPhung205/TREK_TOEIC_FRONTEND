@@ -407,6 +407,16 @@
                     } @else {
                       <span class="session-status-tag scheduled">Sắp tới</span>
                     }
+                    @if (session.status !== 'COMPLETED') {
+                      <button
+                        type="button"
+                        class="btn-coordinate-session"
+                        (click)="openCoordinationModal(session)"
+                        title="Điều phối dạy thay hoặc đổi lịch/học bù cho ca này"
+                      >
+                        Điều phối
+                      </button>
+                    }
                   </div>
                 </div>
               }
@@ -682,4 +692,12 @@
       </div>
     </div>
   }
+
+  <!-- MODAL: ĐIỀU PHỐI CA HỌC (LH-M02) -->
+  <app-session-coordination-modal
+    [isOpen]="isCoordinationModalOpen()"
+    [session]="selectedSessionForCoordination()"
+    (closed)="closeCoordinationModal()"
+    (sessionUpdated)="onSessionCoordinated($event)"
+  ></app-session-coordination-modal>
 </div>

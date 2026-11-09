@@ -5,6 +5,10 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { PageResponse } from '../models/page-response.model';
 import {
+  AssignSubstitutePayload,
+  AvailableClassroom,
+  AvailableTeacher,
+  CancelSessionPayload,
   ClassFilter,
   ClassKpiStats,
   ClassStatus,
@@ -12,9 +16,11 @@ import {
   CreateClassPayload,
   PreviewScheduleRequest,
   PreviewScheduleResponse,
+  RescheduleSessionPayload,
   ScheduledSession,
   UpdateClassPayload
 } from '../models/class-management.model';
+import { Campus } from '../models/classroom.model';
 
 @Injectable({
   providedIn: 'root'
@@ -83,5 +89,50 @@ export class ClassManagementService {
 
   deleteClass(classId: number): Observable<ApiResponse<void>> {
     return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/${classId}`);
+  }
+
+  // ==========================================
+  // SESSION COORDINATION (LH-M02)
+  // ==========================================
+  private readonly sessionApiUrl = `${environment.apiUrl}/admin/sessions`;
+
+  getAvailableTeachers(sessionId: number): Observable<ApiResponse<AvailableTeacher[]>> {
+    return this.http.get<ApiResponse<AvailableTeacher[]>>(`${this.sessionApiUrl}/${sessionId}/available-teachers`);
+  }
+
+  getAvailableClassrooms(params: {
+    campus?: Campus;
+    date: string;
+    startTime: string;
+    endTime: string;
+    minCapacity?: number;
+  }): Observable<ApiResponse<AvailableClassroom[]>> {
+    let httpParams = new HttpParams()
+      .set('date', params.date)
+      .set('startTime', params.startTime)
+      .set('endTime', params.endTime);
+
+    if (params.campus) {
+      httpParams = httpParams.set('campus', params.campus);
+    }
+    if (params.minCapacity) {
+      httpParams = httpParams.set('minCapacity', params.minCapacity.toString());
+    }
+
+    return this.http.get<ApiResponse<AvailableClassroom[]>>(`${this.sessionApiUrl}/available-classrooms`, {
+      params: httpParams
+    });
+  }
+
+  assignSubstitute(sessionId: number, payload: AssignSubstitutePayload): Observable<ApiResponse<ScheduledSession>> {
+    return this.http.post<ApiResponse<ScheduledSession>>(`${this.sessionApiUrl}/${sessionId}/substitute`, payload);
+  }
+
+  rescheduleSession(sessionId: number, payload: RescheduleSessionPayload): Observable<ApiResponse<ScheduledSession>> {
+    return this.http.post<ApiResponse<ScheduledSession>>(`${this.sessionApiUrl}/${sessionId}/reschedule`, payload);
+  }
+
+  cancelSession(sessionId: number, payload: CancelSessionPayload): Observable<ApiResponse<ScheduledSession>> {
+    return this.http.post<ApiResponse<ScheduledSession>>(`${this.sessionApiUrl}/${sessionId}/cancel`, payload);
   }
 }
