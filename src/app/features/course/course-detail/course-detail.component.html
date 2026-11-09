@@ -19,6 +19,7 @@
       </div>
 
       <div class="nav-right">
+        <app-language-switcher />
         @if (userState.isAuthenticated()) {
           <a routerLink="/my-courses" class="nav-my-courses">{{ 'header.myCourses' | translate }}</a>
           <a routerLink="/account/settings" class="user-pill-link">
@@ -48,7 +49,7 @@
       <div class="hero-container">
         <div class="hero-info">
           <div class="badge-row">
-            <span class="category-pill">{{ course()?.categoryName || 'Khóa Luyện Thi' }}</span>
+            <span class="category-pill">{{ getCategoryName() || ('course.defaultCategory' | translate) }}</span>
             <span class="target-pill">{{ 'course.target' | translate }}: {{ course()?.targetScore }}+</span>
           </div>
 
@@ -172,18 +173,18 @@
               <div class="highlight-grid">
                 <div class="highlight-card">
                   <div class="hl-number">01</div>
-                  <h4>Đánh giá năng lực đầu vào</h4>
-                  <p>Làm bài kiểm tra chuẩn hóa và nhận lộ trình học tập cá nhân hóa từ ban chuyên môn.</p>
+                  <h4>{{ 'course.hl1Title' | translate }}</h4>
+                  <p>{{ 'course.hl1Desc' | translate }}</p>
                 </div>
                 <div class="highlight-card">
                   <div class="hl-number">02</div>
-                  <h4>Chiến thuật giải đề thực chiến</h4>
-                  <p>Nắm vững phương pháp bắt Keyword, loại trừ đáp án nhiễu và quản lý thời gian thi tối ưu.</p>
+                  <h4>{{ 'course.hl2Title' | translate }}</h4>
+                  <p>{{ 'course.hl2Desc' | translate }}</p>
                 </div>
                 <div class="highlight-card">
                   <div class="hl-number">03</div>
-                  <h4>Thi thử định kỳ trên máy</h4>
-                  <p>Cọ xát với áp lực phòng thi thật qua hệ thống mô phỏng bài thi có giải thích cặn kẽ.</p>
+                  <h4>{{ 'course.hl3Title' | translate }}</h4>
+                  <p>{{ 'course.hl3Desc' | translate }}</p>
                 </div>
               </div>
             </div>
@@ -192,22 +193,22 @@
               <div class="module-item">
                 <span class="part-tag">Part 1</span>
                 <div class="part-info">
-                  <h4>Photographs - Mô tả hình ảnh</h4>
-                  <p>Chiến thuật bắt động từ chủ chốt, cách phân biệt bẫy đồng âm và miêu tả hành động của người vs vật.</p>
+                  <h4>{{ 'course.part1Title' | translate }}</h4>
+                  <p>{{ 'course.part1Desc' | translate }}</p>
                 </div>
               </div>
               <div class="module-item">
                 <span class="part-tag">Part 2</span>
                 <div class="part-info">
-                  <h4>Question & Response - Hỏi & Đáp</h4>
-                  <p>Kỹ năng bắt các dạng câu hỏi Who, Where, When, Why, How, câu hỏi gián tiếp và câu trả lời bất ngờ.</p>
+                  <h4>{{ 'course.part2Title' | translate }}</h4>
+                  <p>{{ 'course.part2Desc' | translate }}</p>
                 </div>
               </div>
               <div class="module-item">
                 <span class="part-tag">Part 3 & 4</span>
                 <div class="part-info">
-                  <h4>Conversations & Talks - Hội thoại & Độc thoại</h4>
-                  <p>Kỹ thuật đọc trước câu hỏi, scanning từ khóa trong khi nghe và xử lý dạng câu hỏi suy luận / đồ họa.</p>
+                  <h4>{{ 'course.part34Title' | translate }}</h4>
+                  <p>{{ 'course.part34Desc' | translate }}</p>
                 </div>
               </div>
             </div>
@@ -216,22 +217,22 @@
               <div class="module-item">
                 <span class="part-tag">Part 5</span>
                 <div class="part-info">
-                  <h4>Incomplete Sentences - Điền vào câu</h4>
-                  <p>Chinh phục 100% câu ngữ pháp trọng điểm (Từ loại, Thì, Mệnh đề quan hệ, Câu điều kiện, Rút gọn).</p>
+                  <h4>{{ 'course.part5Title' | translate }}</h4>
+                  <p>{{ 'course.part5Desc' | translate }}</p>
                 </div>
               </div>
               <div class="module-item">
                 <span class="part-tag">Part 6</span>
                 <div class="part-info">
-                  <h4>Text Completion - Điền vào đoạn văn</h4>
-                  <p>Phương pháp điền từ vựng theo ngữ cảnh và bí quyết giải câu điền câu nguyên vẹn nhanh chóng.</p>
+                  <h4>{{ 'course.part6Title' | translate }}</h4>
+                  <p>{{ 'course.part6Desc' | translate }}</p>
                 </div>
               </div>
               <div class="module-item">
                 <span class="part-tag">Part 7</span>
                 <div class="part-info">
-                  <h4>Reading Comprehension - Đọc hiểu đoạn văn</h4>
-                  <p>Chiến thuật Skimming & Scanning thần tốc cho đoạn đơn, đoạn kép và đoạn ba bài đọc dài.</p>
+                  <h4>{{ 'course.part7Title' | translate }}</h4>
+                  <p>{{ 'course.part7Desc' | translate }}</p>
                 </div>
               </div>
             </div>

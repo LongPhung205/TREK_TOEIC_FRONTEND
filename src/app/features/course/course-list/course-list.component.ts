@@ -7,11 +7,12 @@ import { CourseCategory, CourseFilter, CourseSummary, LearningFormat } from '../
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { LanguageSwitcherComponent } from '../../../shared/components/language-switcher/language-switcher.component';
 
 @Component({
   selector: 'app-course-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './course-list.component.html',
   styleUrl: './course-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -138,6 +139,12 @@ export class CourseListComponent implements OnInit {
     return (this.translationService.currentLang() === 'en' && course.courseNameEn)
       ? course.courseNameEn
       : course.courseName;
+  }
+
+  getCategoryName(categoryName?: string, categoryNameEn?: string): string {
+    return (this.translationService.currentLang() === 'en' && categoryNameEn)
+      ? categoryNameEn
+      : (categoryName || '');
   }
 
   formatCurrency(value?: number): string {

@@ -6,11 +6,12 @@ import { CourseClass, CourseDetail } from '../../../core/models/course.model';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { LanguageSwitcherComponent } from '../../../shared/components/language-switcher/language-switcher.component';
 
 @Component({
   selector: 'app-course-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './course-detail.component.html',
   styleUrl: './course-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -111,6 +112,14 @@ export class CourseDetailComponent implements OnInit {
     return (this.translationService.currentLang() === 'en' && c.courseNameEn)
       ? c.courseNameEn
       : c.courseName;
+  }
+
+  getCategoryName(): string {
+    const c = this.course();
+    if (!c) return '';
+    return (this.translationService.currentLang() === 'en' && c.categoryNameEn)
+      ? c.categoryNameEn
+      : (c.categoryName || '');
   }
 
   getClassName(item: CourseClass): string {

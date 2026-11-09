@@ -20,6 +20,7 @@
       </nav>
 
       <div class="nav-actions">
+        <app-language-switcher />
         @if (userState.isAuthenticated()) {
           <a routerLink="/account/settings" class="user-pill-link">
             <div class="user-avatar">
@@ -119,7 +120,7 @@
               [class.active]="selectedCategoryId() === cat.id"
               (click)="setCategory(cat.id)"
             >
-              {{ cat.categoryName }}
+              {{ getCategoryName(cat.categoryName, cat.categoryNameEn) }}
             </button>
           }
         </div>
@@ -189,7 +190,7 @@
 
             <!-- Card Body -->
             <div class="card-body">
-              <span class="category-tag">{{ course.categoryName || 'Khóa Luyện Thi' }}</span>
+              <span class="category-tag">{{ getCategoryName(course.categoryName, course.categoryNameEn) || ('course.defaultCategory' | translate) }}</span>
               <h2 class="course-title" [title]="getCourseName(course)">{{ getCourseName(course) }}</h2>
               <div class="course-code-tag">{{ 'course.courseCode' | translate : { code: course.courseCode } }}</div>
 

@@ -6,6 +6,7 @@ export interface CourseCategory {
   id: number;
   categoryCode: string;
   categoryName: string;
+  categoryNameEn?: string;
   description?: string;
 }
 
@@ -48,6 +49,7 @@ export interface CourseSummary {
   courseNameEn?: string;
   categoryId: number;
   categoryName: string;
+  categoryNameEn?: string;
   targetScore: number;
   durationWeeks: number;
   totalSessions: number;
@@ -65,6 +67,7 @@ export interface CourseDetail {
   courseNameEn?: string;
   categoryId: number;
   categoryName: string;
+  categoryNameEn?: string;
   targetScore: number;
   durationWeeks: number;
   totalSessions: number;
