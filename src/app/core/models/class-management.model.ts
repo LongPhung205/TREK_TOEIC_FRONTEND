@@ -166,3 +166,85 @@ export interface RescheduleSessionPayload {
 export interface CancelSessionPayload {
   reason?: string;
 }
+
+export type TransferStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type SuspensionStatus = 'SUSPENDED' | 'RESUMED' | 'EXPIRED';
+
+export interface ClassTransfer {
+  id: number;
+  studentAccountId: number;
+  studentName: string;
+  studentEmail: string;
+  fromClassId: number;
+  fromClassCode: string;
+  fromClassName: string;
+  toClassId: number;
+  toClassCode: string;
+  toClassName: string;
+  requestReason: string;
+  status: TransferStatus;
+  approvedById?: number;
+  approvedByName?: string;
+  approvalNote?: string;
+  createdAt: string;
+}
+
+export interface StudentSuspension {
+  id: number;
+  studentAccountId: number;
+  studentName: string;
+  studentEmail: string;
+  classId: number;
+  classCode: string;
+  className: string;
+  courseName: string;
+  completedSessionsCount: number;
+  totalSessions: number;
+  suspendedAt: string;
+  expiredDate: string;
+  status: SuspensionStatus;
+  reason: string;
+  resumedClassId?: number;
+  resumedClassCode?: string;
+  resumedClassName?: string;
+}
+
+export interface SuggestedClassForResume {
+  classId: number;
+  classCode: string;
+  className: string;
+  currentStudents: number;
+  maxStudents: number;
+  completedSessions: number;
+  totalSessions: number;
+  startDate: string;
+  endDate?: string;
+  scheduleText?: string;
+  matchDelta: number;
+}
+
+export interface CreateClassTransferPayload {
+  studentAccountId: number;
+  fromClassId: number;
+  toClassId: number;
+  reason: string;
+}
+
+export interface ApproveTransferPayload {
+  approvalNote?: string;
+}
+
+export interface RejectTransferPayload {
+  rejectionNote: string;
+}
+
+export interface CreateSuspensionPayload {
+  studentAccountId: number;
+  classId: number;
+  reason: string;
+}
+
+export interface ResumeStudyPayload {
+  targetClassId: number;
+  note?: string;
+}

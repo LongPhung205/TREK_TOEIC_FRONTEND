@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { PageResponse } from '../models/page-response.model';
 import {
+  ApproveTransferPayload,
   AssignSubstitutePayload,
   AvailableClassroom,
   AvailableTeacher,
@@ -13,11 +14,20 @@ import {
   ClassKpiStats,
   ClassStatus,
   ClassSummary,
+  ClassTransfer,
   CreateClassPayload,
+  CreateClassTransferPayload,
+  CreateSuspensionPayload,
   PreviewScheduleRequest,
   PreviewScheduleResponse,
+  RejectTransferPayload,
   RescheduleSessionPayload,
+  ResumeStudyPayload,
   ScheduledSession,
+  StudentSuspension,
+  SuggestedClassForResume,
+  SuspensionStatus,
+  TransferStatus,
   UpdateClassPayload
 } from '../models/class-management.model';
 import { Campus } from '../models/classroom.model';
@@ -134,5 +144,50 @@ export class ClassManagementService {
 
   cancelSession(sessionId: number, payload: CancelSessionPayload): Observable<ApiResponse<ScheduledSession>> {
     return this.http.post<ApiResponse<ScheduledSession>>(`${this.sessionApiUrl}/${sessionId}/cancel`, payload);
+  }
+
+  // ==========================================
+  // ACADEMIC REQUESTS (LH01 Tab 2 / LH05)
+  // ==========================================
+  private readonly academicApiUrl = `${environment.apiUrl}/admin/academic-requests`;
+
+  getTransfers(status?: TransferStatus): Observable<ApiResponse<ClassTransfer[]>> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<ApiResponse<ClassTransfer[]>>(`${this.academicApiUrl}/transfers`, { params });
+  }
+
+  createTransfer(payload: CreateClassTransferPayload): Observable<ApiResponse<ClassTransfer>> {
+    return this.http.post<ApiResponse<ClassTransfer>>(`${this.academicApiUrl}/transfers`, payload);
+  }
+
+  approveTransfer(id: number, payload?: ApproveTransferPayload): Observable<ApiResponse<ClassTransfer>> {
+    return this.http.post<ApiResponse<ClassTransfer>>(`${this.academicApiUrl}/transfers/${id}/approve`, payload || {});
+  }
+
+  rejectTransfer(id: number, payload: RejectTransferPayload): Observable<ApiResponse<ClassTransfer>> {
+    return this.http.post<ApiResponse<ClassTransfer>>(`${this.academicApiUrl}/transfers/${id}/reject`, payload);
+  }
+
+  getSuspensions(status?: SuspensionStatus): Observable<ApiResponse<StudentSuspension[]>> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<ApiResponse<StudentSuspension[]>>(`${this.academicApiUrl}/suspensions`, { params });
+  }
+
+  createSuspension(payload: CreateSuspensionPayload): Observable<ApiResponse<StudentSuspension>> {
+    return this.http.post<ApiResponse<StudentSuspension>>(`${this.academicApiUrl}/suspensions`, payload);
+  }
+
+  getSuggestedClassesForResume(suspensionId: number): Observable<ApiResponse<SuggestedClassForResume[]>> {
+    return this.http.get<ApiResponse<SuggestedClassForResume[]>>(`${this.academicApiUrl}/suspensions/${suspensionId}/suggested-classes`);
+  }
+
+  resumeStudy(suspensionId: number, payload: ResumeStudyPayload): Observable<ApiResponse<StudentSuspension>> {
+    return this.http.post<ApiResponse<StudentSuspension>>(`${this.academicApiUrl}/suspensions/${suspensionId}/resume`, payload);
   }
 }
