@@ -19,6 +19,9 @@ export interface ScheduledSession {
   id: number;
   classId: number;
   classCode: string;
+  className?: string;
+  courseName?: string;
+  learningFormat?: 'ONLINE' | 'OFFLINE';
   sessionNumber: number;
   sessionDate: string;
   startTime: string;
