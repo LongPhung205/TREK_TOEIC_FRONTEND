@@ -85,6 +85,13 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'timetable',
+        loadComponent: () =>
+          import('./features/admin/timetable/admin-timetable.component').then(
+            m => m.AdminTimetableComponent
+          )
+      },
+      {
         path: 'accounts',
         loadComponent: () =>
           import('./features/admin/accounts/admin-accounts.component').then(

@@ -1,0 +1,157 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TimetableService } from '../../../core/services/timetable.service';
+import { Campus } from '../../../core/models/classroom.model';
+import {
+  TimetableDailyCell,
+  TimetableGridResponse,
+  TimetableRoomRow,
+  TimetableSession
+} from '../../../core/models/timetable.model';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+
+@Component({
+  selector: 'app-admin-timetable',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  templateUrl: './admin-timetable.component.html',
+  styleUrl: './admin-timetable.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class AdminTimetableComponent implements OnInit {
+  private readonly timetableService = inject(TimetableService);
+  readonly translationService = inject(TranslationService);
+
+  readonly selectedCampus = signal<Campus | 'ALL'>('ALL');
+  readonly currentDate = signal<string>(new Date().toISOString().substring(0, 10));
+  readonly gridData = signal<TimetableGridResponse | null>(null);
+  readonly isLoading = signal<boolean>(true);
+  readonly isExporting = signal<boolean>(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  // Session detail modal
+  readonly selectedSession = signal<TimetableSession | null>(null);
+  readonly isSessionModalOpen = signal<boolean>(false);
+
+  readonly campusOptions: { label: string; value: Campus | 'ALL' }[] = [
+    { label: 'Tất Cả Cơ Sở', value: 'ALL' },
+    { label: 'Cơ Sở Cầu Giấy', value: 'CAU_GIAY' },
+    { label: 'Cơ Sở Bách Khoa', value: 'BACH_KHOA' }
+  ];
+
+  ngOnInit(): void {
+    this.loadTimetable();
+  }
+
+  loadTimetable(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.timetableService.getWeeklyTimetable(this.selectedCampus(), this.currentDate()).subscribe({
+      next: res => {
+        if (res.data) {
+          this.gridData.set(res.data);
+        }
+        this.isLoading.set(false);
+      },
+      error: err => {
+        console.error('Failed to load timetable:', err);
+        this.errorMessage.set('Không thể tải dữ liệu thời khóa biểu. Vui lòng thử lại!');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  onCampusChange(campus: Campus | 'ALL'): void {
+    this.selectedCampus.set(campus);
+    this.loadTimetable();
+  }
+
+  onDatePick(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.value) {
+      this.currentDate.set(input.value);
+      this.loadTimetable();
+    }
+  }
+
+  prevWeek(): void {
+    const d = new Date(this.currentDate());
+    d.setDate(d.getDate() - 7);
+    this.currentDate.set(d.toISOString().substring(0, 10));
+    this.loadTimetable();
+  }
+
+  nextWeek(): void {
+    const d = new Date(this.currentDate());
+    d.setDate(d.getDate() + 7);
+    this.currentDate.set(d.toISOString().substring(0, 10));
+    this.loadTimetable();
+  }
+
+  resetToToday(): void {
+    this.currentDate.set(new Date().toISOString().substring(0, 10));
+    this.loadTimetable();
+  }
+
+  openSessionModal(session: TimetableSession): void {
+    this.selectedSession.set(session);
+    this.isSessionModalOpen.set(true);
+  }
+
+  closeSessionModal(): void {
+    this.isSessionModalOpen.set(false);
+    this.selectedSession.set(null);
+  }
+
+  exportExcel(): void {
+    if (this.isExporting()) return;
+
+    this.isExporting.set(true);
+    this.timetableService.exportWeeklyTimetableExcel(this.selectedCampus(), this.currentDate()).subscribe({
+      next: blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+
+        const start = this.gridData()?.weekStartDate || 'tuan';
+        const end = this.gridData()?.weekEndDate || '';
+        a.download = `TrekToeic_ThoiKhoaBieu_${start}_${end}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+
+        this.isExporting.set(false);
+      },
+      error: err => {
+        console.error('Failed to export Excel:', err);
+        this.errorMessage.set('Xuất file Excel thất bại. Vui lòng thử lại!');
+        this.isExporting.set(false);
+      }
+    });
+  }
+
+  isToday(dateStr: string): boolean {
+    const todayStr = new Date().toISOString().substring(0, 10);
+    return dateStr === todayStr;
+  }
+
+  formatShortDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}`;
+    }
+    return dateStr;
+  }
+
+  getCapacityColor(rate: number): string {
+    if (rate >= 80) return '#dc2626'; // Red
+    if (rate >= 50) return '#d97706'; // Amber
+    return '#2563eb';                 // Blue
+  }
+}
