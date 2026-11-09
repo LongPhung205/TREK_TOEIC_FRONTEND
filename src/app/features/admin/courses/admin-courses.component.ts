@@ -313,7 +313,7 @@ export class AdminCoursesComponent implements OnInit {
   }
 
   submitCreateClass(): void {
-    if (!this.newClassCourseId || !this.newClassCode || !this.newClassName || !this.newClassScheduleText || !this.newClassStartDate || !this.newClassEndDate || !this.newClassMaxStudents) {
+    if (!this.newClassCourseId || !this.newClassCode || !this.newClassName || !this.newClassScheduleText || !this.newClassStartDate || !this.newClassMaxStudents) {
       this.modalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
       return;
     }
@@ -327,7 +327,7 @@ export class AdminCoursesComponent implements OnInit {
       scheduleText: this.newClassScheduleText.trim(),
       roomOrLink: this.newClassRoomOrLink?.trim() || undefined,
       startDate: this.newClassStartDate,
-      endDate: this.newClassEndDate,
+      endDate: this.newClassEndDate ? this.newClassEndDate : undefined as any,
       maxStudents: Number(this.newClassMaxStudents),
       teacherId: this.newClassTeacherId ? Number(this.newClassTeacherId) : undefined
     };

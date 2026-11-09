@@ -1611,6 +1611,19 @@
       color: #475569;
     }
 
+    .auto-calc-notice {
+      padding: 0.6rem 0.75rem;
+      border: 1px dashed #93c5fd;
+      border-radius: 0.5rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.825rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      min-height: 2.5rem;
+    }
+
     .form-input, .form-select, .form-textarea {
       padding: 0.6rem 0.75rem;
       font-size: 0.875rem;

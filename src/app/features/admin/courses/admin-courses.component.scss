@@ -935,6 +935,19 @@
       color: #334155;
     }
 
+    .auto-calc-notice {
+      padding: 9px 12px;
+      border: 1px dashed #93c5fd;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+    }
+
     .form-input, .form-select, .form-textarea {
       padding: 9px 12px;
       border: 1px solid #cbd5e1;

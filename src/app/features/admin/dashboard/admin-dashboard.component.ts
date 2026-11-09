@@ -418,7 +418,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   submitCreateClass(): void {
-    if (!this.newClassCourseId || !this.newClassCode || !this.newClassName || !this.newClassScheduleText || !this.newClassStartDate || !this.newClassEndDate) {
+    if (!this.newClassCourseId || !this.newClassCode || !this.newClassName || !this.newClassScheduleText || !this.newClassStartDate) {
       this.courseClassError.set('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
       return;
     }
@@ -431,7 +431,7 @@ export class AdminDashboardComponent implements OnInit {
       scheduleText: this.newClassScheduleText.trim(),
       roomOrLink: this.newClassRoomOrLink ? this.newClassRoomOrLink.trim() : undefined,
       startDate: this.newClassStartDate,
-      endDate: this.newClassEndDate,
+      endDate: this.newClassEndDate ? this.newClassEndDate : undefined as any,
       maxStudents: this.newClassMaxStudents
     };
 
