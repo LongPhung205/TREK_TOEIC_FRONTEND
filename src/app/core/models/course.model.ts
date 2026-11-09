@@ -26,8 +26,10 @@ export interface CourseClass {
   courseName: string;
   courseNameEn?: string;
   courseBannerUrl?: string;
+  bannerUrl?: string;
   teacherId?: number;
   teacherName?: string;
+  teacherAvatarUrl?: string;
   classCode: string;
   className: string;
   classNameEn?: string;
@@ -58,6 +60,7 @@ export interface CourseSummary {
   bannerUrl?: string;
   status: CourseStatus;
   openClassesCount: number;
+  classes?: CourseClass[];
 }
 
 export interface CourseDetail {
