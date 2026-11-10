@@ -67,7 +67,8 @@ export class TeacherDashboardComponent implements OnInit {
         const aggregated: AtRiskStudent[] = [];
         results.forEach((res) => {
           if (res.data) {
-            aggregated.push(...res.data);
+            const actualRiskStudents = res.data.filter((st) => st.riskLevel && st.riskLevel !== 'SAFE');
+            aggregated.push(...actualRiskStudents);
           }
         });
         this.atRiskStudents.set(aggregated);
