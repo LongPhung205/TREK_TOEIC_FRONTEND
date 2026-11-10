@@ -419,7 +419,7 @@
 .course-poster-card {
   flex: 0 0 280px;
   width: 280px;
-  height: 395px;
+  height: 415px;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
@@ -616,7 +616,7 @@
 .class-item-card {
   flex: 0 0 280px;
   width: 280px;
-  height: 395px;
+  height: 415px;
   background: #ffffff;
   border-radius: 16px;
   border: 1px solid #eef2f6;
@@ -708,59 +708,6 @@
         }
       }
     }
-
-    .class-card-badges {
-      position: absolute;
-      top: 0.6rem;
-      left: 0.6rem;
-      right: 0.6rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 2;
-      pointer-events: none;
-
-      .badge-format {
-        padding: 0.2rem 0.55rem;
-        border-radius: 9999px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
-
-        &.online {
-          background: #ecfdf5;
-          color: #047857;
-          border: 1px solid #a7f3d0;
-        }
-
-        &.offline {
-          background: #eff6ff;
-          color: #1d4ed8;
-          border: 1px solid #bfdbfe;
-        }
-      }
-
-      .badge-urgent {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-        padding: 0.2rem 0.55rem;
-        border-radius: 9999px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
-      }
-
-      .badge-full {
-        background: #f1f5f9;
-        color: #64748b;
-        border: 1px solid #cbd5e1;
-        padding: 0.2rem 0.55rem;
-        border-radius: 9999px;
-        font-size: 0.7rem;
-        font-weight: 700;
-      }
-    }
   }
 
   .class-card-body {
@@ -832,12 +779,58 @@
       font-size: 0.825rem;
       color: #64748b;
       line-height: 1.45;
-      margin: 0 0 0.85rem 0;
+      margin: 0 0 0.65rem 0;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      flex: 1;
+    }
+
+    .class-card-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+
+      .badge-format {
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+
+        &.online {
+          background: #ecfdf5;
+          color: #047857;
+          border: 1px solid #a7f3d0;
+        }
+
+        &.offline {
+          background: #eff6ff;
+          color: #1d4ed8;
+          border: 1px solid #bfdbfe;
+        }
+      }
+
+      .badge-urgent {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .badge-full {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #cbd5e1;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
     }
 
     .class-card-bottom {
