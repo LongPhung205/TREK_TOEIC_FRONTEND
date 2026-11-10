@@ -35,7 +35,8 @@
     "register": "Đăng ký",
     "profile": "Tài khoản của tôi",
     "logout": "Đăng xuất",
-    "adminPanel": "Trang quản trị"
+    "adminPanel": "Trang quản trị",
+    "teacherPortal": "Cổng giảng viên"
   },
   "home": {
     "badge": "Hệ thống Luyện thi TOEIC Chuẩn Quốc Tế",

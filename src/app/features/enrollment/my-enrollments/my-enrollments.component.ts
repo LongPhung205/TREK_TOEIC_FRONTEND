@@ -6,11 +6,13 @@ import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-my-enrollments',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, RouterModule, TranslatePipe, HeaderComponent, FooterComponent],
   templateUrl: './my-enrollments.component.html',
   styleUrls: ['./my-enrollments.component.scss']
 })
