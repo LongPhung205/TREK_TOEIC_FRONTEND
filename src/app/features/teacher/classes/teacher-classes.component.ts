@@ -76,6 +76,21 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
                   <span>{{ c.roomOrLink || 'Trực tuyến LiveKit' }}</span>
                 </div>
               </div>
+
+              <div class="card-shortcuts">
+                <a [routerLink]="['/teacher/classes', c.classId, 'curriculum']" class="btn-sub-link curriculum">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                  <span>{{ 'teacher.curriculum.title' | translate }}</span>
+                </a>
+                <a [routerLink]="['/teacher/classes', c.classId, 'roster']" class="btn-sub-link roster">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                  <span>{{ 'teacher.viewStudents' | translate }}</span>
+                </a>
+                <a [routerLink]="['/teacher/classes', c.classId, 'homework']" class="btn-sub-link homework">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  <span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</span>
+                </a>
+              </div>
             </div>
           }
         </div>
@@ -98,6 +113,11 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
     .class-code { font-size: 0.8rem; font-weight: 600; color: #94a3b8; margin: -0.25rem 0 0; }
     .progress-section { display: flex; flex-direction: column; gap: 0.25rem; .progress-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b; } .bar-track { height: 6px; background: #f1f5f9; border-radius: 9999px; overflow: hidden; .bar-fill { height: 100%; background: #3b82f6; border-radius: 9999px; &.syllabus { background: #10b981; } } } }
     .meta-list { display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0.5rem; border-top: 1px solid #f1f5f9; .meta-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: #64748b; svg { width: 14px; height: 14px; color: #94a3b8; } } }
+    .card-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+    .btn-sub-link { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.4rem 0.5rem; font-size: 0.72rem; font-weight: 700; border-radius: 0.375rem; text-decoration: none; text-align: center; svg { width: 13px; height: 13px; flex-shrink: 0; } }
+    .btn-sub-link.curriculum { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; &:hover { background: #dbeafe; } }
+    .btn-sub-link.roster { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; &:hover { background: #dcfce7; } }
+    .btn-sub-link.homework { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; &:hover { background: #ffedd5; } }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
