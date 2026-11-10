@@ -289,17 +289,6 @@
                             </div>
                           </div>
                         }
-
-                        <div class="class-card-badges">
-                          <span class="badge-format" [class.online]="cls.learningFormat === 'ONLINE'" [class.offline]="cls.learningFormat === 'OFFLINE'">
-                            {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại lớp' }}
-                          </span>
-                          @if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
-                            <span class="badge-urgent">Còn {{ cls.remainingSeats }} chỗ</span>
-                          } @else if (cls.remainingSeats <= 0) {
-                            <span class="badge-full">Đã đủ sĩ số</span>
-                          }
-                        </div>
                       </div>
 
                       <!-- Card Body -->
@@ -330,6 +319,18 @@
                         <p class="class-card-desc">
                           Lịch học: {{ cls.scheduleText }} • Khai giảng: {{ formatDate(cls.startDate) }}. Lộ trình {{ course.durationWeeks }} tuần cam kết đầu ra TOEIC {{ course.targetScore }}+.
                         </p>
+
+                        <!-- Badges below description so class banner image is 100% visible -->
+                        <div class="class-card-badges">
+                          <span class="badge-format" [class.online]="cls.learningFormat === 'ONLINE'" [class.offline]="cls.learningFormat === 'OFFLINE'">
+                            {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại lớp' }}
+                          </span>
+                          @if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
+                            <span class="badge-urgent">Còn {{ cls.remainingSeats }} chỗ</span>
+                          } @else if (cls.remainingSeats <= 0) {
+                            <span class="badge-full">Đã đủ sĩ số</span>
+                          }
+                        </div>
 
                         <!-- Bottom Section (Fee on left, Green Pill Button on right) -->
                         <div class="class-card-bottom">
