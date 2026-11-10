@@ -715,6 +715,34 @@
     "prevWeek": "Tuần trước",
     "thisWeek": "Tuần này",
     "nextWeek": "Tuần sau"
+  },
+  "footer": {
+    "brandDesc": "Hệ thống luyện thi TOEIC thông minh hàng đầu. Lộ trình cá nhân hóa từ 450 đến 900+, ngân hàng đề ETS cập nhật liên tục, cam kết chuẩn đầu ra bằng văn bản.",
+    "hotline": "Hotline tư vấn",
+    "hotlineHours": "(08:00 - 22:00 hàng ngày)",
+    "supportEmail": "Email hỗ trợ",
+    "headquarters": "Trụ sở chính: Tòa nhà TREK Building, Cầu Giấy, Hà Nội",
+    "colCourses": "Khóa Học & Lộ Trình",
+    "course450": "Khóa TOEIC 450+ Nền Tảng",
+    "course650": "Khóa TOEIC 650+ Bứt Phá",
+    "course800": "Khóa TOEIC 800+ Master Chuyên Sâu",
+    "coursePractice": "Luyện Đề Cấp Tốc ETS 30 Ngày",
+    "classSchedule": "Lịch Khai Giảng Các Lớp Mới",
+    "colUtilities": "Tiện Ích & Thi Thử",
+    "onlineExams": "Phòng Thi Thử Online ETS",
+    "testBank": "Kho Đề Thi & Giải Thích Chi Tiết",
+    "knowledgeBase": "Kho Tri Thức & Từ Vựng Flashcard",
+    "levelTest": "Kiểm Tra Trình Độ Đầu Vào Miễn Phí",
+    "colCampuses": "Cơ Sở & Hỗ Trợ",
+    "campusCauGiay": "Cơ sở Cầu Giấy: Số 123 Xuân Thủy, Cầu Giấy, Hà Nội",
+    "campusBachKhoa": "Cơ sở Bách Khoa: Số 45 Trần Đại Nghĩa, Hai Bà Trưng, Hà Nội",
+    "campusOnline": "Lớp Trực Tuyến: Tương tác Live 2 chiều qua LiveKit",
+    "policyCommitment": "Chính Sách Cam Kết Đầu Ra",
+    "policyPrivacy": "Quy Định Bảo Mật & Điều Khoản",
+    "badgeEts": "Đề thi chuẩn format ETS mới nhất",
+    "badgeCommit": "Cam kết đầu ra chuẩn văn bằng",
+    "badgeLive": "Tương tác trực tiếp cùng giảng viên 990",
+    "copyright": "© 2026 TREK TOEIC Center. Tất cả các quyền được bảo lưu."
   }
 }
 
