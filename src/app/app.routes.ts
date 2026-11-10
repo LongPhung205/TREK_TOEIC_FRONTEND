@@ -49,6 +49,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'live',
+    loadChildren: () => import('./features/live/live.routes').then(m => m.LIVE_ROUTES),
+    canActivate: [authGuard]
+  },
+  {
     path: 'admin',
     loadComponent: () =>
       import('./features/admin/layout/admin-layout.component').then(

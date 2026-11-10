@@ -1,0 +1,276 @@
+.classroom-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background-color: #090d16;
+  color: #f8fafc;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.classroom-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.25rem;
+  background: rgba(15, 23, 42, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  z-index: 10;
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      letter-spacing: 0.05em;
+
+      .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #ef4444;
+        animation: blink 1.2s infinite;
+      }
+    }
+
+    .class-room-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .role-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+
+      &.teacher {
+        background: rgba(129, 140, 248, 0.15);
+        color: #818cf8;
+      }
+    }
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .participant-count-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+}
+
+.classroom-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.stage-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem;
+  overflow: hidden;
+  gap: 1rem;
+}
+
+/* Feature workspace (Whiteboard / Quiz placeholder) */
+.active-feature-container {
+  flex: 1.2;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  .feature-placeholder {
+    text-align: center;
+    padding: 2rem;
+
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+  }
+}
+
+/* Video Grid Layout */
+.video-grid {
+  display: grid;
+  flex: 1;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  justify-content: center;
+
+  // Single participant
+  &[data-count='1'] {
+    grid-template-columns: minmax(0, 850px);
+    grid-template-rows: 1fr;
+    justify-content: center;
+  }
+
+  // 2 participants
+  &[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+  }
+
+  // 3-4 participants
+  &[data-count='3'],
+  &[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  // 5-6 participants
+  &[data-count='5'],
+  &[data-count='6'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  // 7+ participants
+  &[data-count='7'],
+  &[data-count='8'],
+  &[data-count='9'],
+  &[data-count='10'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(auto-fit, minmax(0, 1fr));
+  }
+
+  &.minimized {
+    flex: 0.4;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    max-height: 180px;
+  }
+}
+
+.classroom-loading-overlay,
+.classroom-error-overlay {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.classroom-loading-overlay {
+  color: #94a3b8;
+
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+}
+
+.classroom-error-overlay {
+  .error-box {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    max-width: 450px;
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+
+    svg {
+      width: 48px;
+      height: 48px;
+      color: #ef4444;
+      margin-bottom: 1rem;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin: 0 0 0.5rem 0;
+      color: #ffffff;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin: 0 0 1.5rem 0;
+    }
+
+    .btn-retry {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #0369a1;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
