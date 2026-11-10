@@ -1,0 +1,360 @@
+<div class="student-analytics-page">
+  <!-- Toast notification -->
+  @if (toastMessage()) {
+    <div class="toast-alert">
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- 1. BREADCRUMBS & TOP NAV -->
+  <div class="analytics-breadcrumbs">
+    <a routerLink="/teacher/classes" class="crumb-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>{{ 'teacher.classes' | translate }}</span>
+    </a>
+    <span class="crumb-sep">/</span>
+    <a [routerLink]="['/teacher/classes', classId(), 'roster']" class="crumb-link">
+      <span>{{ currentClass()?.classCode || ('teacher.class' | translate) }}</span>
+    </a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-tag">{{ 'teacher.analytics.title' | translate }}</span>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>{{ 'common.loading' | translate }}</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="error-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="loadAnalytics(classId(), studentId())">
+        {{ 'common.confirm' | translate }}
+      </button>
+    </div>
+  } @else {
+    @if (analytics(); as st) {
+      <!-- 2. STUDENT HERO PROFILE -->
+    <div class="student-profile-hero">
+      <div class="profile-left">
+        <div class="avatar-circle">
+          {{ st.studentName.charAt(0) }}
+        </div>
+        <div class="student-details">
+          <div class="name-row">
+            <h1 class="student-name">{{ st.studentName }}</h1>
+            <span class="badge class-badge">{{ st.classCode }}</span>
+          </div>
+          <p class="student-email">{{ st.studentEmail }} • Lớp {{ st.className }}</p>
+        </div>
+      </div>
+
+      <div class="kpi-mini-grid">
+        <div class="kpi-box attendance">
+          <span class="kpi-label">{{ 'teacher.analytics.attendanceRate' | translate }}</span>
+          <span class="kpi-val">{{ st.attendanceRatePercent }}%</span>
+        </div>
+        <div class="kpi-box homework">
+          <span class="kpi-label">{{ 'teacher.analytics.homeworkRate' | translate }}</span>
+          <span class="kpi-val">{{ st.homeworkCompletionRatePercent }}%</span>
+        </div>
+        <div class="kpi-box score">
+          <span class="kpi-label">{{ 'teacher.analytics.avgHomeworkScore' | translate }}</span>
+          <span class="kpi-val">{{ st.averageHomeworkScore }}/100</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. RADAR CHART & ERROR TAGS SECTION -->
+    <div class="analytics-grid">
+      <!-- Radar Chart Card -->
+      <div class="card radar-card">
+        <div class="card-header">
+          <div class="header-title-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <h2>{{ 'teacher.analytics.radarTitle' | translate }}</h2>
+          </div>
+          <span class="card-subtitle">{{ 'teacher.analytics.radarSubtitle' | translate }}</span>
+        </div>
+
+        <div class="radar-visual-wrap">
+          <svg class="radar-svg" viewBox="0 0 320 320">
+            <!-- Concentric Grid Polygons -->
+            @for (lvl of concentricLevels; track lvl) {
+              <polygon
+                [attr.points]="getConcentricPolygon(lvl)"
+                class="radar-grid-polygon"
+              />
+            }
+
+            <!-- 7 Axes -->
+            @for (pt of radarPoints(); track $index) {
+              @let axis = getAxisLine($index);
+              <line
+                [attr.x1]="axis.x1"
+                [attr.y1]="axis.y1"
+                [attr.x2]="axis.x2"
+                [attr.y2]="axis.y2"
+                class="radar-axis-line"
+              />
+            }
+
+            <!-- Student Accuracy Polygon Fill & Stroke -->
+            <polygon
+              [attr.points]="radarPolygonPoints()"
+              class="radar-data-polygon"
+            />
+
+            <!-- Data Point Circles -->
+            @for (pt of radarPoints(); track $index) {
+              <circle
+                [attr.cx]="pt.x"
+                [attr.cy]="pt.y"
+                r="5"
+                class="radar-data-dot"
+              />
+              <text
+                [attr.x]="pt.labelX"
+                [attr.y]="pt.labelY"
+                class="radar-label"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                {{ pt.partName }} ({{ pt.accuracy }}%)
+              </text>
+            }
+          </svg>
+        </div>
+
+        <!-- Part Accuracy Breakdown -->
+        <div class="parts-breakdown-list">
+          @for (p of st.partAccuracies; track p.partNumber) {
+            <div class="part-bar-row">
+              <div class="p-labels">
+                <span class="p-name">{{ p.partName }}</span>
+                <span class="p-score">{{ p.correctQuestions }}/{{ p.totalQuestions }} ({{ p.accuracyPercent }}%)</span>
+              </div>
+              <div class="p-track">
+                <div class="p-fill" [style.width.%]="p.accuracyPercent"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Score History & Frequent Errors Card -->
+      <div class="card right-side-card">
+        <!-- Score History Section -->
+        <div class="section-block">
+          <div class="card-header">
+            <div class="header-title-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+              </svg>
+              <h2>{{ 'teacher.analytics.scoreHistoryTitle' | translate }}</h2>
+            </div>
+          </div>
+
+          <div class="score-timeline">
+            @for (sc of st.scoreHistory; track sc.assessmentName) {
+              <div class="score-item">
+                <div class="sc-badge">
+                  <span class="sc-total">{{ sc.totalScore }}</span>
+                  <span class="sc-max">/990</span>
+                </div>
+                <div class="sc-body">
+                  <div class="sc-head">
+                    <span class="sc-test-name">{{ sc.assessmentName }}</span>
+                    <span class="sc-date">{{ sc.date }}</span>
+                  </div>
+                  <div class="sc-breakdown">
+                    <span class="sc-listening">{{ 'teacher.analytics.listening' | translate }}: {{ sc.listeningScore }}</span>
+                    <span class="sc-sep">•</span>
+                    <span class="sc-reading">{{ 'teacher.analytics.reading' | translate }}: {{ sc.readingScore }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Frequent Errors Cloud -->
+        <div class="section-block error-tags-block">
+          <div class="card-header">
+            <div class="header-title-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <h2>{{ 'teacher.analytics.errorTagsTitle' | translate }}</h2>
+            </div>
+          </div>
+
+          <div class="error-tags-cloud">
+            @for (tag of st.frequentErrorTags; track tag) {
+              <span class="error-tag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="15" y1="9" x2="9" y2="15"></line>
+                  <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+                <span>{{ tag }}</span>
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PERIODIC TEACHER EVALUATIONS -->
+    <div class="card evaluations-card">
+      <div class="card-header space-between">
+        <div class="header-title-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <h2>{{ 'teacher.analytics.evaluationsTitle' | translate }}</h2>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="openEvalModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>{{ 'teacher.analytics.addEvalBtn' | translate }}</span>
+        </button>
+      </div>
+
+      @if (st.evaluations.length === 0) {
+        <div class="empty-evals">
+          <p>{{ 'teacher.analytics.noEvalsYet' | translate }}</p>
+        </div>
+      } @else {
+        <div class="evaluations-list">
+          @for (ev of st.evaluations; track ev.id) {
+            <div class="eval-card">
+              <div class="eval-top">
+                <div class="eval-meta">
+                  <span class="period-badge">{{ ev.period }}</span>
+                  <span class="eval-author">{{ ev.evaluatedByTeacherName }}</span>
+                  <span class="eval-date">{{ ev.createdAt ? (ev.createdAt | date: 'dd/MM/yyyy') : '' }}</span>
+                </div>
+                @if (ev.estimatedToeicScore) {
+                  <span class="eval-score-pill">
+                    Dự đoán: {{ ev.estimatedToeicScore }} TOEIC
+                  </span>
+                }
+              </div>
+
+              <div class="eval-body-grid">
+                <div class="eval-cell strengths">
+                  <span class="cell-head">{{ 'teacher.analytics.strengths' | translate }}:</span>
+                  <p class="cell-text">{{ ev.strengthNotes }}</p>
+                </div>
+                <div class="eval-cell weaknesses">
+                  <span class="cell-head">{{ 'teacher.analytics.weaknesses' | translate }}:</span>
+                  <p class="cell-text">{{ ev.weaknessNotes }}</p>
+                </div>
+                <div class="eval-cell action-plan">
+                  <span class="cell-head">{{ 'teacher.analytics.actionPlan' | translate }}:</span>
+                  <p class="cell-text">{{ ev.actionPlan }}</p>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+    }
+  }
+
+  <!-- 5. MODAL KH-M03: CREATE EVALUATION -->
+  @if (isEvalModalOpen()) {
+    <div class="modal-backdrop" (click)="closeEvalModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-title">{{ 'teacher.analytics.evalModalTitle' | translate }}</h2>
+          <button type="button" class="btn-close" (click)="closeEvalModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <form [formGroup]="evalForm" (ngSubmit)="saveEvaluation()" class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label required">{{ 'teacher.analytics.evalPeriod' | translate }}</label>
+              <select formControlName="period" class="form-select">
+                <option value="MID_TERM">Đánh giá giữa kỳ (Mid-term)</option>
+                <option value="FINAL">Đánh giá cuối khóa (Final)</option>
+                <option value="MONTHLY">Đánh giá định kỳ hàng tháng</option>
+                <option value="ON_DEMAND">Đánh giá đột xuất / Theo yêu cầu</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">{{ 'teacher.analytics.estScore' | translate }} (10 - 990)</label>
+              <input type="number" formControlName="estimatedToeicScore" min="10" max="990" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">{{ 'teacher.analytics.strengths' | translate }}</label>
+            <textarea
+              formControlName="strengthNotes"
+              rows="3"
+              class="form-textarea"
+              placeholder="VD: Khả năng bắt từ khóa Part 1 rất tốt, vốn từ vựng công sở rộng..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">{{ 'teacher.analytics.weaknesses' | translate }}</label>
+            <textarea
+              formControlName="weaknessNotes"
+              rows="3"
+              class="form-textarea"
+              placeholder="VD: Còn nhầm lẫn giữa câu chủ động và bị động Part 5, tốc độ đọc Part 7 chậm..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">{{ 'teacher.analytics.actionPlan' | translate }}</label>
+            <textarea
+              formControlName="actionPlan"
+              rows="3"
+              class="form-textarea"
+              placeholder="VD: Làm thêm 3 đề Part 5 mỗi tuần, luyện kỹ thuật Skimming & Scanning cho Part 7..."
+            ></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeEvalModal()" [disabled]="isSavingEval()">
+              {{ 'common.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="isSavingEval() || evalForm.invalid">
+              {{ isSavingEval() ? ('common.loading' | translate) : ('common.save' | translate) }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>
