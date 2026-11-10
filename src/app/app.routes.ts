@@ -104,6 +104,13 @@ export const routes: Routes = [
           import('./features/admin/classrooms/admin-classrooms.component').then(
             m => m.AdminClassroomsComponent
           )
+      },
+      {
+        path: 'vouchers',
+        loadComponent: () =>
+          import('./features/admin/vouchers/admin-vouchers.component').then(
+            m => m.AdminVouchersComponent
+          )
       }
     ]
   },
