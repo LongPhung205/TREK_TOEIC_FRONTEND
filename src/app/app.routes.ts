@@ -158,6 +158,20 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'classes/:id/homework',
+        loadComponent: () =>
+          import('./features/teacher/homework/teacher-homework.component').then(
+            m => m.TeacherHomeworkComponent
+          )
+      },
+      {
+        path: 'classes/:id/analytics/:studentId',
+        loadComponent: () =>
+          import('./features/teacher/analytics/teacher-student-analytics.component').then(
+            m => m.TeacherStudentAnalyticsComponent
+          )
+      },
+      {
         path: 'schedule',
         loadComponent: () =>
           import('./features/teacher/schedule/teacher-schedule.component').then(
