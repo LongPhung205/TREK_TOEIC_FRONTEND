@@ -1,0 +1,61 @@
+<div class="tile-container" [class.speaking]="isSpeaking()">
+  <video
+    #videoEl
+    autoplay
+    playsinline
+    class="participant-video"
+    [class.local]="isLocal"
+    [class.hidden]="!isCameraEnabled()"
+  ></video>
+
+  <!-- Hidden audio element for remote stream playback -->
+  @if (!isLocal) {
+    <audio #audioEl autoplay></audio>
+  }
+
+  @if (!isCameraEnabled()) {
+    <div class="avatar-fallback">
+      <div class="avatar-circle">
+        {{ (displayName() || 'U').charAt(0).toUpperCase() }}
+      </div>
+    </div>
+  }
+
+  <!-- Overlays -->
+  <div class="tile-bottom-bar">
+    <div class="name-tag">
+      <span class="participant-name">{{ displayName() }} {{ isLocal ? '(Bạn)' : '' }}</span>
+
+      @if (isHost) {
+        <span class="badge-role host">Giảng viên</span>
+      }
+    </div>
+
+    <div class="tile-status-icons">
+      @if (isHandRaised()) {
+        <div class="icon-bubble hand" title="Đang giơ tay">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v4"></path>
+            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7"></path>
+            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"></path>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+          </svg>
+        </div>
+      }
+
+      <div class="icon-bubble mic" [class.muted]="!isMicEnabled()" [title]="isMicEnabled() ? 'Micro đang bật' : 'Micro đã tắt'">
+        @if (isMicEnabled()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+          </svg>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,366 @@
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  signal,
+  inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  Room,
+  RoomEvent,
+  VideoPresets,
+  Track,
+  Participant,
+  LocalParticipant,
+  RemoteParticipant
+} from 'livekit-client';
+import { LiveRoomService } from '../../../core/services/live-room.service';
+import { ChatMessage, LiveRoomState, LiveTokenResponse } from '../../../core/models/live-room.model';
+import { ParticipantTileComponent } from './components/participant-tile/participant-tile.component';
+import { MediaToolbarComponent } from './components/media-toolbar/media-toolbar.component';
+import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
+
+@Component({
+  selector: 'app-live-classroom',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ParticipantTileComponent,
+    MediaToolbarComponent,
+    ChatPanelComponent
+  ],
+  templateUrl: './live-classroom.component.html',
+  styleUrls: ['./live-classroom.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class LiveClassroomComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly liveRoomService = inject(LiveRoomService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly sessionId = signal<number>(0);
+  readonly roomId = signal<number>(0);
+  readonly roomName = signal<string>('');
+  readonly isConnected = signal<boolean>(false);
+  readonly isConnecting = signal<boolean>(true);
+  readonly connectionError = signal<string | null>(null);
+
+  readonly isHost = signal<boolean>(false);
+  readonly participantIdentity = signal<string>('');
+  readonly participantName = signal<string>('');
+
+  readonly isMicOn = signal<boolean>(true);
+  readonly isCameraOn = signal<boolean>(true);
+  readonly isScreenSharing = signal<boolean>(false);
+  readonly isHandRaised = signal<boolean>(false);
+  readonly isChatOpen = signal<boolean>(true);
+
+  // Active feature tabs (PH-M01 whiteboard, PH-M02 quiz)
+  readonly activeFeature = signal<'NONE' | 'WHITEBOARD' | 'QUIZ'>('NONE');
+
+  readonly localParticipant = signal<LocalParticipant | null>(null);
+  readonly remoteParticipants = signal<RemoteParticipant[]>([]);
+  readonly allParticipants = signal<Participant[]>([]);
+  readonly messages = signal<ChatMessage[]>([]);
+
+  private room: Room | null = null;
+  private token = '';
+  private livekitUrl = '';
+
+  ngOnInit(): void {
+    const idParam = this.route.snapshot.paramMap.get('sessionId');
+    if (!idParam) {
+      this.connectionError.set('Mã phiên học không hợp lệ');
+      this.isConnecting.set(false);
+      return;
+    }
+
+    const sId = Number(idParam);
+    this.sessionId.set(sId);
+
+    // Retrieve state passed from Lobby if present
+    const navState = history.state || {};
+    if (navState.token) {
+      this.token = navState.token;
+      this.livekitUrl = navState.livekitUrl || 'ws://localhost:7880';
+      this.roomName.set(navState.roomName || '');
+      this.isHost.set(!!navState.isHost);
+      this.participantIdentity.set(navState.participantIdentity || '');
+      this.participantName.set(navState.participantName || '');
+      this.isCameraOn.set(navState.initialCamera ?? true);
+      this.isMicOn.set(navState.initialMic ?? true);
+
+      this.initRoomConnection();
+    } else {
+      // Direct access: fetch token
+      this.liveRoomService.getToken(sId).subscribe({
+        next: (res) => {
+          if (res.data) {
+            this.token = res.data.token;
+            this.livekitUrl = res.data.livekitUrl;
+            this.roomName.set(res.data.roomName);
+            this.isHost.set(res.data.isHost);
+            this.participantIdentity.set(res.data.participantIdentity);
+            this.participantName.set(res.data.participantName);
+
+            this.initRoomConnection();
+          }
+        },
+        error: (err) => {
+          const msg = err.error?.message || 'Không thể xác thực quyền vào lớp học';
+          this.connectionError.set(msg);
+          this.isConnecting.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+    }
+
+    this.loadInitialRoomData(sId);
+  }
+
+  ngOnDestroy(): void {
+    this.disconnectRoom();
+  }
+
+  private loadInitialRoomData(sessionId: number): void {
+    this.liveRoomService.getRoomStateBySessionId(sessionId).subscribe({
+      next: (res) => {
+        if (res.data) {
+          this.roomId.set(res.data.id);
+          this.loadChatHistory(res.data.id);
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  private loadChatHistory(roomId: number): void {
+    this.liveRoomService.getChatMessages(roomId).subscribe({
+      next: (res) => {
+        if (res.data) {
+          this.messages.set(res.data);
+          this.cdr.markForCheck();
+        }
+      }
+    });
+  }
+
+  private async initRoomConnection(): Promise<void> {
+    try {
+      this.room = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+        videoCaptureDefaults: {
+          resolution: VideoPresets.h720.resolution
+        }
+      });
+
+      this.setupRoomEventListeners(this.room);
+
+      await this.room.connect(this.livekitUrl, this.token);
+      this.isConnected.set(true);
+      this.isConnecting.set(false);
+      this.localParticipant.set(this.room.localParticipant);
+
+      // Publish local tracks according to lobby choice
+      if (this.isCameraOn()) {
+        await this.room.localParticipant.setCameraEnabled(true);
+      }
+      if (this.isMicOn()) {
+        await this.room.localParticipant.setMicrophoneEnabled(true);
+      }
+
+      this.updateParticipantsList();
+      this.cdr.markForCheck();
+    } catch (err: any) {
+      console.error('Failed to connect to LiveKit room', err);
+      this.connectionError.set('Không thể kết nối tới máy chủ phòng học LiveKit: ' + (err.message || 'Lỗi mạng'));
+      this.isConnecting.set(false);
+      this.cdr.markForCheck();
+    }
+  }
+
+  private setupRoomEventListeners(room: Room): void {
+    room.on(RoomEvent.Connected, () => {
+      this.isConnected.set(true);
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.Disconnected, () => {
+      this.isConnected.set(false);
+      this.cdr.markForCheck();
+    });
+
+    room.on(RoomEvent.ParticipantConnected, (p) => {
+      this.updateParticipantsList();
+      this.addSystemMessage(`${p.name || p.identity} đã tham gia lớp học.`);
+    });
+
+    room.on(RoomEvent.ParticipantDisconnected, (p) => {
+      this.updateParticipantsList();
+      this.addSystemMessage(`${p.name || p.identity} đã rời lớp học.`);
+    });
+
+    room.on(RoomEvent.TrackSubscribed, () => {
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.TrackUnsubscribed, () => {
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.TrackMuted, () => {
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.TrackUnmuted, () => {
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant) => {
+      try {
+        const text = new TextDecoder().decode(payload);
+        const data = JSON.parse(text);
+
+        if (data.type === 'chat_message') {
+          this.messages.update((prev) => [...prev, data.message]);
+          this.cdr.markForCheck();
+        } else if (data.type === 'raise_hand') {
+          this.addSystemMessage(`${data.name} đang giơ tay phát biểu.`);
+        }
+      } catch (e) {
+        console.warn('Data packet parse error', e);
+      }
+    });
+  }
+
+  private updateParticipantsList(): void {
+    if (!this.room) return;
+
+    const remotes = Array.from(this.room.remoteParticipants.values());
+    this.remoteParticipants.set(remotes);
+
+    const all: Participant[] = [];
+    if (this.room.localParticipant) {
+      all.push(this.room.localParticipant);
+    }
+    all.push(...remotes);
+    this.allParticipants.set(all);
+
+    this.cdr.markForCheck();
+  }
+
+  private addSystemMessage(text: string): void {
+    const sysMsg: ChatMessage = {
+      senderName: 'Hệ thống',
+      messageType: 'SYSTEM',
+      content: text,
+      sentAt: new Date().toISOString()
+    };
+    this.messages.update((prev) => [...prev, sysMsg]);
+    this.cdr.markForCheck();
+  }
+
+  async toggleMic(): Promise<void> {
+    if (!this.room) return;
+    const next = !this.isMicOn();
+    await this.room.localParticipant.setMicrophoneEnabled(next);
+    this.isMicOn.set(next);
+    this.updateParticipantsList();
+  }
+
+  async toggleCamera(): Promise<void> {
+    if (!this.room) return;
+    const next = !this.isCameraOn();
+    await this.room.localParticipant.setCameraEnabled(next);
+    this.isCameraOn.set(next);
+    this.updateParticipantsList();
+  }
+
+  async toggleScreenShare(): Promise<void> {
+    if (!this.room) return;
+    const next = !this.isScreenSharing();
+    try {
+      await this.room.localParticipant.setScreenShareEnabled(next);
+      this.isScreenSharing.set(next);
+      this.updateParticipantsList();
+    } catch (e) {
+      console.warn('Screenshare cancelled or failed', e);
+      this.isScreenSharing.set(false);
+    }
+  }
+
+  toggleHandRaise(): void {
+    if (!this.room) return;
+    const next = !this.isHandRaised();
+    this.isHandRaised.set(next);
+
+    if (next) {
+      const payload = {
+        type: 'raise_hand',
+        senderId: this.participantIdentity(),
+        name: this.participantName()
+      };
+      const encoded = new TextEncoder().encode(JSON.stringify(payload));
+      this.room.localParticipant.publishData(encoded, { reliable: true });
+      this.addSystemMessage('Bạn đã giơ tay phát biểu.');
+    }
+  }
+
+  toggleChat(): void {
+    this.isChatOpen.update((v) => !v);
+  }
+
+  toggleWhiteboard(): void {
+    this.activeFeature.update((current) => (current === 'WHITEBOARD' ? 'NONE' : 'WHITEBOARD'));
+  }
+
+  toggleQuiz(): void {
+    this.activeFeature.update((current) => (current === 'QUIZ' ? 'NONE' : 'QUIZ'));
+  }
+
+  onSendMessage(content: string): void {
+    const rId = this.roomId();
+    const chatMsg: ChatMessage = {
+      senderId: Number(this.participantIdentity()) || 0,
+      senderName: this.participantName() || 'Người dùng',
+      messageType: 'TEXT',
+      content: content,
+      sentAt: new Date().toISOString()
+    };
+
+    // Optimistic UI update
+    this.messages.update((prev) => [...prev, chatMsg]);
+
+    // Save to backend if roomId exists
+    if (rId > 0) {
+      this.liveRoomService.sendChatMessage(rId, { content, messageType: 'TEXT' }).subscribe();
+    }
+
+    // Broadcast over LiveKit DataChannel
+    if (this.room) {
+      const payload = { type: 'chat_message', message: chatMsg };
+      const encoded = new TextEncoder().encode(JSON.stringify(payload));
+      this.room.localParticipant.publishData(encoded, { reliable: true });
+    }
+  }
+
+  leaveRoom(): void {
+    if (confirm('Bạn có chắc chắn muốn rời phòng học trực tuyến?')) {
+      this.disconnectRoom();
+      this.router.navigate(['/home']);
+    }
+  }
+
+  private disconnectRoom(): void {
+    if (this.room) {
+      this.room.disconnect();
+      this.room = null;
+    }
+  }
+}
