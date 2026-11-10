@@ -151,6 +151,13 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'classes/:id/roster',
+        loadComponent: () =>
+          import('./features/teacher/roster/teacher-roster.component').then(
+            m => m.TeacherRosterComponent
+          )
+      },
+      {
         path: 'schedule',
         loadComponent: () =>
           import('./features/teacher/schedule/teacher-schedule.component').then(

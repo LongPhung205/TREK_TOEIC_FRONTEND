@@ -1,0 +1,364 @@
+<div class="teacher-roster-page">
+  <!-- Toast notification -->
+  @if (toastMessage()) {
+    <div class="toast-alert">
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- 1. BREADCRUMBS & TOP NAV -->
+  <div class="roster-breadcrumbs">
+    <a routerLink="/teacher/classes" class="crumb-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>{{ 'teacher.classes' | translate }}</span>
+    </a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }} ({{ currentClass()?.classCode }})</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-tag">{{ 'teacher.roster.title' | translate }}</span>
+  </div>
+
+  <!-- 2. CLASS SUMMARY HEADER -->
+  <div class="class-hero-card">
+    <div class="hero-main">
+      <div class="class-title-group">
+        <div class="badges-row">
+          <span class="badge score">TOEIC {{ currentClass()?.targetScore || 450 }}+</span>
+          <span class="badge format">{{ currentClass()?.learningFormat || 'OFFLINE' }}</span>
+          <span class="badge status" [class.open]="currentClass()?.status === 'OPEN'">
+            {{ currentClass()?.status || 'IN_PROGRESS' }}
+          </span>
+        </div>
+        <h1 class="class-name-heading">{{ currentClass()?.className || 'Sổ Điểm Danh & Quản Lý Học Viên' }}</h1>
+        <p class="class-code-sub">{{ currentClass()?.classCode }} • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
+      </div>
+
+      <div class="hero-actions">
+        <a [routerLink]="['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>{{ 'teacher.curriculum.title' | translate }}</span>
+        </a>
+        <a [routerLink]="['/teacher/classes', classId(), 'homework']" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</span>
+        </a>
+        <button type="button" class="btn btn-export" (click)="exportExcel()" [disabled]="isExporting()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>{{ isExporting() ? ('teacher.roster.exporting' | translate) : ('teacher.roster.exportCsv' | translate) }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 24-SESSION SELECTOR TABS -->
+    <div class="session-selector-section">
+      <div class="selector-header">
+        <span class="selector-title">{{ 'teacher.roster.selectSession' | translate }}:</span>
+        <span class="selector-current">{{ 'teacher.session' | translate }} {{ selectedSession() }} / 24</span>
+      </div>
+      <div class="sessions-scroll-track">
+        @for (sn of availableSessions; track sn) {
+          <button
+            type="button"
+            class="session-tab-btn"
+            [class.active]="selectedSession() === sn"
+            (click)="changeSession(sn)"
+          >
+            {{ sn < 10 ? '0' + sn : sn }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- 4. SESSION ATTENDANCE METRICS -->
+    <div class="stats-cards-grid">
+      <div class="stat-box total">
+        <span class="stat-label">{{ 'teacher.roster.totalStudents' | translate }}</span>
+        <span class="stat-num">{{ summaryStats().total }}</span>
+      </div>
+      <div class="stat-box present">
+        <span class="stat-label">{{ 'teacher.roster.statusPresent' | translate }}</span>
+        <span class="stat-num">{{ summaryStats().present }}</span>
+      </div>
+      <div class="stat-box late">
+        <span class="stat-label">{{ 'teacher.roster.statusLate' | translate }}</span>
+        <span class="stat-num">{{ summaryStats().late }}</span>
+      </div>
+      <div class="stat-box excused">
+        <span class="stat-label">{{ 'teacher.roster.statusExcused' | translate }}</span>
+        <span class="stat-num">{{ summaryStats().excused }}</span>
+      </div>
+      <div class="stat-box absent">
+        <span class="stat-label">{{ 'teacher.roster.statusAbsent' | translate }}</span>
+        <span class="stat-num">{{ summaryStats().absent }}</span>
+      </div>
+      <div class="stat-box rate">
+        <span class="stat-label">{{ 'teacher.roster.attendanceRate' | translate }}</span>
+        <span class="stat-num">{{ summaryStats().rate }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ACTION TOOLBAR -->
+  <div class="roster-toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        [placeholder]="'teacher.roster.searchPlaceholder' | translate"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">{{ 'teacher.roster.filterRisk' | translate }}:</label>
+      <select
+        [value]="riskFilter()"
+        (change)="riskFilter.set($any($event.target).value)"
+        class="filter-select"
+      >
+        <option value="ALL">{{ 'teacher.roster.allStudents' | translate }}</option>
+        <option value="RISK_ONLY">{{ 'teacher.roster.riskOnly' | translate }}</option>
+        <option value="SAFE_ONLY">{{ 'teacher.roster.safeOnly' | translate }}</option>
+      </select>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" (click)="markAllPresent()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ 'teacher.roster.markAllPresent' | translate }}</span>
+      </button>
+
+      <button type="button" class="btn btn-primary" (click)="saveAttendance()" [disabled]="isSaving()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        <span>{{ isSaving() ? ('common.loading' | translate) : ('teacher.roster.saveAttendance' | translate) }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. ATTENDANCE TABLE -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>{{ 'common.loading' | translate }}</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="error-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  } @else if (filteredAttendances().length === 0) {
+    <div class="empty-state">
+      <p>{{ 'teacher.roster.noStudentsFound' | translate }}</p>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th class="col-stt">#</th>
+            <th class="col-student">{{ 'teacher.roster.colStudent' | translate }}</th>
+            <th class="col-risk">{{ 'teacher.roster.colRisk' | translate }}</th>
+            <th class="col-status">{{ 'teacher.roster.colStatus' | translate }}</th>
+            <th class="col-note">{{ 'teacher.roster.colNote' | translate }}</th>
+            <th class="col-actions">{{ 'teacher.roster.colActions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredAttendances(); track item.studentId; let idx = $index) {
+            @let risk = atRiskMap().get(item.studentId);
+            <tr [class.risk-row]="risk && risk.riskLevel !== 'SAFE'">
+              <td class="col-stt">{{ idx + 1 }}</td>
+              <td class="col-student">
+                <div class="student-info-cell">
+                  <span class="st-name">{{ item.studentName }}</span>
+                  <span class="st-email">{{ item.studentEmail }}</span>
+                </div>
+              </td>
+              <td class="col-risk">
+                @if (risk) {
+                  <div class="risk-badge-group">
+                    <span
+                      class="risk-pill"
+                      [class.critical]="risk.riskLevel === 'CRITICAL'"
+                      [class.high]="risk.riskLevel === 'HIGH'"
+                      [class.medium]="risk.riskLevel === 'MEDIUM'"
+                      [class.safe]="risk.riskLevel === 'SAFE'"
+                    >
+                      {{ risk.riskLevel }}
+                    </span>
+                    <span class="risk-detail">
+                      {{ risk.consecutiveAbsences }} {{ 'teacher.roster.consecutiveShort' | translate }} ({{ risk.attendanceRatePercent }}%)
+                    </span>
+                  </div>
+                } @else {
+                  <span class="risk-pill safe">SAFE</span>
+                }
+              </td>
+              <td class="col-status">
+                <div class="status-toggle-group">
+                  <button
+                    type="button"
+                    class="status-pill-btn present"
+                    [class.active]="item.status === 'PRESENT'"
+                    (click)="setStudentStatus(item.studentId, 'PRESENT')"
+                  >
+                    {{ 'teacher.roster.statusPresent' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="status-pill-btn late"
+                    [class.active]="item.status === 'LATE'"
+                    (click)="setStudentStatus(item.studentId, 'LATE')"
+                  >
+                    {{ 'teacher.roster.statusLate' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="status-pill-btn excused"
+                    [class.active]="item.status === 'EXCUSED'"
+                    (click)="setStudentStatus(item.studentId, 'EXCUSED')"
+                  >
+                    {{ 'teacher.roster.statusExcused' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="status-pill-btn absent"
+                    [class.active]="item.status === 'ABSENT'"
+                    (click)="setStudentStatus(item.studentId, 'ABSENT')"
+                  >
+                    {{ 'teacher.roster.statusAbsent' | translate }}
+                  </button>
+                </div>
+              </td>
+              <td class="col-note">
+                <input
+                  type="text"
+                  class="note-input"
+                  [placeholder]="'teacher.roster.notePlaceholder' | translate"
+                  [value]="item.note || ''"
+                  (input)="updateStudentNote(item.studentId, $any($event.target).value)"
+                />
+              </td>
+              <td class="col-actions">
+                <div class="action-buttons-cell">
+                  @if (risk && risk.riskLevel !== 'SAFE') {
+                    <button
+                      type="button"
+                      class="btn-action warn"
+                      (click)="openWarningModal(risk)"
+                      [title]="'teacher.roster.sendWarning' | translate"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                      </svg>
+                      <span>{{ 'teacher.roster.warnBtn' | translate }}</span>
+                    </button>
+                  }
+
+                  <a
+                    [routerLink]="['/teacher/classes', classId(), 'analytics', item.studentId]"
+                    class="btn-action radar"
+                    [title]="'teacher.roster.viewAnalytics' | translate"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                      <polyline points="2 17 12 22 22 17"></polyline>
+                      <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                    <span>{{ 'teacher.roster.analyticsBtn' | translate }}</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- 7. WARNING MODAL KH-M04 -->
+  @if (isWarningModalOpen() && targetStudent(); as st) {
+    <div class="modal-backdrop" (click)="closeWarningModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <h2>{{ 'teacher.roster.warningModalTitle' | translate }}</h2>
+          </div>
+          <button type="button" class="btn-close" (click)="closeWarningModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="student-alert-summary">
+            <div class="alert-row">
+              <span class="al-label">{{ 'teacher.roster.targetStudent' | translate }}:</span>
+              <span class="al-value"><strong>{{ st.studentName }}</strong> ({{ st.studentEmail }})</span>
+            </div>
+            <div class="alert-row">
+              <span class="al-label">{{ 'teacher.roster.consecutiveAbsences' | translate }}:</span>
+              <span class="al-badge">{{ st.consecutiveAbsences }} {{ 'teacher.session' | translate }} ({{ st.attendanceRatePercent }}%)</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{{ 'teacher.roster.warningMsgLabel' | translate }}</label>
+            <textarea
+              class="form-textarea"
+              rows="4"
+              [value]="warningMsg()"
+              (input)="warningMsg.set($any($event.target).value)"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeWarningModal()" [disabled]="isSendingWarning()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="button" class="btn btn-danger" (click)="sendWarning()" [disabled]="isSendingWarning()">
+            {{ isSendingWarning() ? ('common.loading' | translate) : ('teacher.roster.sendWarningBtn' | translate) }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
