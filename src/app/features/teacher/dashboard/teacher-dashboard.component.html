@@ -140,6 +140,35 @@
       </div>
     </div>
 
+    <!-- 2.5 AT-RISK STUDENTS EARLY WARNING WIDGET -->
+    @if (atRiskStudents().length > 0) {
+      <div class="at-risk-warning-banner">
+        <div class="warning-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div class="warning-info">
+          <div class="warning-header-row">
+            <h3 class="warning-title">{{ 'teacher.atRiskAlertTitle' | translate }}</h3>
+            <span class="warning-count">{{ atRiskStudents().length }} {{ 'teacher.atRiskStudentsCount' | translate }}</span>
+          </div>
+          <p class="warning-desc">{{ 'teacher.atRiskAlertSubtitle' | translate }}</p>
+          <div class="at-risk-chips">
+            @for (st of atRiskStudents().slice(0, 6); track st.studentId) {
+              <a [routerLink]="['/teacher/classes', st.courseClassId, 'roster']" class="at-risk-chip" [class.critical]="st.riskLevel === 'CRITICAL'">
+                <span class="chip-name">{{ st.studentName }}</span>
+                <span class="chip-class">({{ st.classCode }})</span>
+                <span class="chip-stat">{{ st.consecutiveAbsences }} {{ 'teacher.consecutiveAbsences' | translate }} • {{ st.attendanceRatePercent }}%</span>
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
     <!-- 3. TODAY'S SESSIONS -->
     <div class="dashboard-section">
       <div class="section-header">
@@ -303,6 +332,31 @@
                 <span>•</span>
                 <span>{{ 'teacher.endDate' | translate }}: {{ c.endDate }}</span>
               </div>
+            </div>
+
+            <!-- Fast Action Shortcuts -->
+            <div class="card-shortcuts">
+              <a [routerLink]="['/teacher/classes', c.classId, 'curriculum']" class="shortcut-btn curriculum">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span>{{ 'teacher.curriculum.title' | translate }}</span>
+              </a>
+              <a [routerLink]="['/teacher/classes', c.classId, 'roster']" class="shortcut-btn roster">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+                <span>{{ 'teacher.viewStudents' | translate }}</span>
+              </a>
+              <a [routerLink]="['/teacher/classes', c.classId, 'homework']" class="shortcut-btn homework">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</span>
+              </a>
             </div>
           </div>
         }
