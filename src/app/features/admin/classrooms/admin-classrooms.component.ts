@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -39,6 +39,12 @@ export class AdminClassroomsComponent implements OnInit {
   // Active Workspace Sub-tab: 'ROOMS' (Phòng học) | 'CAMPUSES' (Cơ sở đào tạo)
   readonly activeTab = signal<'ROOMS' | 'CAMPUSES'>('ROOMS');
 
+  // View Mode: 'GRID' (Lưới thẻ trực quan) | 'TABLE' (Bảng dữ liệu chi tiết)
+  readonly viewMode = signal<'GRID' | 'TABLE'>('GRID');
+
+  // Collapsed state for campus accordions: Record<campusCode, boolean>
+  readonly collapsedCampuses = signal<Record<string, boolean>>({});
+
   // ==========================================
   // CLASSROOMS SIGNALS & STATE
   // ==========================================
@@ -62,9 +68,66 @@ export class AdminClassroomsComponent implements OnInit {
 
   // Pagination for Classrooms
   readonly currentPage = signal<number>(0);
-  readonly pageSize = signal<number>(10);
+  readonly pageSize = signal<number>(50);
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
+
+  // Grouped Campus Sections (Card Grid architecture)
+  readonly campusSections = computed(() => {
+    const campusList = this.campuses();
+    const roomList = this.classrooms();
+    const collapsedMap = this.collapsedCampuses();
+
+    const roomsByCampus = new Map<string, Classroom[]>();
+    for (const r of roomList) {
+      const code = r.campus || 'UNKNOWN';
+      if (!roomsByCampus.has(code)) {
+        roomsByCampus.set(code, []);
+      }
+      roomsByCampus.get(code)!.push(r);
+    }
+
+    const sections = campusList.map(campus => {
+      const rooms = roomsByCampus.get(campus.code) || [];
+      const totalSeats = rooms.reduce((sum, r) => sum + (r.capacity || 0), 0);
+      const availableRooms = rooms.filter(r => r.status === 'AVAILABLE').length;
+
+      return {
+        campus,
+        rooms,
+        totalRooms: rooms.length,
+        totalSeats,
+        availableRooms,
+        isCollapsed: !!collapsedMap[campus.code]
+      };
+    });
+
+    const knownCodes = new Set(campusList.map(c => c.code));
+    for (const [code, rooms] of roomsByCampus.entries()) {
+      if (!knownCodes.has(code) && rooms.length > 0) {
+        const dummyCampus: CampusItem = {
+          id: -1,
+          code: code,
+          name: this.getCampusLabel(code),
+          status: 'ACTIVE',
+          classroomCount: rooms.length
+        };
+        const totalSeats = rooms.reduce((sum, r) => sum + (r.capacity || 0), 0);
+        const availableRooms = rooms.filter(r => r.status === 'AVAILABLE').length;
+
+        sections.push({
+          campus: dummyCampus,
+          rooms,
+          totalRooms: rooms.length,
+          totalSeats,
+          availableRooms,
+          isCollapsed: !!collapsedMap[code]
+        });
+      }
+    }
+
+    return sections;
+  });
 
   // Modal Create / Edit Classroom
   readonly isModalOpen = signal<boolean>(false);
@@ -405,9 +468,48 @@ export class AdminClassroomsComponent implements OnInit {
     this.formRoomType = 'OFFLINE';
     this.formCapacity = 30;
     this.formStatus = 'AVAILABLE';
-    this.selectedEquipment = new Set(['PROJECTOR', 'SOUND_SYSTEM', 'AIR_CONDITIONER']);
-
+    this.selectedEquipment.clear();
     this.isModalOpen.set(true);
+  }
+
+  openCreateRoomForCampus(campusCode: string, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.openCreateModal();
+    this.formCampus = campusCode;
+  }
+
+  toggleCampusCollapse(campusCode: string): void {
+    this.collapsedCampuses.update(map => ({
+      ...map,
+      [campusCode]: !map[campusCode]
+    }));
+  }
+
+  toggleRoomStatus(room: Classroom, event?: Event): void {
+    if (event) event.stopPropagation();
+    const newStatus: ClassroomStatus = room.status === 'AVAILABLE' ? 'MAINTENANCE' : 'AVAILABLE';
+    const request: UpdateClassroomRequest = {
+      campus: room.campus,
+      roomType: room.roomType,
+      capacity: room.capacity,
+      equipmentTags: room.equipmentTags || [],
+      status: newStatus
+    };
+
+    this.classroomService.updateClassroom(room.id, request).subscribe({
+      next: res => {
+        if (res.code === 1000 && res.data) {
+          this.classrooms.update(list => list.map(r => r.id === room.id ? res.data : r));
+          this.loadStats();
+          this.successMessage.set(`Đã đổi trạng thái phòng ${room.code} sang "${newStatus === 'AVAILABLE' ? 'Khả dụng' : 'Đang bảo trì'}"`);
+          setTimeout(() => this.successMessage.set(null), 3000);
+        }
+      },
+      error: err => {
+        this.errorMessage.set(err?.error?.message || 'Không thể đổi trạng thái phòng học');
+        setTimeout(() => this.errorMessage.set(null), 4000);
+      }
+    });
   }
 
   openEditModal(room: Classroom): void {
@@ -543,7 +645,22 @@ export class AdminClassroomsComponent implements OnInit {
     });
   }
 
-  getCampusLabel(campusCode: string): string {
+  readonly Math = Math;
+
+  getCapacityPercent(capacity: number): number {
+    return Math.min(100, Math.round((capacity / 50) * 100));
+  }
+
+  submitClassroomModal(): void {
+    this.submitModal();
+  }
+
+  confirmDeleteClassroom(): void {
+    this.confirmDelete();
+  }
+
+  getCampusLabel(campusCode?: string): string {
+    if (!campusCode) return '';
     const found = this.campuses().find(c => c.code === campusCode);
     if (found) {
       return found.name;
