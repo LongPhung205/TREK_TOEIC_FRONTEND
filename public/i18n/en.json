@@ -35,7 +35,8 @@
     "register": "Register",
     "profile": "My Profile",
     "logout": "Sign Out",
-    "adminPanel": "Admin Dashboard"
+    "adminPanel": "Admin Dashboard",
+    "teacherPortal": "Teacher Portal"
   },
   "home": {
     "badge": "International Standard TOEIC Preparation System",

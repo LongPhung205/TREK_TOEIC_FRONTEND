@@ -1,43 +1,6 @@
 <div class="course-list-page">
-  <!-- Top Navigation Bar -->
-  <header class="navbar">
-    <div class="nav-container">
-      <div class="brand">
-        <a routerLink="/" class="brand-link">
-          <span class="brand-trek">TREK</span>
-          <span class="brand-toeic">TOEIC</span>
-        </a>
-      </div>
-
-      <nav class="nav-links">
-        <a routerLink="/" class="nav-item">{{ 'header.home' | translate }}</a>
-        <a routerLink="/courses" class="nav-item active">{{ 'header.courses' | translate }}</a>
-        @if (userState.isAuthenticated()) {
-          <a routerLink="/my-courses" class="nav-item">{{ 'header.myCourses' | translate }}</a>
-        }
-        <a routerLink="/exams" class="nav-item">{{ 'header.onlineExams' | translate }}</a>
-        <a routerLink="/knowledge" class="nav-item">{{ 'header.knowledgeBase' | translate }}</a>
-      </nav>
-
-      <div class="nav-actions">
-        <app-language-switcher />
-        @if (userState.isAuthenticated()) {
-          <a routerLink="/account/settings" class="user-pill-link">
-            <div class="user-avatar">
-              @if (userState.currentUser()?.avatarUrl) {
-                <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-pic" />
-              } @else {
-                {{ userState.userFullName().charAt(0) || 'U' }}
-              }
-            </div>
-            <span class="user-name">{{ userState.userFullName() }}</span>
-          </a>
-        } @else {
-          <a routerLink="/auth/login" class="login-btn">{{ 'header.login' | translate }}</a>
-        }
-      </div>
-    </div>
-  </header>
+  <!-- Standardized Platform Header -->
+  <app-header />
 
   <!-- Hero Header -->
   <section class="catalog-hero">

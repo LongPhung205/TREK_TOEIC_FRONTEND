@@ -7,13 +7,13 @@ import { CourseCategory, CourseClass, CourseFilter, CourseSummary, LearningForma
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
-import { LanguageSwitcherComponent } from '../../../shared/components/language-switcher/language-switcher.component';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-course-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, LanguageSwitcherComponent, FooterComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, HeaderComponent, FooterComponent],
   templateUrl: './course-list.component.html',
   styleUrl: './course-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,27 +1,6 @@
 <div class="my-courses-page">
-  <!-- Top Navbar -->
-  <header class="navbar">
-    <div class="nav-container">
-      <div class="brand">
-        <a routerLink="/" class="brand-link">
-          <span class="brand-trek">TREK</span>
-          <span class="brand-toeic">TOEIC</span>
-        </a>
-      </div>
-
-      <nav class="nav-links">
-        <a routerLink="/" class="nav-item">{{ 'header.home' | translate }}</a>
-        <a routerLink="/courses" class="nav-item">{{ 'header.courses' | translate }}</a>
-        <a routerLink="/my-courses" class="nav-item active">{{ 'enrollment.navMyCourses' | translate }}</a>
-      </nav>
-
-      <div class="nav-actions">
-        <a routerLink="/account/settings" class="user-pill-link">
-          <span class="user-name">{{ userState.userFullName() }}</span>
-        </a>
-      </div>
-    </div>
-  </header>
+  <!-- Shared Unified Platform Header -->
+  <app-header />
 
   <!-- Hero Header -->
   <section class="page-hero">
@@ -273,4 +252,7 @@
       </div>
     </div>
   }
+
+  <!-- Standardized Platform Footer -->
+  <app-footer />
 </div>

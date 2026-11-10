@@ -1,36 +1,17 @@
 <div class="course-detail-page">
-  <!-- Top Navigation Header -->
-  <header class="detail-header">
-    <div class="header-container">
-      <div class="nav-left">
-        <a routerLink="/courses" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          {{ 'course.backToList' | translate }}
-        </a>
-      </div>
+  <!-- Shared Unified Platform Header -->
+  <app-header />
 
-      <div class="brand">
-        <a routerLink="/" class="brand-link">
-          <span class="brand-trek">TREK</span>
-          <span class="brand-toeic">TOEIC</span>
-        </a>
-      </div>
-
-      <div class="nav-right">
-        <app-language-switcher />
-        @if (userState.isAuthenticated()) {
-          <a routerLink="/my-courses" class="nav-my-courses">{{ 'header.myCourses' | translate }}</a>
-          <a routerLink="/account/settings" class="user-pill-link">
-            <span class="user-name">{{ userState.userFullName() }}</span>
-          </a>
-        } @else {
-          <a routerLink="/auth/login" class="login-btn">{{ 'header.login' | translate }}</a>
-        }
-      </div>
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-container">
+      <a routerLink="/courses" class="back-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>{{ 'course.backToList' | translate }}</span>
+      </a>
     </div>
-  </header>
+  </div>
 
   @if (isLoading()) {
     <div class="loading-state">
