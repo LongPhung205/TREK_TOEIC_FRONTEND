@@ -214,18 +214,6 @@
                   @if (course.bannerUrl) {
                     <div class="poster-image-box">
                       <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="poster-img" />
-                      <div class="poster-overlay-gradient">
-                        <span class="poster-target-badge">MỤC TIÊU {{ course.targetScore }}+</span>
-                        <div class="poster-info-bottom">
-                          <h3 class="poster-course-name">{{ getCourseName(course) }}</h3>
-                          <span class="poster-cta-text">
-                            Khám phá khóa học
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                              <polyline points="9 18 15 12 9 6"></polyline>
-                            </svg>
-                          </span>
-                        </div>
-                      </div>
                     </div>
                   } @else {
                     <div class="poster-graphic-box" [ngClass]="'target-' + course.targetScore">
