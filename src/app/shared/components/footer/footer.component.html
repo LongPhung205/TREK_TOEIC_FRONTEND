@@ -1,0 +1,222 @@
+<footer class="app-footer">
+  <!-- Trust Highlights Strip -->
+  <div class="footer-trust-strip">
+    <div class="footer-container">
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+          </div>
+          <div class="trust-text">
+            <strong>ETS TOEIC Format</strong>
+            <span>{{ 'footer.badgeEts' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <div class="trust-icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div class="trust-text">
+            <strong>Cam Kết Bằng Văn Bản</strong>
+            <span>{{ 'footer.badgeCommit' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="trust-item">
+          <div class="trust-icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </div>
+          <div class="trust-text">
+            <strong>Giảng Viên 990 TOEIC</strong>
+            <span>{{ 'footer.badgeLive' | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Footer Content -->
+  <div class="footer-main">
+    <div class="footer-container">
+      <div class="footer-columns">
+        <!-- Column 1: Brand & Contact Info -->
+        <div class="footer-col col-brand">
+          <a routerLink="/" class="footer-brand-logo">
+            <span class="brand-trek">TREK</span>
+            <span class="brand-toeic">TOEIC</span>
+          </a>
+          <p class="brand-tagline">
+            {{ 'footer.brandDesc' | translate }}
+          </p>
+
+          <div class="contact-details">
+            <div class="contact-item">
+              <div class="contact-icon-circle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </div>
+              <div class="contact-text">
+                <span class="contact-label">{{ 'footer.hotline' | translate }}:</span>
+                <a href="tel:19006868" class="contact-highlight">1900 6868</a>
+                <span class="contact-sub">{{ 'footer.hotlineHours' | translate }}</span>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-icon-circle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <div class="contact-text">
+                <span class="contact-label">{{ 'footer.supportEmail' | translate }}:</span>
+                <a href="mailto:hotro@trektoeic.vn" class="contact-link">hotro&#64;trektoeic.vn</a>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-icon-circle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div class="contact-text">
+                <span class="contact-addr">{{ 'footer.headquarters' | translate }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Courses & Pathways -->
+        <div class="footer-col">
+          <h4 class="col-heading">{{ 'footer.colCourses' | translate }}</h4>
+          <ul class="col-links-list">
+            <li>
+              <a routerLink="/courses" [queryParams]="{ targetScore: 450 }" class="footer-nav-link">
+                {{ 'footer.course450' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/courses" [queryParams]="{ targetScore: 650 }" class="footer-nav-link">
+                {{ 'footer.course650' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/courses" [queryParams]="{ targetScore: 800 }" class="footer-nav-link">
+                {{ 'footer.course800' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/courses" class="footer-nav-link">
+                {{ 'footer.coursePractice' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/courses" class="footer-nav-link highlight-link">
+                {{ 'footer.classSchedule' | translate }} →
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Utilities & Test Bank -->
+        <div class="footer-col">
+          <h4 class="col-heading">{{ 'footer.colUtilities' | translate }}</h4>
+          <ul class="col-links-list">
+            <li>
+              <a routerLink="/exams" class="footer-nav-link">
+                {{ 'footer.onlineExams' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/exams" class="footer-nav-link">
+                {{ 'footer.testBank' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/knowledge" class="footer-nav-link">
+                {{ 'footer.knowledgeBase' | translate }}
+              </a>
+            </li>
+            <li>
+              <a routerLink="/exams" class="footer-nav-link">
+                {{ 'footer.levelTest' | translate }}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Campuses & Support -->
+        <div class="footer-col">
+          <h4 class="col-heading">{{ 'footer.colCampuses' | translate }}</h4>
+          <div class="campus-address-list">
+            <div class="campus-item">
+              <span class="campus-dot"></span>
+              <span class="campus-text">{{ 'footer.campusCauGiay' | translate }}</span>
+            </div>
+            <div class="campus-item">
+              <span class="campus-dot"></span>
+              <span class="campus-text">{{ 'footer.campusBachKhoa' | translate }}</span>
+            </div>
+            <div class="campus-item">
+              <span class="campus-dot online"></span>
+              <span class="campus-text">{{ 'footer.campusOnline' | translate }}</span>
+            </div>
+          </div>
+
+          <div class="policy-links-group">
+            <a routerLink="/knowledge" class="policy-link">{{ 'footer.policyCommitment' | translate }}</a>
+            <span class="policy-sep">•</span>
+            <a routerLink="/knowledge" class="policy-link">{{ 'footer.policyPrivacy' | translate }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Copyright & Social Bar -->
+  <div class="footer-bottom-bar">
+    <div class="footer-container bottom-flex">
+      <div class="copyright-text">
+        {{ 'footer.copyright' | translate }}
+      </div>
+
+      <div class="social-links-wrap">
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Facebook">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+          </svg>
+        </a>
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+            <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+          </svg>
+        </a>
+        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="TikTok">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+          </svg>
+        </a>
+        <a href="https://telegram.org" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Community Group">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

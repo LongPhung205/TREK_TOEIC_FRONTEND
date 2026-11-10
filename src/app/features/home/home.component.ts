@@ -6,11 +6,12 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageSwitcherComponent } from '../../shared/components/language-switcher/language-switcher.component';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
+import { FooterComponent } from '../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, TuiButton, TuiIcon, LanguageSwitcherComponent, TranslatePipe],
+  imports: [CommonModule, RouterLink, TuiButton, TuiIcon, LanguageSwitcherComponent, TranslatePipe, FooterComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

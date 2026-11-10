@@ -715,6 +715,34 @@
     "prevWeek": "Previous Week",
     "thisWeek": "This Week",
     "nextWeek": "Next Week"
+  },
+  "footer": {
+    "brandDesc": "Leading intelligent TOEIC test preparation platform. Personalized pathways from 450 to 900+, up-to-date ETS test bank, written score guarantee.",
+    "hotline": "Consultation Hotline",
+    "hotlineHours": "(08:00 - 22:00 Daily)",
+    "supportEmail": "Support Email",
+    "headquarters": "Headquarters: TREK Building, Cau Giay, Hanoi",
+    "colCourses": "Courses & Pathways",
+    "course450": "TOEIC 450+ Foundation",
+    "course650": "TOEIC 650+ Breakthrough",
+    "course800": "TOEIC 800+ Master Intensive",
+    "coursePractice": "30-Day Fast-Track ETS Practice",
+    "classSchedule": "Upcoming Class Schedules",
+    "colUtilities": "Practice & Exam Room",
+    "onlineExams": "Online ETS Exam Simulation",
+    "testBank": "Test Bank & Detailed Explanations",
+    "knowledgeBase": "Knowledge Base & Flashcards",
+    "levelTest": "Free Initial Placement Test",
+    "colCampuses": "Campuses & Support",
+    "campusCauGiay": "Cau Giay Campus: 123 Xuan Thuy, Cau Giay, Hanoi",
+    "campusBachKhoa": "Bach Khoa Campus: 45 Tran Dai Nghia, Hai Ba Trung, Hanoi",
+    "campusOnline": "Online Live: Real-time 2-way via LiveKit",
+    "policyCommitment": "Score Guarantee Policy",
+    "policyPrivacy": "Privacy Policy & Terms of Service",
+    "badgeEts": "Latest ETS Format Test Bank",
+    "badgeCommit": "Official Score Guarantee",
+    "badgeLive": "Direct Live Interaction with 990 Instructors",
+    "copyright": "© 2026 TREK TOEIC Center. All rights reserved."
   }
 }
 

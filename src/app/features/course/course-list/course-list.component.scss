@@ -1,5 +1,7 @@
 .course-list-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: #f8fafc;
   color: #0f172a;
 }
@@ -195,8 +197,10 @@
 /* Container */
 .catalog-container {
   max-width: 1200px;
+  width: 100%;
   margin: -1.5rem auto 3rem;
   padding: 0 1.5rem;
+  flex: 1;
 }
 
 /* Filters */
