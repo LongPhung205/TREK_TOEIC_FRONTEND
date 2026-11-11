@@ -14,6 +14,7 @@ import {
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '../../../../../core/pipes/translate.pipe';
 import {
   Participant,
   Track,
@@ -23,7 +24,7 @@ import {
 @Component({
   selector: 'app-participant-tile',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './participant-tile.component.html',
   styleUrls: ['./participant-tile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

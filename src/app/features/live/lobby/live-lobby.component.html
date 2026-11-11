@@ -6,8 +6,8 @@
         <span class="badge-live-dot"></span>
         <span class="brand-title">TREK_TOEIC LiveClass</span>
       </div>
-      <h1 class="room-title">Sảnh Chờ Phòng Học Trực Tuyến</h1>
-      <p class="room-subtitle">Kiểm tra thiết bị âm thanh và hình ảnh trước khi tham gia lớp học</p>
+      <h1 class="room-title">{{ 'live.lobby.title' | translate }}</h1>
+      <p class="room-subtitle">{{ 'live.lobby.subtitle' | translate }}</p>
     </header>
 
     @if (errorMessage()) {
@@ -24,7 +24,7 @@
     @if (isLoading()) {
       <div class="lobby-loading">
         <div class="spinner"></div>
-        <p>Đang chuẩn bị phiên phòng học...</p>
+        <p>{{ 'live.lobby.preparingSession' | translate }}</p>
       </div>
     } @else {
       <div class="lobby-content-grid">
@@ -38,23 +38,23 @@
                 <div class="avatar-circle">
                   {{ (tokenResponse()?.participantName || 'U').charAt(0).toUpperCase() }}
                 </div>
-                <p class="placeholder-text">Camera đang tắt</p>
+                <p class="placeholder-text">{{ 'live.lobby.cameraOff' | translate }}</p>
               </div>
             }
 
             <div class="video-overlay-top">
               <span class="status-pill" [class.online]="isCameraOn()">
-                {{ isCameraOn() ? 'Camera sẵn sàng' : 'Camera đã tắt' }}
+                {{ isCameraOn() ? ('live.lobby.cameraReady' | translate) : ('live.lobby.cameraOff' | translate) }}
               </span>
             </div>
 
             <div class="video-overlay-bottom">
               <div class="user-info-tag">
-                <span class="name">{{ tokenResponse()?.participantName || 'Học viên' }}</span>
+                <span class="name">{{ tokenResponse()?.participantName || ('live.common.student' | translate) }}</span>
                 @if (tokenResponse()?.isHost) {
-                  <span class="role-badge teacher">Giảng viên</span>
+                  <span class="role-badge teacher">{{ 'live.common.teacher' | translate }}</span>
                 } @else {
-                  <span class="role-badge student">Học viên</span>
+                  <span class="role-badge student">{{ 'live.common.student' | translate }}</span>
                 }
               </div>
 
@@ -64,7 +64,7 @@
                   class="circle-btn"
                   [class.off]="!isMicOn()"
                   (click)="toggleMic()"
-                  [title]="isMicOn() ? 'Tắt Micro' : 'Bật Micro'"
+                  [title]="isMicOn() ? ('live.lobby.muteMic' | translate) : ('live.lobby.unmuteMic' | translate)"
                 >
                   @if (isMicOn()) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -89,7 +89,7 @@
                   class="circle-btn"
                   [class.off]="!isCameraOn()"
                   (click)="toggleCamera()"
-                  [title]="isCameraOn() ? 'Tắt Camera' : 'Bật Camera'"
+                  [title]="isCameraOn() ? ('live.lobby.turnOffCamera' | translate) : ('live.lobby.turnOnCamera' | translate)"
                 >
                   @if (isCameraOn()) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -111,7 +111,7 @@
 
           <!-- Mic Level Meter -->
           <div class="audio-meter-row">
-            <span class="meter-label">Độ nhạy Micro:</span>
+            <span class="meter-label">{{ 'live.lobby.micLevel' | translate }}</span>
             <div class="meter-bar-bg">
               <div class="meter-bar-fill" [style.width.%]="audioLevel()"></div>
             </div>
@@ -122,29 +122,29 @@
         <!-- Controls & Information Column -->
         <div class="settings-column">
           <div class="session-info-card">
-            <h3 class="info-title">Thông Tin Buổi Học</h3>
+            <h3 class="info-title">{{ 'live.lobby.sessionInfo' | translate }}</h3>
             <div class="info-row">
-              <span class="info-label">Phòng học LiveKit:</span>
-              <span class="info-value highlight">{{ tokenResponse()?.roomName || 'Đang xác định' }}</span>
+              <span class="info-label">{{ 'live.lobby.livekitRoom' | translate }}</span>
+              <span class="info-value highlight">{{ tokenResponse()?.roomName || ('live.lobby.pendingIdentity' | translate) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Danh tính tham gia:</span>
+              <span class="info-label">{{ 'live.lobby.participantIdentity' | translate }}</span>
               <span class="info-value">{{ tokenResponse()?.participantName }} (ID: {{ tokenResponse()?.participantIdentity }})</span>
             </div>
             <div class="info-row">
-              <span class="info-label">Vai trò:</span>
+              <span class="info-label">{{ 'live.lobby.role' | translate }}</span>
               <span class="info-value">
-                {{ tokenResponse()?.isHost ? 'Chủ phòng (Giảng viên)' : 'Thành viên (Học viên)' }}
+                {{ tokenResponse()?.isHost ? ('live.lobby.hostRole' | translate) : ('live.lobby.studentRole' | translate) }}
               </span>
             </div>
           </div>
 
           <!-- Device selectors -->
           <div class="device-selectors-card">
-            <h3 class="info-title">Cài Đặt Thiết Bị</h3>
+            <h3 class="info-title">{{ 'live.lobby.deviceSettings' | translate }}</h3>
 
             <div class="form-group">
-              <label for="cameraSelect" class="form-label">Camera</label>
+              <label for="cameraSelect" class="form-label">{{ 'live.lobby.cameraDevice' | translate }}</label>
               <select
                 id="cameraSelect"
                 class="form-select"
@@ -152,13 +152,13 @@
                 (change)="onDeviceChange()"
               >
                 @for (dev of videoDevices(); track dev.deviceId) {
-                  <option [value]="dev.deviceId">{{ dev.label || 'Camera ' + ($index + 1) }}</option>
+                  <option [value]="dev.deviceId">{{ dev.label || ('live.lobby.cameraDevice' | translate) + ' ' + ($index + 1) }}</option>
                 }
               </select>
             </div>
 
             <div class="form-group">
-              <label for="micSelect" class="form-label">Microphone</label>
+              <label for="micSelect" class="form-label">{{ 'live.lobby.micDevice' | translate }}</label>
               <select
                 id="micSelect"
                 class="form-select"
@@ -166,7 +166,7 @@
                 (change)="onDeviceChange()"
               >
                 @for (dev of audioDevices(); track dev.deviceId) {
-                  <option [value]="dev.deviceId">{{ dev.label || 'Microphone ' + ($index + 1) }}</option>
+                  <option [value]="dev.deviceId">{{ dev.label || ('live.lobby.micDevice' | translate) + ' ' + ($index + 1) }}</option>
                 }
               </select>
             </div>
@@ -183,7 +183,7 @@
                   <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                   <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
                 </svg>
-                <span>{{ isSpeakerTesting() ? 'Đang phát âm thanh...' : 'Kiểm tra Loa / Tai nghe' }}</span>
+                <span>{{ isSpeakerTesting() ? ('live.lobby.testingSpeaker' | translate) : ('live.lobby.testSpeaker' | translate) }}</span>
               </button>
             </div>
           </div>
@@ -193,7 +193,7 @@
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
-            <p>Hệ thống tự động ghi nhận thời gian tham gia và chuyên cần của bạn qua LiveKit Server Webhook.</p>
+            <p>{{ 'live.lobby.attendanceNotice' | translate }}</p>
           </div>
 
           <!-- Actions -->
@@ -209,7 +209,7 @@
                 <polyline points="10 17 15 12 10 7"></polyline>
                 <line x1="15" y1="12" x2="3" y2="12"></line>
               </svg>
-              <span>Tham Gia Phòng Học Ngay</span>
+              <span>{{ 'live.lobby.joinRoomBtn' | translate }}</span>
             </button>
           </div>
         </div>

@@ -2,17 +2,17 @@
   <!-- Top Bar / Breadcrumb -->
   <header class="summary-topbar">
     <div class="topbar-left">
-      <button type="button" class="back-btn" (click)="backToClass()" title="Quay lại">
+      <button type="button" class="back-btn" (click)="backToClass()" [title]="'live.common.back' | translate">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
       <div class="breadcrumb">
-        <span class="crumb-dim">Phòng học trực tuyến</span>
+        <span class="crumb-dim">{{ 'live.summary.breadcrumbLive' | translate }}</span>
         <span class="crumb-separator">/</span>
-        <span class="crumb-dim">{{ summary()?.classCode || 'Lớp học' }}</span>
+        <span class="crumb-dim">{{ summary()?.classCode || ('live.summary.breadcrumbClass' | translate) }}</span>
         <span class="crumb-separator">/</span>
-        <span class="crumb-active">Báo cáo Buổi {{ summary()?.sessionNumber || sessionId() }}</span>
+        <span class="crumb-active">{{ 'live.summary.breadcrumbReport' | translate: { sessionNumber: summary()?.sessionNumber || sessionId() } }}</span>
       </div>
     </div>
 
@@ -25,7 +25,7 @@
       >
         @if (isExporting()) {
           <div class="spinner small"></div>
-          <span>Đang xuất...</span>
+          <span>{{ 'live.summary.exporting' | translate }}</span>
         } @else {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -34,7 +34,7 @@
             <line x1="8" y1="17" x2="16" y2="17"></line>
             <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
-          <span>Xuất Báo Cáo Excel</span>
+          <span>{{ 'live.summary.exportExcel' | translate }}</span>
         }
       </button>
 
@@ -44,17 +44,17 @@
         class="action-btn reopen-btn"
         [disabled]="isReopening() || isLoading()"
         (click)="reopenAndJoinClassroom()"
-        title="Khôi phục trạng thái phòng học và chuyển buổi học về lịch dạy để tiếp tục lớp"
+        [title]="'live.summary.reopenTooltip' | translate"
       >
         @if (isReopening()) {
           <div class="spinner small"></div>
-          <span>Đang mở lại...</span>
+          <span>{{ 'live.summary.reopening' | translate }}</span>
         } @else {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="1 4 1 10 7 10"></polyline>
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
-          <span>Mở Lại Buổi Học</span>
+          <span>{{ 'live.summary.reopenBtn' | translate }}</span>
         }
       </button>
 
@@ -62,16 +62,16 @@
       <a
         [routerLink]="['/live/sessions', sessionId(), 'lobby']"
         class="action-btn reenter-btn"
-        title="Vào lại phòng học trực tuyến LiveKit"
+        [title]="'live.summary.reenterTooltip' | translate"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
-        <span>Vào Lại Phòng</span>
+        <span>{{ 'live.summary.reenterBtn' | translate }}</span>
       </a>
 
       <button type="button" class="action-btn primary-btn" (click)="backToClass()">
-        <span>Quay Lại Lớp Học</span>
+        <span>{{ 'live.summary.backToClass' | translate }}</span>
       </button>
     </div>
   </header>
@@ -80,7 +80,7 @@
     @if (isLoading()) {
       <div class="state-container loading">
         <div class="spinner"></div>
-        <p>Đang tổng hợp dữ liệu chuyên cần và kiểm toán thời gian...</p>
+        <p>{{ 'live.summary.loadingAudit' | translate }}</p>
       </div>
     } @else if (errorMessage()) {
       <div class="state-container error">
@@ -91,9 +91,9 @@
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
         </div>
-        <h3>Không thể tải dữ liệu buổi học</h3>
+        <h3>{{ 'live.summary.cannotLoadTitle' | translate }}</h3>
         <p>{{ errorMessage() }}</p>
-        <button type="button" class="action-btn" (click)="loadSummary(sessionId())">Thử lại</button>
+        <button type="button" class="action-btn" (click)="loadSummary(sessionId())">{{ 'live.common.retry' | translate }}</button>
       </div>
     } @else if (summary()) {
       <!-- Session Info Banner -->
@@ -104,30 +104,30 @@
             <h1 class="class-title">{{ summary()?.className }}</h1>
           </div>
           <span class="session-status-badge completed">
-            Buổi {{ summary()?.sessionNumber }} • Hoàn thành
+            {{ 'live.summary.sessionCompletedBadge' | translate: { sessionNumber: summary()?.sessionNumber } }}
           </span>
         </div>
 
         <div class="session-meta-grid">
           <div class="meta-item">
-            <span class="meta-label">Ngày dạy</span>
+            <span class="meta-label">{{ 'live.summary.metaDate' | translate }}</span>
             <span class="meta-val">{{ summary()?.sessionDate | date:'dd/MM/yyyy' }}</span>
           </div>
           <div class="meta-item">
-            <span class="meta-label">Khung giờ</span>
+            <span class="meta-label">{{ 'live.summary.metaTime' | translate }}</span>
             <span class="meta-val">{{ summary()?.startTime }} - {{ summary()?.endTime }}</span>
           </div>
           <div class="meta-item">
-            <span class="meta-label">Giảng viên phụ trách</span>
+            <span class="meta-label">{{ 'live.summary.metaTeacher' | translate }}</span>
             <span class="meta-val">{{ summary()?.teacherName }}</span>
           </div>
           <div class="meta-item">
-            <span class="meta-label">Ghi hình bài giảng</span>
+            <span class="meta-label">{{ 'live.summary.metaRecording' | translate }}</span>
             <span class="meta-val">
               @if (summary()?.recordings?.length) {
-                <span class="badge-rec yes">Đã ghi hình ({{ summary()?.recordings?.length }} tệp)</span>
+                <span class="badge-rec yes">{{ 'live.summary.hasRecording' | translate: { count: summary()?.recordings?.length } }}</span>
               } @else {
-                <span class="badge-rec no">Không ghi hình</span>
+                <span class="badge-rec no">{{ 'live.summary.noRecording' | translate }}</span>
               }
             </span>
           </div>
@@ -138,7 +138,7 @@
       <section class="metrics-grid">
         <div class="metric-card total">
           <div class="metric-info">
-            <span class="metric-title">Tổng Sĩ Số</span>
+            <span class="metric-title">{{ 'live.summary.totalStudents' | translate }}</span>
             <span class="metric-num">{{ summary()?.totalEnrolled }}</span>
           </div>
           <div class="metric-icon">
@@ -153,7 +153,7 @@
 
         <div class="metric-card present">
           <div class="metric-info">
-            <span class="metric-title">Có Mặt Đầy Đủ</span>
+            <span class="metric-title">{{ 'live.summary.presentStudents' | translate }}</span>
             <span class="metric-num">{{ summary()?.presentCount }}</span>
           </div>
           <div class="metric-icon">
@@ -166,7 +166,7 @@
 
         <div class="metric-card late">
           <div class="metric-info">
-            <span class="metric-title">Đi Muộn (>15p)</span>
+            <span class="metric-title">{{ 'live.summary.lateStudents' | translate }}</span>
             <span class="metric-num">{{ summary()?.lateCount }}</span>
           </div>
           <div class="metric-icon">
@@ -179,7 +179,7 @@
 
         <div class="metric-card early">
           <div class="metric-info">
-            <span class="metric-title">Về Sớm</span>
+            <span class="metric-title">{{ 'live.summary.leftEarlyStudents' | translate }}</span>
             <span class="metric-num">{{ summary()?.leftEarlyCount }}</span>
           </div>
           <div class="metric-icon">
@@ -193,7 +193,7 @@
 
         <div class="metric-card absent">
           <div class="metric-info">
-            <span class="metric-title">Vắng Mặt</span>
+            <span class="metric-title">{{ 'live.summary.absentStudents' | translate }}</span>
             <span class="metric-num">{{ summary()?.absentCount }}</span>
           </div>
           <div class="metric-icon">
@@ -207,7 +207,7 @@
 
         <div class="metric-card rate">
           <div class="metric-info">
-            <span class="metric-title">Tỷ Lệ Chuyên Cần</span>
+            <span class="metric-title">{{ 'live.summary.attendanceRate' | translate }}</span>
             <span class="metric-num">{{ summary()?.attendanceRate }}%</span>
           </div>
           <div class="rate-bar-container">
@@ -221,8 +221,8 @@
         <section class="recordings-card">
           <div class="card-header">
             <div class="title-with-badge">
-              <h2>Video Bản Ghi Buổi Học</h2>
-              <span class="count-pill">{{ summary()?.recordings?.length }} bản ghi</span>
+              <h2>{{ 'live.summary.recordingsTitle' | translate }}</h2>
+              <span class="count-pill">{{ 'live.summary.recordingsCount' | translate: { count: summary()?.recordings?.length } }}</span>
             </div>
           </div>
 
@@ -239,11 +239,11 @@
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                       </svg>
-                      <span>Tải về</span>
+                      <span>{{ 'live.summary.downloadRecording' | translate }}</span>
                     </a>
                   </div>
                   <span class="rec-meta">
-                    Thời lượng: {{ formatDuration(rec.durationSeconds) }} • {{ (rec.fileSizeBytes / (1024 * 1024)) | number:'1.1-2' }} MB
+                    {{ 'live.summary.durationInfo' | translate: { duration: formatDuration(rec.durationSeconds), size: ((rec.fileSizeBytes / (1024 * 1024)) | number:'1.1-2') } }}
                   </span>
                 </div>
               </div>
@@ -256,7 +256,7 @@
       <section class="audit-card">
         <div class="card-header flex-between">
           <div class="title-with-badge">
-            <h2>Nhật Ký Điểm Danh & Chuyên Cần Chi Tiết</h2>
+            <h2>{{ 'live.summary.attendanceLogTitle' | translate }}</h2>
             <span class="count-pill">{{ filteredParticipants().length }} / {{ summary()?.totalEnrolled }}</span>
           </div>
 
@@ -269,7 +269,7 @@
               </svg>
               <input
                 type="text"
-                placeholder="Tìm theo tên, email, mã HV..."
+                [placeholder]="'live.summary.searchPlaceholder' | translate"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="searchQuery.set($event)"
               />
@@ -282,7 +282,7 @@
                 [class.active]="statusFilter() === 'ALL'"
                 (click)="statusFilter.set('ALL')"
               >
-                Tất cả
+                {{ 'live.summary.filterAll' | translate }}
               </button>
               <button
                 type="button"
@@ -290,7 +290,7 @@
                 [class.active]="statusFilter() === 'PRESENT'"
                 (click)="statusFilter.set('PRESENT')"
               >
-                Có mặt
+                {{ 'live.summary.filterPresent' | translate }}
               </button>
               <button
                 type="button"
@@ -298,7 +298,7 @@
                 [class.active]="statusFilter() === 'LATE'"
                 (click)="statusFilter.set('LATE')"
               >
-                Đi muộn
+                {{ 'live.summary.filterLate' | translate }}
               </button>
               <button
                 type="button"
@@ -306,7 +306,7 @@
                 [class.active]="statusFilter() === 'LEFT_EARLY'"
                 (click)="statusFilter.set('LEFT_EARLY')"
               >
-                Về sớm
+                {{ 'live.summary.filterLeftEarly' | translate }}
               </button>
               <button
                 type="button"
@@ -314,7 +314,7 @@
                 [class.active]="statusFilter() === 'ABSENT'"
                 (click)="statusFilter.set('ABSENT')"
               >
-                Vắng
+                {{ 'live.summary.filterAbsent' | translate }}
               </button>
             </div>
           </div>
@@ -325,14 +325,14 @@
             <thead>
               <tr>
                 <th class="col-stt">STT</th>
-                <th class="col-code">Mã HV</th>
-                <th class="col-name">Họ và Tên</th>
+                <th class="col-code">{{ 'live.summary.colCode' | translate }}</th>
+                <th class="col-name">{{ 'live.summary.colName' | translate }}</th>
                 <th class="col-email">Email</th>
-                <th class="col-time">Vào Đầu</th>
-                <th class="col-time">Rời Cuối</th>
-                <th class="col-duration">Thời Lượng</th>
-                <th class="col-status">Trạng Thái</th>
-                <th class="col-note">Ghi Chú Giảng Viên</th>
+                <th class="col-time">{{ 'live.summary.colFirstJoin' | translate }}</th>
+                <th class="col-time">{{ 'live.summary.colLastLeave' | translate }}</th>
+                <th class="col-duration">{{ 'live.summary.colDuration' | translate }}</th>
+                <th class="col-status">{{ 'live.summary.colStatus' | translate }}</th>
+                <th class="col-note">{{ 'live.summary.colNote' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -367,7 +367,7 @@
                       (ngModelChange)="onStatusChange(p, $event)"
                     >
                       @for (opt of attendanceStatuses; track opt.value) {
-                        <option [value]="opt.value">{{ opt.label }}</option>
+                        <option [value]="opt.value">{{ opt.labelKey | translate }}</option>
                       }
                     </select>
                   </td>
@@ -375,7 +375,7 @@
                     <input
                       type="text"
                       class="note-input"
-                      placeholder="Thêm ghi chú..."
+                      [placeholder]="'live.summary.addNotePlaceholder' | translate"
                       [ngModel]="p.note"
                       (blur)="onNoteBlur(p, $any($event.target).value)"
                     />
@@ -384,7 +384,7 @@
               } @empty {
                 <tr>
                   <td colspan="9" class="empty-table">
-                    Không tìm thấy học viên nào khớp với bộ lọc hiện tại.
+                    {{ 'live.summary.noStudentsFound' | translate }}
                   </td>
                 </tr>
               }

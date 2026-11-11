@@ -13,11 +13,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LiveRoomService } from '../../../core/services/live-room.service';
 import { LiveTokenResponse } from '../../../core/models/live-room.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-live-lobby',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './live-lobby.component.html',
   styleUrls: ['./live-lobby.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -28,6 +30,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly liveRoomService = inject(LiveRoomService);
+  private readonly translationService = inject(TranslationService);
 
   readonly sessionId = signal<number>(0);
   readonly tokenResponse = signal<LiveTokenResponse | null>(null);
@@ -52,7 +55,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('sessionId');
     if (!idParam) {
-      this.errorMessage.set('Mã buổi học không hợp lệ');
+      this.errorMessage.set(this.translationService.translate('live.lobby.invalidSession'));
       this.isLoading.set(false);
       return;
     }
@@ -80,7 +83,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (err) => {
-        const msg = err.error?.message || 'Không thể lấy quyền tham gia phòng học trực tuyến';
+        const msg = err.error?.message || this.translationService.translate('live.lobby.authError');
         this.errorMessage.set(msg);
         this.isLoading.set(false);
       }
@@ -90,7 +93,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
   async initMediaPreview(): Promise<void> {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        this.errorMessage.set('Trình duyệt không hỗ trợ truy cập Camera/Micro');
+        this.errorMessage.set(this.translationService.translate('live.lobby.browserMediaUnsupported'));
         return;
       }
 
@@ -105,7 +108,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
     } catch (err: any) {
       console.warn('Lobby camera/mic access notice:', err);
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        this.errorMessage.set('Vui lòng cấp quyền truy cập Camera và Micro trên trình duyệt để tham gia buổi học.');
+        this.errorMessage.set(this.translationService.translate('live.lobby.permissionDenied'));
       }
       this.isCameraOn.set(false);
       this.isMicOn.set(false);

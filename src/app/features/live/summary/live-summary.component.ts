@@ -14,11 +14,13 @@ import {
   LiveSessionSummary,
   UpdateLiveAttendanceRequest
 } from '../../../core/models/live-room.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-live-summary',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './live-summary.component.html',
   styleUrls: ['./live-summary.component.scss']
 })
@@ -26,6 +28,7 @@ export class LiveSummaryComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly liveRoomService = inject(LiveRoomService);
+  private readonly translationService = inject(TranslationService);
 
   readonly sessionId = signal<number>(0);
   readonly summary = signal<LiveSessionSummary | null>(null);
@@ -38,10 +41,10 @@ export class LiveSummaryComponent implements OnInit {
   readonly statusFilter = signal<string>('ALL');
 
   readonly attendanceStatuses = [
-    { value: 'PRESENT', label: 'Có mặt' },
-    { value: 'LATE', label: 'Đi muộn' },
-    { value: 'LEFT_EARLY', label: 'Về sớm' },
-    { value: 'ABSENT', label: 'Vắng mặt' }
+    { value: 'PRESENT', labelKey: 'live.summary.statusPresent' },
+    { value: 'LATE', labelKey: 'live.summary.statusLate' },
+    { value: 'LEFT_EARLY', labelKey: 'live.summary.statusLeftEarly' },
+    { value: 'ABSENT', labelKey: 'live.summary.statusAbsent' }
   ];
 
   readonly filteredParticipants = computed(() => {
@@ -70,7 +73,7 @@ export class LiveSummaryComponent implements OnInit {
   ngOnInit(): void {
     const sId = Number(this.route.snapshot.paramMap.get('sessionId'));
     if (!sId) {
-      this.errorMessage.set('Mã buổi học không hợp lệ');
+      this.errorMessage.set(this.translationService.translate('live.summary.invalidSession'));
       this.isLoading.set(false);
       return;
     }
@@ -90,7 +93,7 @@ export class LiveSummaryComponent implements OnInit {
       },
       error: (err) => {
         this.isLoading.set(false);
-        const msg = err.error?.message || 'Không thể tải báo cáo kiểm toán điểm danh';
+        const msg = err.error?.message || this.translationService.translate('live.summary.loadError');
         this.errorMessage.set(msg);
       }
     });
@@ -114,7 +117,7 @@ export class LiveSummaryComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to update participant attendance', err);
-        alert('Cập nhật trạng thái điểm danh thất bại: ' + (err.error?.message || 'Lỗi hệ thống'));
+        alert(this.translationService.translate('live.summary.updateAttendanceFailed', { error: err.error?.message || 'Error' }));
       }
     });
   }
@@ -199,7 +202,7 @@ export class LiveSummaryComponent implements OnInit {
       error: (err) => {
         this.isExporting.set(false);
         console.error('Export failed', err);
-        alert('Xuất file Excel thất bại');
+        alert(this.translationService.translate('live.summary.exportFailed'));
       }
     });
   }
@@ -216,7 +219,7 @@ export class LiveSummaryComponent implements OnInit {
       },
       error: (err) => {
         this.isReopening.set(false);
-        const msg = err.error?.message || 'Không thể mở lại buổi học';
+        const msg = err.error?.message || this.translationService.translate('live.summary.reopenFailed');
         alert(msg);
       }
     });
@@ -232,7 +235,7 @@ export class LiveSummaryComponent implements OnInit {
   }
 
   formatDuration(seconds: number): string {
-    if (!seconds || seconds <= 0) return '0 phút';
+    if (!seconds || seconds <= 0) return this.translationService.translate('live.summary.zeroMinutes');
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}p ${secs}s`;

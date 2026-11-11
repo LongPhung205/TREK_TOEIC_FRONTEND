@@ -25,6 +25,8 @@ import { MediaToolbarComponent } from './components/media-toolbar/media-toolbar.
 import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
 import { InteractiveWhiteboardComponent } from './components/whiteboard/interactive-whiteboard.component';
 import { LiveToeicQuizComponent } from './components/toeic-quiz/live-toeic-quiz.component';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-live-classroom',
@@ -35,7 +37,8 @@ import { LiveToeicQuizComponent } from './components/toeic-quiz/live-toeic-quiz.
     MediaToolbarComponent,
     ChatPanelComponent,
     InteractiveWhiteboardComponent,
-    LiveToeicQuizComponent
+    LiveToeicQuizComponent,
+    TranslatePipe
   ],
   templateUrl: './live-classroom.component.html',
   styleUrls: ['./live-classroom.component.scss'],
@@ -45,6 +48,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly liveRoomService = inject(LiveRoomService);
+  private readonly translationService = inject(TranslationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly sessionId = signal<number>(0);
@@ -87,7 +91,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('sessionId');
     if (!idParam) {
-      this.connectionError.set('Mã phiên học không hợp lệ');
+      this.connectionError.set(this.translationService.translate('live.classroom.invalidSessionId'));
       this.isConnecting.set(false);
       return;
     }
@@ -126,7 +130,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
           }
         },
         error: (err) => {
-          const msg = err.error?.message || 'Không thể xác thực quyền vào lớp học';
+          const msg = err.error?.message || this.translationService.translate('live.classroom.authPermissionFailed');
           this.connectionError.set(msg);
           this.isConnecting.set(false);
           this.cdr.markForCheck();
@@ -226,7 +230,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
     } catch (err: any) {
       console.error('Failed to connect to LiveKit room', err);
-      this.connectionError.set('Không thể kết nối tới máy chủ phòng học LiveKit: ' + (err.message || 'Lỗi mạng'));
+      this.connectionError.set(this.translationService.translate('live.classroom.connectionFailed', { error: err.message || 'Network error' }));
       this.isConnecting.set(false);
       this.cdr.markForCheck();
     }
@@ -245,12 +249,12 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
 
     room.on(RoomEvent.ParticipantConnected, (p) => {
       this.updateParticipantsList();
-      this.addSystemMessage(`${p.name || p.identity} đã tham gia lớp học.`);
+      this.addSystemMessage(this.translationService.translate('live.classroom.participantJoined', { name: p.name || p.identity }));
     });
 
     room.on(RoomEvent.ParticipantDisconnected, (p) => {
       this.updateParticipantsList();
-      this.addSystemMessage(`${p.name || p.identity} đã rời lớp học.`);
+      this.addSystemMessage(this.translationService.translate('live.classroom.participantLeft', { name: p.name || p.identity }));
     });
 
     room.on(RoomEvent.TrackSubscribed, () => {
@@ -290,7 +294,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
           this.messages.update((prev) => [...prev, data.message]);
           this.cdr.markForCheck();
         } else if (data.type === 'raise_hand') {
-          this.addSystemMessage(`${data.name} đang giơ tay phát biểu.`);
+          this.addSystemMessage(this.translationService.translate('live.classroom.participantRaisedHand', { name: data.name }));
         } else if (data.type === 'toeic_quiz_start') {
           // Automatically bring up the quiz for students
           this.activeFeature.set('QUIZ');
@@ -327,7 +331,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
 
   private addSystemMessage(text: string): void {
     const sysMsg: ChatMessage = {
-      senderName: 'Hệ thống',
+      senderName: this.translationService.translate('live.common.systemSender'),
       messageType: 'SYSTEM',
       content: text,
       sentAt: new Date().toISOString()
@@ -345,7 +349,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.updateParticipantsList();
     } catch (err: any) {
       console.error('Failed to toggle mic', err);
-      alert('Không thể bật microphone: ' + (err.message || 'Thiết bị đang bận hoặc chưa được cấp quyền'));
+      alert(this.translationService.translate('live.classroom.micToggleFailed', { error: err.message || 'Error' }));
       this.isMicOn.set(this.room.localParticipant.isMicrophoneEnabled);
       this.cdr.markForCheck();
     }
@@ -360,7 +364,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.updateParticipantsList();
     } catch (err: any) {
       console.error('Failed to toggle camera', err);
-      alert('Không thể bật camera: ' + (err.message || 'Thiết bị đang bận hoặc chưa được cấp quyền'));
+      alert(this.translationService.translate('live.classroom.cameraToggleFailed', { error: err.message || 'Error' }));
       this.isCameraOn.set(this.room.localParticipant.isCameraEnabled);
       this.cdr.markForCheck();
     }
@@ -392,7 +396,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       };
       const encoded = new TextEncoder().encode(JSON.stringify(payload));
       this.room.localParticipant.publishData(encoded, { reliable: true });
-      this.addSystemMessage('Bạn đã giơ tay phát biểu.');
+      this.addSystemMessage(this.translationService.translate('live.classroom.youRaisedHand'));
     }
   }
 
@@ -412,7 +416,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     const rId = this.roomId();
     const chatMsg: ChatMessage = {
       senderId: Number(this.participantIdentity()) || 0,
-      senderName: this.participantName() || 'Người dùng',
+      senderName: this.participantName() || this.translationService.translate('live.common.student'),
       messageType: 'TEXT',
       content: content,
       sentAt: new Date().toISOString()
@@ -468,7 +472,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
 
       this.mediaRecorder.start(1000);
       this.isRecording.set(true);
-      this.addSystemMessage('Đã bắt đầu ghi hình buổi học.');
+      this.addSystemMessage(this.translationService.translate('live.classroom.recordingStarted'));
       this.cdr.markForCheck();
     } catch (e) {
       console.warn('Screen recording cancelled or failed', e);
@@ -485,7 +489,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.recordingStream = null;
     }
     this.isRecording.set(false);
-    this.addSystemMessage('Đang lưu trữ bản ghi bài học lên MinIO...');
+    this.addSystemMessage(this.translationService.translate('live.classroom.recordingSaving'));
     this.cdr.markForCheck();
   }
 
@@ -497,12 +501,12 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     if (rId > 0 && blob.size > 0) {
       this.liveRoomService.uploadRecording(rId, blob, duration).subscribe({
         next: () => {
-          this.addSystemMessage('Bản ghi bài học đã được lưu trữ thành công trên MinIO.');
+          this.addSystemMessage(this.translationService.translate('live.classroom.recordingSaved'));
           this.cdr.markForCheck();
         },
         error: (err) => {
           console.error('Failed to upload classroom recording', err);
-          this.addSystemMessage('Không thể lưu trữ bản ghi bài học lên MinIO.');
+          this.addSystemMessage(this.translationService.translate('live.classroom.recordingSaveFailed'));
           this.cdr.markForCheck();
         }
       });
@@ -513,17 +517,17 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     if (!this.isHost() || this.roomId() <= 0) return;
     this.liveRoomService.muteAll(this.roomId()).subscribe({
       next: () => {
-        this.addSystemMessage('Giáo viên đã phát lệnh tắt mic tất cả học viên.');
+        this.addSystemMessage(this.translationService.translate('live.classroom.muteAllIssued'));
       }
     });
   }
 
   onKickParticipant(identity: string): void {
     if (!this.isHost() || this.roomId() <= 0) return;
-    if (confirm(`Bạn có chắc muốn mời người dùng ${identity} rời khỏi lớp học?`)) {
+    if (confirm(this.translationService.translate('live.classroom.confirmKick', { identity }))) {
       this.liveRoomService.kickParticipant(this.roomId(), identity).subscribe({
         next: () => {
-          this.addSystemMessage(`Đã mời người dùng ${identity} rời khỏi lớp.`);
+          this.addSystemMessage(this.translationService.translate('live.classroom.kickSuccess', { identity }));
         }
       });
     }
@@ -535,7 +539,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
 
   leaveRoom(): void {
     if (this.isHost()) {
-      const choice = confirm('Bạn là Giảng viên. Nhấn [OK] để KẾT THÚC BUỔI HỌC và chuyển sang Báo cáo Chuyên cần (PH04). Nhấn [Hủy] nếu bạn chỉ muốn tạm thời rời phòng.');
+      const choice = confirm(this.translationService.translate('live.classroom.confirmTeacherEnd'));
       if (choice) {
         if (this.isRecording()) {
           this.stopRecording();
@@ -559,7 +563,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
         }
         return;
       } else {
-        if (confirm('Bạn có chắc muốn tạm rời phòng học?')) {
+        if (confirm(this.translationService.translate('live.classroom.confirmTempLeave'))) {
           this.disconnectRoom();
           this.router.navigate(['/home']);
         }
@@ -567,7 +571,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (confirm('Bạn có chắc chắn muốn rời phòng học trực tuyến?')) {
+    if (confirm(this.translationService.translate('live.classroom.confirmStudentLeave'))) {
       this.disconnectRoom();
       this.router.navigate(['/home']);
     }
