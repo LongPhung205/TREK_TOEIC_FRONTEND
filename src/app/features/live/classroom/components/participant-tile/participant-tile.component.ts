@@ -8,15 +8,15 @@ import {
   ViewChild,
   ElementRef,
   signal,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  NgZone,
+  inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   Participant,
   Track,
-  TrackPublication,
-  LocalParticipant,
-  RemoteParticipant,
   ParticipantEvent
 } from 'livekit-client';
 
@@ -42,9 +42,11 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
   readonly displayName = signal<string>('');
   readonly isHandRaised = signal<boolean>(false);
 
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly ngZone = inject(NgZone);
+
   private boundOnSpeakingChanged = () => this.updateSpeakingState();
-  private boundOnTrackMuted = () => this.updateTrackState();
-  private boundOnTrackUnmuted = () => this.updateTrackState();
+  private boundOnTrackStateChanged = () => this.updateTrackState();
 
   ngOnInit(): void {
     this.setupParticipantListeners();
@@ -53,6 +55,8 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['participant']) {
+      this.removeParticipantListeners();
+      this.setupParticipantListeners();
       this.updateTrackState();
     }
   }
@@ -66,8 +70,14 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.participant) return;
 
     this.participant.on(ParticipantEvent.IsSpeakingChanged, this.boundOnSpeakingChanged);
-    this.participant.on(ParticipantEvent.TrackMuted, this.boundOnTrackMuted);
-    this.participant.on(ParticipantEvent.TrackUnmuted, this.boundOnTrackUnmuted);
+    this.participant.on(ParticipantEvent.TrackMuted, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.TrackUnmuted, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.LocalTrackPublished, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.LocalTrackUnpublished, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.TrackPublished, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.TrackUnpublished, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.TrackSubscribed, this.boundOnTrackStateChanged);
+    this.participant.on(ParticipantEvent.TrackUnsubscribed, this.boundOnTrackStateChanged);
 
     this.displayName.set(this.participant.name || this.participant.identity);
   }
@@ -75,25 +85,37 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
   private removeParticipantListeners(): void {
     if (!this.participant) return;
     this.participant.off(ParticipantEvent.IsSpeakingChanged, this.boundOnSpeakingChanged);
-    this.participant.off(ParticipantEvent.TrackMuted, this.boundOnTrackMuted);
-    this.participant.off(ParticipantEvent.TrackUnmuted, this.boundOnTrackUnmuted);
+    this.participant.off(ParticipantEvent.TrackMuted, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.TrackUnmuted, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.LocalTrackPublished, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.LocalTrackUnpublished, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.TrackPublished, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.TrackUnpublished, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.TrackSubscribed, this.boundOnTrackStateChanged);
+    this.participant.off(ParticipantEvent.TrackUnsubscribed, this.boundOnTrackStateChanged);
   }
 
   updateTrackState(): void {
     if (!this.participant) return;
 
-    this.isSpeaking.set(this.participant.isSpeaking);
-    this.isCameraEnabled.set(this.participant.isCameraEnabled);
-    this.isMicEnabled.set(this.participant.isMicrophoneEnabled);
-    this.displayName.set(this.participant.name || this.participant.identity);
+    this.ngZone.run(() => {
+      this.isSpeaking.set(this.participant.isSpeaking);
+      this.isCameraEnabled.set(this.participant.isCameraEnabled);
+      this.isMicEnabled.set(this.participant.isMicrophoneEnabled);
+      this.displayName.set(this.participant.name || this.participant.identity);
+      this.cdr.markForCheck();
+    });
 
-    // Attach video track
+    // Attach or detach video track
     setTimeout(() => this.attachVideoTrack(), 50);
   }
 
   private updateSpeakingState(): void {
     if (this.participant) {
-      this.isSpeaking.set(this.participant.isSpeaking);
+      this.ngZone.run(() => {
+        this.isSpeaking.set(this.participant.isSpeaking);
+        this.cdr.markForCheck();
+      });
     }
   }
 
@@ -101,8 +123,17 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.videoElRef?.nativeElement || !this.participant) return;
 
     const videoPub = this.participant.getTrackPublication(Track.Source.Camera);
-    if (videoPub && videoPub.track && videoPub.isSubscribed && !videoPub.isMuted) {
+    const isVideoReady = this.isLocal
+      ? !!(videoPub && videoPub.track && !videoPub.isMuted)
+      : !!(videoPub && videoPub.track && videoPub.isSubscribed && !videoPub.isMuted);
+
+    if (isVideoReady && videoPub?.track) {
       videoPub.track.attach(this.videoElRef.nativeElement);
+      this.videoElRef.nativeElement.play().catch(() => {});
+    } else {
+      if (videoPub?.track) {
+        videoPub.track.detach(this.videoElRef.nativeElement);
+      }
     }
 
     // Remote audio
@@ -110,6 +141,11 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
       const audioPub = this.participant.getTrackPublication(Track.Source.Microphone);
       if (audioPub && audioPub.track && audioPub.isSubscribed && !audioPub.isMuted) {
         audioPub.track.attach(this.audioElRef.nativeElement);
+        this.audioElRef.nativeElement.play().catch(() => {});
+      } else {
+        if (audioPub?.track) {
+          audioPub.track.detach(this.audioElRef.nativeElement);
+        }
       }
     }
   }

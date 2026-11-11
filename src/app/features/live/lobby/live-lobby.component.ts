@@ -289,6 +289,9 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
       this.audioContext.close().catch(() => {});
       this.audioContext = null;
     }
+    if (this.previewVideoRef?.nativeElement) {
+      this.previewVideoRef.nativeElement.srcObject = null;
+    }
     if (this.mediaStream) {
       this.mediaStream.getTracks().forEach((track) => track.stop());
       this.mediaStream = null;

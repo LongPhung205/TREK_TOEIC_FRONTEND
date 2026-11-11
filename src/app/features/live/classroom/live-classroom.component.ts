@@ -81,6 +81,8 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   private recordedChunks: Blob[] = [];
   private recordStartTime = 0;
   private recordingStream: MediaStream | null = null;
+  private selectedVideoDeviceId = '';
+  private selectedAudioDeviceId = '';
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('sessionId');
@@ -95,6 +97,8 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
 
     // Retrieve state passed from Lobby if present
     const navState = history.state || {};
+    this.selectedVideoDeviceId = navState.videoDeviceId || '';
+    this.selectedAudioDeviceId = navState.audioDeviceId || '';
     if (navState.token) {
       this.token = navState.token;
       this.livekitUrl = navState.livekitUrl || 'ws://localhost:7880';
@@ -177,14 +181,47 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.isConnecting.set(false);
       this.localParticipant.set(this.room.localParticipant);
 
-      // Publish local tracks according to lobby choice
-      if (this.isCameraOn()) {
-        await this.room.localParticipant.setCameraEnabled(true);
+      // Switch to devices selected in Lobby if provided
+      if (this.selectedVideoDeviceId) {
+        try {
+          await this.room.switchActiveDevice('videoinput', this.selectedVideoDeviceId);
+        } catch (e) {
+          console.warn('Could not set initial video device', e);
+        }
       }
-      if (this.isMicOn()) {
-        await this.room.localParticipant.setMicrophoneEnabled(true);
+      if (this.selectedAudioDeviceId) {
+        try {
+          await this.room.switchActiveDevice('audioinput', this.selectedAudioDeviceId);
+        } catch (e) {
+          console.warn('Could not set initial audio device', e);
+        }
       }
 
+      // Publish local tracks according to lobby choice with safe error handling
+      if (this.isCameraOn()) {
+        try {
+          await new Promise((r) => setTimeout(r, 150));
+          await this.room.localParticipant.setCameraEnabled(true);
+        } catch (camErr: any) {
+          console.warn('Could not auto-enable camera on room join', camErr);
+          this.isCameraOn.set(false);
+        }
+      } else {
+        await this.room.localParticipant.setCameraEnabled(false).catch(() => {});
+      }
+
+      if (this.isMicOn()) {
+        try {
+          await this.room.localParticipant.setMicrophoneEnabled(true);
+        } catch (micErr: any) {
+          console.warn('Could not auto-enable mic on room join', micErr);
+          this.isMicOn.set(false);
+        }
+      } else {
+        await this.room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
+      }
+
+      this.syncLocalMediaState();
       this.updateParticipantsList();
       this.cdr.markForCheck();
     } catch (err: any) {
@@ -224,11 +261,23 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.updateParticipantsList();
     });
 
+    room.on(RoomEvent.LocalTrackPublished, () => {
+      this.syncLocalMediaState();
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.LocalTrackUnpublished, () => {
+      this.syncLocalMediaState();
+      this.updateParticipantsList();
+    });
+
     room.on(RoomEvent.TrackMuted, () => {
+      this.syncLocalMediaState();
       this.updateParticipantsList();
     });
 
     room.on(RoomEvent.TrackUnmuted, () => {
+      this.syncLocalMediaState();
       this.updateParticipantsList();
     });
 
@@ -269,6 +318,13 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  private syncLocalMediaState(): void {
+    if (!this.room?.localParticipant) return;
+    this.isCameraOn.set(this.room.localParticipant.isCameraEnabled);
+    this.isMicOn.set(this.room.localParticipant.isMicrophoneEnabled);
+    this.cdr.markForCheck();
+  }
+
   private addSystemMessage(text: string): void {
     const sysMsg: ChatMessage = {
       senderName: 'Hệ thống',
@@ -281,23 +337,37 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   }
 
   async toggleMic(): Promise<void> {
-    if (!this.room) return;
+    if (!this.room || !this.room.localParticipant) return;
     const next = !this.isMicOn();
-    await this.room.localParticipant.setMicrophoneEnabled(next);
-    this.isMicOn.set(next);
-    this.updateParticipantsList();
+    try {
+      await this.room.localParticipant.setMicrophoneEnabled(next);
+      this.isMicOn.set(this.room.localParticipant.isMicrophoneEnabled);
+      this.updateParticipantsList();
+    } catch (err: any) {
+      console.error('Failed to toggle mic', err);
+      alert('Không thể bật microphone: ' + (err.message || 'Thiết bị đang bận hoặc chưa được cấp quyền'));
+      this.isMicOn.set(this.room.localParticipant.isMicrophoneEnabled);
+      this.cdr.markForCheck();
+    }
   }
 
   async toggleCamera(): Promise<void> {
-    if (!this.room) return;
+    if (!this.room || !this.room.localParticipant) return;
     const next = !this.isCameraOn();
-    await this.room.localParticipant.setCameraEnabled(next);
-    this.isCameraOn.set(next);
-    this.updateParticipantsList();
+    try {
+      await this.room.localParticipant.setCameraEnabled(next);
+      this.isCameraOn.set(this.room.localParticipant.isCameraEnabled);
+      this.updateParticipantsList();
+    } catch (err: any) {
+      console.error('Failed to toggle camera', err);
+      alert('Không thể bật camera: ' + (err.message || 'Thiết bị đang bận hoặc chưa được cấp quyền'));
+      this.isCameraOn.set(this.room.localParticipant.isCameraEnabled);
+      this.cdr.markForCheck();
+    }
   }
 
   async toggleScreenShare(): Promise<void> {
-    if (!this.room) return;
+    if (!this.room || !this.room.localParticipant || !this.isHost()) return;
     const next = !this.isScreenSharing();
     try {
       await this.room.localParticipant.setScreenShareEnabled(next);

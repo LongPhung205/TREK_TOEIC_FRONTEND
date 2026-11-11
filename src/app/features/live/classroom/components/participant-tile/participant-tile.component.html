@@ -3,6 +3,7 @@
     #videoEl
     autoplay
     playsinline
+    [muted]="isLocal"
     class="participant-video"
     [class.local]="isLocal"
     [class.hidden]="!isCameraEnabled()"
