@@ -20,8 +20,21 @@
 
 .brand-link {
   text-decoration: none;
-  font-size: 1.35rem;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+
+  .brand-logo-img {
+    height: 44px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.04);
+    }
+  }
 
   .brand-trek { color: #1e3a8a; }
   .brand-toeic {

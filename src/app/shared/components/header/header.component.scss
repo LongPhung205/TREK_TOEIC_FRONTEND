@@ -31,11 +31,21 @@
 /* Brand Logo */
 .brand-link {
   text-decoration: none;
-  font-size: 1.4rem;
-  font-weight: 900;
-  letter-spacing: -0.025em;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+
+  .brand-logo-img {
+    height: 48px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.04);
+    }
+  }
 
   .brand-trek {
     color: #1e3a8a;

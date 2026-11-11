@@ -22,6 +22,26 @@
     align-items: center;
     gap: 1rem;
 
+    .summary-brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      margin-right: 0.25rem;
+
+      .summary-logo-img {
+        height: 38px;
+        width: auto;
+        max-width: 135px;
+        object-fit: contain;
+        display: block;
+        transition: transform 0.2s ease;
+
+        &:hover {
+          transform: scale(1.05);
+        }
+      }
+    }
+
     .back-btn {
       width: 36px;
       height: 36px;
