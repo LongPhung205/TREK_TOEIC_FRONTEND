@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
+import { LiveRoomService } from '../../../core/services/live-room.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -18,6 +19,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 })
 export class MyEnrollmentsComponent implements OnInit {
   private readonly enrollmentService = inject(EnrollmentService);
+  private readonly liveRoomService = inject(LiveRoomService);
   readonly userState = inject(UserStateService);
   readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
@@ -25,6 +27,7 @@ export class MyEnrollmentsComponent implements OnInit {
   readonly enrollments = signal<EnrollmentResponse[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly errorMsg = signal<string | null>(null);
+  readonly isJoiningLive = signal<number | null>(null);
 
   // Active filter tab: 'PENDING' | 'PAID' | 'ALL'
   readonly activeTab = signal<'PENDING' | 'PAID' | 'ALL'>('PENDING');
@@ -167,6 +170,25 @@ export class MyEnrollmentsComponent implements OnInit {
       case 'EXPIRED': return this.translationService.translate('account.statusExpired');
       default: return status || '';
     }
+  }
+
+  joinLiveClass(item: EnrollmentResponse): void {
+    this.isJoiningLive.set(item.id);
+    this.liveRoomService.getActiveSessionForClass(item.classId).subscribe({
+      next: res => {
+        this.isJoiningLive.set(null);
+        if (res.data?.id) {
+          this.router.navigate(['/live/sessions', res.data.id, 'lobby']);
+        } else {
+          alert('Chưa có ca học trực tuyến nào được lên lịch cho lớp này.');
+        }
+      },
+      error: err => {
+        this.isJoiningLive.set(null);
+        const msg = err.error?.message || 'Hiện chưa đến giờ học hoặc chưa có buổi học trực tuyến mở cho lớp này.';
+        alert(msg);
+      }
+    });
   }
 }
 
