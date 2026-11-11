@@ -67,6 +67,26 @@
     color: #fbbf24;
   }
 
+  &.btn-record {
+    .rec-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      display: inline-block;
+
+      &.pulse {
+        animation: recPulse 1.2s infinite;
+      }
+    }
+
+    &.recording {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+  }
+
   &.btn-leave {
     background: #ef4444;
     border-color: #ef4444;
@@ -77,4 +97,10 @@
       border-color: #dc2626;
     }
   }
+}
+
+@keyframes recPulse {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
 }

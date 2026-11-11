@@ -23,6 +23,7 @@ export class MediaToolbarComponent {
   @Input() isChatOpen = false;
   @Input() isWhiteboardActive = false;
   @Input() isQuizActive = false;
+  @Input() isRecording = false;
   @Input() isHost = false;
 
   @Output() toggleMic = new EventEmitter<void>();
@@ -32,5 +33,6 @@ export class MediaToolbarComponent {
   @Output() toggleChat = new EventEmitter<void>();
   @Output() toggleWhiteboard = new EventEmitter<void>();
   @Output() toggleQuiz = new EventEmitter<void>();
+  @Output() toggleRecording = new EventEmitter<void>();
   @Output() leaveRoom = new EventEmitter<void>();
 }

@@ -101,6 +101,8 @@
           [isHost]="isHost()"
           (sendMessage)="onSendMessage($event)"
           (closePanel)="toggleChat()"
+          (muteAll)="onMuteAll()"
+          (kickParticipant)="onKickParticipant($event)"
         ></app-chat-panel>
       }
     </div>
@@ -114,6 +116,7 @@
       [isChatOpen]="isChatOpen()"
       [isWhiteboardActive]="activeFeature() === 'WHITEBOARD'"
       [isQuizActive]="activeFeature() === 'QUIZ'"
+      [isRecording]="isRecording()"
       [isHost]="isHost()"
       (toggleMic)="toggleMic()"
       (toggleCamera)="toggleCamera()"
@@ -122,6 +125,7 @@
       (toggleChat)="toggleChat()"
       (toggleWhiteboard)="toggleWhiteboard()"
       (toggleQuiz)="toggleQuiz()"
+      (toggleRecording)="toggleRecording()"
       (leaveRoom)="leaveRoom()"
     ></app-media-toolbar>
 

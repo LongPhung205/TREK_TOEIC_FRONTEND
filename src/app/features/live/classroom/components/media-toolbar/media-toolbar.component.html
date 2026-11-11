@@ -67,6 +67,18 @@
         </svg>
         <span class="btn-label">{{ isScreenSharing ? 'Dừng chia sẻ' : 'Chia sẻ màn hình' }}</span>
       </button>
+
+      <!-- Recording (Host only) -->
+      <button
+        type="button"
+        class="toolbar-btn btn-record"
+        [class.recording]="isRecording"
+        (click)="toggleRecording.emit()"
+        [title]="isRecording ? 'Dừng ghi hình bài giảng' : 'Ghi hình bài giảng'"
+      >
+        <span class="rec-dot" [class.pulse]="isRecording"></span>
+        <span class="btn-label">{{ isRecording ? 'Dừng ghi' : 'Ghi hình' }}</span>
+      </button>
     }
 
     <!-- Raise Hand (Student) -->

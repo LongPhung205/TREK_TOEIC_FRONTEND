@@ -5,9 +5,13 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import {
   ChatMessage,
+  LiveParticipantAuditItem,
   LiveRoomState,
+  LiveSessionSummary,
   LiveTokenResponse,
+  RoomRecording,
   SendChatMessageRequest,
+  UpdateLiveAttendanceRequest,
   WhiteboardState
 } from '../models/live-room.model';
 
@@ -48,5 +52,50 @@ export class LiveRoomService {
 
   clearWhiteboard(roomId: number): Observable<ApiResponse<void>> {
     return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/rooms/${roomId}/whiteboard`);
+  }
+
+  // Phase 4: Host Controls & Moderation
+  endRoom(roomId: number): Observable<ApiResponse<LiveSessionSummary>> {
+    return this.http.post<ApiResponse<LiveSessionSummary>>(`${this.baseUrl}/rooms/${roomId}/end`, {});
+  }
+
+  muteAll(roomId: number): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/rooms/${roomId}/mute-all`, {});
+  }
+
+  kickParticipant(roomId: number, participantIdentity: string): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/rooms/${roomId}/kick/${participantIdentity}`, {});
+  }
+
+  // Phase 4: Recording Upload & Audit Summary
+  uploadRecording(roomId: number, file: Blob | File, durationSeconds: number): Observable<ApiResponse<RoomRecording>> {
+    const formData = new FormData();
+    formData.append('file', file, 'recording_' + Date.now() + '.webm');
+    formData.append('durationSeconds', durationSeconds.toString());
+    return this.http.post<ApiResponse<RoomRecording>>(`${this.baseUrl}/rooms/${roomId}/recordings`, formData);
+  }
+
+  getRecordings(roomId: number): Observable<ApiResponse<RoomRecording[]>> {
+    return this.http.get<ApiResponse<RoomRecording[]>>(`${this.baseUrl}/rooms/${roomId}/recordings`);
+  }
+
+  getSessionSummary(sessionId: number): Observable<ApiResponse<LiveSessionSummary>> {
+    return this.http.get<ApiResponse<LiveSessionSummary>>(`${this.baseUrl}/sessions/${sessionId}/summary`);
+  }
+
+  updateParticipantAttendance(
+    sessionId: number,
+    request: UpdateLiveAttendanceRequest
+  ): Observable<ApiResponse<LiveParticipantAuditItem>> {
+    return this.http.put<ApiResponse<LiveParticipantAuditItem>>(
+      `${this.baseUrl}/sessions/${sessionId}/summary/attendance`,
+      request
+    );
+  }
+
+  exportAttendanceSummary(sessionId: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/sessions/${sessionId}/summary/export`, {
+      responseType: 'blob'
+    });
   }
 }

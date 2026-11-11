@@ -63,6 +63,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   readonly isScreenSharing = signal<boolean>(false);
   readonly isHandRaised = signal<boolean>(false);
   readonly isChatOpen = signal<boolean>(true);
+  readonly isRecording = signal<boolean>(false);
 
   // Active feature tabs (PH-M01 whiteboard, PH-M02 quiz)
   readonly activeFeature = signal<'NONE' | 'WHITEBOARD' | 'QUIZ'>('NONE');
@@ -75,6 +76,11 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   private room: Room | null = null;
   private token = '';
   private livekitUrl = '';
+
+  private mediaRecorder: MediaRecorder | null = null;
+  private recordedChunks: Blob[] = [];
+  private recordStartTime = 0;
+  private recordingStream: MediaStream | null = null;
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('sessionId');
@@ -358,11 +364,139 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     }
   }
 
+  async toggleRecording(): Promise<void> {
+    if (!this.isHost()) return;
+    if (this.isRecording()) {
+      this.stopRecording();
+    } else {
+      await this.startRecording();
+    }
+  }
+
+  private async startRecording(): Promise<void> {
+    try {
+      this.recordedChunks = [];
+      this.recordingStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true
+      });
+
+      this.mediaRecorder = new MediaRecorder(this.recordingStream, {
+        mimeType: 'video/webm;codecs=vp8,opus'
+      });
+
+      this.recordStartTime = Date.now();
+      this.mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          this.recordedChunks.push(e.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        this.finishRecordingUpload();
+      };
+
+      this.mediaRecorder.start(1000);
+      this.isRecording.set(true);
+      this.addSystemMessage('Đã bắt đầu ghi hình buổi học.');
+      this.cdr.markForCheck();
+    } catch (e) {
+      console.warn('Screen recording cancelled or failed', e);
+      this.isRecording.set(false);
+    }
+  }
+
+  private stopRecording(): void {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.stop();
+    }
+    if (this.recordingStream) {
+      this.recordingStream.getTracks().forEach((t) => t.stop());
+      this.recordingStream = null;
+    }
+    this.isRecording.set(false);
+    this.addSystemMessage('Đang lưu trữ bản ghi bài học lên MinIO...');
+    this.cdr.markForCheck();
+  }
+
+  private finishRecordingUpload(): void {
+    const duration = Math.round((Date.now() - this.recordStartTime) / 1000);
+    const blob = new Blob(this.recordedChunks, { type: 'video/webm' });
+    const rId = this.roomId();
+
+    if (rId > 0 && blob.size > 0) {
+      this.liveRoomService.uploadRecording(rId, blob, duration).subscribe({
+        next: () => {
+          this.addSystemMessage('Bản ghi bài học đã được lưu trữ thành công trên MinIO.');
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Failed to upload classroom recording', err);
+          this.addSystemMessage('Không thể lưu trữ bản ghi bài học lên MinIO.');
+          this.cdr.markForCheck();
+        }
+      });
+    }
+  }
+
+  onMuteAll(): void {
+    if (!this.isHost() || this.roomId() <= 0) return;
+    this.liveRoomService.muteAll(this.roomId()).subscribe({
+      next: () => {
+        this.addSystemMessage('Giáo viên đã phát lệnh tắt mic tất cả học viên.');
+      }
+    });
+  }
+
+  onKickParticipant(identity: string): void {
+    if (!this.isHost() || this.roomId() <= 0) return;
+    if (confirm(`Bạn có chắc muốn mời người dùng ${identity} rời khỏi lớp học?`)) {
+      this.liveRoomService.kickParticipant(this.roomId(), identity).subscribe({
+        next: () => {
+          this.addSystemMessage(`Đã mời người dùng ${identity} rời khỏi lớp.`);
+        }
+      });
+    }
+  }
+
   getRoom(): Room | null {
     return this.room;
   }
 
   leaveRoom(): void {
+    if (this.isHost()) {
+      const choice = confirm('Bạn là Giảng viên. Nhấn [OK] để KẾT THÚC BUỔI HỌC và chuyển sang Báo cáo Chuyên cần (PH04). Nhấn [Hủy] nếu bạn chỉ muốn tạm thời rời phòng.');
+      if (choice) {
+        if (this.isRecording()) {
+          this.stopRecording();
+        }
+        const sId = this.sessionId();
+        const rId = this.roomId();
+        if (rId > 0) {
+          this.liveRoomService.endRoom(rId).subscribe({
+            next: () => {
+              this.disconnectRoom();
+              this.router.navigate(['/live/sessions', sId, 'summary']);
+            },
+            error: () => {
+              this.disconnectRoom();
+              this.router.navigate(['/live/sessions', sId, 'summary']);
+            }
+          });
+        } else {
+          this.disconnectRoom();
+          this.router.navigate(['/live/sessions', sId, 'summary']);
+        }
+        return;
+      } else {
+        if (confirm('Bạn có chắc muốn tạm rời phòng học?')) {
+          this.disconnectRoom();
+          this.router.navigate(['/home']);
+        }
+        return;
+      }
+    }
+
     if (confirm('Bạn có chắc chắn muốn rời phòng học trực tuyến?')) {
       this.disconnectRoom();
       this.router.navigate(['/home']);
