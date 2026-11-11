@@ -390,6 +390,11 @@
       }
 
       .btn-join-room {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border: none;
+        cursor: pointer;
         text-decoration: none;
         background: #2563eb;
         color: #ffffff;
@@ -397,9 +402,20 @@
         border-radius: 0.5rem;
         font-size: 0.85rem;
         font-weight: 600;
+        transition: background 0.15s ease-in-out;
 
-        &:hover {
+        .live-icon {
+          width: 14px;
+          height: 14px;
+        }
+
+        &:hover:not(:disabled) {
           background: #1d4ed8;
+        }
+
+        &:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
         }
       }
     }

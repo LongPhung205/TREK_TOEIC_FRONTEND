@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
+import { ScheduledSession } from '../models/class-management.model';
 import {
   ChatMessage,
   LiveParticipantAuditItem,
@@ -97,5 +98,9 @@ export class LiveRoomService {
     return this.http.get(`${this.baseUrl}/sessions/${sessionId}/summary/export`, {
       responseType: 'blob'
     });
+  }
+
+  getActiveSessionForClass(classId: number): Observable<ApiResponse<ScheduledSession>> {
+    return this.http.get<ApiResponse<ScheduledSession>>(`${this.baseUrl}/classes/${classId}/active-session`);
   }
 }
