@@ -4,391 +4,356 @@
     <div class="header-container">
       <div class="nav-left">
         @if (courseClass()) {
-          <a [routerLink]="['/courses', courseClass()?.courseId]" class="back-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            {{ 'enrollment.backToCourseDetail' | translate }}
-          </a>
+        <a [routerLink]="['/courses', courseClass()?.courseId]" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          {{ 'enrollment.backToCourseDetail' | translate }}
+        </a>
         } @else {
-          <a routerLink="/courses" class="back-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            {{ 'enrollment.backToCourseList' | translate }}
-          </a>
+        <a routerLink="/courses" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          {{ 'enrollment.backToCourseList' | translate }}
+        </a>
         }
       </div>
 
       <div class="brand">
-        <a routerLink="/" class="brand-link">
-          <span class="brand-trek">TREK</span>
-          <span class="brand-toeic">TOEIC</span>
+        <a routerLink="/" class="brand-link" title="TREK TOEIC">
+          <img src="logo.png" alt="TREK TOEIC Logo" class="brand-logo-img" />
         </a>
       </div>
     </div>
   </header>
 
   @if (isLoading()) {
-    <div class="loading-state">
-      <div class="spinner"></div>
-      <p>{{ 'enrollment.loadingHold' | translate }}</p>
-    </div>
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>{{ 'enrollment.loadingHold' | translate }}</p>
+  </div>
   } @else {
-    <main class="page-container">
-      <div class="page-title-group">
-        <span class="step-badge">{{ 'enrollment.step1Badge' | translate }}</span>
-        <h1 class="page-title">{{ 'enrollment.pageTitle' | translate }}</h1>
-        <p class="page-subtitle">
-          {{ 'enrollment.pageSubtitle' | translate }}
-        </p>
+  <main class="page-container">
+    <div class="page-title-group">
+      <span class="step-badge">{{ 'enrollment.step1Badge' | translate }}</span>
+      <h1 class="page-title">{{ 'enrollment.pageTitle' | translate }}</h1>
+      <p class="page-subtitle">
+        {{ 'enrollment.pageSubtitle' | translate }}
+      </p>
+    </div>
+
+    @if (submitError()) {
+    <div class="error-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ submitError() }}</span>
+    </div>
+    }
+
+    <div class="enrollment-grid">
+      <!-- Left Column: Registration Form -->
+      <div class="form-column">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="enrollment-form">
+          <!-- Student Information Section -->
+          <div class="form-card">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              {{ 'enrollment.studentInfoTitle' | translate }}
+            </h2>
+
+            @if (userState.isAuthenticated()) {
+            <div class="auto-fill-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>{{ 'enrollment.autoFillNote' | translate }} <strong>{{ userState.userFullName() }}</strong></span>
+            </div>
+            }
+
+            <div class="form-group">
+              <label for="studentName">
+                {{ 'enrollment.studentNameLabel' | translate }} <span class="required">*</span>
+                @if (userState.isAuthenticated()) {
+                <span class="locked-hint">{{ 'enrollment.lockedHint' | translate }}</span>
+                }
+              </label>
+              <input id="studentName" type="text" formControlName="studentName"
+                [placeholder]="'enrollment.namePlaceholder' | translate" class="form-control"
+                [readonly]="userState.isAuthenticated()" [class.locked-input]="userState.isAuthenticated()"
+                [class.is-invalid]="form.get('studentName')?.invalid && form.get('studentName')?.touched" />
+              @if (form.get('studentName')?.invalid && form.get('studentName')?.touched) {
+              <span class="field-error">{{ 'enrollment.errStudentName' | translate }}</span>
+              }
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentPhone">
+                  {{ 'enrollment.studentPhoneLabel' | translate }} <span class="required">*</span>
+                  @if (userState.isAuthenticated()) {
+                  <span class="locked-hint">{{ 'enrollment.lockedHint' | translate }}</span>
+                  }
+                </label>
+                <input id="studentPhone" type="tel" formControlName="studentPhone" placeholder="0987654321"
+                  class="form-control" [readonly]="userState.isAuthenticated()"
+                  [class.locked-input]="userState.isAuthenticated()"
+                  [class.is-invalid]="form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched" />
+                @if (form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched) {
+                <span class="field-error">{{ 'enrollment.errStudentPhone' | translate }}</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="studentEmail">
+                  {{ 'enrollment.studentEmailLabel' | translate }} <span class="required">*</span>
+                  @if (userState.isAuthenticated()) {
+                  <span class="locked-hint">{{ 'enrollment.lockedHint' | translate }}</span>
+                  }
+                </label>
+                <input id="studentEmail" type="email" formControlName="studentEmail"
+                  [placeholder]="'enrollment.emailPlaceholder' | translate" class="form-control"
+                  [readonly]="userState.isAuthenticated()" [class.locked-input]="userState.isAuthenticated()"
+                  [class.is-invalid]="form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched" />
+                @if (form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched) {
+                <span class="field-error">{{ 'enrollment.errStudentEmail' | translate }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="note">{{ 'enrollment.noteLabel' | translate }}</label>
+              <textarea id="note" formControlName="note" rows="3"
+                [placeholder]="'enrollment.notePlaceholder' | translate" class="form-control"></textarea>
+            </div>
+          </div>
+
+          <!-- Promotion Voucher Card -->
+          <div class="form-card">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="5" x2="5" y2="19"></line>
+                <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                <circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+              {{ 'enrollment.voucherCardTitle' | translate }}
+            </h2>
+
+            @if (!appliedVoucher()) {
+            <div class="voucher-input-group">
+              <input type="text" formControlName="voucherCodeInput"
+                [placeholder]="'enrollment.voucherPlaceholder' | translate" class="form-control voucher-input"
+                [class.is-invalid]="voucherError()" />
+              <button type="button" class="btn-apply-voucher" [disabled]="isApplyingVoucher()"
+                (click)="onApplyVoucher()">
+                @if (isApplyingVoucher()) {
+                {{ 'enrollment.checkingVoucher' | translate }}
+                } @else {
+                {{ 'enrollment.applyVoucherBtn' | translate }}
+                }
+              </button>
+            </div>
+            @if (voucherError()) {
+            <span class="field-error voucher-err">{{ voucherError() }}</span>
+            }
+            } @else {
+            <div class="voucher-applied-box">
+              <div class="voucher-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <div>
+                  <strong>{{ appliedVoucher()?.voucherCode }}</strong> &bull; {{ appliedVoucher()?.voucherName }}
+                  <span class="discount-pill">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
+                </div>
+              </div>
+              <button type="button" class="btn-remove-voucher" (click)="onRemoveVoucher()">{{
+                'enrollment.removeVoucherBtn' | translate }}</button>
+            </div>
+            }
+          </div>
+
+          <!-- Training Policy Checkbox -->
+          <div class="form-card policy-card">
+            <div class="checkbox-group">
+              <input id="termsAgreed" type="checkbox" formControlName="termsAgreed" class="custom-checkbox" />
+              <label for="termsAgreed" class="checkbox-label">
+                {{ 'enrollment.agreePolicyPrefix' | translate }}
+                <button type="button" class="policy-link-btn" (click)="openPolicyModal()">{{ 'enrollment.policyLinkText'
+                  | translate }}</button>,
+                {{ 'enrollment.agreePolicySuffix' | translate }}
+                <span class="required">*</span>
+              </label>
+            </div>
+            @if (form.get('termsAgreed')?.invalid && form.get('termsAgreed')?.touched) {
+            <span class="field-error">{{ 'enrollment.errTermsAgreed' | translate }}</span>
+            }
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-submit-enrollment"
+            [disabled]="isSubmitting() || courseClass()?.status !== 'OPEN' || courseClass()?.remainingSeats === 0">
+            @if (isSubmitting()) {
+            <span class="btn-spinner"></span>
+            {{ 'enrollment.submittingHold' | translate }}
+            } @else {
+            {{ 'enrollment.submitHoldBtn' | translate }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            }
+          </button>
+        </form>
       </div>
 
-      @if (submitError()) {
-        <div class="error-banner">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <span>{{ submitError() }}</span>
-        </div>
-      }
+      <!-- Right Column: Order & Class Summary -->
+      <div class="summary-column">
+        <div class="summary-card">
+          <h2 class="summary-title">{{ 'enrollment.summaryTitle' | translate }}</h2>
 
-      <div class="enrollment-grid">
-        <!-- Left Column: Registration Form -->
-        <div class="form-column">
-          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="enrollment-form">
-            <!-- Student Information Section -->
-            <div class="form-card">
-              <h2 class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                {{ 'enrollment.studentInfoTitle' | translate }}
-              </h2>
+          <div class="summary-class-box">
+            <span class="class-badge">{{ courseClass()?.classCode }}</span>
+            <h3 class="class-title">{{ courseClass()?.className }}</h3>
+            <p class="course-sub">{{ courseClass()?.courseName }}</p>
 
-              @if (userState.isAuthenticated()) {
-                <div class="auto-fill-note">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span>{{ 'enrollment.autoFillNote' | translate }} <strong>{{ userState.userFullName() }}</strong></span>
-                </div>
-              }
-
-              <div class="form-group">
-                <label for="studentName">
-                  {{ 'enrollment.studentNameLabel' | translate }} <span class="required">*</span>
-                  @if (userState.isAuthenticated()) {
-                    <span class="locked-hint">{{ 'enrollment.lockedHint' | translate }}</span>
-                  }
-                </label>
-                <input
-                  id="studentName"
-                  type="text"
-                  formControlName="studentName"
-                  [placeholder]="'enrollment.namePlaceholder' | translate"
-                  class="form-control"
-                  [readonly]="userState.isAuthenticated()"
-                  [class.locked-input]="userState.isAuthenticated()"
-                  [class.is-invalid]="form.get('studentName')?.invalid && form.get('studentName')?.touched"
-                />
-                @if (form.get('studentName')?.invalid && form.get('studentName')?.touched) {
-                  <span class="field-error">{{ 'enrollment.errStudentName' | translate }}</span>
-                }
+            <div class="summary-details">
+              <div class="detail-row">
+                <span class="detail-label">{{ 'enrollment.formatLabel' | translate }}</span>
+                <span class="detail-val font-semibold">
+                  {{ courseClass()?.learningFormat === 'ONLINE' ? ('enrollment.formatOnline' | translate) :
+                  ('enrollment.formatOffline' | translate) }}
+                </span>
               </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="studentPhone">
-                    {{ 'enrollment.studentPhoneLabel' | translate }} <span class="required">*</span>
-                    @if (userState.isAuthenticated()) {
-                      <span class="locked-hint">{{ 'enrollment.lockedHint' | translate }}</span>
-                    }
-                  </label>
-                  <input
-                    id="studentPhone"
-                    type="tel"
-                    formControlName="studentPhone"
-                    placeholder="0987654321"
-                    class="form-control"
-                    [readonly]="userState.isAuthenticated()"
-                    [class.locked-input]="userState.isAuthenticated()"
-                    [class.is-invalid]="form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched"
-                  />
-                  @if (form.get('studentPhone')?.invalid && form.get('studentPhone')?.touched) {
-                    <span class="field-error">{{ 'enrollment.errStudentPhone' | translate }}</span>
-                  }
-                </div>
-
-                <div class="form-group">
-                  <label for="studentEmail">
-                    {{ 'enrollment.studentEmailLabel' | translate }} <span class="required">*</span>
-                    @if (userState.isAuthenticated()) {
-                      <span class="locked-hint">{{ 'enrollment.lockedHint' | translate }}</span>
-                    }
-                  </label>
-                  <input
-                    id="studentEmail"
-                    type="email"
-                    formControlName="studentEmail"
-                    [placeholder]="'enrollment.emailPlaceholder' | translate"
-                    class="form-control"
-                    [readonly]="userState.isAuthenticated()"
-                    [class.locked-input]="userState.isAuthenticated()"
-                    [class.is-invalid]="form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched"
-                  />
-                  @if (form.get('studentEmail')?.invalid && form.get('studentEmail')?.touched) {
-                    <span class="field-error">{{ 'enrollment.errStudentEmail' | translate }}</span>
-                  }
-                </div>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'enrollment.scheduleLabel' | translate }}</span>
+                <span class="detail-val">{{ courseClass()?.scheduleText }}</span>
               </div>
-
-              <div class="form-group">
-                <label for="note">{{ 'enrollment.noteLabel' | translate }}</label>
-                <textarea
-                  id="note"
-                  formControlName="note"
-                  rows="3"
-                  [placeholder]="'enrollment.notePlaceholder' | translate"
-                  class="form-control"
-                ></textarea>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'enrollment.startDateLabel' | translate }}</span>
+                <span class="detail-val">{{ formatDate(courseClass()?.startDate) }}</span>
               </div>
-            </div>
-
-            <!-- Promotion Voucher Card -->
-            <div class="form-card">
-              <h2 class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="19" y1="5" x2="5" y2="19"></line>
-                  <circle cx="6.5" cy="6.5" r="2.5"></circle>
-                  <circle cx="17.5" cy="17.5" r="2.5"></circle>
-                </svg>
-                {{ 'enrollment.voucherCardTitle' | translate }}
-              </h2>
-
-              @if (!appliedVoucher()) {
-                <div class="voucher-input-group">
-                  <input
-                    type="text"
-                    formControlName="voucherCodeInput"
-                    [placeholder]="'enrollment.voucherPlaceholder' | translate"
-                    class="form-control voucher-input"
-                    [class.is-invalid]="voucherError()"
-                  />
-                  <button
-                    type="button"
-                    class="btn-apply-voucher"
-                    [disabled]="isApplyingVoucher()"
-                    (click)="onApplyVoucher()"
-                  >
-                    @if (isApplyingVoucher()) {
-                      {{ 'enrollment.checkingVoucher' | translate }}
-                    } @else {
-                      {{ 'enrollment.applyVoucherBtn' | translate }}
-                    }
-                  </button>
-                </div>
-                @if (voucherError()) {
-                  <span class="field-error voucher-err">{{ voucherError() }}</span>
-                }
-              } @else {
-                <div class="voucher-applied-box">
-                  <div class="voucher-info">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    <div>
-                      <strong>{{ appliedVoucher()?.voucherCode }}</strong> &bull; {{ appliedVoucher()?.voucherName }}
-                      <span class="discount-pill">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
-                    </div>
-                  </div>
-                  <button type="button" class="btn-remove-voucher" (click)="onRemoveVoucher()">{{ 'enrollment.removeVoucherBtn' | translate }}</button>
-                </div>
-              }
-            </div>
-
-            <!-- Training Policy Checkbox -->
-            <div class="form-card policy-card">
-              <div class="checkbox-group">
-                <input
-                  id="termsAgreed"
-                  type="checkbox"
-                  formControlName="termsAgreed"
-                  class="custom-checkbox"
-                />
-                <label for="termsAgreed" class="checkbox-label">
-                  {{ 'enrollment.agreePolicyPrefix' | translate }}
-                  <button type="button" class="policy-link-btn" (click)="openPolicyModal()">{{ 'enrollment.policyLinkText' | translate }}</button>,
-                  {{ 'enrollment.agreePolicySuffix' | translate }}
-                  <span class="required">*</span>
-                </label>
-              </div>
-              @if (form.get('termsAgreed')?.invalid && form.get('termsAgreed')?.touched) {
-                <span class="field-error">{{ 'enrollment.errTermsAgreed' | translate }}</span>
-              }
-            </div>
-
-            <!-- Submit Button -->
-            <button
-              type="submit"
-              class="btn-submit-enrollment"
-              [disabled]="isSubmitting() || courseClass()?.status !== 'OPEN' || courseClass()?.remainingSeats === 0"
-            >
-              @if (isSubmitting()) {
-                <span class="btn-spinner"></span>
-                {{ 'enrollment.submittingHold' | translate }}
-              } @else {
-                {{ 'enrollment.submitHoldBtn' | translate }}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              }
-            </button>
-          </form>
-        </div>
-
-        <!-- Right Column: Order & Class Summary -->
-        <div class="summary-column">
-          <div class="summary-card">
-            <h2 class="summary-title">{{ 'enrollment.summaryTitle' | translate }}</h2>
-
-            <div class="summary-class-box">
-              <span class="class-badge">{{ courseClass()?.classCode }}</span>
-              <h3 class="class-title">{{ courseClass()?.className }}</h3>
-              <p class="course-sub">{{ courseClass()?.courseName }}</p>
-
-              <div class="summary-details">
-                <div class="detail-row">
-                  <span class="detail-label">{{ 'enrollment.formatLabel' | translate }}</span>
-                  <span class="detail-val font-semibold">
-                    {{ courseClass()?.learningFormat === 'ONLINE' ? ('enrollment.formatOnline' | translate) : ('enrollment.formatOffline' | translate) }}
-                  </span>
-                </div>
-                <div class="detail-row">
-                  <span class="detail-label">{{ 'enrollment.scheduleLabel' | translate }}</span>
-                  <span class="detail-val">{{ courseClass()?.scheduleText }}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="detail-label">{{ 'enrollment.startDateLabel' | translate }}</span>
-                  <span class="detail-val">{{ formatDate(courseClass()?.startDate) }}</span>
-                </div>
-                <div class="detail-row">
-                  <span class="detail-label">{{ 'enrollment.remainingSeatsLabel' | translate }}</span>
-                  <span class="detail-val seat-highlight">
-                    {{ 'enrollment.seatsLeftCount' | translate:{ count: courseClass()?.remainingSeats } }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Pricing Breakdown -->
-            <div class="pricing-breakdown">
-              <div class="breakdown-row">
-                <span>{{ 'enrollment.tuitionLabel' | translate }}</span>
-                <span class="amount">{{ formatCurrency(appliedVoucher() ? appliedVoucher()?.originalFee : courseClass()?.remainingSeats ? 3990000 : 0) }}</span>
-              </div>
-
-              @if (appliedVoucher()) {
-                <div class="breakdown-row discount-row">
-                  <span>{{ 'enrollment.voucherDiscountLabel' | translate:{ code: appliedVoucher()?.voucherCode } }}</span>
-                  <span class="amount discount">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
-                </div>
-              }
-
-              <div class="breakdown-divider"></div>
-
-              <div class="breakdown-row total-row">
-                <span>{{ 'enrollment.totalPayableLabel' | translate }}</span>
-                <span class="amount total">
-                  {{ formatCurrency(appliedVoucher() ? appliedVoucher()?.finalFee : 3990000) }}
+              <div class="detail-row">
+                <span class="detail-label">{{ 'enrollment.remainingSeatsLabel' | translate }}</span>
+                <span class="detail-val seat-highlight">
+                  {{ 'enrollment.seatsLeftCount' | translate:{ count: courseClass()?.remainingSeats } }}
                 </span>
               </div>
             </div>
+          </div>
 
-            <!-- 24h Hold Notice -->
-            <div class="hold-notice-box">
-              <div class="notice-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-              </div>
-              <div class="notice-text">
-                <strong>{{ 'enrollment.holdPolicyNoticeTitle' | translate }}</strong>
-                <p>
-                  {{ 'enrollment.holdPolicyNoticeDesc' | translate }}
-                </p>
-              </div>
+          <!-- Pricing Breakdown -->
+          <div class="pricing-breakdown">
+            <div class="breakdown-row">
+              <span>{{ 'enrollment.tuitionLabel' | translate }}</span>
+              <span class="amount">{{ formatCurrency(appliedVoucher() ? appliedVoucher()?.originalFee :
+                courseClass()?.remainingSeats ? 3990000 : 0) }}</span>
+            </div>
+
+            @if (appliedVoucher()) {
+            <div class="breakdown-row discount-row">
+              <span>{{ 'enrollment.voucherDiscountLabel' | translate:{ code: appliedVoucher()?.voucherCode } }}</span>
+              <span class="amount discount">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
+            </div>
+            }
+
+            <div class="breakdown-divider"></div>
+
+            <div class="breakdown-row total-row">
+              <span>{{ 'enrollment.totalPayableLabel' | translate }}</span>
+              <span class="amount total">
+                {{ formatCurrency(appliedVoucher() ? appliedVoucher()?.finalFee : 3990000) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- 24h Hold Notice -->
+          <div class="hold-notice-box">
+            <div class="notice-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="notice-text">
+              <strong>{{ 'enrollment.holdPolicyNoticeTitle' | translate }}</strong>
+              <p>
+                {{ 'enrollment.holdPolicyNoticeDesc' | translate }}
+              </p>
             </div>
           </div>
         </div>
       </div>
-    </main>
+    </div>
+  </main>
   }
 
   <!-- MODAL: QUY CHẾ ĐÀO TẠO & CAM KẾT ĐẦU RA (DK03 Item 10) -->
   @if (showPolicyModal()) {
-    <div class="policy-modal-backdrop" (click)="closePolicyModal(false)">
-      <div class="policy-modal-card" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <div class="header-title-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-            </svg>
-            <h3>{{ 'enrollment.policyModalTitle' | translate }}</h3>
-          </div>
-          <button type="button" class="btn-close-modal" (click)="closePolicyModal(false)">&times;</button>
+  <div class="policy-modal-backdrop" (click)="closePolicyModal(false)">
+    <div class="policy-modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="header-title-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <h3>{{ 'enrollment.policyModalTitle' | translate }}</h3>
+        </div>
+        <button type="button" class="btn-close-modal" (click)="closePolicyModal(false)">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="policy-section">
+          <h4>{{ 'enrollment.policySec1Title' | translate }}</h4>
+          <p>
+            {{ 'enrollment.policySec1Desc' | translate }}
+          </p>
+          <ul>
+            <li>{{ 'enrollment.policySec1Li1' | translate }}</li>
+            <li>{{ 'enrollment.policySec1Li2' | translate }}</li>
+            <li>{{ 'enrollment.policySec1Li3' | translate }}</li>
+          </ul>
+          <p class="policy-note">
+            {{ 'enrollment.policySec1Note' | translate }}
+          </p>
         </div>
 
-        <div class="modal-body">
-          <div class="policy-section">
-            <h4>{{ 'enrollment.policySec1Title' | translate }}</h4>
-            <p>
-              {{ 'enrollment.policySec1Desc' | translate }}
-            </p>
-            <ul>
-              <li>{{ 'enrollment.policySec1Li1' | translate }}</li>
-              <li>{{ 'enrollment.policySec1Li2' | translate }}</li>
-              <li>{{ 'enrollment.policySec1Li3' | translate }}</li>
-            </ul>
-            <p class="policy-note">
-              {{ 'enrollment.policySec1Note' | translate }}
-            </p>
-          </div>
-
-          <div class="policy-section">
-            <h4>{{ 'enrollment.policySec2Title' | translate }}</h4>
-            <ul>
-              <li>{{ 'enrollment.policySec2Li1' | translate }}</li>
-              <li>{{ 'enrollment.policySec2Li2' | translate }}</li>
-            </ul>
-          </div>
-
-          <div class="policy-section">
-            <h4>{{ 'enrollment.policySec3Title' | translate }}</h4>
-            <ul>
-              <li>{{ 'enrollment.policySec3Li1' | translate }}</li>
-              <li>{{ 'enrollment.policySec3Li2' | translate }}</li>
-            </ul>
-          </div>
+        <div class="policy-section">
+          <h4>{{ 'enrollment.policySec2Title' | translate }}</h4>
+          <ul>
+            <li>{{ 'enrollment.policySec2Li1' | translate }}</li>
+            <li>{{ 'enrollment.policySec2Li2' | translate }}</li>
+          </ul>
         </div>
 
-        <div class="modal-footer">
-          <button type="button" class="btn-modal-cancel" (click)="closePolicyModal(false)">{{ 'enrollment.policyBtnClose' | translate }}</button>
-          <button type="button" class="btn-modal-agree" (click)="closePolicyModal(true)">
-            {{ 'enrollment.policyBtnAgree' | translate }}
-          </button>
+        <div class="policy-section">
+          <h4>{{ 'enrollment.policySec3Title' | translate }}</h4>
+          <ul>
+            <li>{{ 'enrollment.policySec3Li1' | translate }}</li>
+            <li>{{ 'enrollment.policySec3Li2' | translate }}</li>
+          </ul>
         </div>
       </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-cancel" (click)="closePolicyModal(false)">{{ 'enrollment.policyBtnClose'
+          | translate }}</button>
+        <button type="button" class="btn-modal-agree" (click)="closePolicyModal(true)">
+          {{ 'enrollment.policyBtnAgree' | translate }}
+        </button>
+      </div>
     </div>
+  </div>
   }
 </div>

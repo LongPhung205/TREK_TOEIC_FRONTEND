@@ -17,6 +17,32 @@
     justify-content: space-between;
     align-items: center;
 
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+
+      .settings-logo-link {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+
+        .settings-logo-img {
+          height: 38px;
+          width: auto;
+          max-width: 135px;
+          object-fit: contain;
+          display: block;
+          transition: transform 0.2s ease;
+
+          &:hover {
+            transform: scale(1.04);
+          }
+        }
+      }
+    }
+
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -24,7 +50,6 @@
       font-size: 13px;
       color: #64748b;
       text-decoration: none;
-      margin-bottom: 8px;
       font-weight: 500;
       transition: color 0.15s ease;
 

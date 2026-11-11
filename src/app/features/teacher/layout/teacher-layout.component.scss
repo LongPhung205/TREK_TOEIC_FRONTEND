@@ -27,17 +27,28 @@
 }
 
 .sidebar-brand {
-  padding: 1.5rem 1.25rem 1rem;
+  padding: 1.25rem 1.25rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 
   .brand-link {
     text-decoration: none;
     display: flex;
     align-items: center;
-    gap: 0.375rem;
-    font-size: 1.3rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    .sidebar-logo-img {
+      height: 40px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.2s ease;
+
+      &:hover {
+        transform: scale(1.04);
+      }
+    }
 
     .brand-trek {
       color: #a7f3d0;

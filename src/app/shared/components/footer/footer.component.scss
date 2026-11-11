@@ -68,12 +68,22 @@
   .col-brand {
     .footer-brand-logo {
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       text-decoration: none;
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: -0.025em;
       margin-bottom: 0.85rem;
+
+      .footer-logo-img {
+        height: 52px;
+        width: auto;
+        max-width: 180px;
+        object-fit: contain;
+        display: block;
+        transition: transform 0.2s ease;
+
+        &:hover {
+          transform: scale(1.04);
+        }
+      }
 
       .brand-trek {
         color: #ffffff;
