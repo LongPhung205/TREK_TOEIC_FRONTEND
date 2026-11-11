@@ -38,6 +38,38 @@
         }
       </button>
 
+      <!-- Reopen Room Action -->
+      <button
+        type="button"
+        class="action-btn reopen-btn"
+        [disabled]="isReopening() || isLoading()"
+        (click)="reopenAndJoinClassroom()"
+        title="Khôi phục trạng thái phòng học và chuyển buổi học về lịch dạy để tiếp tục lớp"
+      >
+        @if (isReopening()) {
+          <div class="spinner small"></div>
+          <span>Đang mở lại...</span>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>Mở Lại Buổi Học</span>
+        }
+      </button>
+
+      <!-- Re-enter Room Action -->
+      <a
+        [routerLink]="['/live/sessions', sessionId(), 'lobby']"
+        class="action-btn reenter-btn"
+        title="Vào lại phòng học trực tuyến LiveKit"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>Vào Lại Phòng</span>
+      </a>
+
       <button type="button" class="action-btn primary-btn" (click)="backToClass()">
         <span>Quay Lại Lớp Học</span>
       </button>
