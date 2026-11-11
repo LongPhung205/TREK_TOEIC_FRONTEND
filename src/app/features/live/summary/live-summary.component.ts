@@ -31,6 +31,7 @@ export class LiveSummaryComponent implements OnInit {
   readonly summary = signal<LiveSessionSummary | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly isExporting = signal<boolean>(false);
+  readonly isReopening = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
   readonly searchQuery = signal<string>('');
@@ -199,6 +200,24 @@ export class LiveSummaryComponent implements OnInit {
         this.isExporting.set(false);
         console.error('Export failed', err);
         alert('Xuất file Excel thất bại');
+      }
+    });
+  }
+
+  reopenAndJoinClassroom(): void {
+    const sId = this.sessionId();
+    if (!sId) return;
+
+    this.isReopening.set(true);
+    this.liveRoomService.reopenSession(sId).subscribe({
+      next: () => {
+        this.isReopening.set(false);
+        this.router.navigate(['/live/sessions', sId, 'lobby']);
+      },
+      error: (err) => {
+        this.isReopening.set(false);
+        const msg = err.error?.message || 'Không thể mở lại buổi học';
+        alert(msg);
       }
     });
   }
