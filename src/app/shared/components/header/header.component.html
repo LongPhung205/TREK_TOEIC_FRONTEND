@@ -1,3 +1,36 @@
+<!-- Top Announcement & Hotline Bar -->
+<div class="header-top bg-[#2E6EE4] px-4 lg:px-8 text-white">
+  <div class="header-top-inner max-w-7xl mx-auto h-9 flex items-center justify-between text-xs font-semibold">
+    <div class="top-left flex items-center gap-6">
+      <span class="top-promo flex items-center gap-1.5 font-bold">
+        <span class="material-symbols-outlined text-[16px]">campaign</span>
+        {{ 'header.topOffer' | translate }}
+      </span>
+      <span class="top-hotline hidden md:flex items-center gap-1.5 text-white/90">
+        <span class="material-symbols-outlined text-[16px]">support_agent</span>
+        {{ 'header.topHotline' | translate }}
+        <strong class="hotline-number text-white text-xs font-bold">{{ 'header.topHotlineNumber' | translate }}</strong>
+        <span class="hotline-hours">{{ 'header.topHotlineHours' | translate }}</span>
+      </span>
+    </div>
+    <div class="top-right flex items-center gap-5">
+      <span class="top-trust hidden lg:flex items-center gap-1 text-white/90">
+        <span class="material-symbols-outlined text-[16px]">verified</span>
+        {{ 'header.topSocialProof' | translate }}
+      </span>
+      <a
+        class="top-app-link flex items-center gap-1 hover:underline text-white font-bold"
+        data-path="app-download"
+        href="#"
+        (click)="$event.preventDefault()"
+      >
+        <span class="material-symbols-outlined text-[16px]">phone_iphone</span>
+        {{ 'header.topAppDownload' | translate }}
+      </a>
+    </div>
+  </div>
+</div>
+
 <header class="navbar">
   <div class="nav-container">
     <!-- Brand Logo -->
