@@ -10,6 +10,139 @@
   }
 }
 
+/* Header Top Announcement & Hotline Bar */
+.header-top {
+  background-color: #2E6EE4;
+  color: #ffffff;
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+  @media (min-width: 1024px) {
+    padding: 0 2rem;
+  }
+
+  .header-top-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .top-promo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    .material-symbols-outlined {
+      color: #fef08a;
+    }
+  }
+
+  .top-hotline {
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+
+    @media (min-width: 768px) {
+      display: inline-flex;
+    }
+
+    .hotline-number {
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+    }
+
+    .hotline-hours {
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .top-trust {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+
+    @media (min-width: 1024px) {
+      display: inline-flex;
+    }
+
+    .material-symbols-outlined {
+      color: #93c5fd;
+    }
+  }
+
+  .top-app-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+      opacity: 0.92;
+    }
+
+    .material-symbols-outlined {
+      color: #ffffff;
+    }
+  }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    vertical-align: middle;
+  }
+}
+
 .navbar {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
