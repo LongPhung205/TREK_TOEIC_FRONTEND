@@ -31,6 +31,8 @@ export class ChatPanelComponent implements AfterViewChecked {
 
   @Output() sendMessage = new EventEmitter<string>();
   @Output() closePanel = new EventEmitter<void>();
+  @Output() muteAll = new EventEmitter<void>();
+  @Output() kickParticipant = new EventEmitter<string>();
 
   @ViewChild('messagesScroll', { static: false }) messagesScrollRef?: ElementRef<HTMLDivElement>;
 

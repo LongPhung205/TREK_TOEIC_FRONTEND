@@ -1,0 +1,365 @@
+<div class="summary-page">
+  <!-- Top Bar / Breadcrumb -->
+  <header class="summary-topbar">
+    <div class="topbar-left">
+      <button type="button" class="back-btn" (click)="backToClass()" title="Quay lại">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="breadcrumb">
+        <span class="crumb-dim">Phòng học trực tuyến</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-dim">{{ summary()?.classCode || 'Lớp học' }}</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-active">Báo cáo Buổi {{ summary()?.sessionNumber || sessionId() }}</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button
+        type="button"
+        class="action-btn export-btn"
+        [disabled]="isExporting() || isLoading()"
+        (click)="exportExcel()"
+      >
+        @if (isExporting()) {
+          <div class="spinner small"></div>
+          <span>Đang xuất...</span>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="16" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>Xuất Báo Cáo Excel</span>
+        }
+      </button>
+
+      <button type="button" class="action-btn primary-btn" (click)="backToClass()">
+        <span>Quay Lại Lớp Học</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="summary-main">
+    @if (isLoading()) {
+      <div class="state-container loading">
+        <div class="spinner"></div>
+        <p>Đang tổng hợp dữ liệu chuyên cần và kiểm toán thời gian...</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-container error">
+        <div class="error-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3>Không thể tải dữ liệu buổi học</h3>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="action-btn" (click)="loadSummary(sessionId())">Thử lại</button>
+      </div>
+    } @else if (summary()) {
+      <!-- Session Info Banner -->
+      <section class="session-card">
+        <div class="session-header">
+          <div class="header-main">
+            <span class="class-code-pill">{{ summary()?.classCode }}</span>
+            <h1 class="class-title">{{ summary()?.className }}</h1>
+          </div>
+          <span class="session-status-badge completed">
+            Buổi {{ summary()?.sessionNumber }} • Hoàn thành
+          </span>
+        </div>
+
+        <div class="session-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Ngày dạy</span>
+            <span class="meta-val">{{ summary()?.sessionDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Khung giờ</span>
+            <span class="meta-val">{{ summary()?.startTime }} - {{ summary()?.endTime }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Giảng viên phụ trách</span>
+            <span class="meta-val">{{ summary()?.teacherName }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Ghi hình bài giảng</span>
+            <span class="meta-val">
+              @if (summary()?.recordings?.length) {
+                <span class="badge-rec yes">Đã ghi hình ({{ summary()?.recordings?.length }} tệp)</span>
+              } @else {
+                <span class="badge-rec no">Không ghi hình</span>
+              }
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metric Cards Grid -->
+      <section class="metrics-grid">
+        <div class="metric-card total">
+          <div class="metric-info">
+            <span class="metric-title">Tổng Sĩ Số</span>
+            <span class="metric-num">{{ summary()?.totalEnrolled }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card present">
+          <div class="metric-info">
+            <span class="metric-title">Có Mặt Đầy Đủ</span>
+            <span class="metric-num">{{ summary()?.presentCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card late">
+          <div class="metric-info">
+            <span class="metric-title">Đi Muộn (>15p)</span>
+            <span class="metric-num">{{ summary()?.lateCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card early">
+          <div class="metric-info">
+            <span class="metric-title">Về Sớm</span>
+            <span class="metric-num">{{ summary()?.leftEarlyCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card absent">
+          <div class="metric-info">
+            <span class="metric-title">Vắng Mặt</span>
+            <span class="metric-num">{{ summary()?.absentCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card rate">
+          <div class="metric-info">
+            <span class="metric-title">Tỷ Lệ Chuyên Cần</span>
+            <span class="metric-num">{{ summary()?.attendanceRate }}%</span>
+          </div>
+          <div class="rate-bar-container">
+            <div class="rate-bar-fill" [style.width.%]="summary()?.attendanceRate || 0"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Recording Player Section (If present) -->
+      @if (summary()?.recordings?.length) {
+        <section class="recordings-card">
+          <div class="card-header">
+            <div class="title-with-badge">
+              <h2>Video Bản Ghi Buổi Học</h2>
+              <span class="count-pill">{{ summary()?.recordings?.length }} bản ghi</span>
+            </div>
+          </div>
+
+          <div class="recordings-grid">
+            @for (rec of summary()?.recordings; track rec.id) {
+              <div class="recording-item">
+                <video class="video-preview" controls [src]="rec.fileUrl"></video>
+                <div class="rec-details">
+                  <div class="rec-name-row">
+                    <span class="rec-filename" [title]="rec.fileName">{{ rec.fileName }}</span>
+                    <a [href]="rec.fileUrl" target="_blank" download class="rec-download-link">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                      </svg>
+                      <span>Tải về</span>
+                    </a>
+                  </div>
+                  <span class="rec-meta">
+                    Thời lượng: {{ formatDuration(rec.durationSeconds) }} • {{ (rec.fileSizeBytes / (1024 * 1024)) | number:'1.1-2' }} MB
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Detailed Attendance Audit Table -->
+      <section class="audit-card">
+        <div class="card-header flex-between">
+          <div class="title-with-badge">
+            <h2>Nhật Ký Điểm Danh & Chuyên Cần Chi Tiết</h2>
+            <span class="count-pill">{{ filteredParticipants().length }} / {{ summary()?.totalEnrolled }}</span>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="filter-controls">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                placeholder="Tìm theo tên, email, mã HV..."
+                [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)"
+              />
+            </div>
+
+            <div class="status-filters">
+              <button
+                type="button"
+                class="filter-pill"
+                [class.active]="statusFilter() === 'ALL'"
+                (click)="statusFilter.set('ALL')"
+              >
+                Tất cả
+              </button>
+              <button
+                type="button"
+                class="filter-pill present"
+                [class.active]="statusFilter() === 'PRESENT'"
+                (click)="statusFilter.set('PRESENT')"
+              >
+                Có mặt
+              </button>
+              <button
+                type="button"
+                class="filter-pill late"
+                [class.active]="statusFilter() === 'LATE'"
+                (click)="statusFilter.set('LATE')"
+              >
+                Đi muộn
+              </button>
+              <button
+                type="button"
+                class="filter-pill early"
+                [class.active]="statusFilter() === 'LEFT_EARLY'"
+                (click)="statusFilter.set('LEFT_EARLY')"
+              >
+                Về sớm
+              </button>
+              <button
+                type="button"
+                class="filter-pill absent"
+                [class.active]="statusFilter() === 'ABSENT'"
+                (click)="statusFilter.set('ABSENT')"
+              >
+                Vắng
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th class="col-stt">STT</th>
+                <th class="col-code">Mã HV</th>
+                <th class="col-name">Họ và Tên</th>
+                <th class="col-email">Email</th>
+                <th class="col-time">Vào Đầu</th>
+                <th class="col-time">Rời Cuối</th>
+                <th class="col-duration">Thời Lượng</th>
+                <th class="col-status">Trạng Thái</th>
+                <th class="col-note">Ghi Chú Giảng Viên</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of filteredParticipants(); track p.userId; let i = $index) {
+                <tr>
+                  <td class="col-stt">{{ i + 1 }}</td>
+                  <td class="col-code">HV{{ p.userId | number:'4.0-0' }}</td>
+                  <td class="col-name">
+                    <div class="name-cell">
+                      <div class="name-avatar">{{ p.fullName.charAt(0).toUpperCase() }}</div>
+                      <span class="full-name">{{ p.fullName }}</span>
+                    </div>
+                  </td>
+                  <td class="col-email">{{ p.email || '—' }}</td>
+                  <td class="col-time">
+                    {{ p.firstJoinTime ? (p.firstJoinTime | date:'HH:mm:ss') : '—' }}
+                  </td>
+                  <td class="col-time">
+                    {{ p.lastLeaveTime ? (p.lastLeaveTime | date:'HH:mm:ss') : '—' }}
+                  </td>
+                  <td class="col-duration">
+                    {{ formatDuration(p.totalDurationSeconds) }}
+                  </td>
+                  <td class="col-status">
+                    <select
+                      class="status-select"
+                      [class.opt-present]="p.attendanceStatus === 'PRESENT'"
+                      [class.opt-late]="p.attendanceStatus === 'LATE'"
+                      [class.opt-early]="p.attendanceStatus === 'LEFT_EARLY'"
+                      [class.opt-absent]="p.attendanceStatus === 'ABSENT' || p.attendanceStatus === 'ABSENT_UNEXCUSED'"
+                      [ngModel]="p.attendanceStatus"
+                      (ngModelChange)="onStatusChange(p, $event)"
+                    >
+                      @for (opt of attendanceStatuses; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="col-note">
+                    <input
+                      type="text"
+                      class="note-input"
+                      placeholder="Thêm ghi chú..."
+                      [ngModel]="p.note"
+                      (blur)="onNoteBlur(p, $any($event.target).value)"
+                    />
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9" class="empty-table">
+                    Không tìm thấy học viên nào khớp với bộ lọc hiện tại.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </main>
+</div>

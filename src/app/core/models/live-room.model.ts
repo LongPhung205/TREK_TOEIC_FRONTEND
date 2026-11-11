@@ -121,3 +121,57 @@ export interface LiveQuizPollResult {
   correctOption: string;
   quizStatus: string;
 }
+
+export interface RoomRecording {
+  id: number;
+  roomId: number;
+  fileName: string;
+  fileUrl: string;
+  fileSizeBytes: number;
+  durationSeconds: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface LiveParticipantAuditItem {
+  id: number;
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+  firstJoinTime?: string;
+  lastLeaveTime?: string;
+  totalDurationSeconds: number;
+  attendanceStatus: string;
+  note?: string;
+}
+
+export interface LiveSessionSummary {
+  sessionId: number;
+  roomId: number;
+  sessionNumber: number;
+  classId: number;
+  classCode: string;
+  className: string;
+  sessionDate: string;
+  startTime: string;
+  endTime: string;
+  teacherId?: number;
+  teacherName?: string;
+  sessionStatus: string;
+  isRecording: boolean;
+  totalEnrolled: number;
+  presentCount: number;
+  lateCount: number;
+  leftEarlyCount: number;
+  absentCount: number;
+  attendanceRate: number;
+  participants: LiveParticipantAuditItem[];
+  recordings: RoomRecording[];
+}
+
+export interface UpdateLiveAttendanceRequest {
+  participantId: number;
+  status: string;
+  note?: string;
+}

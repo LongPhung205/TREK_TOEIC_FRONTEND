@@ -10,6 +10,10 @@ export const LIVE_ROUTES: Routes = [
     loadComponent: () => import('./classroom/live-classroom.component').then(m => m.LiveClassroomComponent)
   },
   {
+    path: 'sessions/:sessionId/summary',
+    loadComponent: () => import('./summary/live-summary.component').then(m => m.LiveSummaryComponent)
+  },
+  {
     path: 'sessions/:sessionId',
     redirectTo: 'sessions/:sessionId/lobby',
     pathMatch: 'full'
