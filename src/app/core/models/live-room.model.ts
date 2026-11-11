@@ -53,3 +53,71 @@ export interface WhiteboardState {
   roomId: number;
   strokes: string[];
 }
+
+export interface WhiteboardStrokePoint {
+  x: number;
+  y: number;
+}
+
+export interface WhiteboardStroke {
+  points: WhiteboardStrokePoint[];
+  color: string;
+  width: number;
+  tool: 'pen' | 'highlighter' | 'eraser';
+}
+
+export interface LiveToeicQuiz {
+  id: number;
+  roomId: number;
+  partNumber: number;
+  questionText?: string;
+  audioUrl?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  correctOption?: string;
+  quizStatus: 'ACTIVE' | 'CLOSED';
+  createdAt?: string;
+  totalAnswers?: number;
+}
+
+export interface CreateLiveQuizRequest {
+  partNumber: number;
+  questionText?: string;
+  audioUrl?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  correctOption: string;
+}
+
+export interface SubmitQuizAnswerRequest {
+  chosenOption: string;
+}
+
+export interface LiveQuizAnswer {
+  id: number;
+  quizId: number;
+  studentId: number;
+  chosenOption: string;
+  isCorrect?: boolean;
+  answeredAt?: string;
+}
+
+export interface LiveQuizPollResult {
+  quizId: number;
+  roomId: number;
+  totalAnswers: number;
+  countA: number;
+  countB: number;
+  countC: number;
+  countD: number;
+  percentA: number;
+  percentB: number;
+  percentC: number;
+  percentD: number;
+  correctOption: string;
+  quizStatus: string;
+}
