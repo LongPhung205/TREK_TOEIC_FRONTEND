@@ -15,11 +15,13 @@ import { FormsModule } from '@angular/forms';
 import { Room, RoomEvent } from 'livekit-client';
 import { LiveRoomService } from '../../../../../core/services/live-room.service';
 import { WhiteboardStroke, WhiteboardStrokePoint } from '../../../../../core/models/live-room.model';
+import { TranslatePipe } from '../../../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-interactive-whiteboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './interactive-whiteboard.component.html',
   styleUrls: ['./interactive-whiteboard.component.scss']
 })
@@ -33,6 +35,7 @@ export class InteractiveWhiteboardComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter<void>();
 
   private readonly liveRoomService = inject(LiveRoomService);
+  private readonly translationService = inject(TranslationService);
 
   private ctx!: CanvasRenderingContext2D;
   private isDrawing = false;
@@ -54,10 +57,10 @@ export class InteractiveWhiteboardComponent implements OnInit, OnDestroy {
   ];
 
   readonly strokeWidths = [
-    { label: 'Mảnh', value: 2 },
-    { label: 'Vừa', value: 4 },
-    { label: 'Đậm', value: 8 },
-    { label: 'Dạ quang', value: 16 }
+    { labelKey: 'live.whiteboard.strokeThin', value: 2 },
+    { labelKey: 'live.whiteboard.strokeMedium', value: 4 },
+    { labelKey: 'live.whiteboard.strokeThick', value: 8 },
+    { labelKey: 'live.whiteboard.strokeExtra', value: 16 }
   ];
 
   private boundOnDataReceived = this.onDataReceived.bind(this);
@@ -295,7 +298,7 @@ export class InteractiveWhiteboardComponent implements OnInit, OnDestroy {
   }
 
   clearBoard(): void {
-    if (!confirm('Bạn có chắc chắn muốn xóa sạch bảng trắng?')) return;
+    if (!confirm(this.translationService.translate('live.whiteboard.confirmClear'))) return;
     this.clearLocalCanvas();
 
     if (this.room && this.room.localParticipant) {

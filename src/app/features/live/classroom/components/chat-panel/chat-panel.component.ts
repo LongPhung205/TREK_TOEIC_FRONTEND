@@ -13,11 +13,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Participant } from 'livekit-client';
 import { ChatMessage } from '../../../../../core/models/live-room.model';
+import { TranslatePipe } from '../../../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-chat-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './chat-panel.component.html',
   styleUrls: ['./chat-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

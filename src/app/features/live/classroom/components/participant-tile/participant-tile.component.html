@@ -25,16 +25,16 @@
   <!-- Overlays -->
   <div class="tile-bottom-bar">
     <div class="name-tag">
-      <span class="participant-name">{{ displayName() }} {{ isLocal ? '(Bạn)' : '' }}</span>
+      <span class="participant-name">{{ displayName() }} {{ isLocal ? ('live.common.you' | translate) : '' }}</span>
 
       @if (isHost) {
-        <span class="badge-role host">Giảng viên</span>
+        <span class="badge-role host">{{ 'live.common.teacher' | translate }}</span>
       }
     </div>
 
     <div class="tile-status-icons">
       @if (isHandRaised()) {
-        <div class="icon-bubble hand" title="Đang giơ tay">
+        <div class="icon-bubble hand" [title]="'live.tile.raisingHand' | translate">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v4"></path>
             <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7"></path>
@@ -44,7 +44,7 @@
         </div>
       }
 
-      <div class="icon-bubble mic" [class.muted]="!isMicEnabled()" [title]="isMicEnabled() ? 'Micro đang bật' : 'Micro đã tắt'">
+      <div class="icon-bubble mic" [class.muted]="!isMicEnabled()" [title]="isMicEnabled() ? ('live.tile.micOn' | translate) : ('live.tile.micOff' | translate)">
         @if (isMicEnabled()) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>

@@ -3,9 +3,9 @@
     <!-- Header / Toolbar -->
     <div class="whiteboard-toolbar">
       <div class="toolbar-group">
-        <span class="toolbar-title">Bảng Trắng Trực Tuyến</span>
+        <span class="toolbar-title">{{ 'live.whiteboard.title' | translate }}</span>
         @if (isLoading()) {
-          <span class="sync-indicator">Đang đồng bộ nét vẽ...</span>
+          <span class="sync-indicator">{{ 'live.whiteboard.syncing' | translate }}</span>
         }
       </div>
 
@@ -15,7 +15,7 @@
           class="tool-btn"
           [class.active]="activeTool() === 'pen'"
           (click)="setTool('pen')"
-          title="Bút vẽ"
+          [title]="'live.whiteboard.pen' | translate"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
@@ -23,7 +23,7 @@
             <path d="M2 2l7.586 7.586"></path>
             <circle cx="11" cy="11" r="2"></circle>
           </svg>
-          <span>Bút</span>
+          <span>{{ 'live.whiteboard.pen' | translate }}</span>
         </button>
 
         <button
@@ -31,12 +31,12 @@
           class="tool-btn"
           [class.active]="activeTool() === 'highlighter'"
           (click)="setTool('highlighter')"
-          title="Bút dạ quang"
+          [title]="'live.whiteboard.highlighter' | translate"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
           </svg>
-          <span>Dạ quang</span>
+          <span>{{ 'live.whiteboard.highlighter' | translate }}</span>
         </button>
 
         <button
@@ -44,13 +44,13 @@
           class="tool-btn"
           [class.active]="activeTool() === 'eraser'"
           (click)="setTool('eraser')"
-          title="Cục tẩy"
+          [title]="'live.whiteboard.eraser' | translate"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20 20H7L3 16C2 15 2 13 3 12L13 2L22 11L20 20Z"></path>
             <path d="M18 11L11 4"></path>
           </svg>
-          <span>Tẩy</span>
+          <span>{{ 'live.whiteboard.eraser' | translate }}</span>
         </button>
       </div>
 
@@ -75,7 +75,7 @@
             class="width-btn"
             [class.active]="strokeWidth() === w.value"
             (click)="setWidth(w.value)"
-            [title]="w.label"
+            [title]="w.labelKey | translate"
           >
             <span class="dot-preview" [style.width.px]="w.value" [style.height.px]="w.value"></span>
           </button>
@@ -88,7 +88,7 @@
           type="button"
           class="action-btn"
           (click)="undo()"
-          title="Hoàn tác"
+          [title]="'live.whiteboard.undo' | translate"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="1 4 1 10 7 10"></polyline>
@@ -101,7 +101,7 @@
             type="button"
             class="action-btn danger"
             (click)="clearBoard()"
-            title="Xóa toàn bộ"
+            [title]="'live.whiteboard.clear' | translate"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
@@ -114,7 +114,7 @@
           type="button"
           class="action-btn"
           (click)="exportPng()"
-          title="Tải ảnh PNG"
+          [title]="'live.whiteboard.download' | translate"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -127,7 +127,7 @@
           type="button"
           class="action-btn close-btn"
           (click)="close.emit()"
-          title="Thu gọn bảng trắng"
+          [title]="'live.whiteboard.close' | translate"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>

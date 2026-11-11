@@ -4,11 +4,11 @@
     <div class="topbar-left">
       <span class="live-indicator">
         <span class="pulse-dot"></span>
-        TRỰC TIẾP
+        {{ 'live.common.liveBadge' | translate }}
       </span>
-      <h2 class="class-room-name">{{ roomName() || 'Phòng học trực tuyến LiveKit' }}</h2>
+      <h2 class="class-room-name">{{ roomName() || ('live.common.defaultRoomName' | translate) }}</h2>
       <span class="role-pill" [class.teacher]="isHost()">
-        {{ isHost() ? 'Giảng viên' : 'Học viên' }}
+        {{ isHost() ? ('live.common.teacher' | translate) : ('live.common.student' | translate) }}
       </span>
     </div>
 
@@ -20,7 +20,7 @@
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
-        <span>{{ allParticipants().length }} đang học</span>
+        <span>{{ 'live.common.onlineCount' | translate: { count: allParticipants().length } }}</span>
       </div>
     </div>
   </header>
@@ -34,15 +34,15 @@
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        <h3>Không thể vào phòng học</h3>
+        <h3>{{ 'live.classroom.cannotEnterTitle' | translate }}</h3>
         <p>{{ connectionError() }}</p>
-        <button type="button" class="btn-retry" (click)="leaveRoom()">Quay lại</button>
+        <button type="button" class="btn-retry" (click)="leaveRoom()">{{ 'live.common.back' | translate }}</button>
       </div>
     </div>
   } @else if (isConnecting()) {
     <div class="classroom-loading-overlay">
       <div class="spinner"></div>
-      <p>Đang kết nối vào phòng học LiveKit...</p>
+      <p>{{ 'live.classroom.connectingNotice' | translate }}</p>
     </div>
   } @else {
     <!-- Main Center Stage & Video Grid -->
@@ -53,13 +53,13 @@
           <div class="active-feature-container">
             @if (activeFeature() === 'WHITEBOARD') {
               <div class="feature-placeholder">
-                <h3>Bảng Trắng Tương Tác (Interactive Whiteboard)</h3>
-                <p>Nét vẽ được lưu trữ và đồng bộ tức thì qua LiveKit DataChannel và Redis.</p>
+                <h3>{{ 'live.classroom.whiteboardFeatureTitle' | translate }}</h3>
+                <p>{{ 'live.classroom.whiteboardFeatureDesc' | translate }}</p>
               </div>
             } @else if (activeFeature() === 'QUIZ') {
               <div class="feature-placeholder">
-                <h3>Trắc Nghiệm TOEIC Nhanh (Real-time Quiz)</h3>
-                <p>Giáo viên phát audio và thu kết quả trả lời đồng bộ từ học viên.</p>
+                <h3>{{ 'live.classroom.quizFeatureTitle' | translate }}</h3>
+                <p>{{ 'live.classroom.quizFeatureDesc' | translate }}</p>
               </div>
             }
           </div>

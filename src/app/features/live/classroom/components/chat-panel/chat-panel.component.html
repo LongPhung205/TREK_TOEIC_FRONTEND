@@ -11,7 +11,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
-        <span>Trò chuyện</span>
+        <span>{{ 'live.chat.chatTab' | translate }}</span>
         @if (messages.length > 0) {
           <span class="count-pill">{{ messages.length }}</span>
         }
@@ -29,12 +29,12 @@
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
-        <span>Thành viên</span>
+        <span>{{ 'live.chat.membersTab' | translate }}</span>
         <span class="count-pill">{{ participants.length }}</span>
       </button>
     </div>
 
-    <button type="button" class="btn-close" (click)="closePanel.emit()" title="Đóng bảng">
+    <button type="button" class="btn-close" (click)="closePanel.emit()" [title]="'live.chat.closePanel' | translate">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -50,8 +50,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
           </svg>
-          <p>Chưa có tin nhắn nào trong phòng học.</p>
-          <span>Hãy đặt câu hỏi hoặc trao đổi cùng giảng viên!</span>
+          <p>{{ 'live.chat.noMessages' | translate }}</p>
+          <span>{{ 'live.chat.startChat' | translate }}</span>
         </div>
       } @else {
         <div class="messages-list">
@@ -83,7 +83,7 @@
       <input
         type="text"
         class="input-message"
-        placeholder="Nhập tin nhắn trao đổi..."
+        [placeholder]="'live.chat.inputPlaceholder' | translate"
         [(ngModel)]="newMessageText"
         (keyup.enter)="onSend()"
       />
@@ -101,14 +101,14 @@
     <div class="participants-container">
       @if (isHost) {
         <div class="host-participants-toolbar">
-          <span class="sub-count">{{ participants.length }} người tham gia</span>
-          <button type="button" class="btn-mute-all" (click)="muteAll.emit()" title="Tắt mic toàn thể học viên">
+          <span class="sub-count">{{ 'live.common.participantsCount' | translate: { count: participants.length } }}</span>
+          <button type="button" class="btn-mute-all" (click)="muteAll.emit()" [title]="'live.chat.muteAll' | translate">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="1" y1="1" x2="23" y2="23"></line>
               <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
               <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
             </svg>
-            <span>Tắt mic tất cả</span>
+            <span>{{ 'live.chat.muteAllBtn' | translate }}</span>
           </button>
         </div>
       }
@@ -122,7 +122,7 @@
             <div class="participant-info">
               <span class="name">{{ p.name || p.identity }}</span>
               <span class="role-desc">
-                {{ p.name?.includes('Teacher') || p.identity.length < 4 ? 'Giảng viên' : 'Học viên' }}
+                {{ (p.name?.includes('Teacher') || p.identity.length < 4) ? ('live.common.teacher' | translate) : ('live.common.student' | translate) }}
               </span>
             </div>
             <div class="participant-devices">
@@ -143,7 +143,7 @@
                   type="button"
                   class="btn-kick-user"
                   (click)="kickParticipant.emit(p.identity)"
-                  title="Mời ra khỏi phòng"
+                  [title]="'live.chat.kick' | translate"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>

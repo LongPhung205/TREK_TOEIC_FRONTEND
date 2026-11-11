@@ -17,11 +17,12 @@ import {
   LiveQuizPollResult,
   LiveToeicQuiz
 } from '../../../../../core/models/live-room.model';
+import { TranslatePipe } from '../../../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-live-toeic-quiz',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './live-toeic-quiz.component.html',
   styleUrls: ['./live-toeic-quiz.component.scss']
 })

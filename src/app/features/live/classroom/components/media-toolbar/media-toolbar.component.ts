@@ -6,11 +6,12 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '../../../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-media-toolbar',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './media-toolbar.component.html',
   styleUrls: ['./media-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
