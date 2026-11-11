@@ -124,5 +124,26 @@
       (toggleQuiz)="toggleQuiz()"
       (leaveRoom)="leaveRoom()"
     ></app-media-toolbar>
+
+    <!-- Interactive Whiteboard Modal Overlay (PH-M01) -->
+    @if (activeFeature() === 'WHITEBOARD' && getRoom()) {
+      <app-interactive-whiteboard
+        [room]="getRoom()!"
+        [roomId]="roomId()"
+        [isHost]="isHost()"
+        (close)="toggleWhiteboard()"
+      ></app-interactive-whiteboard>
+    }
+
+    <!-- Live TOEIC Quiz Modal Overlay (PH-M02) -->
+    @if (activeFeature() === 'QUIZ' && getRoom()) {
+      <app-live-toeic-quiz
+        [room]="getRoom()!"
+        [roomId]="roomId()"
+        [isHost]="isHost()"
+        [currentUserId]="+participantIdentity()"
+        (close)="toggleQuiz()"
+      ></app-live-toeic-quiz>
+    }
   }
 </div>

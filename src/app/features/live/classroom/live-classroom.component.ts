@@ -23,6 +23,8 @@ import { ChatMessage, LiveRoomState, LiveTokenResponse } from '../../../core/mod
 import { ParticipantTileComponent } from './components/participant-tile/participant-tile.component';
 import { MediaToolbarComponent } from './components/media-toolbar/media-toolbar.component';
 import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
+import { InteractiveWhiteboardComponent } from './components/whiteboard/interactive-whiteboard.component';
+import { LiveToeicQuizComponent } from './components/toeic-quiz/live-toeic-quiz.component';
 
 @Component({
   selector: 'app-live-classroom',
@@ -31,7 +33,9 @@ import { ChatPanelComponent } from './components/chat-panel/chat-panel.component
     CommonModule,
     ParticipantTileComponent,
     MediaToolbarComponent,
-    ChatPanelComponent
+    ChatPanelComponent,
+    InteractiveWhiteboardComponent,
+    LiveToeicQuizComponent
   ],
   templateUrl: './live-classroom.component.html',
   styleUrls: ['./live-classroom.component.scss'],
@@ -232,6 +236,10 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         } else if (data.type === 'raise_hand') {
           this.addSystemMessage(`${data.name} đang giơ tay phát biểu.`);
+        } else if (data.type === 'toeic_quiz_start') {
+          // Automatically bring up the quiz for students
+          this.activeFeature.set('QUIZ');
+          this.cdr.markForCheck();
         }
       } catch (e) {
         console.warn('Data packet parse error', e);
@@ -348,6 +356,10 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       const encoded = new TextEncoder().encode(JSON.stringify(payload));
       this.room.localParticipant.publishData(encoded, { reliable: true });
     }
+  }
+
+  getRoom(): Room | null {
+    return this.room;
   }
 
   leaveRoom(): void {
