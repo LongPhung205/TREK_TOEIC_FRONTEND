@@ -46,7 +46,7 @@
 
 .auth-split-card {
   width: 100%;
-  max-width: 860px;
+  max-width: 900px;
   background: #ffffff;
   border-radius: 1.25rem;
   box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.85);
@@ -57,8 +57,7 @@
 
   @media (min-width: 1024px) {
     grid-template-columns: 1fr 1fr;
-    min-height: 460px;
-    max-height: 500px;
+    min-height: 520px;
   }
 }
 
@@ -67,7 +66,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 240px;
+  min-height: 280px;
   background: #eaf4ff;
   display: flex;
   align-items: center;
@@ -82,11 +81,9 @@
   .auth-mascot-image {
     width: 100%;
     height: 100%;
-    max-height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     object-position: center;
     display: block;
-    padding: 0;
     box-sizing: border-box;
   }
 }
@@ -97,23 +94,23 @@
   flex-direction: column;
   justify-content: center;
   box-sizing: border-box;
-  padding: 1.25rem 1.25rem;
+  padding: 2rem 1.5rem;
 
   @media (min-width: 640px) {
-    padding: 1.5rem 1.75rem;
+    padding: 2.25rem 2rem;
   }
 
   @media (min-width: 1024px) {
-    padding: 1.5rem 2rem;
+    padding: 2.5rem 2.5rem;
   }
 
   .auth-form-content {
     width: 100%;
-    max-width: 360px;
+    max-width: 380px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.875rem;
   }
 }
 
@@ -189,21 +186,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0.15rem 0;
+  margin: 0.2rem 0;
 
   .divider-line {
     width: 100%;
     height: 1px;
-    background: #e2e8f0;
+    background: #cbd5e1;
   }
 
   .divider-text {
     position: absolute;
     background: #ffffff;
-    padding: 0 0.5rem;
-    font-size: 0.6875rem;
-    color: #64748b;
-    font-weight: 500;
+    padding: 0 0.65rem;
+    font-size: 0.725rem;
+    color: #334155;
+    font-weight: 600;
     white-space: nowrap;
   }
 }
@@ -240,7 +237,7 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.75rem;
 }
 
 .form-field-group {
@@ -249,7 +246,7 @@
   gap: 0.25rem;
 
   .field-label {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: #0f172a;
   }
@@ -263,7 +260,7 @@
   .input-prefix-icon {
     position: absolute;
     left: 0.75rem;
-    color: #94a3b8;
+    color: #64748b;
     font-size: 17px;
     pointer-events: none;
     transition: color 0.15s ease;
@@ -271,29 +268,30 @@
 
   .auth-text-input {
     width: 100%;
-    height: 38px;
+    height: 40px;
     padding-left: 2.35rem;
     padding-right: 0.75rem;
     border-radius: 0.5rem;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     color: #0f172a;
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     outline: none;
     transition: all 0.2s ease;
 
     &::placeholder {
-      color: #94a3b8;
-      font-size: 0.78rem;
+      color: #64748b;
+      font-size: 0.8rem;
+      font-weight: 400;
     }
 
     &:focus {
       background: #ffffff;
-      border-color: #3348df;
-      box-shadow: 0 0 0 3px rgba(51, 72, 223, 0.2);
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 
       & ~ .input-prefix-icon {
-        color: #3348df;
+        color: #2563eb;
       }
     }
 
@@ -313,7 +311,7 @@
     background: transparent;
     border: none;
     padding: 0.25rem;
-    color: #94a3b8;
+    color: #64748b;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -356,25 +354,25 @@
       height: 0.875rem;
       border-radius: 3px;
       border: 1px solid #cbd5e1;
-      accent-color: #3348df;
+      accent-color: #2563eb;
       cursor: pointer;
     }
 
     .remember-label-text {
-      font-size: 0.75rem;
-      color: #475569;
+      font-size: 0.76rem;
+      color: #334155;
     }
   }
 
   .forgot-pwd-link {
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 600;
-    color: #3348df;
+    color: #2563eb;
     text-decoration: none;
     transition: color 0.15s ease;
 
     &:hover {
-      color: #5064f9;
+      color: #1d4ed8;
       text-decoration: underline;
     }
   }
@@ -383,25 +381,25 @@
 /* Submit Button */
 .submit-login-btn {
   width: 100%;
-  height: 40px;
+  height: 42px;
   border-radius: 0.5rem;
-  background: #ee5818;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 700;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(238, 88, 24, 0.25);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: #db4d12;
-    box-shadow: 0 6px 18px rgba(238, 88, 24, 0.35);
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
     transform: translateY(-1px);
   }
 
@@ -442,12 +440,13 @@
 /* Register Prompt Box */
 .register-prompt-box {
   text-align: center;
-  font-size: 0.76rem;
-  color: #64748b;
+  font-size: 0.8rem;
+  color: #475569;
+  padding-top: 0.25rem;
   margin-top: 0.15rem;
 
   .register-cta-link {
-    color: #3348df;
+    color: #2563eb;
     font-weight: 700;
     text-decoration: none;
     margin-left: 0.25rem;
@@ -455,7 +454,7 @@
 
     &:hover {
       text-decoration: underline;
-      color: #5064f9;
+      color: #1d4ed8;
     }
   }
 }
@@ -463,32 +462,32 @@
 /* Compact Laptop Screens Adjustment (Height < 768px) */
 @media (min-width: 1024px) and (max-height: 768px) {
   .login-page-main {
-    padding: 1rem 1rem 1.5rem;
+    padding: 1rem 1rem 1.75rem;
   }
 
   .auth-split-card {
-    min-height: 420px;
-    max-height: 470px;
+    min-height: 480px;
+    max-height: 520px;
   }
 
   .auth-form-column {
-    padding: 1.15rem 1.75rem;
+    padding: 1.5rem 1.75rem;
   }
 
   .auth-form-content {
-    gap: 0.55rem;
+    gap: 0.65rem;
   }
 
   .login-form {
-    gap: 0.45rem;
+    gap: 0.55rem;
   }
 
   .auth-text-input {
-    height: 35px;
+    height: 38px;
   }
 
   .submit-login-btn {
-    height: 37px;
+    height: 39px;
   }
 }
 
