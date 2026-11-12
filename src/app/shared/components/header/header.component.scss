@@ -3,6 +3,10 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
 
   svg {
     box-sizing: content-box;
@@ -19,6 +23,10 @@
   font-weight: 600;
   line-height: 1.25rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
 
   @media (min-width: 1024px) {
     padding: 0 2rem;
@@ -32,6 +40,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    box-sizing: border-box;
   }
 
   .top-left {
@@ -39,6 +48,7 @@
     align-items: center;
     gap: 1.5rem;
     min-width: 0;
+    overflow: hidden;
   }
 
   .top-promo {
@@ -50,6 +60,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
+    flex-shrink: 1;
 
     .material-symbols-outlined {
       color: #fef08a;
@@ -62,6 +74,7 @@
     gap: 0.375rem;
     color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
+    flex-shrink: 0;
 
     @media (min-width: 768px) {
       display: inline-flex;
@@ -94,7 +107,7 @@
     color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
 
-    @media (min-width: 1024px) {
+    @media (min-width: 1200px) {
       display: inline-flex;
     }
 
@@ -149,6 +162,9 @@
   border-bottom: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 
   .nav-container {
     max-width: 1200px;
@@ -158,6 +174,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
+    box-sizing: border-box;
   }
 }
 
