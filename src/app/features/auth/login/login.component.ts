@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
-import { TuiCheckbox, TuiInputPassword } from '@taiga-ui/kit';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { LoginPayload } from '../../../core/models/auth.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-login',
@@ -16,14 +16,9 @@ import { LoginPayload } from '../../../core/models/auth.model';
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    TuiButton,
-    TuiError,
-    TuiLabel,
-    TuiNotification,
-    TuiTextfield,
-    TuiInputPassword,
-    TuiCheckbox,
-    TranslatePipe
+    TranslatePipe,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
@@ -39,6 +34,8 @@ export class LoginComponent implements OnInit {
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly infoMessage = signal<string | null>(null);
+  readonly socialNotice = signal<string | null>(null);
+  readonly showPassword = signal<boolean>(false);
 
   readonly form: FormGroup = this.fb.group({
     identifier: ['', [Validators.required]],
@@ -55,6 +52,15 @@ export class LoginComponent implements OnInit {
     }
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  onSocialLogin(provider: string): void {
+    const msg = this.translationService.translate('auth.socialComingSoon', { provider });
+    this.socialNotice.set(msg);
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -63,6 +69,7 @@ export class LoginComponent implements OnInit {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
+    this.socialNotice.set(null);
 
     const val = this.form.value;
     const payload: LoginPayload = {
@@ -97,4 +104,3 @@ export class LoginComponent implements OnInit {
     });
   }
 }
-

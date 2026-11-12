@@ -120,7 +120,18 @@
     "verifiedSuccess": "Account activated successfully! Please sign in.",
     "resetSuccess": "Password updated successfully! Please sign in.",
     "resetEmailSent": "We have sent password reset instructions to {email}. Please check your inbox (or Spam folder) within 15 minutes.",
-    "defaultLoginError": "Sign in failed. Please check your account and password."
+    "defaultLoginError": "Sign in failed. Please check your account and password.",
+    "loginBreadcrumb": "Account Login",
+    "welcomeBackTitle": "Welcome Back!",
+    "welcomeBackSubtitle": "Sign in to continue your journey to conquer top TOEIC scores.",
+    "orLoginWithEmailPhone": "Or sign in with email / phone",
+    "socialGoogle": "Google",
+    "socialFacebook": "Facebook",
+    "socialComingSoon": "Sign in with {provider} is currently under development.",
+    "loginBtnSubmit": "Sign In Now",
+    "noAccountPrompt": "Don't have a TREK TOEIC account?",
+    "registerPromptBtn": "Register now",
+    "togglePasswordVisibility": "Toggle password visibility"
   },
   "validation": {
     "requiredEmailOrPhone": "Please enter your email or phone number",

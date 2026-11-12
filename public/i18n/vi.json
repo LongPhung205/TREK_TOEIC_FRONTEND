@@ -120,7 +120,18 @@
     "verifiedSuccess": "Tài khoản đã được kích hoạt thành công! Vui lòng đăng nhập.",
     "resetSuccess": "Mật khẩu mới đã được cập nhật thành công! Vui lòng đăng nhập.",
     "resetEmailSent": "Chúng tôi đã gửi liên kết đặt lại mật khẩu đến email {email}. Vui lòng kiểm tra hộp thư đến (hoặc hòm thư Spam) trong vòng 15 phút.",
-    "defaultLoginError": "Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản và mật khẩu."
+    "defaultLoginError": "Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản và mật khẩu.",
+    "loginBreadcrumb": "Đăng nhập tài khoản",
+    "welcomeBackTitle": "Chào mừng trở lại!",
+    "welcomeBackSubtitle": "Đăng nhập để tiếp tục hành trình bứt phá mục tiêu TOEIC đỉnh cao.",
+    "orLoginWithEmailPhone": "Hoặc đăng nhập bằng email / SĐT",
+    "socialGoogle": "Google",
+    "socialFacebook": "Facebook",
+    "socialComingSoon": "Tính năng đăng nhập bằng {provider} đang được phát triển.",
+    "loginBtnSubmit": "Đăng Nhập Ngay",
+    "noAccountPrompt": "Bạn chưa có tài khoản TREK TOEIC?",
+    "registerPromptBtn": "Đăng ký ngay",
+    "togglePasswordVisibility": "Ẩn hiện mật khẩu"
   },
   "validation": {
     "requiredEmailOrPhone": "Vui lòng nhập email hoặc số điện thoại",
