@@ -181,7 +181,19 @@
     "otpSuccessSentTitle": "Liên kết xác thực đã được gửi thành công!",
     "otpSuccessSentDesc": "Vui lòng kiểm tra hộp thư đến (hoặc thư mục Spam/Quảng cáo). Nhấp vào liên kết để tiếp tục đặt lại mật khẩu.",
     "forgotPasswordError": "Không thể gửi email đặt lại mật khẩu. Vui lòng kiểm tra lại địa chỉ email.",
-    "resendOtpError": "Không thể gửi lại mã OTP. Vui lòng thử lại sau."
+    "resendOtpError": "Không thể gửi lại mã OTP. Vui lòng thử lại sau.",
+    "securityPillLastStep": "BẢO MẬT TÀI KHOẢN • BƯỚC CUỐI CÙNG",
+    "stepCounter2of2": "Bước 2 / 2",
+    "sslShieldNotice": "Hệ thống kích hoạt tài khoản bảo mật 2 lớp SSL 256-bit",
+    "otpSentTo": "Mã OTP gồm 6 chữ số đã được gửi đến:",
+    "otpSentInstruction": "Vui lòng nhập mã để hoàn tất kích hoạt tài khoản.",
+    "otpInputHint": "Nhập đủ 6 số xác nhận từ thông báo SMS hoặc hộp thư thư đến (bao gồm Spam).",
+    "resendCountdownLabel": "Gửi lại mã sau:",
+    "resendOtpPrompt": "Chưa nhận được mã?",
+    "resendNowBtn": "Gửi lại ngay",
+    "verifySubmitBtn": "Xác nhận & Kích hoạt tài khoản",
+    "changeContactInfo": "Thay đổi số điện thoại / email",
+    "hotlineDesk": "Hotline hỗ trợ: 1900 6886"
   },
   "validation": {
     "requiredEmailOrPhone": "Vui lòng nhập email hoặc số điện thoại",
