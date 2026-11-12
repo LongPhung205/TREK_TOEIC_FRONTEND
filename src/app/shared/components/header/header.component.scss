@@ -2,10 +2,10 @@
   display: block;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow: visible;
   box-sizing: border-box;
 
   svg {
@@ -358,7 +358,7 @@
     border-radius: 12px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
     padding: 0.5rem;
-    z-index: 150;
+    z-index: 1050;
     animation: fadeInDropdown 0.15s ease-out;
 
     .dropdown-header {

@@ -33,6 +33,13 @@ export class HeaderComponent {
     }
   }
 
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    if (this.isDropdownOpen()) {
+      this.isDropdownOpen.set(false);
+    }
+  }
+
   toggleDropdown(event?: Event): void {
     event?.stopPropagation();
     this.isDropdownOpen.update(v => !v);
