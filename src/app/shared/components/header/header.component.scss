@@ -213,10 +213,19 @@
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.5rem;
 
-  @media (max-width: 868px) {
+  @media (max-width: 1023px) {
     display: none;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    gap: 1rem;
+
+    .nav-item {
+      font-size: 0.85rem;
+      padding: 0.25rem 0.35rem;
+    }
   }
 
   .nav-item {
@@ -518,7 +527,7 @@
   border-radius: 8px;
   cursor: pointer;
 
-  @media (max-width: 868px) {
+  @media (max-width: 1023px) {
     display: flex;
   }
 
@@ -551,7 +560,7 @@
   padding: 1rem 1.5rem 1.5rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
 
-  @media (max-width: 868px) {
+  @media (max-width: 1023px) {
     display: block;
   }
 
