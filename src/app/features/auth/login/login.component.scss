@@ -13,16 +13,15 @@
   overflow-x: hidden;
   box-sizing: border-box;
   flex: 1;
-  padding: 1.25rem 1rem 2rem;
+  padding: 1.5rem 1rem 2.5rem;
   background-color: #faf8ff;
   display: flex;
   flex-direction: column;
   justify-content: center;
 
   @media (min-width: 1024px) {
-    /* Perfectly fits within a single screen height above the fold; scrolling down smoothly reveals the footer */
-    min-height: calc(100vh - 100px);
-    padding: 0.5rem 1.5rem;
+    min-height: auto;
+    padding: 1.5rem 1.5rem 2.5rem;
   }
 }
 
@@ -47,7 +46,7 @@
 
 .auth-split-card {
   width: 100%;
-  max-width: 940px;
+  max-width: 860px;
   background: #ffffff;
   border-radius: 1.25rem;
   box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.85);
@@ -58,7 +57,8 @@
 
   @media (min-width: 1024px) {
     grid-template-columns: 1fr 1fr;
-    max-height: calc(100vh - 130px);
+    min-height: 440px;
+    max-height: 490px;
   }
 }
 
@@ -67,7 +67,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 260px;
+  min-height: 240px;
   background: #eaf4ff;
   display: flex;
   align-items: center;
@@ -86,7 +86,7 @@
     object-fit: contain;
     object-position: center;
     display: block;
-    padding: 0.75rem;
+    padding: 0;
     box-sizing: border-box;
   }
 }
@@ -100,20 +100,20 @@
   padding: 1.25rem 1.25rem;
 
   @media (min-width: 640px) {
-    padding: 1.25rem 1.75rem;
+    padding: 1.25rem 1.5rem;
   }
 
   @media (min-width: 1024px) {
-    padding: 1rem 2rem 1.25rem;
+    padding: 1.15rem 1.75rem 1.25rem;
   }
 
   .auth-form-content {
     width: 100%;
-    max-width: 380px;
+    max-width: 360px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 0.45rem;
   }
 }
 
@@ -121,11 +121,11 @@
 .auth-heading-group {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 
   .auth-title {
-    font-size: 1.4rem;
-    line-height: 1.75rem;
+    font-size: 1.3rem;
+    line-height: 1.6rem;
     font-weight: 800;
     color: #0f172a;
     letter-spacing: -0.025em;
@@ -133,8 +133,8 @@
   }
 
   .auth-subtitle {
-    font-size: 0.8rem;
-    line-height: 1.2rem;
+    font-size: 0.78rem;
+    line-height: 1.15rem;
     color: #64748b;
     margin: 0;
   }
@@ -147,8 +147,8 @@
   gap: 0.5rem;
 
   .social-btn {
-    height: 36px;
-    padding: 0 0.75rem;
+    height: 34px;
+    padding: 0 0.65rem;
     border-radius: 0.5rem;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -156,7 +156,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
+    gap: 0.35rem;
     cursor: pointer;
     transition: all 0.2s ease;
 
@@ -172,12 +172,12 @@
 
     .social-icon {
       flex-shrink: 0;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
     }
 
     .social-text {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
   }
@@ -189,7 +189,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0.1rem 0;
+  margin: 0.05rem 0;
 
   .divider-line {
     width: 100%;
@@ -201,7 +201,7 @@
     position: absolute;
     background: #ffffff;
     padding: 0 0.5rem;
-    font-size: 0.675rem;
+    font-size: 0.65rem;
     color: #64748b;
     font-weight: 500;
     white-space: nowrap;
@@ -212,14 +212,14 @@
 .auth-alert {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.45rem 0.65rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.6rem;
   border-radius: 0.375rem;
-  font-size: 0.75rem;
-  line-height: 1.2rem;
+  font-size: 0.725rem;
+  line-height: 1.15rem;
 
   .alert-icon {
-    font-size: 15px;
+    font-size: 14px;
     flex-shrink: 0;
   }
 
@@ -240,16 +240,16 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.45rem;
 }
 
 .form-field-group {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.12rem;
 
   .field-label {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: #0f172a;
   }
@@ -264,27 +264,27 @@
     position: absolute;
     left: 0.75rem;
     color: #94a3b8;
-    font-size: 17px;
+    font-size: 16px;
     pointer-events: none;
     transition: color 0.15s ease;
   }
 
   .auth-text-input {
     width: 100%;
-    height: 38px;
-    padding-left: 2.35rem;
+    height: 36px;
+    padding-left: 2.25rem;
     padding-right: 0.75rem;
     border-radius: 0.5rem;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     color: #0f172a;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     outline: none;
     transition: all 0.2s ease;
 
     &::placeholder {
       color: #94a3b8;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     &:focus {
@@ -298,7 +298,7 @@
     }
 
     &.with-suffix {
-      padding-right: 2.35rem;
+      padding-right: 2.25rem;
     }
 
     &.input-invalid {
@@ -325,12 +325,12 @@
     }
 
     .toggle-icon {
-      font-size: 17px;
+      font-size: 16px;
     }
   }
 
   .field-validation-error {
-    font-size: 0.6875rem;
+    font-size: 0.675rem;
     color: #ef4444;
     font-weight: 500;
   }
@@ -342,7 +342,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-top: 0.1rem;
+  padding-top: 0.05rem;
 
   .remember-checkbox-label {
     display: flex;
@@ -352,8 +352,8 @@
     user-select: none;
 
     .remember-checkbox-input {
-      width: 0.875rem;
-      height: 0.875rem;
+      width: 0.85rem;
+      height: 0.85rem;
       border-radius: 3px;
       border: 1px solid #cbd5e1;
       accent-color: #3348df;
@@ -361,13 +361,13 @@
     }
 
     .remember-label-text {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: #475569;
     }
   }
 
   .forgot-pwd-link {
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     font-weight: 600;
     color: #3348df;
     text-decoration: none;
@@ -383,11 +383,11 @@
 /* Submit Button */
 .submit-login-btn {
   width: 100%;
-  height: 40px;
+  height: 38px;
   border-radius: 0.5rem;
   background: #ee5818;
   color: #ffffff;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 700;
   border: none;
   cursor: pointer;
@@ -395,8 +395,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
-  margin-top: 0.15rem;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
@@ -415,7 +415,7 @@
   }
 
   .btn-arrow-icon {
-    font-size: 17px;
+    font-size: 16px;
     transition: transform 0.15s ease;
   }
 
@@ -424,8 +424,8 @@
   }
 
   .btn-spinner {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 50%;
     border-top-color: #ffffff;
@@ -442,9 +442,9 @@
 /* Register Prompt Box */
 .register-prompt-box {
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: #64748b;
-  margin-top: 0.15rem;
+  margin-top: 0.1rem;
 
   .register-cta-link {
     color: #3348df;
@@ -463,7 +463,12 @@
 /* Compact Laptop Screens Adjustment (Height < 768px) */
 @media (min-width: 1024px) and (max-height: 768px) {
   .login-page-main {
-    padding: 0.25rem 1rem;
+    padding: 1rem 1rem 1.75rem;
+  }
+
+  .auth-split-card {
+    min-height: 410px;
+    max-height: 460px;
   }
 
   .auth-form-column {
@@ -471,15 +476,15 @@
   }
 
   .auth-form-content {
-    gap: 0.45rem;
+    gap: 0.38rem;
   }
 
   .login-form {
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .auth-text-input {
-    height: 35px;
+    height: 34px;
   }
 
   .submit-login-btn {
