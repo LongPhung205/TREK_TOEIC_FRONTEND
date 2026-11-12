@@ -10,12 +10,12 @@ import {
   Validators
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
-import { TuiInputPassword } from '@taiga-ui/kit';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { ResetPasswordPayload } from '../../../core/models/auth.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 export const resetPasswordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const password = control.get('password')?.value;
@@ -30,13 +30,9 @@ export const resetPasswordMatchValidator: ValidatorFn = (control: AbstractContro
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    TuiButton,
-    TuiError,
-    TuiLabel,
-    TuiNotification,
-    TuiTextfield,
-    TuiInputPassword,
-    TranslatePipe
+    TranslatePipe,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.scss',
@@ -52,6 +48,17 @@ export class ResetPasswordComponent implements OnInit {
   readonly token = signal<string | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+
+  readonly showPassword = signal<boolean>(false);
+  readonly showConfirmPassword = signal<boolean>(false);
+
+  // 4-Criteria Checklist & Strength Score
+  readonly hasMinLength = signal<boolean>(false);
+  readonly hasCase = signal<boolean>(false);
+  readonly hasNumber = signal<boolean>(false);
+  readonly hasSpecial = signal<boolean>(false);
+  readonly strengthScore = signal<number>(0);
+  readonly passwordsMatch = signal<boolean>(false);
 
   readonly form: FormGroup = this.fb.group(
     {
@@ -72,15 +79,55 @@ export class ResetPasswordComponent implements OnInit {
   ngOnInit(): void {
     const rawToken = this.route.snapshot.queryParams['token'];
     if (!rawToken) {
-      this.errorMessage.set('Mã token khôi phục không tồn tại hoặc liên kết đã bị chỉnh sửa.');
+      this.errorMessage.set(this.translationService.translate('auth.tokenInvalidOrExpired'));
     } else {
       this.token.set(rawToken);
     }
   }
 
+  togglePasswordVisibility(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  toggleConfirmPasswordVisibility(): void {
+    this.showConfirmPassword.update(v => !v);
+  }
+
+  onPasswordInput(): void {
+    const val: string = this.form.get('password')?.value || '';
+    const minLen = val.length >= 8;
+    const hasBothCases = /[a-z]/.test(val) && /[A-Z]/.test(val);
+    const hasNum = /\d/.test(val);
+    const hasSpec = /[@$!%*?&]/.test(val);
+
+    this.hasMinLength.set(minLen);
+    this.hasCase.set(hasBothCases);
+    this.hasNumber.set(hasNum);
+    this.hasSpecial.set(hasSpec);
+
+    let score = 0;
+    if (minLen) score++;
+    if (hasBothCases) score++;
+    if (hasNum) score++;
+    if (hasSpec) score++;
+    this.strengthScore.set(score);
+
+    this.checkMatch();
+  }
+
+  onConfirmPasswordInput(): void {
+    this.checkMatch();
+  }
+
+  private checkMatch(): void {
+    const pwd = this.form.get('password')?.value || '';
+    const confirm = this.form.get('confirmPassword')?.value || '';
+    this.passwordsMatch.set(pwd.length > 0 && confirm.length > 0 && pwd === confirm);
+  }
+
   onSubmit(): void {
     if (!this.token()) {
-      this.errorMessage.set('Không có mã token hợp lệ để đặt lại mật khẩu.');
+      this.errorMessage.set(this.translationService.translate('auth.tokenInvalidOrExpired'));
       return;
     }
 
@@ -106,10 +153,9 @@ export class ResetPasswordComponent implements OnInit {
       },
       error: err => {
         this.isLoading.set(false);
-        const msg = err.error?.message || 'Mã khôi phục đã hết hạn hoặc không hợp lệ. Vui lòng thử gửi lại yêu cầu.';
+        const msg = err.error?.message || this.translationService.translate('auth.tokenInvalidOrExpired');
         this.errorMessage.set(msg);
       }
     });
   }
 }
-

@@ -104,7 +104,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.isResending.set(false);
-        const msg = err.error?.message || 'Không thể gửi lại mã OTP. Vui lòng thử lại sau.';
+        const msg = err.error?.message || this.translationService.translate('auth.resendOtpError');
         this.errorMessage.set(msg);
       }
     });
