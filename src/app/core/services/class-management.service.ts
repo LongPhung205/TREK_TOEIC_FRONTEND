@@ -58,6 +58,9 @@ export class ClassManagementService {
     if (filter.courseId) {
       params = params.set('courseId', filter.courseId.toString());
     }
+    if (filter.teacherId) {
+      params = params.set('teacherId', filter.teacherId.toString());
+    }
     if (filter.status) {
       params = params.set('status', filter.status);
     }

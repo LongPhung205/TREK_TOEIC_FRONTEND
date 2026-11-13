@@ -8,7 +8,7 @@
 
   <!-- 1. BREADCRUMBS & TOP NAV -->
   <div class="homework-breadcrumbs">
-    <a routerLink="/teacher/classes" class="crumb-link">
+    <a [routerLink]="isAdmin() ? '/admin/classes' : '/teacher/classes'" class="crumb-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="15 18 9 12 15 6"></polyline>
       </svg>
@@ -36,14 +36,14 @@
       </div>
 
       <div class="hero-actions">
-        <a [routerLink]="['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
+        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'curriculum'] : ['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
           <span>{{ 'teacher.curriculum.title' | translate }}</span>
         </a>
-        <a [routerLink]="['/teacher/classes', classId(), 'roster']" class="btn btn-secondary">
+        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>

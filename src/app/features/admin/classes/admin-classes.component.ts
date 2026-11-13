@@ -98,6 +98,7 @@ export class AdminClassesComponent implements OnInit {
   // Filters
   readonly searchKeyword = signal<string>('');
   readonly courseFilter = signal<number | 'ALL'>('ALL');
+  readonly teacherFilter = signal<number | 'ALL'>('ALL');
   readonly statusFilter = signal<ClassStatus | 'ALL'>('ALL');
   readonly formatFilter = signal<RoomType | 'ALL'>('ALL');
 
@@ -160,6 +161,9 @@ export class AdminClassesComponent implements OnInit {
       if (params['courseId']) {
         this.courseFilter.set(Number(params['courseId']));
       }
+      if (params['teacherId']) {
+        this.teacherFilter.set(Number(params['teacherId']));
+      }
     });
     this.loadStats();
     this.loadDropdownData();
@@ -213,6 +217,9 @@ export class AdminClassesComponent implements OnInit {
     if (this.courseFilter() !== 'ALL') {
       filter.courseId = this.courseFilter() as number;
     }
+    if (this.teacherFilter() !== 'ALL') {
+      filter.teacherId = this.teacherFilter() as number;
+    }
     if (this.statusFilter() !== 'ALL') {
       filter.status = this.statusFilter() as ClassStatus;
     }
@@ -246,6 +253,13 @@ export class AdminClassesComponent implements OnInit {
   onCourseFilterChange(event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.courseFilter.set(val === 'ALL' ? 'ALL' : Number(val));
+    this.currentPage.set(0);
+    this.loadClasses();
+  }
+
+  onTeacherFilterChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value;
+    this.teacherFilter.set(val === 'ALL' ? 'ALL' : Number(val));
     this.currentPage.set(0);
     this.loadClasses();
   }

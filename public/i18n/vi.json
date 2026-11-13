@@ -115,7 +115,7 @@
     "hasAccount": "Đã có tài khoản?",
     "loginNow": "Đăng nhập ngay",
     "backToLogin": "Quay lại trang đăng nhập",
-    "rememberPasswordLogin": "Nhớ lại mật khẩu? Đăng nhập ngay",
+    "rememberPasswordLogin": "Nhớ lại mật khẩu?",
     "backToRegister": "Quay lại trang đăng ký",
     "verifiedSuccess": "Tài khoản đã được kích hoạt thành công! Vui lòng đăng nhập.",
     "resetSuccess": "Mật khẩu mới đã được cập nhật thành công! Vui lòng đăng nhập.",
@@ -751,7 +751,9 @@
     "scheduleLabel": "Lịch học hàng tuần *",
     "roomOrLinkLabel": "Phòng học / Link online",
     "maxCapacityLabel": "Sĩ số tối đa *",
-    "selectTeacherLabel": "Giảng viên phụ trách"
+    "selectTeacherLabel": "Giảng viên phụ trách",
+    "menuLiveRoster": "Sổ điểm danh & Phòng học",
+    "menuTeachers": "Quản lý Giảng viên"
   },
   "teacher": {
     "portalTitle": "TREK TOEIC - TEACHER PORTAL",
@@ -883,7 +885,18 @@
       "targetStudent": "Học viên nhận thông báo",
       "consecutiveAbsences": "Số buổi vắng liên tiếp",
       "warningMsgLabel": "Nội dung tin nhắn cảnh báo gửi đến học viên",
-      "sendWarningBtn": "Gửi cảnh báo ngay"
+      "sendWarningBtn": "Gửi cảnh báo ngay",
+      "openLiveRoom": "Mở phòng học trực tuyến",
+      "reopenLiveRoom": "Mở lại phòng học",
+      "openingLiveRoom": "Đang mở phòng...",
+      "openSessionLive": "Mở phòng Buổi",
+      "reopenSessionLive": "Mở lại Buổi",
+      "reopenSuccess": "Đã mở lại phòng học Buổi {session}",
+      "reopenError": "Không thể mở lại buổi học này",
+      "noLiveRoom": "Chưa có ca học trực tuyến nào cho lớp học này",
+      "openError": "Chưa thể mở phòng học",
+      "sessionCompleted": "Đã hoàn thành",
+      "sessionScheduled": "Đã lên lịch"
     },
     "analytics": {
       "title": "Hồ sơ năng lực học viên",

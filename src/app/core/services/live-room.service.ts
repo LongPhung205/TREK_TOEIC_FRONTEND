@@ -104,6 +104,14 @@ export class LiveRoomService {
     return this.http.get<ApiResponse<ScheduledSession>>(`${this.baseUrl}/classes/${classId}/active-session`);
   }
 
+  getClassSessions(classId: number): Observable<ApiResponse<ScheduledSession[]>> {
+    return this.http.get<ApiResponse<ScheduledSession[]>>(`${this.baseUrl}/classes/${classId}/sessions`);
+  }
+
+  getSessionByNumber(classId: number, sessionNumber: number): Observable<ApiResponse<ScheduledSession>> {
+    return this.http.get<ApiResponse<ScheduledSession>>(`${this.baseUrl}/classes/${classId}/sessions/${sessionNumber}`);
+  }
+
   reopenSession(sessionId: number): Observable<ApiResponse<LiveRoomState>> {
     return this.http.post<ApiResponse<LiveRoomState>>(`${this.baseUrl}/sessions/${sessionId}/reopen`, {});
   }

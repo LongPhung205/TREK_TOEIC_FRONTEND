@@ -16,6 +16,8 @@ import {
 } from '../../../core/models/live-room.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { UserStateService } from '../../../core/services/user-state.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-live-summary',
@@ -28,7 +30,9 @@ export class LiveSummaryComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly liveRoomService = inject(LiveRoomService);
-  private readonly translationService = inject(TranslationService);
+  readonly translationService = inject(TranslationService);
+  readonly userState = inject(UserStateService);
+  private readonly authService = inject(AuthService);
 
   readonly sessionId = signal<number>(0);
   readonly summary = signal<LiveSessionSummary | null>(null);
@@ -36,6 +40,8 @@ export class LiveSummaryComponent implements OnInit {
   readonly isExporting = signal<boolean>(false);
   readonly isReopening = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly isLogoutConfirmOpen = signal<boolean>(false);
+  readonly isMobileSidebarOpen = signal<boolean>(false);
 
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<string>('ALL');
@@ -228,9 +234,13 @@ export class LiveSummaryComponent implements OnInit {
   backToClass(): void {
     const cId = this.summary()?.classId;
     if (cId) {
-      this.router.navigate(['/teacher/classes', cId, 'roster']);
+      if (this.userState.userRole() === 'ADMIN') {
+        this.router.navigate(['/admin/classes', cId, 'roster']);
+      } else {
+        this.router.navigate(['/teacher/classes', cId, 'roster']);
+      }
     } else {
-      this.router.navigate(['/home']);
+      this.router.navigate([this.userState.userRole() === 'ADMIN' ? '/admin/classes' : '/home']);
     }
   }
 
@@ -239,5 +249,33 @@ export class LiveSummaryComponent implements OnInit {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}p ${secs}s`;
+  }
+
+  toggleMobileSidebar(): void {
+    this.isMobileSidebarOpen.update((v) => !v);
+  }
+
+  closeMobileSidebar(): void {
+    this.isMobileSidebarOpen.set(false);
+  }
+
+  toggleLang(): void {
+    const nextLang = this.translationService.currentLang() === 'vi' ? 'en' : 'vi';
+    this.translationService.setLanguage(nextLang);
+  }
+
+  openLogoutConfirm(): void {
+    this.isLogoutConfirmOpen.set(true);
+  }
+
+  closeLogoutConfirm(): void {
+    this.isLogoutConfirmOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this.authService.logout().subscribe({
+      next: () => this.router.navigate(['/auth/login']),
+      error: () => this.router.navigate(['/auth/login'])
+    });
   }
 }

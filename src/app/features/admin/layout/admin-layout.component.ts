@@ -15,6 +15,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminLayoutComponent {
+  // Admin navigation layout
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly userState = inject(UserStateService);

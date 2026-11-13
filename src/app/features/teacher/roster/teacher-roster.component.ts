@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AttendanceService } from '../../../core/services/attendance.service';
 import { TeacherService } from '../../../core/services/teacher.service';
+import { LiveRoomService } from '../../../core/services/live-room.service';
 import {
   AttendanceSessionData,
   ClassAttendanceItem,
@@ -12,7 +13,10 @@ import {
   RecordAttendanceSessionRequest
 } from '../../../core/models/attendance.model';
 import { TeacherClassSummary } from '../../../core/models/teacher.model';
+import { ScheduledSession } from '../../../core/models/class-management.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
+import { UserStateService } from '../../../core/services/user-state.service';
 
 @Component({
   selector: 'app-teacher-roster',
@@ -24,8 +28,14 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 })
 export class TeacherRosterComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly attendanceService = inject(AttendanceService);
   private readonly teacherService = inject(TeacherService);
+  private readonly liveRoomService = inject(LiveRoomService);
+  private readonly translationService = inject(TranslationService);
+  private readonly userState = inject(UserStateService);
+
+  readonly isAdmin = computed(() => this.userState.userRole() === 'ADMIN');
 
   readonly classId = signal<number>(0);
   readonly currentClass = signal<TeacherClassSummary | null>(null);
@@ -33,10 +43,13 @@ export class TeacherRosterComponent implements OnInit {
   readonly sessionData = signal<AttendanceSessionData | null>(null);
   readonly attendanceList = signal<ClassAttendanceItem[]>([]);
   readonly atRiskMap = signal<Map<number, AtRiskStudent>>(new Map());
+  readonly classSessions = signal<Map<number, ScheduledSession>>(new Map());
+  readonly currentSessionInfo = signal<ScheduledSession | null>(null);
 
   readonly isLoading = signal<boolean>(true);
   readonly isSaving = signal<boolean>(false);
   readonly isExporting = signal<boolean>(false);
+  readonly isOpeningRoom = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly toastMessage = signal<string | null>(null);
 
@@ -51,6 +64,10 @@ export class TeacherRosterComponent implements OnInit {
   readonly isSendingWarning = signal<boolean>(false);
 
   readonly availableSessions = Array.from({ length: 24 }, (_, i) => i + 1);
+
+  readonly isCurrentSessionCompleted = computed(() => {
+    return this.currentSessionInfo()?.status === 'COMPLETED';
+  });
 
   readonly filteredAttendances = computed(() => {
     const list = this.attendanceList();
@@ -97,9 +114,31 @@ export class TeacherRosterComponent implements OnInit {
       const id = parseInt(idParam, 10);
       this.classId.set(id);
       this.loadClassInfo(id);
+      this.loadClassSessions(id);
       this.loadAtRiskStudents(id);
       this.loadSessionAttendance(id, this.selectedSession());
     }
+  }
+
+  loadClassSessions(classId: number): void {
+    this.liveRoomService.getClassSessions(classId).subscribe({
+      next: (res) => {
+        const map = new Map<number, ScheduledSession>();
+        (res.data || []).forEach((s) => {
+          if (s.sessionNumber) {
+            map.set(s.sessionNumber, s);
+          }
+        });
+        this.classSessions.set(map);
+        this.updateCurrentSessionInfo(this.selectedSession());
+      },
+      error: () => {}
+    });
+  }
+
+  updateCurrentSessionInfo(sessionNumber: number): void {
+    const s = this.classSessions().get(sessionNumber) || null;
+    this.currentSessionInfo.set(s);
   }
 
   loadClassInfo(classId: number): void {
@@ -145,7 +184,70 @@ export class TeacherRosterComponent implements OnInit {
 
   changeSession(sessionNum: number): void {
     this.selectedSession.set(sessionNum);
+    this.updateCurrentSessionInfo(sessionNum);
     this.loadSessionAttendance(this.classId(), sessionNum);
+  }
+
+  openLiveClassroom(): void {
+    const classId = this.classId();
+    const sessionNumber = this.selectedSession();
+    this.isOpeningRoom.set(true);
+
+    const cached = this.classSessions().get(sessionNumber);
+    if (cached) {
+      this.launchSession(cached);
+      return;
+    }
+
+    this.liveRoomService.getSessionByNumber(classId, sessionNumber).subscribe({
+      next: (res) => {
+        if (res.data) {
+          this.launchSession(res.data);
+        } else {
+          this.fallbackActiveSession(classId);
+        }
+      },
+      error: () => {
+        this.fallbackActiveSession(classId);
+      }
+    });
+  }
+
+  private launchSession(session: ScheduledSession): void {
+    if (session.status === 'COMPLETED') {
+      this.liveRoomService.reopenSession(session.id).subscribe({
+        next: () => {
+          this.isOpeningRoom.set(false);
+          this.showToast(this.translationService.translate('teacher.roster.reopenSuccess', { session: session.sessionNumber }));
+          this.loadClassSessions(this.classId());
+          this.router.navigate(['/live/sessions', session.id, 'lobby']);
+        },
+        error: (err) => {
+          this.isOpeningRoom.set(false);
+          this.showToast(err.error?.message || this.translationService.translate('teacher.roster.reopenError'));
+        }
+      });
+    } else {
+      this.isOpeningRoom.set(false);
+      this.router.navigate(['/live/sessions', session.id, 'lobby']);
+    }
+  }
+
+  private fallbackActiveSession(classId: number): void {
+    this.liveRoomService.getActiveSessionForClass(classId).subscribe({
+      next: (res) => {
+        this.isOpeningRoom.set(false);
+        if (res.data?.id) {
+          this.router.navigate(['/live/sessions', res.data.id, 'lobby']);
+        } else {
+          this.showToast(this.translationService.translate('teacher.roster.noLiveRoom'));
+        }
+      },
+      error: (err) => {
+        this.isOpeningRoom.set(false);
+        this.showToast(err.error?.message || this.translationService.translate('teacher.roster.openError'));
+      }
+    });
   }
 
   setStudentStatus(studentId: number, status: AttendanceStatus): void {

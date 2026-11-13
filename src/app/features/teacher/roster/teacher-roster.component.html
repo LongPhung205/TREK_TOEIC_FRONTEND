@@ -8,11 +8,11 @@
 
   <!-- 1. BREADCRUMBS & TOP NAV -->
   <div class="roster-breadcrumbs">
-    <a routerLink="/teacher/classes" class="crumb-link">
+    <a [routerLink]="isAdmin() ? '/admin/classes' : '/teacher/classes'" class="crumb-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polyline points="15 18 9 12 15 6"></polyline>
       </svg>
-      <span>{{ 'teacher.classes' | translate }}</span>
+      <span>{{ (isAdmin() ? 'admin.menuClasses' : 'teacher.classes') | translate }}</span>
     </a>
     <span class="crumb-sep">/</span>
     <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }} ({{ currentClass()?.classCode }})</span>
@@ -36,14 +36,38 @@
       </div>
 
       <div class="hero-actions">
-        <a [routerLink]="['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
+        <!-- Live Classroom Launch / Reopen Button -->
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary-live]="!isCurrentSessionCompleted()"
+          [class.btn-reopen-live]="isCurrentSessionCompleted()"
+          (click)="openLiveClassroom()"
+          [disabled]="isOpeningRoom()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span>
+            @if (isOpeningRoom()) {
+              {{ 'teacher.roster.openingLiveRoom' | translate }}
+            } @else if (isCurrentSessionCompleted()) {
+              {{ 'teacher.roster.reopenSessionLive' | translate }} {{ selectedSession() }}
+            } @else {
+              {{ 'teacher.roster.openSessionLive' | translate }} {{ selectedSession() }}
+            }
+          </span>
+        </button>
+
+        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'curriculum'] : ['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
           <span>{{ 'teacher.curriculum.title' | translate }}</span>
         </a>
-        <a [routerLink]="['/teacher/classes', classId(), 'homework']" class="btn btn-secondary">
+        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'homework'] : ['/teacher/classes', classId(), 'homework']" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
@@ -77,7 +101,12 @@
             [class.active]="selectedSession() === sn"
             (click)="changeSession(sn)"
           >
-            {{ sn < 10 ? '0' + sn : sn }}
+            <span>{{ sn < 10 ? '0' + sn : sn }}</span>
+            @if (classSessions().get(sn)?.status === 'COMPLETED') {
+              <span class="session-status-dot completed" [title]="'teacher.roster.sessionCompleted' | translate"></span>
+            } @else if (classSessions().get(sn)) {
+              <span class="session-status-dot scheduled" [title]="'teacher.roster.sessionScheduled' | translate"></span>
+            }
           </button>
         }
       </div>

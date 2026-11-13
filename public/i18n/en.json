@@ -751,7 +751,9 @@
     "scheduleLabel": "Weekly Schedule *",
     "roomOrLinkLabel": "Classroom / Online Link",
     "maxCapacityLabel": "Max Capacity *",
-    "selectTeacherLabel": "Assigned Teacher"
+    "selectTeacherLabel": "Assigned Teacher",
+    "menuLiveRoster": "Attendance & Live Classes",
+    "menuTeachers": "Teacher Management"
   },
   "teacher": {
     "portalTitle": "TREK TOEIC - TEACHER PORTAL",
@@ -883,7 +885,18 @@
       "targetStudent": "Recipient Student",
       "consecutiveAbsences": "Consecutive Absences",
       "warningMsgLabel": "Warning message sent to student email & notifications",
-      "sendWarningBtn": "Send Alert Now"
+      "sendWarningBtn": "Send Alert Now",
+      "openLiveRoom": "Open Live Classroom",
+      "reopenLiveRoom": "Reopen Classroom",
+      "openingLiveRoom": "Opening classroom...",
+      "openSessionLive": "Open Session",
+      "reopenSessionLive": "Reopen Session",
+      "reopenSuccess": "Successfully reopened Session {session}",
+      "reopenError": "Could not reopen this session",
+      "noLiveRoom": "No live session available for this class",
+      "openError": "Could not open live classroom",
+      "sessionCompleted": "Completed",
+      "sessionScheduled": "Scheduled"
     },
     "analytics": {
       "title": "Student Skill Radar & Analytics",
