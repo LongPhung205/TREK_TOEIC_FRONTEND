@@ -1,8 +1,5 @@
 :host {
   display: block;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
   width: 100%;
   max-width: 100%;
   overflow: visible;
@@ -11,6 +8,27 @@
   svg {
     box-sizing: content-box;
     max-width: 100%;
+  }
+}
+
+.header-fixed-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.header-spacer {
+  height: 109px;
+  width: 100%;
+  pointer-events: none;
+  box-sizing: border-box;
+
+  @media (max-width: 1023px) {
+    height: 101px;
   }
 }
 
