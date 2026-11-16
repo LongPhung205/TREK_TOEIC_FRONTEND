@@ -5,7 +5,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ExamService } from '../../../../core/services/exam.service';
 import {
   AddTestQuestionsRequest,
+  CreateGroupedQuestionRequest,
+  CreatePassageWithQuestionsRequest,
+  CreateSingleQuestionRequest,
   DifficultyLevel,
+  PassageType,
   Question,
   RandomTestGenerateRequest,
   ReorderTestQuestionsRequest,
@@ -55,6 +59,46 @@ export class AdminTestEditComponent implements OnInit {
   randomDiffEasy = 30;
   randomDiffMed = 50;
   randomDiffHard = 20;
+
+  // 1. Quick Excel Import Modal
+  readonly isExcelModalOpen = signal<boolean>(false);
+  readonly isSubmittingExcel = signal<boolean>(false);
+  excelFile: File | null = null;
+  readonly excelLogs = signal<string[]>([]);
+
+  // 2. Single Question Modal
+  readonly isSingleModalOpen = signal<boolean>(false);
+  readonly isSubmittingSingle = signal<boolean>(false);
+  readonly isUploadingSingleImg = signal<boolean>(false);
+  readonly isUploadingSingleAudio = signal<boolean>(false);
+
+  singlePartNumber = 5;
+  singleQuestionText = '';
+  singleImageUrl = '';
+  singleAudioUrl = '';
+  singleOptionA = '';
+  singleOptionB = '';
+  singleOptionC = '';
+  singleOptionD = '';
+  singleCorrectOption = 'A';
+  singleDifficulty: DifficultyLevel = 'MEDIUM';
+  singleTopicTag = '';
+  singleExplanation = '';
+  singleTranscript = '';
+
+  // 3. Grouped Question / Passage Modal
+  readonly isGroupedModalOpen = signal<boolean>(false);
+  readonly isSubmittingGrouped = signal<boolean>(false);
+  readonly isUploadingGroupedAudio = signal<boolean>(false);
+  readonly isUploadingGroupedImg = signal<boolean>(false);
+
+  groupedPartNumber = 7;
+  groupedPassageTitle = '';
+  groupedPassageText = '';
+  groupedAudioUrl = '';
+  groupedImageUrl = '';
+  groupedPassageType: PassageType = 'ARTICLE';
+  groupedQuestions: CreateGroupedQuestionRequest[] = [];
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -236,6 +280,290 @@ export class AdminTestEditComponent implements OnInit {
         this.showSuccess('Đề thi đã được gửi lên Hội đồng Khảo thí phê duyệt!');
       },
       error: err => this.showError(err.error?.message || 'Gửi phê duyệt thất bại')
+    });
+  }
+
+  // ==========================================
+  // 1. EXCEL IMPORT WORKFLOW
+  // ==========================================
+  openExcelModal(): void {
+    this.excelFile = null;
+    this.excelLogs.set([]);
+    this.isExcelModalOpen.set(true);
+  }
+
+  onExcelFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.excelFile = input.files[0];
+    }
+  }
+
+  downloadExcelTemplate(): void {
+    this.examService.downloadExcelTemplate().subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'toeic_questions_template.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.showSuccess('Đã tải xuống tệp mẫu Excel thành công');
+      },
+      error: () => this.showError('Không thể tải về tệp mẫu Excel')
+    });
+  }
+
+  submitExcelImport(): void {
+    if (!this.excelFile) {
+      this.showError('Vui lòng chọn tệp Excel (.xlsx, .xls) để import');
+      return;
+    }
+
+    this.isSubmittingExcel.set(true);
+    this.examService.importExcelToTest(this.testId, this.excelFile).subscribe({
+      next: (res) => {
+        this.isSubmittingExcel.set(false);
+        this.excelLogs.set(res.data.logs || []);
+        this.showSuccess(`Import thành công! Đã thêm ${res.data.totalQuestions} câu hỏi vào đề thi!`);
+        this.loadTestDetail();
+      },
+      error: (err) => {
+        this.isSubmittingExcel.set(false);
+        this.showError(err.error?.message || 'Import Excel thất bại');
+      }
+    });
+  }
+
+  // ==========================================
+  // 2. SINGLE QUESTION WORKFLOW
+  // ==========================================
+  openSingleQuestionModal(): void {
+    this.singlePartNumber = 5;
+    this.singleQuestionText = '';
+    this.singleImageUrl = '';
+    this.singleAudioUrl = '';
+    this.singleOptionA = '';
+    this.singleOptionB = '';
+    this.singleOptionC = '';
+    this.singleOptionD = '';
+    this.singleCorrectOption = 'A';
+    this.singleDifficulty = 'MEDIUM';
+    this.singleTopicTag = '';
+    this.singleExplanation = '';
+    this.singleTranscript = '';
+    this.isSingleModalOpen.set(true);
+  }
+
+  onSingleImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.isUploadingSingleImg.set(true);
+      this.examService.uploadMedia(input.files[0], 'image').subscribe({
+        next: (res) => {
+          this.isUploadingSingleImg.set(false);
+          this.singleImageUrl = res.data?.fileUrl || '';
+          this.showSuccess('Đã tải ảnh câu hỏi thành công');
+        },
+        error: (err) => {
+          this.isUploadingSingleImg.set(false);
+          this.showError(err.error?.message || 'Tải ảnh thất bại');
+        }
+      });
+    }
+  }
+
+  onSingleAudioSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.isUploadingSingleAudio.set(true);
+      this.examService.uploadMedia(input.files[0], 'audio').subscribe({
+        next: (res) => {
+          this.isUploadingSingleAudio.set(false);
+          this.singleAudioUrl = res.data?.fileUrl || '';
+          this.showSuccess('Đã tải âm thanh câu hỏi thành công');
+        },
+        error: (err) => {
+          this.isUploadingSingleAudio.set(false);
+          this.showError(err.error?.message || 'Tải âm thanh thất bại');
+        }
+      });
+    }
+  }
+
+  submitSingleQuestion(): void {
+    if (!this.singleOptionA.trim() || !this.singleOptionB.trim()) {
+      this.showError('Vui lòng nhập ít nhất đáp án A và B');
+      return;
+    }
+    if (this.singlePartNumber !== 2 && !this.singleOptionC.trim()) {
+      this.showError('Vui lòng nhập đầy đủ các lựa chọn đáp án');
+      return;
+    }
+
+    const req: CreateSingleQuestionRequest = {
+      partNumber: this.singlePartNumber,
+      questionText: this.singleQuestionText.trim(),
+      imageUrl: this.singleImageUrl.trim() || undefined,
+      audioUrl: this.singleAudioUrl.trim() || undefined,
+      optionA: this.singleOptionA.trim(),
+      optionB: this.singleOptionB.trim(),
+      optionC: this.singleOptionC.trim(),
+      optionD: this.singleOptionD.trim() || undefined,
+      correctOption: this.singleCorrectOption,
+      difficulty: this.singleDifficulty,
+      topicTag: this.singleTopicTag.trim() || undefined,
+      explanation: this.singleExplanation.trim() || 'Chưa có lời giải chi tiết',
+      transcript: this.singleTranscript.trim() || undefined
+    };
+
+    this.isSubmittingSingle.set(true);
+    this.examService.addSingleQuestionToTest(this.testId, req).subscribe({
+      next: (res) => {
+        this.isSubmittingSingle.set(false);
+        this.isSingleModalOpen.set(false);
+        this.questions.set(res.data.questions || []);
+        if (res.data.test) this.test.set(res.data.test);
+        this.showSuccess('Đã thêm câu hỏi vào đề thi thành công!');
+      },
+      error: (err) => {
+        this.isSubmittingSingle.set(false);
+        this.showError(err.error?.message || 'Thêm câu hỏi thất bại');
+      }
+    });
+  }
+
+  // ==========================================
+  // 3. GROUPED QUESTION / PASSAGE WORKFLOW
+  // ==========================================
+  openGroupedQuestionModal(): void {
+    this.groupedPartNumber = 7;
+    this.groupedPassageTitle = '';
+    this.groupedPassageText = '';
+    this.groupedAudioUrl = '';
+    this.groupedImageUrl = '';
+    this.groupedPassageType = 'ARTICLE';
+    this.groupedQuestions = [
+      {
+        questionText: '',
+        optionA: '',
+        optionB: '',
+        optionC: '',
+        optionD: '',
+        correctOption: 'A',
+        difficulty: 'MEDIUM',
+        explanation: ''
+      },
+      {
+        questionText: '',
+        optionA: '',
+        optionB: '',
+        optionC: '',
+        optionD: '',
+        correctOption: 'A',
+        difficulty: 'MEDIUM',
+        explanation: ''
+      }
+    ];
+    this.isGroupedModalOpen.set(true);
+  }
+
+  addSubQuestion(): void {
+    this.groupedQuestions.push({
+      questionText: '',
+      optionA: '',
+      optionB: '',
+      optionC: '',
+      optionD: '',
+      correctOption: 'A',
+      difficulty: 'MEDIUM',
+      explanation: ''
+    });
+  }
+
+  removeSubQuestion(index: number): void {
+    if (this.groupedQuestions.length > 1) {
+      this.groupedQuestions.splice(index, 1);
+    } else {
+      this.showError('Một bài đọc/chùm câu phải có ít nhất 1 câu hỏi');
+    }
+  }
+
+  onGroupedAudioSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.isUploadingGroupedAudio.set(true);
+      this.examService.uploadMedia(input.files[0], 'audio').subscribe({
+        next: (res) => {
+          this.isUploadingGroupedAudio.set(false);
+          this.groupedAudioUrl = res.data?.fileUrl || '';
+          this.showSuccess('Đã tải âm thanh đoạn văn thành công');
+        },
+        error: (err) => {
+          this.isUploadingGroupedAudio.set(false);
+          this.showError(err.error?.message || 'Tải âm thanh thất bại');
+        }
+      });
+    }
+  }
+
+  onGroupedImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.isUploadingGroupedImg.set(true);
+      this.examService.uploadMedia(input.files[0], 'image').subscribe({
+        next: (res) => {
+          this.isUploadingGroupedImg.set(false);
+          this.groupedImageUrl = res.data?.fileUrl || '';
+          this.showSuccess('Đã tải ảnh đoạn văn thành công');
+        },
+        error: (err) => {
+          this.isUploadingGroupedImg.set(false);
+          this.showError(err.error?.message || 'Tải ảnh thất bại');
+        }
+      });
+    }
+  }
+
+  submitGroupedQuestions(): void {
+    if (this.groupedQuestions.length === 0) {
+      this.showError('Vui lòng thêm ít nhất 1 câu hỏi trong chùm');
+      return;
+    }
+
+    const req: CreatePassageWithQuestionsRequest = {
+      partNumber: this.groupedPartNumber,
+      passageTitle: this.groupedPassageTitle.trim() || undefined,
+      passageText: this.groupedPassageText.trim() || undefined,
+      audioUrl: this.groupedAudioUrl.trim() || undefined,
+      imageUrls: this.groupedImageUrl.trim() ? [this.groupedImageUrl.trim()] : [],
+      passageType: this.groupedPassageType,
+      questions: this.groupedQuestions.map((q, idx) => ({
+        questionNumberInPart: idx + 1,
+        questionText: q.questionText?.trim() || `Câu hỏi con #${idx + 1}`,
+        optionA: q.optionA?.trim() || 'Đáp án A',
+        optionB: q.optionB?.trim() || 'Đáp án B',
+        optionC: q.optionC?.trim() || 'Đáp án C',
+        optionD: q.optionD?.trim() || 'Đáp án D',
+        correctOption: q.correctOption || 'A',
+        difficulty: q.difficulty || 'MEDIUM',
+        explanation: q.explanation?.trim() || 'Chưa có lời giải chi tiết'
+      }))
+    };
+
+    this.isSubmittingGrouped.set(true);
+    this.examService.addGroupedQuestionsToTest(this.testId, req).subscribe({
+      next: (res) => {
+        this.isSubmittingGrouped.set(false);
+        this.isGroupedModalOpen.set(false);
+        this.questions.set(res.data.questions || []);
+        if (res.data.test) this.test.set(res.data.test);
+        this.showSuccess(`Đã thêm thành công đoạn văn và ${this.groupedQuestions.length} câu hỏi vào đề thi!`);
+      },
+      error: (err) => {
+        this.isSubmittingGrouped.set(false);
+        this.showError(err.error?.message || 'Thêm chùm câu hỏi thất bại');
+      }
     });
   }
 

@@ -305,6 +305,36 @@
             background: #1d4ed8;
           }
         }
+
+        &.excel {
+          background: #059669;
+          border: 1px solid transparent;
+          color: #ffffff;
+
+          &:hover {
+            background: #047857;
+          }
+        }
+
+        &.single {
+          background: #4f46e5;
+          border: 1px solid transparent;
+          color: #ffffff;
+
+          &:hover {
+            background: #4338ca;
+          }
+        }
+
+        &.grouped {
+          background: #7c3aed;
+          border: 1px solid transparent;
+          color: #ffffff;
+
+          &:hover {
+            background: #6d28d9;
+          }
+        }
       }
     }
   }
@@ -573,12 +603,27 @@
   overflow: hidden;
   border: 1px solid #e2e8f0;
 
+  &.modal-xl {
+    max-width: 1040px;
+  }
+
   &.modal-lg {
     max-width: 860px;
   }
 
   &.modal-md {
     max-width: 600px;
+  }
+
+  &.modal-scrollable {
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+
+    .modal-body {
+      overflow-y: auto;
+      max-height: calc(88vh - 140px);
+    }
   }
 }
 
@@ -589,6 +634,25 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  .modal-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .sub-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+    }
+  }
 
   h3 {
     margin: 0;
@@ -795,5 +859,437 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* EXCEL MODAL STYLES */
+.excel-guide-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 14px 18px;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .guide-info {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+
+    .guide-icon {
+      width: 20px;
+      height: 20px;
+      color: #16a34a;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    strong {
+      color: #166534;
+      font-size: 13.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #15803d;
+      line-height: 1.4;
+    }
+  }
+
+  .btn-template-dl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #ffffff;
+    border: 1px solid #86efac;
+    color: #15803d;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      background: #dcfce7;
+      border-color: #4ade80;
+    }
+  }
+}
+
+.excel-dropzone {
+  .dropzone-box {
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 32px 20px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: #059669;
+      background: #f0fdf4;
+    }
+
+    .upload-icon {
+      width: 40px;
+      height: 40px;
+      color: #059669;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .dropzone-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0 0 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .file-name {
+      font-size: 14px;
+      color: #059669;
+      margin: 0 0 4px;
+    }
+
+    .change-file {
+      font-size: 11.5px;
+      color: #64748b;
+      text-decoration: underline;
+    }
+  }
+}
+
+.excel-log-box {
+  background: #0f172a;
+  border-radius: 8px;
+  padding: 14px 18px;
+  max-height: 180px;
+  overflow-y: auto;
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .log-list {
+    margin: 0;
+    padding-left: 18px;
+    font-family: monospace;
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.6;
+
+    li {
+      margin-bottom: 2px;
+    }
+  }
+}
+
+.btn-excel-submit {
+  background: #059669;
+
+  &:hover:not(:disabled) {
+    background: #047857;
+  }
+}
+
+/* FORM GRID AND CONTROLS FOR IN-TEST MODALS */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+  display: block;
+
+  &.required::after {
+    content: ' *';
+    color: #dc2626;
+  }
+}
+
+.media-row {
+  align-items: flex-start;
+}
+
+.media-input-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  .form-control {
+    flex: 1;
+  }
+
+  .btn-upload {
+    padding: 8px 14px;
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+
+    &:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.img-preview-mini {
+  margin-top: 6px;
+
+  img {
+    max-height: 80px;
+    max-width: 100%;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+    object-fit: contain;
+    background: #ffffff;
+  }
+}
+
+.options-container {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.input-with-label {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+
+  .opt-prefix {
+    width: 32px;
+    height: 36px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #cbd5e1;
+    flex-shrink: 0;
+  }
+
+  .form-control {
+    border: none;
+    box-shadow: none;
+    padding: 7px 10px;
+    font-size: 13px;
+    width: 100%;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &.correct-highlight {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 1px #22c55e;
+
+    .opt-prefix {
+      background: #22c55e;
+      color: #ffffff;
+      border-color: #22c55e;
+    }
+  }
+}
+
+.correct-radio-group {
+  display: flex;
+  gap: 8px;
+
+  .radio-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    input {
+      display: none;
+    }
+
+    &:hover {
+      border-color: #22c55e;
+      color: #16a34a;
+    }
+
+    &.active {
+      background: #22c55e;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+  }
+}
+
+/* GROUPED / PASSAGE MODAL SPECIFIC */
+.section-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+
+  .section-box-title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+}
+
+.section-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+
+  .section-box-title {
+    margin: 0;
+  }
+
+  .btn-add-subq {
+    padding: 6px 14px;
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #4338ca;
+    }
+  }
+}
+
+.sub-questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-q-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .sub-q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 8px;
+
+    .sub-q-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .btn-remove-subq {
+      padding: 3px 8px;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+
+      &:hover {
+        background: #fecaca;
+      }
+    }
   }
 }

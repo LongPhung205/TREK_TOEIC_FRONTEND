@@ -12,7 +12,13 @@ export type PassageType =
   | 'TRIPLE_PASSAGE'
   | 'CONVERSATION'
   | 'TALK'
-  | 'IMAGE';
+  | 'IMAGE'
+  | 'MONOLOGUE'
+  | 'ARTICLE'
+  | 'EMAIL'
+  | 'NOTICE'
+  | 'DOUBLE'
+  | 'TRIPLE';
 
 export interface ToeicTest {
   id: number;
@@ -127,6 +133,8 @@ export interface ToeicTestDetail {
   questions: TestQuestionItem[];
 }
 
+export type ToeicTestDetailResponse = ToeicTestDetail;
+
 export interface CreateToeicTestRequest {
   testCode: string;
   title: string;
@@ -197,6 +205,17 @@ export interface CreatePassageRequest {
   content?: string;
   audioUrl?: string;
   imageUrls?: string[];
+}
+
+export interface CreatePassageWithQuestionsRequest {
+  passageCode?: string;
+  partNumber: number;
+  passageTitle?: string;
+  passageText?: string;
+  audioUrl?: string;
+  imageUrls?: string[];
+  passageType?: PassageType;
+  questions: CreateGroupedQuestionRequest[];
 }
 
 export interface CreateRandomTestRequest {

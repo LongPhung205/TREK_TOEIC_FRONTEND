@@ -154,6 +154,31 @@
 
         @if (test()?.status === 'DRAFT' || test()?.status === 'REJECTED') {
           <div class="header-action-group">
+            <button type="button" class="btn-action excel" (click)="openExcelModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="16" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <span>Thêm Nhanh Qua Excel</span>
+            </button>
+            <button type="button" class="btn-action single" (click)="openSingleQuestionModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span>Thêm Câu Thủ Công</span>
+            </button>
+            <button type="button" class="btn-action grouped" (click)="openGroupedQuestionModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span>Thêm Nhóm Câu</span>
+            </button>
             <button type="button" class="btn-action outline" (click)="openRandomMatrix()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="16 3 21 3 21 8"></polyline>
@@ -166,7 +191,7 @@
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              <span>Thêm Câu Từ Ngân Hàng</span>
+              <span>Thêm Từ Ngân Hàng</span>
             </button>
           </div>
         }
@@ -401,6 +426,574 @@
           <button type="button" class="btn-cancel" (click)="isRandomMatrixModalOpen.set(false)">Hủy</button>
           <button type="button" class="btn-save" (click)="submitRandomMatrix()" [disabled]="isSubmittingRandomMatrix()">
             {{ isSubmittingRandomMatrix() ? 'Đang sinh câu hỏi...' : 'Xác Nhận Sinh' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: IMPORT EXCEL TRỰC TIẾP VÀO ĐỀ THI -->
+  @if (isExcelModalOpen()) {
+    <div class="modal-backdrop" (click)="isExcelModalOpen.set(false)">
+      <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h3>Import Câu Hỏi Nhanh Bằng Excel</h3>
+            <span class="sub-badge">Đề thi: {{ test()?.testCode }} - {{ test()?.title }}</span>
+          </div>
+          <button type="button" class="btn-close" (click)="isExcelModalOpen.set(false)">×</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="excel-guide-banner">
+            <div class="guide-info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="guide-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <div>
+                <strong>Hướng dẫn import:</strong>
+                <p>Sử dụng mẫu Excel chuẩn gồm các cột: Part, Mã câu, Nội dung, Đáp án A/B/C/D, Đáp án đúng, Độ khó, Mã bài đọc (cho câu chùm). Các câu hỏi được import sẽ tự động gán vào đề thi hiện tại.</p>
+              </div>
+            </div>
+            <button type="button" class="btn-template-dl" (click)="downloadExcelTemplate()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Tải file mẫu Excel (.xlsx)</span>
+            </button>
+          </div>
+
+          <div class="excel-dropzone">
+            <input
+              type="file"
+              #excelInput
+              accept=".xlsx, .xls"
+              (change)="onExcelFileSelected($event)"
+              style="display: none"
+            />
+            <div class="dropzone-box" (click)="excelInput.click()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="upload-icon">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+              @if (excelFile) {
+                <p class="file-name"><strong>Tệp đã chọn:</strong> {{ excelFile.name }} ({{ (excelFile.size / 1024).toFixed(1) }} KB)</p>
+                <span class="change-file">Nhấn để chọn tệp khác</span>
+              } @else {
+                <p class="dropzone-title">Nhấp vào đây để chọn tệp Excel (.xlsx, .xls)</p>
+                <span class="dropzone-sub">Kéo thả tệp hoặc chọn từ máy tính</span>
+              }
+            </div>
+          </div>
+
+          @if (excelLogs().length > 0) {
+            <div class="excel-log-box">
+              <h4>Kết quả / Nhật ký xử lý:</h4>
+              <ul class="log-list">
+                @for (log of excelLogs(); track log) {
+                  <li>{{ log }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="isExcelModalOpen.set(false)">Đóng</button>
+          <button
+            type="button"
+            class="btn-save btn-excel-submit"
+            (click)="submitExcelImport()"
+            [disabled]="!excelFile || isSubmittingExcel()"
+          >
+            {{ isSubmittingExcel() ? 'Đang import...' : 'Bắt Đầu Import Vào Đề' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: THÊM CÂU HỎI THỦ CÔNG TRỰC TIẾP VÀO ĐỀ -->
+  @if (isSingleModalOpen()) {
+    <div class="modal-backdrop" (click)="isSingleModalOpen.set(false)">
+      <div class="modal-container modal-lg modal-scrollable" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h3>Thêm Câu Hỏi Mới Vào Đề Thi</h3>
+            <span class="sub-badge">Đề thi: {{ test()?.testCode }} (Sẽ gán ở STT tiếp theo)</span>
+          </div>
+          <button type="button" class="btn-close" (click)="isSingleModalOpen.set(false)">×</button>
+        </div>
+
+        <div class="modal-body form-grid">
+          <!-- Hàng 1: Part & Độ khó -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label required">Phần thi (Part):</label>
+              <select class="form-control" [(ngModel)]="singlePartNumber">
+                <option [ngValue]="1">Part 1: Photographs (Mô tả hình ảnh)</option>
+                <option [ngValue]="2">Part 2: Question - Response (Hỏi đáp)</option>
+                <option [ngValue]="3">Part 3: Short Conversations</option>
+                <option [ngValue]="4">Part 4: Short Talks</option>
+                <option [ngValue]="5">Part 5: Incomplete Sentences (Điền câu)</option>
+                <option [ngValue]="6">Part 6: Text Completion</option>
+                <option [ngValue]="7">Part 7: Reading Comprehension</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Mức độ khó:</label>
+              <select class="form-control" [(ngModel)]="singleDifficulty">
+                <option value="VERY_EASY">Rất dễ (Very Easy)</option>
+                <option value="EASY">Dễ (Easy)</option>
+                <option value="MEDIUM">Trung bình (Medium)</option>
+                <option value="HARD">Khó (Hard)</option>
+                <option value="VERY_HARD">Rất khó (Very Hard)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nội dung câu hỏi -->
+          <div class="form-group">
+            <label class="form-label required">Nội dung câu hỏi:</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="Nhập nội dung câu hỏi (ví dụ: Where is the marketing meeting taking place?)..."
+              [(ngModel)]="singleQuestionText"
+            ></textarea>
+          </div>
+
+          <!-- Media file (Audio & Image) -->
+          <div class="form-row-2 media-row">
+            <div class="form-group">
+              <label class="form-label">Tệp âm thanh (Audio - Part 1-4):</label>
+              <div class="media-input-box">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="URL tệp âm thanh (.mp3)"
+                  [(ngModel)]="singleAudioUrl"
+                />
+                <input
+                  type="file"
+                  #singleAudioInput
+                  accept="audio/*"
+                  (change)="onSingleAudioSelected($event)"
+                  style="display: none"
+                />
+                <button
+                  type="button"
+                  class="btn-upload"
+                  (click)="singleAudioInput.click()"
+                  [disabled]="isUploadingSingleAudio()"
+                >
+                  {{ isUploadingSingleAudio() ? 'Đang tải...' : 'Tải MP3' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tệp hình ảnh (Image - Part 1/3/4/7):</label>
+              <div class="media-input-box">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="URL tệp hình ảnh (.jpg, .png)"
+                  [(ngModel)]="singleImageUrl"
+                />
+                <input
+                  type="file"
+                  #singleImageInput
+                  accept="image/*"
+                  (change)="onSingleImageSelected($event)"
+                  style="display: none"
+                />
+                <button
+                  type="button"
+                  class="btn-upload"
+                  (click)="singleImageInput.click()"
+                  [disabled]="isUploadingSingleImg()"
+                >
+                  {{ isUploadingSingleImg() ? 'Đang tải...' : 'Tải Ảnh' }}
+                </button>
+              </div>
+              @if (singleImageUrl) {
+                <div class="img-preview-mini">
+                  <img [src]="singleImageUrl" alt="Xem trước ảnh" />
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Các lựa chọn đáp án -->
+          <div class="options-container">
+            <label class="form-label required">Các lựa chọn đáp án:</label>
+            <div class="form-row-2">
+              <div class="input-with-label" [class.correct-highlight]="singleCorrectOption === 'A'">
+                <span class="opt-prefix">A</span>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Lựa chọn A..."
+                  [(ngModel)]="singleOptionA"
+                />
+              </div>
+              <div class="input-with-label" [class.correct-highlight]="singleCorrectOption === 'B'">
+                <span class="opt-prefix">B</span>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Lựa chọn B..."
+                  [(ngModel)]="singleOptionB"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 10px;">
+              <div class="input-with-label" [class.correct-highlight]="singleCorrectOption === 'C'">
+                <span class="opt-prefix">C</span>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Lựa chọn C..."
+                  [(ngModel)]="singleOptionC"
+                />
+              </div>
+              @if (singlePartNumber !== 2) {
+                <div class="input-with-label" [class.correct-highlight]="singleCorrectOption === 'D'">
+                  <span class="opt-prefix">D</span>
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Lựa chọn D..."
+                    [(ngModel)]="singleOptionD"
+                  />
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Đáp án đúng & Chủ đề -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label required">Đáp án chính xác:</label>
+              <div class="correct-radio-group">
+                <label class="radio-chip" [class.active]="singleCorrectOption === 'A'">
+                  <input type="radio" [(ngModel)]="singleCorrectOption" value="A" />
+                  <span>A</span>
+                </label>
+                <label class="radio-chip" [class.active]="singleCorrectOption === 'B'">
+                  <input type="radio" [(ngModel)]="singleCorrectOption" value="B" />
+                  <span>B</span>
+                </label>
+                <label class="radio-chip" [class.active]="singleCorrectOption === 'C'">
+                  <input type="radio" [(ngModel)]="singleCorrectOption" value="C" />
+                  <span>C</span>
+                </label>
+                @if (singlePartNumber !== 2) {
+                  <label class="radio-chip" [class.active]="singleCorrectOption === 'D'">
+                    <input type="radio" [(ngModel)]="singleCorrectOption" value="D" />
+                    <span>D</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Thẻ chủ đề (Topic Tag):</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Ví dụ: Business, Travel, Office, Grammar..."
+                [(ngModel)]="singleTopicTag"
+              />
+            </div>
+          </div>
+
+          <!-- Lời giải & Transcript -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Lời giải chi tiết:</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                placeholder="Giải thích vì sao chọn đáp án này..."
+                [(ngModel)]="singleExplanation"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Transcript / Lời thoại (nếu có):</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                placeholder="Lời thoại bài nghe..."
+                [(ngModel)]="singleTranscript"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="isSingleModalOpen.set(false)">Hủy</button>
+          <button
+            type="button"
+            class="btn-save"
+            (click)="submitSingleQuestion()"
+            [disabled]="isSubmittingSingle()"
+          >
+            {{ isSubmittingSingle() ? 'Đang lưu...' : 'Lưu & Gán Vào Đề' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: THÊM NHÓM CÂU HỎI (ĐOẠN VĂN / CHÙM CÂU) TRỰC TIẾP VÀO ĐỀ -->
+  @if (isGroupedModalOpen()) {
+    <div class="modal-backdrop" (click)="isGroupedModalOpen.set(false)">
+      <div class="modal-container modal-xl modal-scrollable" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h3>Thêm Chùm Câu Hỏi / Đoạn Văn (Passage)</h3>
+            <span class="sub-badge">Đề thi: {{ test()?.testCode }} - Áp dụng cho Part 3, 4, 6, 7</span>
+          </div>
+          <button type="button" class="btn-close" (click)="isGroupedModalOpen.set(false)">×</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- PHẦN 1: THÔNG TIN BÀI ĐỌC / ĐOẠN HỘI THOẠI -->
+          <div class="section-box passage-section">
+            <h4 class="section-box-title">1. Thông Tin Đoạn Văn / Hội Thoại (Passage)</h4>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label required">Phần thi (Part):</label>
+                <select class="form-control" [(ngModel)]="groupedPartNumber">
+                  <option [ngValue]="3">Part 3: Short Conversations (3 câu/đoạn)</option>
+                  <option [ngValue]="4">Part 4: Short Talks (3 câu/đoạn)</option>
+                  <option [ngValue]="6">Part 6: Text Completion (4 câu/đoạn)</option>
+                  <option [ngValue]="7">Part 7: Reading Comprehension (2-5 câu/đoạn)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Loại đoạn văn:</label>
+                <select class="form-control" [(ngModel)]="groupedPassageType">
+                  <option value="ARTICLE">Bài báo (Article)</option>
+                  <option value="EMAIL">Thư điện tử (Email)</option>
+                  <option value="CONVERSATION">Hội thoại (Conversation)</option>
+                  <option value="TALK">Bài nói (Talk)</option>
+                  <option value="ADVERTISEMENT">Quảng cáo (Advertisement)</option>
+                  <option value="NOTICE">Thông báo (Notice)</option>
+                  <option value="MEMO">Bản ghi nhớ (Memo)</option>
+                  <option value="FORM">Biểu mẫu / Hóa đơn (Form)</option>
+                  <option value="OTHER">Khác (Other)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Tiêu đề đoạn văn:</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Ví dụ: Email about annual meeting..."
+                  [(ngModel)]="groupedPassageTitle"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nội dung đoạn văn / Bài đọc:</label>
+              <textarea
+                class="form-control"
+                rows="4"
+                placeholder="Dán toàn bộ nội dung đoạn văn, email, bài báo vào đây..."
+                [(ngModel)]="groupedPassageText"
+              ></textarea>
+            </div>
+
+            <div class="form-row-2 media-row">
+              <div class="form-group">
+                <label class="form-label">Tệp âm thanh đoạn văn (Audio - Part 3/4):</label>
+                <div class="media-input-box">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="URL file âm thanh"
+                    [(ngModel)]="groupedAudioUrl"
+                  />
+                  <input
+                    type="file"
+                    #groupedAudioInput
+                    accept="audio/*"
+                    (change)="onGroupedAudioSelected($event)"
+                    style="display: none"
+                  />
+                  <button
+                    type="button"
+                    class="btn-upload"
+                    (click)="groupedAudioInput.click()"
+                    [disabled]="isUploadingGroupedAudio()"
+                  >
+                    {{ isUploadingGroupedAudio() ? 'Đang tải...' : 'Tải MP3' }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Tệp hình ảnh đoạn văn (Image - Part 3/4/7):</label>
+                <div class="media-input-box">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="URL hình ảnh đính kèm"
+                    [(ngModel)]="groupedImageUrl"
+                  />
+                  <input
+                    type="file"
+                    #groupedImageInput
+                    accept="image/*"
+                    (change)="onGroupedImageSelected($event)"
+                    style="display: none"
+                  />
+                  <button
+                    type="button"
+                    class="btn-upload"
+                    (click)="groupedImageInput.click()"
+                    [disabled]="isUploadingGroupedImg()"
+                  >
+                    {{ isUploadingGroupedImg() ? 'Đang tải...' : 'Tải Ảnh' }}
+                  </button>
+                </div>
+                @if (groupedImageUrl) {
+                  <div class="img-preview-mini">
+                    <img [src]="groupedImageUrl" alt="Xem trước ảnh đoạn văn" />
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- PHẦN 2: DANH SÁCH CÁC CÂU HỎI TRONG CHÙM -->
+          <div class="section-box sub-questions-section">
+            <div class="section-header-flex">
+              <h4 class="section-box-title">2. Danh Sách Câu Hỏi Trong Chùm ({{ groupedQuestions.length }} câu)</h4>
+              <button type="button" class="btn-add-subq" (click)="addSubQuestion()">
+                + Thêm Câu Hỏi Vào Nhóm
+              </button>
+            </div>
+
+            <div class="sub-questions-list">
+              @for (q of groupedQuestions; track $index; let idx = $index) {
+                <div class="sub-q-card">
+                  <div class="sub-q-header">
+                    <span class="sub-q-badge">Câu #{{ idx + 1 }}</span>
+                    <button
+                      type="button"
+                      class="btn-remove-subq"
+                      (click)="removeSubQuestion(idx)"
+                      title="Xóa câu hỏi này khỏi nhóm"
+                    >
+                      Xóa câu
+                    </button>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label required">Nội dung câu hỏi con #{{ idx + 1 }}:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Ví dụ: What is the purpose of the email?"
+                      [(ngModel)]="q.questionText"
+                    />
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'A'">
+                      <span class="opt-prefix">A</span>
+                      <input type="text" class="form-control" placeholder="Đáp án A" [(ngModel)]="q.optionA" />
+                    </div>
+                    <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'B'">
+                      <span class="opt-prefix">B</span>
+                      <input type="text" class="form-control" placeholder="Đáp án B" [(ngModel)]="q.optionB" />
+                    </div>
+                  </div>
+
+                  <div class="form-row-2" style="margin-top: 8px;">
+                    <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'C'">
+                      <span class="opt-prefix">C</span>
+                      <input type="text" class="form-control" placeholder="Đáp án C" [(ngModel)]="q.optionC" />
+                    </div>
+                    <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'D'">
+                      <span class="opt-prefix">D</span>
+                      <input type="text" class="form-control" placeholder="Đáp án D" [(ngModel)]="q.optionD" />
+                    </div>
+                  </div>
+
+                  <div class="form-row-2" style="margin-top: 10px;">
+                    <div class="form-group">
+                      <label class="form-label required">Đáp án đúng:</label>
+                      <div class="correct-radio-group">
+                        <label class="radio-chip" [class.active]="q.correctOption === 'A'">
+                          <input type="radio" [(ngModel)]="q.correctOption" value="A" />
+                          <span>A</span>
+                        </label>
+                        <label class="radio-chip" [class.active]="q.correctOption === 'B'">
+                          <input type="radio" [(ngModel)]="q.correctOption" value="B" />
+                          <span>B</span>
+                        </label>
+                        <label class="radio-chip" [class.active]="q.correctOption === 'C'">
+                          <input type="radio" [(ngModel)]="q.correctOption" value="C" />
+                          <span>C</span>
+                        </label>
+                        <label class="radio-chip" [class.active]="q.correctOption === 'D'">
+                          <input type="radio" [(ngModel)]="q.correctOption" value="D" />
+                          <span>D</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label required">Độ khó:</label>
+                      <select class="form-control" [(ngModel)]="q.difficulty">
+                        <option value="VERY_EASY">Rất dễ (Very Easy)</option>
+                        <option value="EASY">Dễ (Easy)</option>
+                        <option value="MEDIUM">Trung bình (Medium)</option>
+                        <option value="HARD">Khó (Hard)</option>
+                        <option value="VERY_HARD">Rất khó (Very Hard)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group" style="margin-top: 8px;">
+                    <label class="form-label">Giải thích đáp án:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      placeholder="Lời giải thích cho câu hỏi này..."
+                      [(ngModel)]="q.explanation"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="isGroupedModalOpen.set(false)">Hủy</button>
+          <button
+            type="button"
+            class="btn-save"
+            (click)="submitGroupedQuestions()"
+            [disabled]="isSubmittingGrouped()"
+          >
+            {{ isSubmittingGrouped() ? 'Đang lưu...' : 'Lưu Đoạn Văn & Các Câu Hỏi' }}
           </button>
         </div>
       </div>

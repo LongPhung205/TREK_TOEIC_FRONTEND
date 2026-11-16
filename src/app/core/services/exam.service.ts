@@ -7,6 +7,7 @@ import {
   AddTestQuestionsRequest,
   CreateGroupedQuestionRequest,
   CreatePassageRequest,
+  CreatePassageWithQuestionsRequest,
   CreateRandomTestRequest,
   CreateSingleQuestionRequest,
   CreateTestSeriesRequest,
@@ -25,6 +26,7 @@ import {
   TestType,
   ToeicTest,
   ToeicTestDetail,
+  ToeicTestDetailResponse,
   UpdateQuestionRequest,
   UpdateTestSeriesRequest
 } from '../models/exam.model';
@@ -109,6 +111,26 @@ export class ExamService {
 
   reorderTestQuestions(testId: number, request: ReorderTestQuestionsRequest): Observable<ApiResponse<ToeicTestDetail>> {
     return this.http.put<ApiResponse<ToeicTestDetail>>(`${this.baseUrl}/tests/${testId}/questions/reorder`, request);
+  }
+
+  addSingleQuestionToTest(testId: number, request: CreateSingleQuestionRequest): Observable<ApiResponse<ToeicTestDetail>> {
+    return this.http.post<ApiResponse<ToeicTestDetail>>(`${this.baseUrl}/tests/${testId}/questions/single`, request);
+  }
+
+  addGroupedQuestionsToTest(testId: number, request: CreatePassageWithQuestionsRequest): Observable<ApiResponse<ToeicTestDetail>> {
+    return this.http.post<ApiResponse<ToeicTestDetail>>(`${this.baseUrl}/tests/${testId}/questions/grouped`, request);
+  }
+
+  importExcelToTest(testId: number, file: File): Observable<ApiResponse<QuestionImportBatchResponse>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<QuestionImportBatchResponse>>(`${this.baseUrl}/tests/${testId}/import-excel`, formData);
+  }
+
+  downloadExcelTemplate(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/tests/excel-template`, {
+      responseType: 'blob'
+    });
   }
 
   deleteTest(id: number): Observable<ApiResponse<void>> {
