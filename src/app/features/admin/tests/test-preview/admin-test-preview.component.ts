@@ -176,6 +176,15 @@ export class AdminTestPreviewComponent implements OnInit {
     this.router.navigate(['/admin/tests', this.testId, 'edit']);
   }
 
+  isFirstQuestionOfPassage(index: number): boolean {
+    const list = this.questions();
+    const current = list[index];
+    if (!current?.passage) return false;
+    if (index === 0) return true;
+    const prev = list[index - 1];
+    return prev?.passage?.id !== current.passage.id;
+  }
+
   private showSuccess(msg: string): void {
     this.successMessage.set(msg);
     setTimeout(() => this.successMessage.set(null), 4000);

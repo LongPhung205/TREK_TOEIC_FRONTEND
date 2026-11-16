@@ -109,14 +109,14 @@
           </div>
         } @else {
           <div class="paper-container">
-            @for (item of questions(); track item.id) {
-              <!-- PASSAGE HEADER (IF FIRST QUESTION OF PASSAGE OR STANDALONE) -->
-              @if (item.passage) {
+            @for (item of questions(); track item.id; let i = $index) {
+              <!-- PASSAGE HEADER (HIỂN THỊ 1 LẦN CHO CỤM BÀI ĐỌC / BÀI NGHE) -->
+              @if (item.passage && isFirstQuestionOfPassage(i)) {
                 <div class="passage-box">
                   <div class="passage-head">
                     <span class="passage-tag">Bài Đọc / Nghe Chùm (Part {{ item.passage.partNumber }})</span>
-                    @if (item.passage.title) {
-                      <h4 class="passage-title">{{ item.passage.title }}</h4>
+                    @if (item.passage.passageTitle || item.passage.title) {
+                      <h4 class="passage-title">{{ item.passage.passageTitle || item.passage.title }}</h4>
                     }
                   </div>
                   @if (item.passage.audioUrl) {
@@ -124,9 +124,16 @@
                       <audio [src]="item.passage.audioUrl" controls class="full-audio"></audio>
                     </div>
                   }
-                  @if (item.passage.content) {
+                  @if (item.passage.imageUrls && item.passage.imageUrls.length > 0) {
+                    <div class="passage-images">
+                      @for (pImg of item.passage.imageUrls; track pImg) {
+                        <img [src]="pImg" alt="Passage Document" class="passage-img" />
+                      }
+                    </div>
+                  }
+                  @if (item.passage.passageText || item.passage.content) {
                     <div class="passage-content">
-                      <p>{{ item.passage.content }}</p>
+                      <p>{{ item.passage.passageText || item.passage.content }}</p>
                     </div>
                   }
                 </div>

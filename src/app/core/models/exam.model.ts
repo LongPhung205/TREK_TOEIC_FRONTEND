@@ -67,7 +67,9 @@ export interface QuestionPassage {
   partNumber: number;
   passageType: PassageType;
   title?: string;
+  passageTitle?: string;
   content?: string;
+  passageText?: string;
   audioUrl?: string;
   imageUrls?: string[];
   subQuestionsCount: number;
