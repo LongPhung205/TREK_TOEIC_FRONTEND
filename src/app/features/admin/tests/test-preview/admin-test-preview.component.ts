@@ -54,25 +54,19 @@ export class AdminTestPreviewComponent implements OnInit {
   // Part Filter (0 = All, 1..7 = Part 1..7)
   readonly selectedPart = signal<number>(0);
 
-  // Lightbox Zoom Modal
+  // Modals
+  readonly isMatrixModalOpen = signal<boolean>(false);
+  readonly isApprovalModalOpen = signal<boolean>(false);
+  readonly isRejectModalOpen = signal<boolean>(false);
+  readonly isSubmittingReject = signal<boolean>(false);
   readonly activeZoomImage = signal<string | null>(null);
-
-  // Sidebar visibility toggle
-  readonly isSidebarVisible = signal<boolean>(true);
-
-  // Workflow section expand/collapse in sidebar
-  readonly isWorkflowExpanded = signal<boolean>(true);
+  rejectionReason = '';
 
   // Question Matrix active tab: LISTENING (1-100) vs READING (101-200) vs ALL
   readonly matrixTab = signal<'LISTENING' | 'READING' | 'ALL'>('LISTENING');
 
   // Currently focused question order in matrix
   readonly activeQuestionOrder = signal<number>(1);
-
-  // Reject Modal
-  readonly isRejectModalOpen = signal<boolean>(false);
-  readonly isSubmittingReject = signal<boolean>(false);
-  rejectionReason = '';
 
   // Question Clustering / Grouping
   readonly questionGroups = computed<PreviewQuestionGroup[]>(() => {
@@ -240,12 +234,20 @@ export class AdminTestPreviewComponent implements OnInit {
     this.matrixTab.set(tab);
   }
 
-  toggleSidebar(): void {
-    this.isSidebarVisible.update(v => !v);
+  openMatrixModal(): void {
+    this.isMatrixModalOpen.set(true);
   }
 
-  toggleWorkflow(): void {
-    this.isWorkflowExpanded.update(v => !v);
+  closeMatrixModal(): void {
+    this.isMatrixModalOpen.set(false);
+  }
+
+  openApprovalModal(): void {
+    this.isApprovalModalOpen.set(true);
+  }
+
+  closeApprovalModal(): void {
+    this.isApprovalModalOpen.set(false);
   }
 
   scrollToQuestion(displayOrder: number): void {
@@ -265,6 +267,11 @@ export class AdminTestPreviewComponent implements OnInit {
         setTimeout(() => el.classList.remove('flash-highlight'), 2200);
       }
     }, 50);
+  }
+
+  scrollToQuestionAndClose(displayOrder: number): void {
+    this.closeMatrixModal();
+    this.scrollToQuestion(displayOrder);
   }
 
   // Workflow Actions
