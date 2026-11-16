@@ -506,13 +506,30 @@ export class AdminTestsComponent implements OnInit {
   openAddTestToSetModal(targetSeries?: SeriesGroup): void {
     const set = targetSeries || this.selectedSeriesGroup();
     const setName = set?.name || 'ETS 2024';
-    const nextNum = (set?.tests.length || 0) + 1;
+
+    // Find next available test number in series
+    let nextNum = 1;
+    const existingNums = new Set(
+      (set?.tests || [])
+        .map(t => t.testNumber || this.parseTestNumber(t.title) || 0)
+        .filter(n => n > 0)
+    );
+    while (existingNums.has(nextNum)) {
+      nextNum++;
+    }
+
     const cleanPrefix = setName.replace(/\s+/g, '').toUpperCase();
+    let candidateCode = `${cleanPrefix}-T${nextNum}`;
+    const allExistingCodes = new Set(this.tests().map(t => (t.testCode || '').toUpperCase()));
+    while (allExistingCodes.has(candidateCode.toUpperCase())) {
+      nextNum++;
+      candidateCode = `${cleanPrefix}-T${nextNum}`;
+    }
 
     this.modalMode = 'ADD_TEST_TO_SET';
     this.newSeries = setName;
     this.newTestNumber = nextNum;
-    this.newTestCode = `${cleanPrefix}-T${nextNum}`;
+    this.newTestCode = candidateCode;
     this.newTestTitle = `${setName} Test ${nextNum}`;
     this.newTestTitleVi = `Đề thi thử ${setName} Đề ${nextNum}`;
     this.newTestType = 'FULL_TEST';
@@ -527,10 +544,19 @@ export class AdminTestsComponent implements OnInit {
   openCreateSetModal(): void {
     this.modalMode = 'CREATE_NEW_SET';
     this.newSeries = 'ETS 2025';
-    this.newTestNumber = 1;
-    this.newTestCode = 'ETS2025-T1';
-    this.newTestTitle = 'ETS 2025 Test 1';
-    this.newTestTitleVi = 'Đề thi thử ETS 2025 Đề 1';
+
+    let nextNum = 1;
+    let candidateCode = 'ETS2025-T1';
+    const allExistingCodes = new Set(this.tests().map(t => (t.testCode || '').toUpperCase()));
+    while (allExistingCodes.has(candidateCode.toUpperCase())) {
+      nextNum++;
+      candidateCode = `ETS2025-T${nextNum}`;
+    }
+
+    this.newTestNumber = nextNum;
+    this.newTestCode = candidateCode;
+    this.newTestTitle = `ETS 2025 Test ${nextNum}`;
+    this.newTestTitleVi = `Đề thi thử ETS 2025 Đề ${nextNum}`;
     this.newTestType = 'FULL_TEST';
     this.newTotalQuestions = 200;
     this.newDurationMinutes = 120;
