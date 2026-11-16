@@ -61,8 +61,8 @@ export class AdminTestsComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
-  // View Mode: 'SPLIT' (Cột Bộ Đề riêng & Cột Test riêng), 'TREE' (Cây thư mục), 'TABLE' (Bảng tổng hợp)
-  readonly viewMode = signal<'SPLIT' | 'TREE' | 'TABLE'>('SPLIT');
+  // View Mode: Mặc định cố định là dạng Cây Thư Mục ('TREE')
+  readonly viewMode = signal<'TREE' | 'TABLE' | 'SPLIT'>('TREE');
 
   // Selected Exam Set (Bộ Đề) in SPLIT view mode
   readonly selectedSeriesId = signal<string>('ets-2024');
@@ -312,14 +312,38 @@ export class AdminTestsComponent implements OnInit {
   readonly etsSetsCount = computed<number>(() => this.allSeriesGroups().filter(s => s.category === 'ETS').length);
   readonly hackerSetsCount = computed<number>(() => this.allSeriesGroups().filter(s => s.category === 'HACKER').length);
 
-  // Category Groups (For Tree view mode)
+  // Category Groups (For Tree view mode - with search keyword filtering)
   readonly categoryGroups = computed<CategoryGroup[]>(() => {
     const seriesGroups = this.allSeriesGroups();
     const expCat = this.expandedCategoryMap();
     const catFilter = this.selectedCategory();
+    const kw = this.searchKeyword().trim().toLowerCase();
     const categories: CategoryGroup[] = [];
 
-    const etsSeries = seriesGroups.filter(s => s.category === 'ETS');
+    const filterSeries = (list: SeriesGroup[]) => {
+      if (!kw) return list;
+      return list
+        .map(s => {
+          const nameMatches = s.name.toLowerCase().includes(kw) || s.rawSeries.toLowerCase().includes(kw);
+          const matchingTests = s.tests.filter(
+            t =>
+              (t.testCode || '').toLowerCase().includes(kw) ||
+              (t.title || '').toLowerCase().includes(kw) ||
+              (t.titleVi || '').toLowerCase().includes(kw)
+          );
+          if (nameMatches || matchingTests.length > 0) {
+            return {
+              ...s,
+              expanded: true,
+              tests: nameMatches ? s.tests : matchingTests
+            };
+          }
+          return null;
+        })
+        .filter((s): s is SeriesGroup => s !== null);
+    };
+
+    const etsSeries = filterSeries(seriesGroups.filter(s => s.category === 'ETS'));
     if (catFilter === 'ALL' || catFilter === 'ETS') {
       if (etsSeries.length > 0) {
         categories.push({
@@ -327,7 +351,7 @@ export class AdminTestsComponent implements OnInit {
           title: 'BỘ ĐỀ ETS TOEIC CHÍNH THỨC',
           subtitle: 'Bộ đề thi chuẩn hóa từ Viện Khảo thí Giáo dục Hoa Kỳ (ETS)',
           badge: 'ETS Official',
-          expanded: expCat['ETS'] !== false,
+          expanded: kw ? true : expCat['ETS'] !== false,
           totalTests: etsSeries.reduce((a, c) => a + c.totalTests, 0),
           publishedTests: etsSeries.reduce((a, c) => a + c.publishedTests, 0),
           seriesList: etsSeries
@@ -335,7 +359,7 @@ export class AdminTestsComponent implements OnInit {
       }
     }
 
-    const hackerSeries = seriesGroups.filter(s => s.category === 'HACKER');
+    const hackerSeries = filterSeries(seriesGroups.filter(s => s.category === 'HACKER'));
     if (catFilter === 'ALL' || catFilter === 'HACKER') {
       if (hackerSeries.length > 0) {
         categories.push({
@@ -343,7 +367,7 @@ export class AdminTestsComponent implements OnInit {
           title: 'BỘ ĐỀ HACKERS TOEIC NÂNG CAO',
           subtitle: 'Bộ đề độ khó cao giúp chinh phục mục tiêu 800+ và 900+ TOEIC',
           badge: 'Hackers Exam',
-          expanded: expCat['HACKER'] !== false,
+          expanded: kw ? true : expCat['HACKER'] !== false,
           totalTests: hackerSeries.reduce((a, c) => a + c.totalTests, 0),
           publishedTests: hackerSeries.reduce((a, c) => a + c.publishedTests, 0),
           seriesList: hackerSeries
@@ -351,7 +375,7 @@ export class AdminTestsComponent implements OnInit {
       }
     }
 
-    const otherSeries = seriesGroups.filter(s => s.category === 'OTHER');
+    const otherSeries = filterSeries(seriesGroups.filter(s => s.category === 'OTHER'));
     if (catFilter === 'ALL' || catFilter === 'OTHER') {
       if (otherSeries.length > 0) {
         categories.push({
@@ -359,7 +383,7 @@ export class AdminTestsComponent implements OnInit {
           title: 'BỘ ĐỀ THI TỰ DO & KHÁC',
           subtitle: 'Đề thi tự biên soạn, đề mini-test và đề thi xếp lớp đầu vào',
           badge: 'Custom Sets',
-          expanded: expCat['OTHER'] !== false,
+          expanded: kw ? true : expCat['OTHER'] !== false,
           totalTests: otherSeries.reduce((a, c) => a + c.totalTests, 0),
           publishedTests: otherSeries.reduce((a, c) => a + c.publishedTests, 0),
           seriesList: otherSeries
@@ -443,13 +467,9 @@ export class AdminTestsComponent implements OnInit {
   // VIEW MODE & SELECTION HANDLERS
   // ==========================================
 
-  switchViewMode(mode: 'SPLIT' | 'TREE' | 'TABLE'): void {
+  switchViewMode(mode: 'TREE'): void {
     this.viewMode.set(mode);
-    if (mode === 'TABLE') {
-      this.pageSize.set(15);
-    } else {
-      this.pageSize.set(100);
-    }
+    this.pageSize.set(100);
     this.currentPage.set(0);
     this.loadTests();
   }
