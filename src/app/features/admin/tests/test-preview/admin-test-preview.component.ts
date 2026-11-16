@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,6 +12,19 @@ import {
 } from '../../../../core/models/exam.model';
 import { TranslationService } from '../../../../core/services/translation.service';
 import { TranslatePipe } from '../../../../core/pipes/translate.pipe';
+
+export interface PreviewQuestionGroup {
+  groupId: string;
+  partNumber: number;
+  section: string;
+  displayRange: string;
+  passageId?: number;
+  passageTitle?: string;
+  passageText?: string;
+  audioUrl?: string;
+  imageUrls: string[];
+  items: TestQuestionItem[];
+}
 
 @Component({
   selector: 'app-admin-test-preview',
@@ -38,10 +51,114 @@ export class AdminTestPreviewComponent implements OnInit {
   // View Mode: 'ADMIN' (Full answers & explanation) vs 'STUDENT' (Masked answers)
   readonly previewMode = signal<'ADMIN' | 'STUDENT'>('ADMIN');
 
+  // Part Filter (0 = All, 1..7 = Part 1..7)
+  readonly selectedPart = signal<number>(0);
+
+  // Lightbox Zoom Modal
+  readonly activeZoomImage = signal<string | null>(null);
+
   // Reject Modal
   readonly isRejectModalOpen = signal<boolean>(false);
   readonly isSubmittingReject = signal<boolean>(false);
   rejectionReason = '';
+
+  // Question Clustering / Grouping
+  readonly questionGroups = computed<PreviewQuestionGroup[]>(() => {
+    const list = this.questions();
+    if (!list || list.length === 0) return [];
+
+    const groups: PreviewQuestionGroup[] = [];
+    let curr: PreviewQuestionGroup | null = null;
+
+    for (const item of list) {
+      const passage = item.passage;
+      const qImg = item.question?.imageUrl;
+
+      if (passage && passage.id != null) {
+        const passageId = passage.id;
+        const pImgs = passage.imageUrls || [];
+        if (curr && curr.passageId === passageId) {
+          curr.items.push(item);
+          if (qImg && !curr.imageUrls.includes(qImg)) {
+            curr.imageUrls.push(qImg);
+          }
+        } else {
+          const imgs: string[] = [];
+          for (const u of pImgs) {
+            if (u && !imgs.includes(u)) imgs.push(u);
+          }
+          if (qImg && !imgs.includes(qImg)) {
+            imgs.push(qImg);
+          }
+          curr = {
+            groupId: `passage_${passageId}`,
+            partNumber: passage.partNumber || item.question.partNumber,
+            section: item.section,
+            displayRange: '',
+            passageId,
+            passageTitle: passage.passageTitle || passage.title,
+            passageText: this.cleanPassageText(passage.passageText || passage.content),
+            audioUrl: passage.audioUrl || item.question.audioUrl,
+            imageUrls: imgs,
+            items: [item]
+          };
+          groups.push(curr);
+        }
+      } else {
+        // Standalone question without passage
+        if (qImg && curr && !curr.passageId && curr.imageUrls.includes(qImg)) {
+          curr.items.push(item);
+        } else {
+          curr = {
+            groupId: `single_q_${item.id}`,
+            partNumber: item.question.partNumber,
+            section: item.section,
+            displayRange: '',
+            passageId: undefined,
+            passageTitle: undefined,
+            passageText: undefined,
+            audioUrl: item.question.audioUrl,
+            imageUrls: qImg ? [qImg] : [],
+            items: [item]
+          };
+          groups.push(curr);
+        }
+      }
+    }
+
+    // Assign displayRange
+    for (const g of groups) {
+      if (g.items.length === 1) {
+        g.displayRange = `Câu ${g.items[0].displayOrder}`;
+      } else if (g.items.length > 1) {
+        g.displayRange = `Câu ${g.items[0].displayOrder} - ${g.items[g.items.length - 1].displayOrder}`;
+      }
+    }
+
+    return groups;
+  });
+
+  // Filtered groups by selected Part
+  readonly filteredGroups = computed<PreviewQuestionGroup[]>(() => {
+    const all = this.questionGroups();
+    const part = this.selectedPart();
+    if (part === 0) return all;
+    return all.filter(g => g.partNumber === part);
+  });
+
+  // Count questions per Part for filter bar
+  readonly partCounts = computed<Record<number, number>>(() => {
+    const map: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+    const list = this.questions();
+    map[0] = list.length;
+    for (const q of list) {
+      const p = q.question.partNumber;
+      if (p >= 1 && p <= 7) {
+        map[p] = (map[p] || 0) + 1;
+      }
+    }
+    return map;
+  });
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -58,7 +175,6 @@ export class AdminTestPreviewComponent implements OnInit {
     this.isLoading.set(true);
 
     if (this.previewMode() === 'STUDENT') {
-      // Load masked exam paper
       this.examService.getExamPaperPreview(this.testId).subscribe({
         next: res => {
           this.test.set(res.data.test);
@@ -71,7 +187,6 @@ export class AdminTestPreviewComponent implements OnInit {
         }
       });
     } else {
-      // Load full admin detail
       this.examService.getTestDetail(this.testId).subscribe({
         next: res => {
           this.test.set(res.data.test);
@@ -91,6 +206,10 @@ export class AdminTestPreviewComponent implements OnInit {
       this.previewMode.set(mode);
       this.loadExamData();
     }
+  }
+
+  selectPart(part: number): void {
+    this.selectedPart.set(part);
   }
 
   // Workflow Actions
@@ -176,13 +295,11 @@ export class AdminTestPreviewComponent implements OnInit {
     this.router.navigate(['/admin/tests', this.testId, 'edit']);
   }
 
-  isFirstQuestionOfPassage(index: number): boolean {
-    const list = this.questions();
-    const current = list[index];
-    if (!current?.passage) return false;
-    if (index === 0) return true;
-    const prev = list[index - 1];
-    return prev?.passage?.id !== current.passage.id;
+  cleanPassageText(text?: string): string | undefined {
+    if (!text) return undefined;
+    const stripped = text.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim();
+    if (!stripped) return undefined;
+    return text;
   }
 
   private showSuccess(msg: string): void {
