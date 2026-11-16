@@ -25,6 +25,18 @@
       </div>
 
       <div class="header-controls">
+        <button
+          type="button"
+          class="btn-top-action outline"
+          (click)="toggleSidebar()"
+          [title]="isSidebarVisible() ? 'Ẩn sidebar để xem đề thi full màn hình' : 'Mở sidebar để xem ma trận câu hỏi và duyệt đề'"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="15" y1="3" x2="15" y2="21"></line>
+          </svg>
+          <span>{{ isSidebarVisible() ? 'Thu Gọn Sidebar' : 'Mở Ma Trận & Duyệt Đề' }}</span>
+        </button>
         <a routerLink="/admin/tests" class="btn-top-action outline">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"></polyline>
@@ -93,8 +105,8 @@
       </div>
     }
 
-    <!-- TWO-COLUMN WORKSPACE: LEFT = EXAM PAPER, RIGHT = APPROVAL PANEL -->
-    <div class="preview-layout">
+    <!-- TWO-COLUMN WORKSPACE: LEFT = EXAM PAPER, RIGHT = APPROVAL & MATRIX SIDEBAR -->
+    <div class="preview-layout" [class.no-sidebar]="!isSidebarVisible()">
       <!-- LEFT: EXAM PAPER COLUMN -->
       <main class="exam-paper-column">
         <!-- MODE TOGGLE TOOLBAR -->
@@ -200,7 +212,12 @@
                   <!-- RIGHT COLUMN: QUESTIONS LIST (ANSWERS & EXPLANATIONS) -->
                   <div class="group-right-col">
                     @for (item of group.items; track item.id; let qIdx = $index) {
-                      <div class="sub-question-card" [class.has-divider]="qIdx > 0">
+                      <div
+                        class="sub-question-card"
+                        [id]="'question-card-' + item.displayOrder"
+                        [class.has-divider]="qIdx > 0"
+                        [class.is-current-target]="activeQuestionOrder() === item.displayOrder"
+                      >
                         <div class="q-header">
                           <div class="q-order-info">
                             <span class="q-order">Câu {{ item.displayOrder }}</span>
@@ -317,7 +334,12 @@
 
                   <div class="single-questions-body">
                     @for (item of group.items; track item.id; let qIdx = $index) {
-                      <div class="sub-question-card" [class.has-divider]="qIdx > 0">
+                      <div
+                        class="sub-question-card"
+                        [id]="'question-card-' + item.displayOrder"
+                        [class.has-divider]="qIdx > 0"
+                        [class.is-current-target]="activeQuestionOrder() === item.displayOrder"
+                      >
                         <div class="q-header">
                           <div class="q-order-info">
                             <span class="q-order">Câu {{ item.displayOrder }}</span>
@@ -420,136 +442,237 @@
         }
       </main>
 
-      <!-- RIGHT: APPROVAL & STATUS PANEL -->
-      <aside class="approval-panel-column">
-        <div class="panel-card sticky-panel">
-          <div class="panel-header">
-            <h3>Luồng Phê Duyệt & Xuất Bản</h3>
-          </div>
-
-          <div class="panel-body">
-            <!-- STATUS BADGE -->
-            <div class="status-summary-box">
-              <span class="sub-label">Trạng thái hiện tại:</span>
-              <span class="status-badge-lg" [attr.data-status]="test()?.status">
-                {{ test()?.status }}
-              </span>
-            </div>
-
-            <!-- REJECTION REASON (IF REJECTED) -->
-            @if (test()?.status === 'REJECTED' && test()?.rejectionReason) {
-              <div class="rejection-alert">
-                <span class="alert-title">Lý do từ chối:</span>
-                <p>{{ test()?.rejectionReason }}</p>
-              </div>
-            }
-
-            <!-- TEST METADATA -->
-            <div class="meta-list">
-              <div class="meta-item">
-                <span class="meta-k">Mã đề:</span>
-                <span class="meta-v">{{ test()?.testCode }}</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-k">Loại đề:</span>
-                <span class="meta-v">{{ test()?.testType }}</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-k">Số câu hỏi:</span>
-                <span class="meta-v">{{ questions().length }} / {{ test()?.totalQuestions }}</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-k">Thời lượng:</span>
-                <span class="meta-v">{{ test()?.durationMinutes }} phút</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-k">Bộ sách:</span>
-                <span class="meta-v">{{ test()?.series || 'Tự do' }}</span>
-              </div>
-              @if (test()?.createdByName) {
-                <div class="meta-item">
-                  <span class="meta-k">Người tạo:</span>
-                  <span class="meta-v">{{ test()?.createdByName }}</span>
+      <!-- RIGHT: APPROVAL & QUESTION MATRIX SIDEBAR -->
+      @if (isSidebarVisible()) {
+        <aside class="approval-panel-column">
+          <div class="sticky-panel-container">
+            <!-- CARD 1: LUỒNG PHÊ DUYỆT & XUẤT BẢN -->
+            <div class="panel-card workflow-card">
+              <div class="panel-header" (click)="toggleWorkflow()">
+                <div class="header-title-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="head-icon">
+                    <polyline points="9 11 12 14 22 4"></polyline>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                  </svg>
+                  <h3>Luồng Phê Duyệt & Xuất Bản</h3>
                 </div>
-              }
-              @if (test()?.approvedByName) {
-                <div class="meta-item">
-                  <span class="meta-k">Người duyệt:</span>
-                  <span class="meta-v">{{ test()?.approvedByName }}</span>
+                <button type="button" class="btn-toggle-icon" [title]="isWorkflowExpanded() ? 'Thu gọn' : 'Mở rộng'">
+                  {{ isWorkflowExpanded() ? '▴' : '▾' }}
+                </button>
+              </div>
+
+              <div class="panel-body" [class.collapsed-body]="!isWorkflowExpanded()">
+                <!-- STATUS BADGE -->
+                <div class="status-summary-box">
+                  <span class="sub-label">Trạng thái hiện tại:</span>
+                  <span class="status-badge-lg" [attr.data-status]="test()?.status">
+                    {{ test()?.status }}
+                  </span>
                 </div>
-              }
+
+                <!-- REJECTION REASON (IF REJECTED) -->
+                @if (test()?.status === 'REJECTED' && test()?.rejectionReason) {
+                  <div class="rejection-alert">
+                    <span class="alert-title">Lý do từ chối:</span>
+                    <p>{{ test()?.rejectionReason }}</p>
+                  </div>
+                }
+
+                @if (isWorkflowExpanded()) {
+                  <!-- TEST METADATA -->
+                  <div class="meta-list">
+                    <div class="meta-item">
+                      <span class="meta-k">Mã đề:</span>
+                      <span class="meta-v">{{ test()?.testCode }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-k">Loại đề:</span>
+                      <span class="meta-v">{{ test()?.testType }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-k">Số câu hỏi:</span>
+                      <span class="meta-v">{{ questions().length }} / {{ test()?.totalQuestions }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-k">Thời lượng:</span>
+                      <span class="meta-v">{{ test()?.durationMinutes }} phút</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-k">Bộ sách:</span>
+                      <span class="meta-v">{{ test()?.series || 'Tự do' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="divider"></div>
+                }
+
+                <!-- WORKFLOW BUTTONS -->
+                <div class="workflow-actions">
+                  <!-- If PENDING_REVIEW: Approve or Reject -->
+                  @if (test()?.status === 'PENDING_REVIEW') {
+                    <button type="button" class="btn-workflow btn-approve" (click)="onApprove()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                      <span>Phê Duyệt Đề Thi (APPROVED)</span>
+                    </button>
+                    <button type="button" class="btn-workflow btn-reject" (click)="openRejectModal()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                      </svg>
+                      <span>Từ Chối Đề Thi (REJECTED)</span>
+                    </button>
+                  }
+
+                  <!-- If DRAFT or REJECTED: Submit Review -->
+                  @if (test()?.status === 'DRAFT' || test()?.status === 'REJECTED') {
+                    <button type="button" class="btn-workflow btn-submit" (click)="onSubmitReview()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                      </svg>
+                      <span>Gửi Lên Phê Duyệt</span>
+                    </button>
+                  }
+
+                  <!-- If APPROVED: Publish or Archive -->
+                  @if (test()?.status === 'APPROVED') {
+                    <button type="button" class="btn-workflow btn-publish" (click)="onPublish()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                      <span>Xuất Bản Cho Học Viên (PUBLISHED)</span>
+                    </button>
+                  }
+
+                  <!-- If PUBLISHED: Archive -->
+                  @if (test()?.status === 'PUBLISHED') {
+                    <button type="button" class="btn-workflow btn-archive" (click)="onArchive()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                        <rect x="1" y="3" width="22" height="5"></rect>
+                      </svg>
+                      <span>Lưu Trữ Đề Thi (ARCHIVED)</span>
+                    </button>
+                  }
+
+                  <!-- If ARCHIVED: Unarchive -->
+                  @if (test()?.status === 'ARCHIVED') {
+                    <button type="button" class="btn-workflow btn-publish" (click)="onUnarchive()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                      </svg>
+                      <span>Khôi Phục Phát Hành</span>
+                    </button>
+                  }
+                </div>
+              </div>
             </div>
 
-            <div class="divider"></div>
+            <!-- CARD 2: BẢNG MA TRẬN CÂU HỎI (TUA THEO CUỘN TRANG) -->
+            <div class="panel-card matrix-card">
+              <div class="panel-header matrix-header">
+                <div class="matrix-title-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="head-icon">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
+                  <h3>Ma Trận Câu Hỏi</h3>
+                  <span class="matrix-count-tag">{{ matrixQuestions().length }} câu</span>
+                </div>
+                <!-- TABS: NGHE 1-100 / ĐỌC 101-200 / TẤT CẢ -->
+                <div class="matrix-tabs-row">
+                  <button
+                    type="button"
+                    class="tab-btn"
+                    [class.active]="matrixTab() === 'LISTENING'"
+                    (click)="setMatrixTab('LISTENING')"
+                  >
+                    Nghe (1-100)
+                  </button>
+                  @if (questions().length > 100) {
+                    <button
+                      type="button"
+                      class="tab-btn"
+                      [class.active]="matrixTab() === 'READING'"
+                      (click)="setMatrixTab('READING')"
+                    >
+                      Đọc (101-200)
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="tab-btn"
+                    [class.active]="matrixTab() === 'ALL'"
+                    (click)="setMatrixTab('ALL')"
+                  >
+                    Tất cả
+                  </button>
+                </div>
+              </div>
 
-            <!-- WORKFLOW BUTTONS -->
-            <div class="workflow-actions">
-              <!-- If PENDING_REVIEW: Approve or Reject -->
-              @if (test()?.status === 'PENDING_REVIEW') {
-                <button type="button" class="btn-workflow btn-approve" (click)="onApprove()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Phê Duyệt Đề Thi (APPROVED)</span>
-                </button>
-                <button type="button" class="btn-workflow btn-reject" (click)="openRejectModal()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="15" y1="9" x2="9" y2="15"></line>
-                    <line x1="9" y1="9" x2="15" y2="15"></line>
-                  </svg>
-                  <span>Từ Chối Đề Thi (REJECTED)</span>
-                </button>
-              }
+              <div class="panel-body matrix-body">
+                <!-- Quick Answer Legend in ADMIN mode -->
+                @if (previewMode() === 'ADMIN') {
+                  <div class="matrix-legend">
+                    <span class="legend-note">Click vào ô để nhảy tới câu:</span>
+                    <div class="legend-dots">
+                      <span class="dot-item"><span class="dot ans-a"></span>A</span>
+                      <span class="dot-item"><span class="dot ans-b"></span>B</span>
+                      <span class="dot-item"><span class="dot ans-c"></span>C</span>
+                      <span class="dot-item"><span class="dot ans-d"></span>D</span>
+                    </div>
+                  </div>
+                }
 
-              <!-- If DRAFT or REJECTED: Submit Review -->
-              @if (test()?.status === 'DRAFT' || test()?.status === 'REJECTED') {
-                <button type="button" class="btn-workflow btn-submit" (click)="onSubmitReview()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="22" y1="2" x2="11" y2="13"></line>
-                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                  </svg>
-                  <span>Gửi Lên Phê Duyệt</span>
-                </button>
-              }
-
-              <!-- If APPROVED: Publish or Archive -->
-              @if (test()?.status === 'APPROVED') {
-                <button type="button" class="btn-workflow btn-publish" (click)="onPublish()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Xuất Bản Cho Học Viên (PUBLISHED)</span>
-                </button>
-              }
-
-              <!-- If PUBLISHED: Archive -->
-              @if (test()?.status === 'PUBLISHED') {
-                <button type="button" class="btn-workflow btn-archive" (click)="onArchive()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                    <rect x="1" y="3" width="22" height="5"></rect>
-                  </svg>
-                  <span>Lưu Trữ Đề Thi (ARCHIVED)</span>
-                </button>
-              }
-
-              <!-- If ARCHIVED: Unarchive -->
-              @if (test()?.status === 'ARCHIVED') {
-                <button type="button" class="btn-workflow btn-publish" (click)="onUnarchive()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="1 4 1 10 7 10"></polyline>
-                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                  </svg>
-                  <span>Khôi Phục Phát Hành</span>
-                </button>
-              }
+                <!-- MATRIX GRID: 5 COLUMNS -->
+                <div class="matrix-grid">
+                  @for (q of matrixQuestions(); track q.id) {
+                    <button
+                      type="button"
+                      class="matrix-cell"
+                      [class.is-active]="activeQuestionOrder() === q.displayOrder"
+                      [attr.data-ans]="q.question.correctOption"
+                      (click)="scrollToQuestion(q.displayOrder)"
+                      [title]="'Câu ' + q.displayOrder + (previewMode() === 'ADMIN' && q.question.correctOption ? ' • Đáp án ' + q.question.correctOption : '') + ' • Part ' + q.question.partNumber"
+                    >
+                      <span class="m-num">{{ q.displayOrder }}</span>
+                      @if (previewMode() === 'ADMIN' && q.question.correctOption) {
+                        <span class="m-ans">{{ q.question.correctOption }}</span>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+      }
     </div>
   </div>
+
+  <!-- FLOATING SIDEBAR TOGGLE BUTTON (when sidebar is hidden) -->
+  @if (!isSidebarVisible()) {
+    <button
+      type="button"
+      class="floating-sidebar-toggle"
+      (click)="toggleSidebar()"
+      title="Bấm để mở lại ma trận câu hỏi và luồng duyệt"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span>Ma Trận & Duyệt Đề</span>
+    </button>
+  }
 
   <!-- LIGHTBOX IMAGE ZOOM MODAL -->
   @if (activeZoomImage()) {

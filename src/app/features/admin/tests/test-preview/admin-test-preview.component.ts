@@ -57,6 +57,18 @@ export class AdminTestPreviewComponent implements OnInit {
   // Lightbox Zoom Modal
   readonly activeZoomImage = signal<string | null>(null);
 
+  // Sidebar visibility toggle
+  readonly isSidebarVisible = signal<boolean>(true);
+
+  // Workflow section expand/collapse in sidebar
+  readonly isWorkflowExpanded = signal<boolean>(true);
+
+  // Question Matrix active tab: LISTENING (1-100) vs READING (101-200) vs ALL
+  readonly matrixTab = signal<'LISTENING' | 'READING' | 'ALL'>('LISTENING');
+
+  // Currently focused question order in matrix
+  readonly activeQuestionOrder = signal<number>(1);
+
   // Reject Modal
   readonly isRejectModalOpen = signal<boolean>(false);
   readonly isSubmittingReject = signal<boolean>(false);
@@ -160,6 +172,18 @@ export class AdminTestPreviewComponent implements OnInit {
     return map;
   });
 
+  // Matrix filtered questions (Listening 1-100 vs Reading 101-200 vs All)
+  readonly matrixQuestions = computed<TestQuestionItem[]>(() => {
+    const all = this.questions();
+    const tab = this.matrixTab();
+    if (tab === 'LISTENING') {
+      return all.filter(q => q.displayOrder <= 100);
+    } else if (tab === 'READING') {
+      return all.filter(q => q.displayOrder > 100);
+    }
+    return all;
+  });
+
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
@@ -210,6 +234,37 @@ export class AdminTestPreviewComponent implements OnInit {
 
   selectPart(part: number): void {
     this.selectedPart.set(part);
+  }
+
+  setMatrixTab(tab: 'LISTENING' | 'READING' | 'ALL'): void {
+    this.matrixTab.set(tab);
+  }
+
+  toggleSidebar(): void {
+    this.isSidebarVisible.update(v => !v);
+  }
+
+  toggleWorkflow(): void {
+    this.isWorkflowExpanded.update(v => !v);
+  }
+
+  scrollToQuestion(displayOrder: number): void {
+    this.activeQuestionOrder.set(displayOrder);
+
+    // If filtering by part and the question is not in that part, reset to all
+    const targetQ = this.questions().find(q => q.displayOrder === displayOrder);
+    if (targetQ && this.selectedPart() !== 0 && targetQ.question.partNumber !== this.selectedPart()) {
+      this.selectedPart.set(0);
+    }
+
+    setTimeout(() => {
+      const el = document.getElementById(`question-card-${displayOrder}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('flash-highlight');
+        setTimeout(() => el.classList.remove('flash-highlight'), 2200);
+      }
+    }, 50);
   }
 
   // Workflow Actions
