@@ -318,12 +318,22 @@
                 (click)="selectSeries(series.id)"
               >
                 <div class="set-card-inner">
-                  <div class="series-cover-thumb">
-                    <img
-                      [src]="series.imageUrl || '/images/series/custom-series.png'"
-                      [alt]="series.name"
-                      (error)="onCoverError($event)"
-                    />
+                  <div class="series-cover-thumb" [class.is-placeholder]="!series.imageUrl">
+                    @if (series.imageUrl) {
+                      <img
+                        [src]="series.imageUrl"
+                        [alt]="series.name"
+                        (error)="onCoverImgError($event)"
+                      />
+                    } @else {
+                      <div class="series-cover-placeholder" [attr.data-cat]="series.category">
+                        <span class="placeholder-cat">{{ series.category === 'ETS' ? 'ETS' : (series.category === 'HACKER' ? 'HK' : 'TOEIC') }}</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                      </div>
+                    }
                   </div>
                   <div class="set-card-details">
                     <div class="set-card-top">
@@ -357,25 +367,36 @@
             <!-- PANEL HEADER -->
             <div class="tests-panel-header">
               <div class="set-hero-banner">
-                <div class="set-hero-cover-wrap">
-                  <img
-                    [src]="currentSet.imageUrl || '/images/series/custom-series.png'"
-                    [alt]="currentSet.name"
-                    class="set-cover-img"
-                    (error)="onCoverError($event)"
-                  />
-                  <button
-                    type="button"
-                    class="btn-change-cover-pill"
-                    (click)="openChangeSeriesCoverModal(currentSet)"
-                    title="Đổi ảnh bìa bộ đề"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                      <circle cx="12" cy="13" r="4"></circle>
-                    </svg>
-                    <span>Đổi ảnh</span>
-                  </button>
+                <div class="set-hero-cover-wrap" [class.is-empty]="!currentSet.imageUrl" (click)="openChangeSeriesCoverModal(currentSet)">
+                  @if (currentSet.imageUrl) {
+                    <img
+                      [src]="currentSet.imageUrl"
+                      [alt]="currentSet.name"
+                      class="set-cover-img"
+                      (error)="onCoverImgError($event)"
+                    />
+                    <button
+                      type="button"
+                      class="btn-change-cover-pill"
+                      (click)="$event.stopPropagation(); openChangeSeriesCoverModal(currentSet)"
+                      title="Đổi ảnh bìa bộ đề"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                      </svg>
+                      <span>Đổi ảnh</span>
+                    </button>
+                  } @else {
+                    <div class="set-hero-cover-empty">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span class="empty-upload-text">Tải ảnh bìa</span>
+                    </div>
+                  }
                 </div>
 
                 <div class="set-header-left">
@@ -504,12 +525,18 @@
                         </td>
                         <td>
                           <div class="test-title-with-thumb">
-                            <div class="test-row-thumb">
-                              <img
-                                [src]="test.imageUrl || currentSet.imageUrl || '/images/series/custom-series.png'"
-                                [alt]="test.title"
-                                (error)="onCoverError($event)"
-                              />
+                            <div class="test-row-thumb" [class.is-placeholder]="!(test.imageUrl || currentSet.imageUrl)">
+                              @if (test.imageUrl || currentSet.imageUrl) {
+                                <img
+                                  [src]="test.imageUrl || currentSet.imageUrl"
+                                  [alt]="test.title"
+                                  (error)="onCoverImgError($event)"
+                                />
+                              } @else {
+                                <div class="test-thumb-placeholder">
+                                  <span>#{{ test.testNumber || (idx + 1) }}</span>
+                                </div>
+                              }
                             </div>
                             <div class="test-title-cell">
                               <span class="primary-title">{{ test.title }}</span>
@@ -717,12 +744,18 @@
                           </svg>
                         </div>
 
-                        <div class="series-tree-thumb">
-                          <img
-                            [src]="series.imageUrl || '/images/series/custom-series.png'"
-                            [alt]="series.name"
-                            (error)="onCoverError($event)"
-                          />
+                        <div class="series-tree-thumb" [class.is-placeholder]="!series.imageUrl">
+                          @if (series.imageUrl) {
+                            <img
+                              [src]="series.imageUrl"
+                              [alt]="series.name"
+                              (error)="onCoverImgError($event)"
+                            />
+                          } @else {
+                            <div class="series-tree-placeholder" [attr.data-cat]="series.category">
+                              <span>{{ series.category === 'ETS' ? 'ETS' : (series.category === 'HACKER' ? 'HK' : 'DE') }}</span>
+                            </div>
+                          }
                         </div>
 
                         <div class="series-name-group">
@@ -1059,12 +1092,21 @@
                 [(ngModel)]="newSeriesImageUrl"
                 placeholder="Đường dẫn ảnh bìa (để trống sẽ tự động lấy ảnh bìa của bộ đề)"
               />
-              <img
-                [src]="newSeriesImageUrl || getDefaultCoverImage(newSeries)"
-                class="mini-input-thumb"
-                alt="Preview"
-                (error)="onCoverError($event)"
-              />
+              @if (newSeriesImageUrl) {
+                <img
+                  [src]="newSeriesImageUrl"
+                  class="mini-input-thumb"
+                  alt="Preview"
+                  (error)="onCoverImgError($event)"
+                />
+              } @else {
+                <div class="mini-input-thumb-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -1201,68 +1243,105 @@
       <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div>
-            <h3>Đổi Ảnh Bìa Bộ Đề: {{ targetSeriesForCover?.name }}</h3>
+            <h3>Cập Nhật Ảnh Bìa Bộ Đề: {{ targetSeriesForCover?.name }}</h3>
             <p class="modal-subtitle">
-              Ảnh bìa sẽ được cập nhật cho bộ đề và tự động đồng bộ xuống tất cả {{ targetSeriesForCover?.totalTests }} bài test trong bộ đề.
+              Chọn hoặc kéo thả ảnh bìa từ máy tính của bạn. Ảnh này sẽ tự động đồng bộ làm ảnh bìa cho tất cả {{ targetSeriesForCover?.totalTests }} bài test trong bộ đề.
             </p>
           </div>
           <button type="button" class="btn-close" (click)="isChangeCoverModalOpen.set(false)">×</button>
         </div>
 
         <div class="modal-body">
-          <!-- CURRENT PREVIEW -->
-          <div class="cover-modal-preview-box">
-            <div class="preview-card">
-              <img
-                [src]="customCoverUrl.trim() || selectedCoverPreset"
-                alt="Preview Cover"
-                class="preview-img"
-                (error)="onCoverError($event)"
+          <div class="cover-uploader-wrapper">
+            <!-- DROPZONE -->
+            <div
+              class="cover-dropzone"
+              [class.drag-over]="isDragOverCover"
+              (dragover)="onCoverDragOver($event)"
+              (dragleave)="onCoverDragLeave($event)"
+              (drop)="onCoverFileDropped($event)"
+              (click)="fileCoverInput.click()"
+            >
+              <input
+                #fileCoverInput
+                type="file"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
+                (change)="onCoverFileSelected($event)"
+                style="display: none;"
               />
-              <div class="preview-info">
-                <h4>{{ targetSeriesForCover?.name }}</h4>
-                <p>Ảnh bìa chung áp dụng cho {{ targetSeriesForCover?.totalTests }} bài test</p>
-                <span class="preview-url-badge">{{ customCoverUrl.trim() || selectedCoverPreset }}</span>
+
+              <div class="dropzone-content">
+                <div class="dropzone-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </div>
+                <div class="dropzone-text">
+                  <h5>Kéo thả ảnh bìa vào đây, hoặc <span class="browse-link">chọn tệp từ máy tính</span></h5>
+                  <p class="file-hint">Hỗ trợ PNG, JPG, JPEG, WEBP (tối đa 10MB)</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- PRESETS SELECTOR -->
-          <div class="presets-section">
-            <label class="form-label font-bold">Chọn ảnh bìa từ thư viện chuẩn (Presets):</label>
-            <div class="preset-covers-grid">
-              @for (preset of PRESET_COVERS; track preset.url) {
-                <div
-                  class="preset-card"
-                  [class.selected]="(customCoverUrl.trim() || selectedCoverPreset) === preset.url"
-                  (click)="selectCoverPreset(preset.url)"
-                >
-                  <img [src]="preset.url" [alt]="preset.label" (error)="onCoverError($event)" />
-                  <span class="preset-label">{{ preset.label }}</span>
+            <!-- PREVIEW CARD (IF IMAGE AVAILABLE) -->
+            @if (coverPreviewUrl) {
+              <div class="cover-preview-card">
+                <div class="preview-thumb-box">
+                  <img [src]="coverPreviewUrl" alt="Ảnh bìa xem trước" class="preview-cover-image" />
                 </div>
-              }
-            </div>
-          </div>
+                <div class="preview-meta">
+                  <div class="preview-meta-title">
+                    <span class="preview-status-badge">Ảnh đã chọn</span>
+                    <h5>{{ targetSeriesForCover?.name }}</h5>
+                  </div>
+                  @if (selectedCoverFile) {
+                    <p class="preview-filename">
+                      <strong>Tệp:</strong> {{ selectedCoverFile.name }} ({{ (selectedCoverFile.size / 1024) | number: '1.0-1' }} KB)
+                    </p>
+                  } @else {
+                    <p class="preview-filename">
+                      <strong>Nguồn:</strong> {{ coverPreviewUrl }}
+                    </p>
+                  }
+                  <p class="preview-sync-note">
+                    Ảnh này sẽ được áp dụng cho toàn bộ {{ targetSeriesForCover?.totalTests }} bài test trong bộ đề.
+                  </p>
+                  <button type="button" class="btn-remove-cover" (click)="removeSelectedCover()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    <span>Gỡ bỏ ảnh bìa</span>
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="no-cover-placeholder-box">
+                <div class="placeholder-icon-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                </div>
+                <div class="placeholder-text-wrap">
+                  <h5>Chưa có ảnh bìa</h5>
+                  <p>Bộ đề đang sử dụng biểu tượng mặc định. Hãy chọn hoặc tải ảnh từ máy tính để thiết lập ảnh bìa.</p>
+                </div>
+              </div>
+            }
 
-          <!-- OR CUSTOM URL / UPLOAD -->
-          <div class="cover-custom-section">
-            <label class="form-label font-bold">Hoặc tải ảnh từ máy tính / nhập URL ảnh khác:</label>
-            <div class="cover-custom-inputs">
+            <!-- OPTIONAL DIRECT URL -->
+            <div class="cover-url-accordion">
+              <label class="form-label font-medium">Hoặc dán URL ảnh trực tiếp (tùy chọn):</label>
               <input
                 type="text"
                 class="form-control"
-                placeholder="Nhập đường dẫn ảnh (URL hoặc /images/series/...)"
-                [(ngModel)]="customCoverUrl"
+                placeholder="https://example.com/cover.jpg"
+                [ngModel]="customCoverUrl"
+                (ngModelChange)="onCustomCoverUrlChange($event)"
               />
-              <label class="btn-upload-file">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-                <span>Tải ảnh lên</span>
-                <input type="file" accept="image/*" (change)="onUploadCoverFile($event)" style="display: none;" />
-              </label>
             </div>
           </div>
         </div>
@@ -1275,7 +1354,7 @@
             [disabled]="isSubmittingCover()"
             (click)="saveSeriesCover()"
           >
-            {{ isSubmittingCover() ? 'Đang lưu...' : 'Lưu & Đồng Bộ Toàn Bộ Test' }}
+            {{ isSubmittingCover() ? 'Đang lưu & đồng bộ...' : 'Lưu & Đồng Bộ Cho Tất Cả Đề' }}
           </button>
         </div>
       </div>

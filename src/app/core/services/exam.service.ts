@@ -308,6 +308,12 @@ export class ExamService {
     return this.http.put<ApiResponse<TestSeries>>(`${this.baseUrl}/series/${id}/image`, { imageUrl });
   }
 
+  uploadSeriesCover(id: number, file: File): Observable<ApiResponse<TestSeries>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<TestSeries>>(`${this.baseUrl}/series/${id}/upload-cover`, formData);
+  }
+
   deleteSeries(id: number): Observable<ApiResponse<void>> {
     return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/series/${id}`);
   }

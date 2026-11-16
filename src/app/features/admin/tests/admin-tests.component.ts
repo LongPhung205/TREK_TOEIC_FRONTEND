@@ -110,21 +110,10 @@ export class AdminTestsComponent implements OnInit {
   readonly isChangeCoverModalOpen = signal<boolean>(false);
   readonly isSubmittingCover = signal<boolean>(false);
   targetSeriesForCover: SeriesGroup | null = null;
-  selectedCoverPreset = '/images/series/ets-2024.png';
+  selectedCoverFile: File | null = null;
+  coverPreviewUrl: string | null = null;
   customCoverUrl = '';
-
-  readonly PRESET_COVERS = [
-    { label: 'ETS 2026', url: '/images/series/ets-2026.png' },
-    { label: 'ETS 2024', url: '/images/series/ets-2024.png' },
-    { label: 'ETS 2023', url: '/images/series/ets-2023.png' },
-    { label: 'ETS 2022', url: '/images/series/ets-2022.png' },
-    { label: 'ETS 2020', url: '/images/series/ets-2020.png' },
-    { label: 'ETS 2019', url: '/images/series/ets-2019.png' },
-    { label: 'ETS 2018', url: '/images/series/ets-2018.png' },
-    { label: 'Hackers 3', url: '/images/series/hacker-3.png' },
-    { label: 'Hackers 2', url: '/images/series/hacker-2.png' },
-    { label: 'Custom / Chung', url: '/images/series/custom-series.png' }
-  ];
+  isDragOverCover = false;
 
   // Modal Random Test Generation
   readonly isRandomModalOpen = signal<boolean>(false);
@@ -189,7 +178,7 @@ export class AdminTestsComponent implements OnInit {
       );
 
       const seriesDbId = matchedDb?.id;
-      const imageUrl = matchedDb?.imageUrl || testsInSeries.find(t => t.imageUrl)?.imageUrl || this.getDefaultCoverImage(rawSeries);
+      const imageUrl = matchedDb?.imageUrl || testsInSeries.find(t => t.imageUrl)?.imageUrl || undefined;
       const description = matchedDb?.description;
 
       // Ensure every test in this series inherits the series cover image if missing
@@ -256,7 +245,7 @@ export class AdminTestsComponent implements OnInit {
           totalQuestions: dbs.totalQuestions || 0,
           tests: [],
           seriesDbId: dbs.id,
-          imageUrl: dbs.imageUrl || this.getDefaultCoverImage(dbs.seriesName),
+          imageUrl: dbs.imageUrl || undefined,
           description: dbs.description
         });
       }
@@ -530,7 +519,7 @@ export class AdminTestsComponent implements OnInit {
     this.newTotalQuestions = 200;
     this.newDurationMinutes = 120;
     this.newTargetScore = 700;
-    this.newSeriesImageUrl = set?.imageUrl || this.getDefaultCoverImage(setName);
+    this.newSeriesImageUrl = set?.imageUrl || '';
     this.isCreateModalOpen.set(true);
   }
 
@@ -546,7 +535,7 @@ export class AdminTestsComponent implements OnInit {
     this.newTotalQuestions = 200;
     this.newDurationMinutes = 120;
     this.newTargetScore = 700;
-    this.newSeriesImageUrl = this.getDefaultCoverImage(this.newSeries);
+    this.newSeriesImageUrl = '';
     this.isCreateModalOpen.set(true);
   }
 
@@ -831,99 +820,165 @@ export class AdminTestsComponent implements OnInit {
     return trimmed;
   }
 
-  getDefaultCoverImage(seriesName: string): string {
-    const lower = (seriesName || '').toLowerCase();
-    if (lower.includes('2026')) return '/images/series/ets-2026.png';
-    if (lower.includes('2024')) return '/images/series/ets-2024.png';
-    if (lower.includes('2023')) return '/images/series/ets-2023.png';
-    if (lower.includes('2022')) return '/images/series/ets-2022.png';
-    if (lower.includes('2020')) return '/images/series/ets-2020.png';
-    if (lower.includes('2019')) return '/images/series/ets-2019.png';
-    if (lower.includes('2018')) return '/images/series/ets-2018.png';
-    if (lower.includes('hacker') && lower.includes('2')) return '/images/series/hacker-2.png';
-    if (lower.includes('hacker') && lower.includes('3')) return '/images/series/hacker-3.png';
-    return '/images/series/custom-series.png';
-  }
-
-  onCoverError(event: Event): void {
-    const target = event.target as HTMLImageElement;
-    if (target && !target.src.includes('custom-series.png')) {
-      target.src = '/images/series/custom-series.png';
+  onCoverImgError(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (target) {
+      target.style.display = 'none';
     }
   }
 
   openChangeSeriesCoverModal(group: SeriesGroup): void {
     this.targetSeriesForCover = group;
-    this.selectedCoverPreset = group.imageUrl || '/images/series/custom-series.png';
+    this.selectedCoverFile = null;
+    this.coverPreviewUrl = group.imageUrl || null;
     this.customCoverUrl = group.imageUrl || '';
+    this.isDragOverCover = false;
     this.isChangeCoverModalOpen.set(true);
   }
 
-  selectCoverPreset(url: string): void {
-    this.selectedCoverPreset = url;
-    this.customCoverUrl = url;
-  }
-
-  onUploadCoverFile(event: Event): void {
+  onCoverFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      this.examService.uploadMedia(file, 'image').subscribe({
-        next: res => {
-          if (res.data?.fileUrl) {
-            this.customCoverUrl = res.data.fileUrl;
-            this.selectedCoverPreset = res.data.fileUrl;
-            this.showSuccess('Tải ảnh bìa thành công!');
-          }
-        },
-        error: err => {
-          this.showError(err.error?.message || 'Không thể upload ảnh bìa');
-        }
-      });
+      this.handleCoverFile(input.files[0]);
+    }
+  }
+
+  onCoverDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOverCover = true;
+  }
+
+  onCoverDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOverCover = false;
+  }
+
+  onCoverFileDropped(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOverCover = false;
+    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+      const file = event.dataTransfer.files[0];
+      if (file.type.startsWith('image/')) {
+        this.handleCoverFile(file);
+      } else {
+        this.showError('Vui lòng chọn tệp định dạng hình ảnh (.png, .jpg, .jpeg, .webp)');
+      }
+    }
+  }
+
+  private handleCoverFile(file: File): void {
+    if (file.size > 10 * 1024 * 1024) {
+      this.showError('Kích thước ảnh không được vượt quá 10MB');
+      return;
+    }
+    this.selectedCoverFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.coverPreviewUrl = e.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  removeSelectedCover(): void {
+    this.selectedCoverFile = null;
+    this.coverPreviewUrl = null;
+    this.customCoverUrl = '';
+  }
+
+  onCustomCoverUrlChange(url: string): void {
+    this.customCoverUrl = url;
+    if (url.trim()) {
+      this.selectedCoverFile = null;
+      this.coverPreviewUrl = url.trim();
+    } else if (!this.selectedCoverFile) {
+      this.coverPreviewUrl = null;
     }
   }
 
   saveSeriesCover(): void {
     if (!this.targetSeriesForCover) return;
-    const finalUrl = this.customCoverUrl.trim() || this.selectedCoverPreset;
     const dbId = this.targetSeriesForCover.seriesDbId;
 
     this.isSubmittingCover.set(true);
 
+    // Case 1: Local file upload directly from user's computer
+    if (this.selectedCoverFile) {
+      if (dbId) {
+        this.examService.uploadSeriesCover(dbId, this.selectedCoverFile).subscribe({
+          next: (res) => {
+            this.handleCoverSaveSuccess(res.data?.imageUrl);
+          },
+          error: (err) => {
+            this.isSubmittingCover.set(false);
+            this.showError(err.error?.message || 'Không thể upload ảnh bìa bộ đề');
+          }
+        });
+      } else {
+        // Upload media first, then create series
+        this.examService.uploadMedia(this.selectedCoverFile, 'image').subscribe({
+          next: (res) => {
+            const uploadedUrl = res.data?.fileUrl;
+            this.createOrUpdateSeriesWithUrl(uploadedUrl);
+          },
+          error: (err) => {
+            this.isSubmittingCover.set(false);
+            this.showError(err.error?.message || 'Không thể upload ảnh bìa bộ đề');
+          }
+        });
+      }
+      return;
+    }
+
+    // Case 2: URL or cleared image
+    const finalUrl = this.customCoverUrl.trim();
     if (dbId) {
       this.examService.updateSeriesImage(dbId, finalUrl).subscribe({
-        next: () => {
-          this.isSubmittingCover.set(false);
-          this.isChangeCoverModalOpen.set(false);
-          this.showSuccess(`Đã cập nhật ảnh bìa bộ đề ${this.targetSeriesForCover?.name} và áp dụng cho toàn bộ ${this.targetSeriesForCover?.totalTests} bài test!`);
-          this.loadSeries();
-          this.loadTests();
+        next: (res) => {
+          this.handleCoverSaveSuccess(res.data?.imageUrl);
         },
-        error: err => {
+        error: (err) => {
           this.isSubmittingCover.set(false);
           this.showError(err.error?.message || 'Lỗi khi cập nhật ảnh bìa bộ đề');
         }
       });
     } else {
-      const req: CreateTestSeriesRequest = {
-        seriesName: this.targetSeriesForCover.name,
-        category: this.targetSeriesForCover.category,
-        imageUrl: finalUrl
-      };
-      this.examService.createSeries(req).subscribe({
-        next: () => {
-          this.isSubmittingCover.set(false);
-          this.isChangeCoverModalOpen.set(false);
-          this.showSuccess(`Đã cập nhật ảnh bìa bộ đề ${this.targetSeriesForCover?.name} và áp dụng cho toàn bộ bài test!`);
-          this.loadSeries();
-          this.loadTests();
-        },
-        error: err => {
-          this.isSubmittingCover.set(false);
-          this.showError(err.error?.message || 'Lỗi khi cập nhật ảnh bìa bộ đề');
-        }
-      });
+      this.createOrUpdateSeriesWithUrl(finalUrl);
     }
+  }
+
+  private createOrUpdateSeriesWithUrl(url?: string): void {
+    if (!this.targetSeriesForCover) return;
+    const req: CreateTestSeriesRequest = {
+      seriesName: this.targetSeriesForCover.name,
+      category: this.targetSeriesForCover.category,
+      imageUrl: url || undefined
+    };
+    this.examService.createSeries(req).subscribe({
+      next: (res) => {
+        this.handleCoverSaveSuccess(res.data?.imageUrl);
+      },
+      error: (err) => {
+        this.isSubmittingCover.set(false);
+        this.showError(err.error?.message || 'Lỗi khi tạo bộ đề');
+      }
+    });
+  }
+
+  private handleCoverSaveSuccess(imageUrl?: string): void {
+    this.isSubmittingCover.set(false);
+    this.isChangeCoverModalOpen.set(false);
+    const seriesName = this.targetSeriesForCover?.name;
+    const count = this.targetSeriesForCover?.totalTests || 0;
+    if (imageUrl) {
+      this.showSuccess(`Đã lưu ảnh bìa bộ đề ${seriesName} và áp dụng cho toàn bộ ${count} bài test!`);
+    } else {
+      this.showSuccess(`Đã gỡ ảnh bìa bộ đề ${seriesName} cho toàn bộ ${count} bài test!`);
+    }
+    this.loadSeries();
+    this.loadTests();
   }
 
   private showSuccess(msg: string): void {
