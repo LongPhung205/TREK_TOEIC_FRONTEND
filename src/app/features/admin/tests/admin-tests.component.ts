@@ -14,9 +14,9 @@ import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 export interface SeriesGroup {
-  id: string;
-  name: string;
-  rawSeries: string;
+  id: string; // e.g. 'ets-2024'
+  name: string; // 'ETS 2024'
+  rawSeries: string; // 'ets 2024'
   category: 'ETS' | 'HACKER' | 'OTHER';
   expanded: boolean;
   totalTests: number;
@@ -54,9 +54,21 @@ export class AdminTestsComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
-  // View Mode: 'TREE' (hierarchical parent-child) vs 'TABLE' (flat tabular)
-  readonly viewMode = signal<'TREE' | 'TABLE'>('TREE');
+  // View Mode: 'SPLIT' (Cột Bộ Đề riêng & Cột Test riêng), 'TREE' (Cây thư mục), 'TABLE' (Bảng tổng hợp)
+  readonly viewMode = signal<'SPLIT' | 'TREE' | 'TABLE'>('SPLIT');
+
+  // Selected Exam Set (Bộ Đề) in SPLIT view mode
+  readonly selectedSeriesId = signal<string>('ets-2024');
+
+  // Filters
   readonly selectedCategory = signal<'ALL' | 'ETS' | 'HACKER' | 'OTHER'>('ALL');
+  readonly seriesSearchKeyword = signal<string>(''); // Filter in left column (Bộ Đề)
+  readonly searchKeyword = signal<string>(''); // Filter in right column (Bài Test)
+  readonly statusFilter = signal<TestStatus | 'ALL'>('ALL');
+  readonly testTypeFilter = signal<TestType | 'ALL'>('ALL');
+  readonly seriesFilter = signal<string>('');
+
+  // Expand state for Tree view mode
   readonly expandedCategoryMap = signal<Record<string, boolean>>({ ETS: true, HACKER: true, OTHER: true });
   readonly expandedSeriesMap = signal<Record<string, boolean>>({});
 
@@ -66,21 +78,16 @@ export class AdminTestsComponent implements OnInit {
   readonly pendingReviewCount = signal<number>(0);
   readonly draftCount = signal<number>(0);
 
-  // Filters
-  readonly searchKeyword = signal<string>('');
-  readonly statusFilter = signal<TestStatus | 'ALL'>('ALL');
-  readonly testTypeFilter = signal<TestType | 'ALL'>('ALL');
-  readonly seriesFilter = signal<string>('');
-
   // Pagination (For Table view)
   readonly currentPage = signal<number>(0);
-  readonly pageSize = signal<number>(100); // 100 on tree view to include all 76 tests
+  readonly pageSize = signal<number>(100);
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
 
-  // Modal Create Manual Test
+  // Modal Create Manual Test / Add Test to Set
   readonly isCreateModalOpen = signal<boolean>(false);
   readonly isSubmittingCreate = signal<boolean>(false);
+  modalMode: 'ADD_TEST_TO_SET' | 'CREATE_NEW_SET' | 'MANUAL' = 'ADD_TEST_TO_SET';
   newTestCode = '';
   newTestTitle = '';
   newTestTitleVi = '';
@@ -116,35 +123,18 @@ export class AdminTestsComponent implements OnInit {
   // Modal Confirm Delete
   readonly deletingTest = signal<ToeicTest | null>(null);
 
-  // Computed Tree Structure
-  readonly categoryGroups = computed<CategoryGroup[]>(() => {
+  // ==========================================
+  // COMPUTED SIGNALS FOR 2-COLUMN & TREE VIEWS
+  // ==========================================
+
+  // All Series Groups from tests
+  readonly allSeriesGroups = computed<SeriesGroup[]>(() => {
     const allTests = this.tests();
-    const kw = this.searchKeyword().trim().toLowerCase();
-    const catFilter = this.selectedCategory();
-    const seriesFilt = this.seriesFilter().trim().toLowerCase();
-    const statusFilt = this.statusFilter();
-    const typeFilt = this.testTypeFilter();
     const expSeries = this.expandedSeriesMap();
-    const expCat = this.expandedCategoryMap();
 
-    // 1. Filter tests
-    const filtered = allTests.filter(t => {
-      if (statusFilt !== 'ALL' && t.status !== statusFilt) return false;
-      if (typeFilt !== 'ALL' && t.testType !== typeFilt) return false;
-      if (seriesFilt && !(t.series || '').toLowerCase().includes(seriesFilt)) return false;
-      if (kw) {
-        const matchCode = (t.testCode || '').toLowerCase().includes(kw);
-        const matchTitle = (t.title || '').toLowerCase().includes(kw);
-        const matchTitleVi = (t.titleVi || '').toLowerCase().includes(kw);
-        const matchSeries = (t.series || '').toLowerCase().includes(kw);
-        if (!matchCode && !matchTitle && !matchTitleVi && !matchSeries) return false;
-      }
-      return true;
-    });
-
-    // 2. Group tests by series
+    // Group tests by raw series
     const seriesMap = new Map<string, ToeicTest[]>();
-    for (const t of filtered) {
+    for (const t of allTests) {
       const s = (t.series || 'Tự do').trim();
       if (!seriesMap.has(s)) {
         seriesMap.set(s, []);
@@ -152,8 +142,7 @@ export class AdminTestsComponent implements OnInit {
       seriesMap.get(s)!.push(t);
     }
 
-    // 3. Build SeriesGroup objects
-    const seriesGroups: SeriesGroup[] = [];
+    const groups: SeriesGroup[] = [];
     seriesMap.forEach((testsInSeries, rawSeries) => {
       const lower = rawSeries.toLowerCase();
       let category: 'ETS' | 'HACKER' | 'OTHER' = 'OTHER';
@@ -175,15 +164,12 @@ export class AdminTestsComponent implements OnInit {
       const totalQuestions = testsInSeries.reduce((acc, cur) => acc + (cur.totalQuestions || 0), 0);
       const published = testsInSeries.filter(t => t.status === 'PUBLISHED').length;
 
-      // If user typed a search keyword, auto-expand series with matches
-      const isExpanded = kw.length > 0 ? true : (expSeries[seriesId] !== undefined ? expSeries[seriesId] : true);
-
-      seriesGroups.push({
+      groups.push({
         id: seriesId,
         name: formattedName,
         rawSeries,
         category,
-        expanded: isExpanded,
+        expanded: expSeries[seriesId] !== undefined ? expSeries[seriesId] : true,
         totalTests: testsInSeries.length,
         publishedTests: published,
         totalQuestions,
@@ -191,25 +177,85 @@ export class AdminTestsComponent implements OnInit {
       });
     });
 
-    // Sort series groups (e.g. ETS 2026, 2024, 2023 ... 2018; Hacker 3, 2)
-    seriesGroups.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
+    // Sort series groups (ETS 2026, 2024, 2023 ... 2018; Hacker 3, 2)
+    groups.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
+    return groups;
+  });
 
-    // 4. Assemble into Categories (ETS, Hacker, Other)
+  // Filtered Series Groups (For Left Column: Bộ Đề)
+  readonly filteredSeriesGroups = computed<SeriesGroup[]>(() => {
+    const groups = this.allSeriesGroups();
+    const cat = this.selectedCategory();
+    const kw = this.seriesSearchKeyword().trim().toLowerCase();
+
+    return groups.filter(g => {
+      if (cat !== 'ALL' && g.category !== cat) return false;
+      if (kw) {
+        const matchName = g.name.toLowerCase().includes(kw);
+        const matchRaw = g.rawSeries.toLowerCase().includes(kw);
+        if (!matchName && !matchRaw) return false;
+      }
+      return true;
+    });
+  });
+
+  // Currently Selected Series Group (For Right Column: Các Test trong bộ đề)
+  readonly selectedSeriesGroup = computed<SeriesGroup | null>(() => {
+    const groups = this.filteredSeriesGroups();
+    if (groups.length === 0) {
+      const all = this.allSeriesGroups();
+      return all.length > 0 ? all[0] : null;
+    }
+    const currentId = this.selectedSeriesId();
+    const found = groups.find(g => g.id === currentId);
+    return found || groups[0];
+  });
+
+  // Tests of the currently selected Series, with search & status filter applied
+  readonly selectedSeriesTests = computed<ToeicTest[]>(() => {
+    const group = this.selectedSeriesGroup();
+    if (!group) return [];
+
+    const kw = this.searchKeyword().trim().toLowerCase();
+    const status = this.statusFilter();
+    const type = this.testTypeFilter();
+
+    return group.tests.filter(t => {
+      if (status !== 'ALL' && t.status !== status) return false;
+      if (type !== 'ALL' && t.testType !== type) return false;
+      if (kw) {
+        const matchCode = (t.testCode || '').toLowerCase().includes(kw);
+        const matchTitle = (t.title || '').toLowerCase().includes(kw);
+        const matchTitleVi = (t.titleVi || '').toLowerCase().includes(kw);
+        if (!matchCode && !matchTitle && !matchTitleVi) return false;
+      }
+      return true;
+    });
+  });
+
+  // Total Exam Sets counts
+  readonly totalSetsCount = computed<number>(() => this.allSeriesGroups().length);
+  readonly etsSetsCount = computed<number>(() => this.allSeriesGroups().filter(s => s.category === 'ETS').length);
+  readonly hackerSetsCount = computed<number>(() => this.allSeriesGroups().filter(s => s.category === 'HACKER').length);
+
+  // Category Groups (For Tree view mode)
+  readonly categoryGroups = computed<CategoryGroup[]>(() => {
+    const seriesGroups = this.allSeriesGroups();
+    const expCat = this.expandedCategoryMap();
+    const catFilter = this.selectedCategory();
     const categories: CategoryGroup[] = [];
 
     const etsSeries = seriesGroups.filter(s => s.category === 'ETS');
     if (catFilter === 'ALL' || catFilter === 'ETS') {
-      if (etsSeries.length > 0 || catFilter === 'ETS') {
-        const totalTests = etsSeries.reduce((acc, cur) => acc + cur.totalTests, 0);
-        const published = etsSeries.reduce((acc, cur) => acc + cur.publishedTests, 0);
+      if (etsSeries.length > 0) {
         categories.push({
           key: 'ETS',
           title: 'BỘ ĐỀ ETS TOEIC CHÍNH THỨC',
           subtitle: 'Bộ đề thi chuẩn hóa từ Viện Khảo thí Giáo dục Hoa Kỳ (ETS)',
           badge: 'ETS Official',
           expanded: expCat['ETS'] !== false,
-          totalTests,
-          publishedTests: published,
+          totalTests: etsSeries.reduce((a, c) => a + c.totalTests, 0),
+          publishedTests: etsSeries.reduce((a, c) => a + c.publishedTests, 0),
           seriesList: etsSeries
         });
       }
@@ -217,17 +263,15 @@ export class AdminTestsComponent implements OnInit {
 
     const hackerSeries = seriesGroups.filter(s => s.category === 'HACKER');
     if (catFilter === 'ALL' || catFilter === 'HACKER') {
-      if (hackerSeries.length > 0 || catFilter === 'HACKER') {
-        const totalTests = hackerSeries.reduce((acc, cur) => acc + cur.totalTests, 0);
-        const published = hackerSeries.reduce((acc, cur) => acc + cur.publishedTests, 0);
+      if (hackerSeries.length > 0) {
         categories.push({
           key: 'HACKER',
           title: 'BỘ ĐỀ HACKERS TOEIC NÂNG CAO',
           subtitle: 'Bộ đề độ khó cao giúp chinh phục mục tiêu 800+ và 900+ TOEIC',
           badge: 'Hackers Exam',
           expanded: expCat['HACKER'] !== false,
-          totalTests,
-          publishedTests: published,
+          totalTests: hackerSeries.reduce((a, c) => a + c.totalTests, 0),
+          publishedTests: hackerSeries.reduce((a, c) => a + c.publishedTests, 0),
           seriesList: hackerSeries
         });
       }
@@ -236,16 +280,14 @@ export class AdminTestsComponent implements OnInit {
     const otherSeries = seriesGroups.filter(s => s.category === 'OTHER');
     if (catFilter === 'ALL' || catFilter === 'OTHER') {
       if (otherSeries.length > 0) {
-        const totalTests = otherSeries.reduce((acc, cur) => acc + cur.totalTests, 0);
-        const published = otherSeries.reduce((acc, cur) => acc + cur.publishedTests, 0);
         categories.push({
           key: 'OTHER',
           title: 'BỘ ĐỀ THI TỰ DO & KHÁC',
           subtitle: 'Đề thi tự biên soạn, đề mini-test và đề thi xếp lớp đầu vào',
-          badge: 'Custom Tests',
+          badge: 'Custom Sets',
           expanded: expCat['OTHER'] !== false,
-          totalTests,
-          publishedTests: published,
+          totalTests: otherSeries.reduce((a, c) => a + c.totalTests, 0),
+          publishedTests: otherSeries.reduce((a, c) => a + c.publishedTests, 0),
           seriesList: otherSeries
         });
       }
@@ -272,13 +314,24 @@ export class AdminTestsComponent implements OnInit {
       )
       .subscribe({
         next: res => {
-          this.tests.set(res.data.content || []);
+          const list = res.data.content || [];
+          this.tests.set(list);
           this.totalElements.set(res.data.totalElements || 0);
           this.totalPages.set(res.data.totalPages || 0);
+
+          // Select first series if current selection not in list
+          if (list.length > 0) {
+            const currentSelected = this.selectedSeriesId();
+            const exists = this.allSeriesGroups().some(g => g.id === currentSelected);
+            if (!exists && this.allSeriesGroups().length > 0) {
+              this.selectedSeriesId.set(this.allSeriesGroups()[0].id);
+            }
+          }
+
           this.isLoading.set(false);
         },
         error: err => {
-          this.errorMessage.set(err.error?.message || 'Không thể tải danh sách đề thi');
+          this.errorMessage.set(err.error?.message || 'Không thể tải danh sách bộ đề thi');
           this.isLoading.set(false);
         }
       });
@@ -300,16 +353,23 @@ export class AdminTestsComponent implements OnInit {
     });
   }
 
-  // Tree & View Mode Controls
-  switchViewMode(mode: 'TREE' | 'TABLE'): void {
+  // ==========================================
+  // VIEW MODE & SELECTION HANDLERS
+  // ==========================================
+
+  switchViewMode(mode: 'SPLIT' | 'TREE' | 'TABLE'): void {
     this.viewMode.set(mode);
-    if (mode === 'TREE') {
-      this.pageSize.set(100);
-    } else {
+    if (mode === 'TABLE') {
       this.pageSize.set(15);
+    } else {
+      this.pageSize.set(100);
     }
     this.currentPage.set(0);
     this.loadTests();
+  }
+
+  selectSeries(seriesId: string): void {
+    this.selectedSeriesId.set(seriesId);
   }
 
   selectCategory(cat: 'ALL' | 'ETS' | 'HACKER' | 'OTHER'): void {
@@ -319,33 +379,24 @@ export class AdminTestsComponent implements OnInit {
   toggleCategory(catKey: 'ETS' | 'HACKER' | 'OTHER'): void {
     const current = this.expandedCategoryMap();
     const isExp = current[catKey] !== false;
-    this.expandedCategoryMap.set({
-      ...current,
-      [catKey]: !isExp
-    });
+    this.expandedCategoryMap.set({ ...current, [catKey]: !isExp });
   }
 
   toggleSeries(seriesId: string): void {
     const current = this.expandedSeriesMap();
-    const isExp = current[seriesId] !== false; // default true
-    this.expandedSeriesMap.set({
-      ...current,
-      [seriesId]: !isExp
-    });
+    const isExp = current[seriesId] !== false;
+    this.expandedSeriesMap.set({ ...current, [seriesId]: !isExp });
   }
 
   expandAll(): void {
     const currentCat = { ...this.expandedCategoryMap() };
-    (['ETS', 'HACKER', 'OTHER'] as const).forEach(k => {
-      currentCat[k] = true;
-    });
+    (['ETS', 'HACKER', 'OTHER'] as const).forEach(k => (currentCat[k] = true));
     this.expandedCategoryMap.set(currentCat);
 
     const seriesMap: Record<string, boolean> = {};
     this.tests().forEach(t => {
       if (t.series) {
-        const id = t.series.toLowerCase().replace(/\s+/g, '-');
-        seriesMap[id] = true;
+        seriesMap[t.series.toLowerCase().replace(/\s+/g, '-')] = true;
       }
     });
     this.expandedSeriesMap.set(seriesMap);
@@ -355,124 +406,54 @@ export class AdminTestsComponent implements OnInit {
     const seriesMap: Record<string, boolean> = {};
     this.tests().forEach(t => {
       if (t.series) {
-        const id = t.series.toLowerCase().replace(/\s+/g, '-');
-        seriesMap[id] = false;
+        seriesMap[t.series.toLowerCase().replace(/\s+/g, '-')] = false;
       }
     });
     this.expandedSeriesMap.set(seriesMap);
   }
 
-  parseTestNumber(title: string): number {
-    if (!title) return 0;
-    const match = title.match(/test\s*(\d+)/i) || title.match(/t(\d+)/i) || title.match(/(\d+)$/);
-    return match ? parseInt(match[1], 10) : 0;
-  }
+  // ==========================================
+  // MODAL CREATION WORKFLOWS
+  // ==========================================
 
-  formatSeriesName(raw: string): string {
-    if (!raw) return 'Tự do';
-    const trimmed = raw.trim();
-    const lower = trimmed.toLowerCase();
-    if (lower.startsWith('ets')) {
-      return 'ETS ' + trimmed.substring(3).trim();
-    }
-    if (lower.startsWith('hacker')) {
-      return 'Hacker ' + trimmed.substring(6).trim();
-    }
-    return trimmed;
-  }
+  // Action: Thêm Bài Test Vào Bộ Đề Đang Chọn (Add test to selected set)
+  openAddTestToSetModal(targetSeries?: SeriesGroup): void {
+    const set = targetSeries || this.selectedSeriesGroup();
+    const setName = set?.name || 'ETS 2024';
+    const nextNum = (set?.tests.length || 0) + 1;
+    const cleanPrefix = setName.replace(/\s+/g, '').toUpperCase();
 
-  openCreateModalForSeries(seriesName: string): void {
-    this.openCreateModal();
-    this.newSeries = this.formatSeriesName(seriesName);
-  }
-
-  onSearchChange(): void {
-    if (this.viewMode() === 'TABLE') {
-      this.currentPage.set(0);
-      this.loadTests();
-    }
-  }
-
-  onFilterChange(): void {
-    if (this.viewMode() === 'TABLE') {
-      this.currentPage.set(0);
-      this.loadTests();
-    }
-  }
-
-  goToPage(p: number): void {
-    if (p >= 0 && p < this.totalPages()) {
-      this.currentPage.set(p);
-      this.loadTests();
-    }
-  }
-
-  // Quick Workflow Actions
-  onSubmitReview(test: ToeicTest): void {
-    this.examService.submitReview(test.id).subscribe({
-      next: () => {
-        this.showSuccess('Đã gửi đề thi lên phê duyệt');
-        this.loadTests();
-        this.loadStats();
-      },
-      error: err => this.showError(err.error?.message || 'Gửi phê duyệt thất bại')
-    });
-  }
-
-  onPublish(test: ToeicTest): void {
-    this.examService.publishTest(test.id).subscribe({
-      next: () => {
-        this.showSuccess('Đã phát hành đề thi thành công');
-        this.loadTests();
-        this.loadStats();
-      },
-      error: err => this.showError(err.error?.message || 'Phát hành đề thi thất bại')
-    });
-  }
-
-  onArchive(test: ToeicTest): void {
-    this.examService.archiveTest(test.id).subscribe({
-      next: () => {
-        this.showSuccess('Đã lưu trữ đề thi');
-        this.loadTests();
-        this.loadStats();
-      },
-      error: err => this.showError(err.error?.message || 'Lưu trữ đề thi thất bại')
-    });
-  }
-
-  onUnarchive(test: ToeicTest): void {
-    this.examService.unarchiveTest(test.id).subscribe({
-      next: () => {
-        this.showSuccess('Đã khôi phục đề thi từ kho lưu trữ');
-        this.loadTests();
-        this.loadStats();
-      },
-      error: err => this.showError(err.error?.message || 'Khôi phục đề thi thất bại')
-    });
-  }
-
-  // Navigation
-  openEdit(testId: number): void {
-    this.router.navigate(['/admin/tests', testId, 'edit']);
-  }
-
-  openPreview(testId: number): void {
-    this.router.navigate(['/admin/tests', testId, 'preview']);
-  }
-
-  // Create Manual Test
-  openCreateModal(): void {
-    this.newTestCode = 'TEST-' + Math.floor(1000 + Math.random() * 9000);
-    this.newTestTitle = '';
-    this.newTestTitleVi = '';
+    this.modalMode = 'ADD_TEST_TO_SET';
+    this.newSeries = setName;
+    this.newTestNumber = nextNum;
+    this.newTestCode = `${cleanPrefix}-T${nextNum}`;
+    this.newTestTitle = `${setName} Test ${nextNum}`;
+    this.newTestTitleVi = `Đề thi thử ${setName} Đề ${nextNum}`;
     this.newTestType = 'FULL_TEST';
     this.newTotalQuestions = 200;
     this.newDurationMinutes = 120;
     this.newTargetScore = 700;
-    this.newSeries = 'ETS 2024';
-    this.newTestNumber = 1;
     this.isCreateModalOpen.set(true);
+  }
+
+  // Action: Tạo Bộ Đề Mới (Create new Exam Set)
+  openCreateSetModal(): void {
+    this.modalMode = 'CREATE_NEW_SET';
+    this.newSeries = 'ETS 2025';
+    this.newTestNumber = 1;
+    this.newTestCode = 'ETS2025-T1';
+    this.newTestTitle = 'ETS 2025 Test 1';
+    this.newTestTitleVi = 'Đề thi thử ETS 2025 Đề 1';
+    this.newTestType = 'FULL_TEST';
+    this.newTotalQuestions = 200;
+    this.newDurationMinutes = 120;
+    this.newTargetScore = 700;
+    this.isCreateModalOpen.set(true);
+  }
+
+  // Legacy manual create
+  openCreateModal(): void {
+    this.openAddTestToSetModal();
   }
 
   onTestTypeChange(type: TestType): void {
@@ -491,7 +472,7 @@ export class AdminTestsComponent implements OnInit {
 
   submitCreateTest(): void {
     if (!this.newTestCode.trim() || !this.newTestTitle.trim()) {
-      this.showError('Mã đề thi và tiêu đề không được để trống');
+      this.showError('Mã bài test và tiêu đề không được để trống');
       return;
     }
 
@@ -512,22 +493,32 @@ export class AdminTestsComponent implements OnInit {
       next: res => {
         this.isSubmittingCreate.set(false);
         this.isCreateModalOpen.set(false);
-        this.showSuccess('Đã tạo khung đề thi thành công!');
+        this.showSuccess(`Đã thêm bài test ${res.data.title} vào bộ đề ${res.data.series} thành công!`);
+
+        // Select the series of the created test
+        if (res.data.series) {
+          this.selectedSeriesId.set(res.data.series.toLowerCase().replace(/\s+/g, '-'));
+        }
+
+        this.loadTests();
+        this.loadStats();
         this.router.navigate(['/admin/tests', res.data.id, 'edit']);
       },
       error: err => {
         this.isSubmittingCreate.set(false);
-        this.showError(err.error?.message || 'Tạo đề thi thất bại');
+        this.showError(err.error?.message || 'Tạo bài test thất bại');
       }
     });
   }
 
-  // Random Test Generation
+  // Random Generation
   openRandomModal(): void {
+    const currentSet = this.selectedSeriesGroup();
+    const setName = currentSet?.name || 'ETS 2024';
     this.randomTestCode = 'RND-' + Math.floor(1000 + Math.random() * 9000);
-    this.randomTestTitle = 'Đề thi ngẫu nhiên ETS ' + new Date().toLocaleDateString('vi-VN');
+    this.randomTestTitle = `Đề ngẫu nhiên ${setName} ` + new Date().toLocaleDateString('vi-VN');
     this.randomTestType = 'FULL_TEST';
-    this.randomSeries = 'ETS 2024';
+    this.randomSeries = setName;
     this.randomDiffEasy = 30;
     this.randomDiffMed = 50;
     this.randomDiffHard = 20;
@@ -536,7 +527,7 @@ export class AdminTestsComponent implements OnInit {
 
   submitRandomGeneration(): void {
     if (!this.randomTestCode.trim() || !this.randomTestTitle.trim()) {
-      this.showError('Vui lòng nhập mã đề và tiêu đề');
+      this.showError('Vui lòng nhập mã test và tiêu đề');
       return;
     }
 
@@ -558,7 +549,9 @@ export class AdminTestsComponent implements OnInit {
       next: res => {
         this.isSubmittingRandom.set(false);
         this.isRandomModalOpen.set(false);
-        this.showSuccess('Đã sinh đề ngẫu nhiên thành công!');
+        this.showSuccess('Đã sinh đề thi ngẫu nhiên vào bộ đề thành công!');
+        this.loadTests();
+        this.loadStats();
         this.router.navigate(['/admin/tests', res.data.test.id, 'edit']);
       },
       error: err => {
@@ -570,9 +563,10 @@ export class AdminTestsComponent implements OnInit {
 
   // Import JSON Modal
   openImportModal(): void {
+    const currentSet = this.selectedSeriesGroup();
     this.importFile = null;
-    this.importSeries = 'ETS 2024';
-    this.importTestNumber = 1;
+    this.importSeries = currentSet?.name || 'ETS 2024';
+    this.importTestNumber = (currentSet?.tests.length || 0) + 1;
     this.importTitle = '';
     this.importSkipExisting = true;
     this.importCreateTest = true;
@@ -608,7 +602,7 @@ export class AdminTestsComponent implements OnInit {
           this.isSubmittingImport.set(false);
           this.importLogs.set(res.data.logs || []);
           this.showSuccess(
-            `Import thành công! Đã xử lý ${res.data.totalQuestions} câu (Thành công: ${res.data.successCount}, Bỏ qua: ${res.data.failedCount})`
+            `Import thành công! Đã xử lý ${res.data.totalQuestions} câu vào bộ đề ${this.importSeries}`
           );
           this.loadTests();
           this.loadStats();
@@ -632,15 +626,109 @@ export class AdminTestsComponent implements OnInit {
     this.examService.deleteTest(test.id).subscribe({
       next: () => {
         this.deletingTest.set(null);
-        this.showSuccess('Đã xóa mềm đề thi');
+        this.showSuccess('Đã xóa mềm bài test khỏi bộ đề');
         this.loadTests();
         this.loadStats();
       },
       error: err => {
         this.deletingTest.set(null);
-        this.showError(err.error?.message || 'Xóa đề thi thất bại');
+        this.showError(err.error?.message || 'Xóa bài test thất bại');
       }
     });
+  }
+
+  // Quick Workflow Actions
+  onSubmitReview(test: ToeicTest): void {
+    this.examService.submitReview(test.id).subscribe({
+      next: () => {
+        this.showSuccess('Đã gửi bài test lên phê duyệt');
+        this.loadTests();
+        this.loadStats();
+      },
+      error: err => this.showError(err.error?.message || 'Gửi phê duyệt thất bại')
+    });
+  }
+
+  onPublish(test: ToeicTest): void {
+    this.examService.publishTest(test.id).subscribe({
+      next: () => {
+        this.showSuccess('Đã phát hành bài test thành công');
+        this.loadTests();
+        this.loadStats();
+      },
+      error: err => this.showError(err.error?.message || 'Phát hành bài test thất bại')
+    });
+  }
+
+  onArchive(test: ToeicTest): void {
+    this.examService.archiveTest(test.id).subscribe({
+      next: () => {
+        this.showSuccess('Đã lưu trữ bài test');
+        this.loadTests();
+        this.loadStats();
+      },
+      error: err => this.showError(err.error?.message || 'Lưu trữ bài test thất bại')
+    });
+  }
+
+  onUnarchive(test: ToeicTest): void {
+    this.examService.unarchiveTest(test.id).subscribe({
+      next: () => {
+        this.showSuccess('Đã khôi phục bài test từ kho lưu trữ');
+        this.loadTests();
+        this.loadStats();
+      },
+      error: err => this.showError(err.error?.message || 'Khôi phục bài test thất bại')
+    });
+  }
+
+  // Navigation
+  openEdit(testId: number): void {
+    this.router.navigate(['/admin/tests', testId, 'edit']);
+  }
+
+  openPreview(testId: number): void {
+    this.router.navigate(['/admin/tests', testId, 'preview']);
+  }
+
+  onSearchChange(): void {
+    if (this.viewMode() === 'TABLE') {
+      this.currentPage.set(0);
+      this.loadTests();
+    }
+  }
+
+  onFilterChange(): void {
+    if (this.viewMode() === 'TABLE') {
+      this.currentPage.set(0);
+      this.loadTests();
+    }
+  }
+
+  goToPage(p: number): void {
+    if (p >= 0 && p < this.totalPages()) {
+      this.currentPage.set(p);
+      this.loadTests();
+    }
+  }
+
+  parseTestNumber(title: string): number {
+    if (!title) return 0;
+    const match = title.match(/test\s*(\d+)/i) || title.match(/t(\d+)/i) || title.match(/(\d+)$/);
+    return match ? parseInt(match[1], 10) : 0;
+  }
+
+  formatSeriesName(raw: string): string {
+    if (!raw) return 'Bộ Đề Tự Do';
+    const trimmed = raw.trim();
+    const lower = trimmed.toLowerCase();
+    if (lower.startsWith('ets')) {
+      return 'ETS ' + trimmed.substring(3).trim();
+    }
+    if (lower.startsWith('hacker')) {
+      return 'Hacker ' + trimmed.substring(6).trim();
+    }
+    return trimmed;
   }
 
   private showSuccess(msg: string): void {

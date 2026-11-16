@@ -6,11 +6,11 @@
         <nav class="breadcrumb">
           <a routerLink="/admin" class="crumb-link">Admin</a>
           <span class="crumb-sep">/</span>
-          <span class="current">Quản Lý Đề Thi</span>
+          <span class="current">Quản Lý Bộ Đề</span>
         </nav>
-        <h1>Quản Lý Đề Thi TOEIC</h1>
+        <h1>Quản Lý Bộ Đề Thi TOEIC</h1>
         <p class="subtitle">
-          Soạn thảo, quản lý ngân hàng câu hỏi, phê duyệt và phát hành các bộ đề thi TOEIC chuẩn ETS.
+          Quản lý các bộ đề thi (ETS, Hacker), thêm và phân bổ các bài test (Test 1 - 10) trong từng bộ đề.
         </p>
       </div>
 
@@ -48,12 +48,12 @@
           </svg>
           <span>Sinh Đề Ngẫu Nhiên</span>
         </button>
-        <button type="button" class="btn-top-action primary" (click)="openCreateModal()">
+        <button type="button" class="btn-top-action primary" (click)="openCreateSetModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span>Tạo Đề Thi Mới</span>
+          <span>Tạo Bộ Đề Mới</span>
         </button>
       </div>
     </div>
@@ -85,16 +85,28 @@
       <div class="kpi-card">
         <div class="kpi-icon total">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="kpi-meta">
+          <span class="kpi-num">{{ totalSetsCount() }}</span>
+          <span class="kpi-label">Tổng số bộ đề (Series)</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon total">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
             <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
         </div>
         <div class="kpi-meta">
           <span class="kpi-num">{{ totalTestsCount() }}</span>
-          <span class="kpi-label">Tổng bộ đề thi</span>
+          <span class="kpi-label">Tổng số bài test</span>
         </div>
       </div>
 
@@ -107,7 +119,7 @@
         </div>
         <div class="kpi-meta">
           <span class="kpi-num">{{ publishedCount() }}</span>
-          <span class="kpi-label">Đang phát hành</span>
+          <span class="kpi-label">Bài test đang phát hành</span>
         </div>
       </div>
 
@@ -120,25 +132,12 @@
         </div>
         <div class="kpi-meta">
           <span class="kpi-num">{{ pendingReviewCount() }}</span>
-          <span class="kpi-label">Chờ phê duyệt</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon draft">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-          </svg>
-        </div>
-        <div class="kpi-meta">
-          <span class="kpi-num">{{ draftCount() }}</span>
-          <span class="kpi-label">Bản nháp đang soạn</span>
+          <span class="kpi-label">Bài test chờ phê duyệt</span>
         </div>
       </div>
     </div>
 
-    <!-- VIEW & CATEGORY CONTROLS BAR -->
+    <!-- VIEW CONTROLS & MODE TOGGLE -->
     <div class="view-controls-bar">
       <!-- CATEGORY TABS -->
       <div class="category-tabs">
@@ -149,7 +148,7 @@
           (click)="selectCategory('ALL')"
         >
           <span>Tất Cả Bộ Đề</span>
-          <span class="cat-pill-count">{{ tests().length }}</span>
+          <span class="cat-pill-count">{{ totalSetsCount() }} bộ</span>
         </button>
         <button
           type="button"
@@ -159,6 +158,7 @@
         >
           <span class="cat-brand ets">ETS</span>
           <span>Bộ Đề ETS Chuẩn</span>
+          <span class="cat-pill-count">{{ etsSetsCount() }}</span>
         </button>
         <button
           type="button"
@@ -168,6 +168,7 @@
         >
           <span class="cat-brand hacker">HACKERS</span>
           <span>Bộ Đề Hackers</span>
+          <span class="cat-pill-count">{{ hackerSetsCount() }}</span>
         </button>
         <button
           type="button"
@@ -179,11 +180,11 @@
         </button>
       </div>
 
-      <!-- VIEW MODE SWITCHER & TREE ACTIONS -->
+      <!-- VIEW MODE SWITCHER -->
       <div class="view-mode-actions">
         @if (viewMode() === 'TREE') {
           <div class="tree-quick-toggles">
-            <button type="button" class="btn-tree-tool" (click)="expandAll()" title="Mở rộng toàn bộ cây đề thi">
+            <button type="button" class="btn-tree-tool" (click)="expandAll()" title="Mở rộng toàn bộ cây">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="7 13 12 18 17 13"></polyline>
                 <polyline points="7 6 12 11 17 6"></polyline>
@@ -201,12 +202,28 @@
         }
 
         <div class="mode-toggle-group">
+          <!-- 1. SPLIT VIEW: 2 CỘT CHUẨN THEO DB (BỘ ĐỀ & BÀI TEST) -->
+          <button
+            type="button"
+            class="btn-mode-toggle"
+            [class.active]="viewMode() === 'SPLIT'"
+            (click)="switchViewMode('SPLIT')"
+            title="Dạng 2 cột: Cột Bộ Đề riêng bên trái - Cột Các Test bên phải"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="18" rx="1"></rect>
+            </svg>
+            <span>Dạng 2 Cột (Bộ Đề & Test)</span>
+          </button>
+
+          <!-- 2. TREE VIEW -->
           <button
             type="button"
             class="btn-mode-toggle"
             [class.active]="viewMode() === 'TREE'"
             (click)="switchViewMode('TREE')"
-            title="Xem theo cấu trúc cây cha con (Series -> Tests)"
+            title="Xem theo cấu trúc cây thư mục"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="6" y1="3" x2="6" y2="15"></line>
@@ -216,12 +233,14 @@
             </svg>
             <span>Dạng Cây Thư Mục</span>
           </button>
+
+          <!-- 3. TABLE VIEW -->
           <button
             type="button"
             class="btn-mode-toggle"
             [class.active]="viewMode() === 'TABLE'"
             (click)="switchViewMode('TABLE')"
-            title="Xem dạng bảng phẳng phân trang"
+            title="Xem bảng tổng hợp phân trang"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -234,76 +253,11 @@
       </div>
     </div>
 
-    <!-- FILTER BAR -->
-    <div class="filter-panel">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Tìm theo mã đề (ETS2024-T1), tên đề (Test 1), bộ sách (ETS 2024)..."
-          [ngModel]="searchKeyword()"
-          (ngModelChange)="searchKeyword.set($event); onSearchChange()"
-        />
-      </div>
-
-      <div class="filter-group">
-        <!-- STATUS FILTER -->
-        <select
-          class="filter-select"
-          [ngModel]="statusFilter()"
-          (ngModelChange)="statusFilter.set($event); onFilterChange()"
-        >
-          <option value="ALL">Tất cả trạng thái</option>
-          <option value="DRAFT">Bản nháp (DRAFT)</option>
-          <option value="PENDING_REVIEW">Chờ duyệt (PENDING_REVIEW)</option>
-          <option value="APPROVED">Đã duyệt (APPROVED)</option>
-          <option value="REJECTED">Bị từ chối (REJECTED)</option>
-          <option value="PUBLISHED">Đang phát hành (PUBLISHED)</option>
-          <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
-        </select>
-
-        <!-- TEST TYPE FILTER -->
-        <select
-          class="filter-select"
-          [ngModel]="testTypeFilter()"
-          (ngModelChange)="testTypeFilter.set($event); onFilterChange()"
-        >
-          <option value="ALL">Tất cả loại đề</option>
-          <option value="FULL_TEST">Full Test (200 câu)</option>
-          <option value="MINI_TEST">Mini Test</option>
-          <option value="SKILL_PRACTICE">Luyện kỹ năng</option>
-          <option value="ENTRANCE_TEST">Đề đầu vào</option>
-        </select>
-
-        <!-- SERIES FILTER -->
-        <select
-          class="filter-select"
-          [ngModel]="seriesFilter()"
-          (ngModelChange)="seriesFilter.set($event); onFilterChange()"
-        >
-          <option value="">Tất cả bộ sách</option>
-          <option value="ETS 2018">ETS 2018</option>
-          <option value="ETS 2019">ETS 2019</option>
-          <option value="ETS 2020">ETS 2020</option>
-          <option value="ETS 2022">ETS 2022</option>
-          <option value="ETS 2023">ETS 2023</option>
-          <option value="ETS 2024">ETS 2024</option>
-          <option value="ETS 2026">ETS 2026</option>
-          <option value="Hacker 2">Hacker 2</option>
-          <option value="Hacker 3">Hacker 3</option>
-        </select>
-      </div>
-    </div>
-
     <!-- MAIN VIEW CONTAINER -->
     @if (isLoading()) {
       <div class="loading-state card-wrapper">
         <div class="spinner-main"></div>
-        <p>Đang tải danh sách và cấu trúc cây đề thi...</p>
+        <p>Đang tải danh sách bộ đề thi và các bài test...</p>
       </div>
     } @else if (tests().length === 0) {
       <div class="empty-state card-wrapper">
@@ -311,17 +265,336 @@
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
           <polyline points="14 2 14 8 20 8"></polyline>
         </svg>
-        <h3>Không tìm thấy đề thi phù hợp</h3>
-        <p>Thử điều chỉnh bộ lọc hoặc tạo đề thi mới để bắt đầu.</p>
+        <h3>Không tìm thấy bộ đề thi phù hợp</h3>
+        <p>Thử điều chỉnh bộ lọc hoặc tạo bộ đề mới để bắt đầu.</p>
+      </div>
+    } @else if (viewMode() === 'SPLIT') {
+      <!-- ================================================================= -->
+      <!-- 1. SPLIT VIEW: CỘT BỘ ĐỀ RIÊNG (TRÁI) & CÁC TEST TRONG BỘ ĐỀ (PHẢI) -->
+      <!-- ================================================================= -->
+      <div class="split-layout">
+        <!-- CỘT BÊN TRÁI: DANH SÁCH BỘ ĐỀ (SERIES) -->
+        <aside class="sets-sidebar">
+          <div class="sets-sidebar-header">
+            <div class="title-wrap">
+              <span class="col-title">DANH SÁCH BỘ ĐỀ</span>
+              <span class="count-pill">{{ filteredSeriesGroups().length }} bộ</span>
+            </div>
+            <button
+              type="button"
+              class="btn-new-set-sm"
+              (click)="openCreateSetModal()"
+              title="Tạo thêm bộ đề thi mới"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Tạo bộ đề</span>
+            </button>
+          </div>
+
+          <!-- SEARCH BỘ ĐỀ -->
+          <div class="sets-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Tìm bộ đề (ETS 2024, Hacker...)"
+              [ngModel]="seriesSearchKeyword()"
+              (ngModelChange)="seriesSearchKeyword.set($event)"
+            />
+          </div>
+
+          <!-- SETS LIST -->
+          <div class="sets-list-scroll">
+            @for (series of filteredSeriesGroups(); track series.id) {
+              <div
+                class="set-item-card"
+                [class.active]="series.id === selectedSeriesGroup()?.id"
+                (click)="selectSeries(series.id)"
+              >
+                <div class="set-card-top">
+                  <div class="set-brand-and-name">
+                    <span class="set-brand-badge" [attr.data-cat]="series.category">
+                      {{ series.category === 'ETS' ? 'ETS' : (series.category === 'HACKER' ? 'HACKERS' : 'KHÁC') }}
+                    </span>
+                    <h4 class="set-name-text">{{ series.name }}</h4>
+                  </div>
+                  <span class="set-badge-tests">{{ series.totalTests }} bài test</span>
+                </div>
+
+                <div class="set-card-bottom">
+                  <span class="set-questions-info">
+                    {{ series.totalQuestions | number }} câu hỏi
+                  </span>
+                  <span class="set-status-chip" [class.complete]="series.publishedTests === series.totalTests">
+                    {{ series.publishedTests }}/{{ series.totalTests }} Đã xuất bản
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </aside>
+
+        <!-- CỘT BÊN PHẢI: CÁC TEST TRONG BỘ ĐỀ ĐANG CHỌN -->
+        <main class="tests-main-panel">
+          @if (selectedSeriesGroup(); as currentSet) {
+            <!-- PANEL HEADER -->
+            <div class="tests-panel-header">
+              <div class="set-header-left">
+                <div class="badge-row">
+                  <span class="cat-pill" [attr.data-cat]="currentSet.category">
+                    {{ currentSet.category === 'ETS' ? 'Bộ Đề Chuẩn ETS' : (currentSet.category === 'HACKER' ? 'Bộ Đề Hackers' : 'Bộ Đề Tự Do') }}
+                  </span>
+                  <span class="set-badge-tests">{{ currentSet.totalTests }} Bài Test</span>
+                </div>
+                <h2 class="current-set-title">{{ currentSet.name }}</h2>
+                <p class="set-meta-desc">
+                  Tổng cộng: <strong>{{ currentSet.totalTests }} bài test</strong> • <strong>{{ currentSet.totalQuestions | number }} câu hỏi trắc nghiệm</strong> • <strong>120 phút/test</strong> • Mục tiêu: <strong>700+ điểm</strong>
+                </p>
+              </div>
+
+              <div class="set-header-right">
+                <button
+                  type="button"
+                  class="btn-add-test-to-set"
+                  (click)="openAddTestToSetModal(currentSet)"
+                  title="Thêm bài test mới vào bộ đề này"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Thêm Test Vào Bộ Đề Này</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- SUB-FILTER BAR -->
+            <div class="tests-subfilter-bar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="text"
+                  class="search-input"
+                  placeholder="Tìm test trong bộ đề (Mã test, Test 1, Test 2...)"
+                  [ngModel]="searchKeyword()"
+                  (ngModelChange)="searchKeyword.set($event)"
+                />
+              </div>
+
+              <select
+                class="filter-select"
+                [ngModel]="statusFilter()"
+                (ngModelChange)="statusFilter.set($event)"
+              >
+                <option value="ALL">Tất cả trạng thái test</option>
+                <option value="DRAFT">Bản nháp (DRAFT)</option>
+                <option value="PENDING_REVIEW">Chờ duyệt (PENDING_REVIEW)</option>
+                <option value="APPROVED">Đã duyệt (APPROVED)</option>
+                <option value="REJECTED">Bị từ chối (REJECTED)</option>
+                <option value="PUBLISHED">Đang phát hành (PUBLISHED)</option>
+                <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
+              </select>
+            </div>
+
+            <!-- TESTS TABLE -->
+            @if (selectedSeriesTests().length === 0) {
+              <div class="empty-tests-in-set">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <h4>Không tìm thấy bài test nào phù hợp</h4>
+                <p>Nhấp vào nút "+ Thêm Test Vào Bộ Đề Này" để thêm bài test mới.</p>
+                <button
+                  type="button"
+                  class="btn-add-test-to-set"
+                  (click)="openAddTestToSetModal(currentSet)"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Thêm Test Ngay</span>
+                </button>
+              </div>
+            } @else {
+              <div class="table-responsive">
+                <table class="exam-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px;">STT</th>
+                      <th style="width: 140px;">MÃ TEST</th>
+                      <th>TÊN BÀI TEST</th>
+                      <th>SỐ CÂU</th>
+                      <th>THỜI LƯỢNG</th>
+                      <th>TRẠNG THÁI</th>
+                      <th>NGÀY TẠO</th>
+                      <th class="text-right">THAO TÁC</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (test of selectedSeriesTests(); track test.id; let idx = $index) {
+                      <tr>
+                        <td>
+                          <span class="test-index-tag">
+                            #{{ (test.testNumber || (idx + 1)) < 10 ? '0' : '' }}{{ test.testNumber || (idx + 1) }}
+                          </span>
+                        </td>
+                        <td>
+                          <span class="code-badge">{{ test.testCode }}</span>
+                        </td>
+                        <td>
+                          <div class="test-title-cell">
+                            <span class="primary-title">{{ test.title }}</span>
+                            @if (test.titleVi) {
+                              <span class="sub-title">{{ test.titleVi }}</span>
+                            }
+                          </div>
+                        </td>
+                        <td>
+                          <span class="count-pill" [class.complete]="test.assignedQuestionsCount >= test.totalQuestions">
+                            {{ test.assignedQuestionsCount }}/{{ test.totalQuestions }} câu
+                          </span>
+                        </td>
+                        <td>{{ test.durationMinutes }} phút</td>
+                        <td>
+                          <span class="status-badge" [attr.data-status]="test.status">
+                            @switch (test.status) {
+                              @case ('DRAFT') { Bản nháp }
+                              @case ('PENDING_REVIEW') { Chờ duyệt }
+                              @case ('APPROVED') { Đã duyệt }
+                              @case ('REJECTED') { Bị từ chối }
+                              @case ('PUBLISHED') { Đang phát hành }
+                              @case ('ARCHIVED') { Lưu trữ }
+                            }
+                          </span>
+                        </td>
+                        <td>
+                          <span class="date-text">{{ test.createdAt | date: 'dd/MM/yyyy' }}</span>
+                        </td>
+                        <td class="text-right">
+                          <div class="actions-cell">
+                            <!-- Xem trước QD05 -->
+                            <button
+                              type="button"
+                              class="btn-row-action preview-btn"
+                              (click)="openPreview(test.id)"
+                              title="Xem trước & Phê duyệt bài test (QD05)"
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                              </svg>
+                              <span>Xem trước</span>
+                            </button>
+
+                            <!-- Soạn câu hỏi QD03 -->
+                            <button
+                              type="button"
+                              class="btn-row-action edit-btn"
+                              (click)="openEdit(test.id)"
+                              title="Soạn thảo & Điều phối câu hỏi (QD03)"
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                              </svg>
+                              <span>Soạn đề</span>
+                            </button>
+
+                            <!-- Quick workflow buttons -->
+                            @if (test.status === 'DRAFT' || test.status === 'REJECTED') {
+                              <button
+                                type="button"
+                                class="btn-row-action submit-btn"
+                                (click)="onSubmitReview(test)"
+                                title="Gửi phê duyệt bài test"
+                              >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                              </button>
+                            }
+                            @if (test.status === 'APPROVED') {
+                              <button
+                                type="button"
+                                class="btn-row-action publish-btn"
+                                (click)="onPublish(test)"
+                                title="Xuất bản bài test"
+                              >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                              </button>
+                            }
+                            @if (test.status === 'PUBLISHED') {
+                              <button
+                                type="button"
+                                class="btn-row-action archive-btn"
+                                (click)="onArchive(test)"
+                                title="Lưu trữ bài test"
+                              >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                                  <rect x="1" y="3" width="22" height="5"></rect>
+                                  <line x1="10" y1="12" x2="14" y2="12"></line>
+                                </svg>
+                              </button>
+                            }
+                            @if (test.status === 'ARCHIVED') {
+                              <button
+                                type="button"
+                                class="btn-row-action unarchive-btn"
+                                (click)="onUnarchive(test)"
+                                title="Khôi phục phát hành bài test"
+                              >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <polyline points="1 4 1 10 7 10"></polyline>
+                                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                                </svg>
+                              </button>
+                            }
+
+                            <!-- Delete -->
+                            <button
+                              type="button"
+                              class="btn-row-action delete-btn"
+                              (click)="confirmDelete(test)"
+                              title="Xóa bài test"
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </main>
       </div>
     } @else if (viewMode() === 'TREE') {
-      <!-- ======================================================== -->
-      <!-- HIERARCHICAL TREE VIEW: CATEGORY -> SERIES -> TESTS 1-10 -->
-      <!-- ======================================================== -->
+      <!-- ================================================================= -->
+      <!-- 2. HIERARCHICAL TREE VIEW: CATEGORY -> SERIES -> TESTS 1-10       -->
+      <!-- ================================================================= -->
       <div class="tree-view-wrapper">
         @for (category of categoryGroups(); track category.key) {
           <div class="category-tree-card" [class.collapsed]="!category.expanded">
-            <!-- CATEGORY HEADER (LEVEL 1: ETS / HACKERS) -->
             <div class="category-tree-header" (click)="toggleCategory(category.key)">
               <div class="cat-header-left">
                 <button
@@ -329,7 +602,6 @@
                   class="btn-chevron-cat"
                   [class.expanded]="category.expanded"
                   (click)="$event.stopPropagation(); toggleCategory(category.key)"
-                  aria-label="Toggle category"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <polyline points="9 18 15 12 9 6"></polyline>
@@ -352,7 +624,7 @@
 
               <div class="cat-header-right">
                 <span class="cat-metric-pill total">
-                  <strong>{{ category.totalTests }}</strong> đề thi
+                  <strong>{{ category.totalTests }}</strong> bài test
                 </span>
                 <span class="cat-metric-pill published">
                   <strong>{{ category.publishedTests }}/{{ category.totalTests }}</strong> Đã phát hành
@@ -363,12 +635,10 @@
               </div>
             </div>
 
-            <!-- CATEGORY CONTENT (SERIES LIST) -->
             @if (category.expanded) {
               <div class="category-tree-body">
                 @for (series of category.seriesList; track series.id) {
                   <div class="series-tree-card" [class.series-collapsed]="!series.expanded">
-                    <!-- SERIES HEADER (LEVEL 2: ETS 2024, ETS 2023, ETC.) -->
                     <div class="series-tree-header" (click)="toggleSeries(series.id)">
                       <div class="series-header-left">
                         <button
@@ -376,7 +646,6 @@
                           class="btn-chevron-series"
                           [class.expanded]="series.expanded"
                           (click)="$event.stopPropagation(); toggleSeries(series.id)"
-                          aria-label="Toggle series"
                         >
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="9 18 15 12 9 6"></polyline>
@@ -384,21 +653,14 @@
                         </button>
 
                         <div class="folder-icon" [class.folder-open]="series.expanded">
-                          @if (series.expanded) {
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1h-8a2 2 0 0 0-2 2v7"></path>
-                              <path d="M21.9 14.5A2 2 0 0 0 20 13H8.3a2 2 0 0 0-1.9 1.4L4.1 21.6A1 1 0 0 0 5 23h16a1 1 0 0 0 1-.7l1.9-6.3a2 2 0 0 0-.2-1.5z" opacity="0.3"></path>
-                            </svg>
-                          } @else {
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                          }
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                          </svg>
                         </div>
 
                         <div class="series-name-group">
                           <span class="series-title-text">{{ series.name }}</span>
-                          <span class="series-test-count-badge">{{ series.totalTests }} Đề thi</span>
+                          <span class="series-test-count-badge">{{ series.totalTests }} bài test</span>
                         </div>
                       </div>
 
@@ -413,34 +675,28 @@
                         <button
                           type="button"
                           class="btn-add-to-series"
-                          (click)="$event.stopPropagation(); openCreateModalForSeries(series.rawSeries)"
-                          title="Tạo đề thi mới trong bộ sách này"
+                          (click)="$event.stopPropagation(); openAddTestToSetModal(series)"
+                          title="Thêm bài test mới vào bộ đề này"
                         >
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                           </svg>
-                          <span>Thêm đề</span>
+                          <span>Thêm Test</span>
                         </button>
                       </div>
                     </div>
 
-                    <!-- SERIES BODY (LEVEL 3: TESTS 1 - 10) -->
                     @if (series.expanded) {
                       <div class="series-tree-body">
                         <div class="tree-trunk-guide"></div>
                         <div class="tests-tree-list">
                           @for (test of series.tests; track test.id; let idx = $index) {
                             <div class="test-tree-row">
-                              <!-- TREE CONNECTOR BRANCH -->
                               <div class="tree-elbow"></div>
-
-                              <!-- TEST NUMBER BADGE -->
                               <div class="test-num-badge">
                                 <span>#{{ (test.testNumber || (idx + 1)) < 10 ? '0' : '' }}{{ test.testNumber || (idx + 1) }}</span>
                               </div>
-
-                              <!-- TEST CODE & TITLE -->
                               <div class="test-identity-wrap">
                                 <span class="test-code-tag">{{ test.testCode }}</span>
                                 <div class="test-name-block">
@@ -450,32 +706,14 @@
                                   }
                                 </div>
                               </div>
-
-                              <!-- SPECS -->
                               <div class="test-specs-wrap">
                                 <span class="spec-pill questions">
-                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                                  </svg>
                                   <span>{{ test.assignedQuestionsCount }}/{{ test.totalQuestions }} câu</span>
                                 </span>
-
                                 <span class="spec-pill duration">
-                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <polyline points="12 6 12 12 16 14"></polyline>
-                                  </svg>
                                   <span>{{ test.durationMinutes }}p</span>
                                 </span>
-
-                                <span class="spec-pill score">
-                                  <span>Target: {{ test.targetScore || 700 }}+</span>
-                                </span>
                               </div>
-
-                              <!-- STATUS BADGE -->
                               <div class="test-status-wrap">
                                 <span class="status-badge" [attr.data-status]="test.status">
                                   @switch (test.status) {
@@ -488,15 +726,12 @@
                                   }
                                 </span>
                               </div>
-
-                              <!-- ACTIONS -->
                               <div class="test-actions-wrap">
-                                <!-- Xem trước QD05 -->
                                 <button
                                   type="button"
                                   class="btn-row-action preview-btn"
                                   (click)="openPreview(test.id)"
-                                  title="Xem trước & Phê duyệt đề thi (QD05)"
+                                  title="Xem trước bài test (QD05)"
                                 >
                                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -504,8 +739,6 @@
                                   </svg>
                                   <span>Xem trước</span>
                                 </button>
-
-                                <!-- Soạn câu hỏi QD03 -->
                                 <button
                                   type="button"
                                   class="btn-row-action edit-btn"
@@ -518,67 +751,11 @@
                                   </svg>
                                   <span>Soạn đề</span>
                                 </button>
-
-                                <!-- Quick transition buttons -->
-                                @if (test.status === 'DRAFT' || test.status === 'REJECTED') {
-                                  <button
-                                    type="button"
-                                    class="btn-row-action submit-btn"
-                                    (click)="onSubmitReview(test)"
-                                    title="Gửi phê duyệt đề thi"
-                                  >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                      <line x1="22" y1="2" x2="11" y2="13"></line>
-                                      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                    </svg>
-                                  </button>
-                                }
-                                @if (test.status === 'APPROVED') {
-                                  <button
-                                    type="button"
-                                    class="btn-row-action publish-btn"
-                                    (click)="onPublish(test)"
-                                    title="Xuất bản đề thi cho học viên"
-                                  >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                      <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                  </button>
-                                }
-                                @if (test.status === 'PUBLISHED') {
-                                  <button
-                                    type="button"
-                                    class="btn-row-action archive-btn"
-                                    (click)="onArchive(test)"
-                                    title="Lưu trữ đề thi"
-                                  >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                      <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                                      <rect x="1" y="3" width="22" height="5"></rect>
-                                      <line x1="10" y1="12" x2="14" y2="12"></line>
-                                    </svg>
-                                  </button>
-                                }
-                                @if (test.status === 'ARCHIVED') {
-                                  <button
-                                    type="button"
-                                    class="btn-row-action unarchive-btn"
-                                    (click)="onUnarchive(test)"
-                                    title="Khôi phục phát hành đề thi"
-                                  >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                      <polyline points="1 4 1 10 7 10"></polyline>
-                                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                                    </svg>
-                                  </button>
-                                }
-
-                                <!-- Delete -->
                                 <button
                                   type="button"
                                   class="btn-row-action delete-btn"
                                   (click)="confirmDelete(test)"
-                                  title="Xóa đề thi"
+                                  title="Xóa bài test"
                                 >
                                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="3 6 5 6 21 6"></polyline>
@@ -599,18 +776,18 @@
         }
       </div>
     } @else {
-      <!-- ======================================================== -->
-      <!-- TABULAR VIEW: FLAT TABLE WITH PAGINATION                 -->
-      <!-- ======================================================== -->
+      <!-- ================================================================= -->
+      <!-- 3. TABULAR VIEW: FLAT TABLE WITH PAGINATION                       -->
+      <!-- ================================================================= -->
       <div class="table-card">
         <div class="table-responsive">
           <table class="exam-table">
             <thead>
               <tr>
-                <th>MÃ ĐỀ</th>
-                <th>TÊN ĐỀ THI</th>
-                <th>LOẠI ĐỀ</th>
-                <th>BỘ SÁCH</th>
+                <th>MÃ TEST</th>
+                <th>TÊN BÀI TEST</th>
+                <th>BỘ ĐỀ (SERIES)</th>
+                <th>LOẠI</th>
                 <th>SỐ CÂU</th>
                 <th>THỜI LƯỢNG</th>
                 <th>TRẠNG THÁI</th>
@@ -633,10 +810,10 @@
                     </div>
                   </td>
                   <td>
-                    <span class="type-pill">{{ test.testType }}</span>
+                    <span class="series-tag">{{ test.series || 'Tự do' }}</span>
                   </td>
                   <td>
-                    <span class="series-tag">{{ test.series || 'Tự do' }}</span>
+                    <span class="type-pill">{{ test.testType }}</span>
                   </td>
                   <td>
                     <span class="count-pill" [class.complete]="test.assignedQuestionsCount >= test.totalQuestions">
@@ -665,7 +842,7 @@
                         type="button"
                         class="btn-row-action preview-btn"
                         (click)="openPreview(test.id)"
-                        title="Xem trước & Phê duyệt đề thi (QD05)"
+                        title="Xem trước bài test (QD05)"
                       >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -686,64 +863,11 @@
                         </svg>
                       </button>
 
-                      @if (test.status === 'DRAFT' || test.status === 'REJECTED') {
-                        <button
-                          type="button"
-                          class="btn-row-action submit-btn"
-                          (click)="onSubmitReview(test)"
-                          title="Gửi phê duyệt đề thi"
-                        >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                          </svg>
-                        </button>
-                      }
-                      @if (test.status === 'APPROVED') {
-                        <button
-                          type="button"
-                          class="btn-row-action publish-btn"
-                          (click)="onPublish(test)"
-                          title="Xuất bản đề thi cho học viên"
-                        >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                          </svg>
-                        </button>
-                      }
-                      @if (test.status === 'PUBLISHED') {
-                        <button
-                          type="button"
-                          class="btn-row-action archive-btn"
-                          (click)="onArchive(test)"
-                          title="Lưu trữ đề thi"
-                        >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                            <rect x="1" y="3" width="22" height="5"></rect>
-                            <line x1="10" y1="12" x2="14" y2="12"></line>
-                          </svg>
-                        </button>
-                      }
-                      @if (test.status === 'ARCHIVED') {
-                        <button
-                          type="button"
-                          class="btn-row-action unarchive-btn"
-                          (click)="onUnarchive(test)"
-                          title="Khôi phục phát hành đề thi"
-                        >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="1 4 1 10 7 10"></polyline>
-                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                          </svg>
-                        </button>
-                      }
-
                       <button
                         type="button"
                         class="btn-row-action delete-btn"
                         (click)="confirmDelete(test)"
-                        title="Xóa đề thi"
+                        title="Xóa bài test"
                       >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <polyline points="3 6 5 6 21 6"></polyline>
@@ -761,7 +885,7 @@
         <!-- PAGINATION -->
         <div class="pagination-footer">
           <span class="pagination-info">
-            Hiển thị {{ tests().length }} trên tổng số {{ totalElements() }} đề thi
+            Hiển thị {{ tests().length }} trên tổng số {{ totalElements() }} bài test
           </span>
           <div class="pagination-controls">
             <button
@@ -787,25 +911,37 @@
     }
   </div>
 
-  <!-- MODAL: TẠO ĐỀ THI MỚI (THỦ CÔNG) -->
+  <!-- MODAL: TẠO BỘ ĐỀ HOẶC THÊM TEST VÀO BỘ ĐỀ -->
   @if (isCreateModalOpen()) {
     <div class="modal-backdrop" (click)="isCreateModalOpen.set(false)">
       <div class="modal-container modal-md" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Tạo Mới Khung Đề Thi TOEIC</h3>
+          <h3>
+            {{ modalMode === 'CREATE_NEW_SET' ? 'Tạo Mới Bộ Đề Thi TOEIC' : ('Thêm Bài Test Vào Bộ Đề ' + newSeries) }}
+          </h3>
           <button type="button" class="btn-close" (click)="isCreateModalOpen.set(false)">×</button>
         </div>
         <div class="modal-body">
-          <div class="form-group">
-            <label class="form-label">Mã đề thi (Unique Code) *:</label>
-            <input type="text" class="form-control" [(ngModel)]="newTestCode" placeholder="Ví dụ: ETS2024-TEST-01" />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Tên Bộ Đề (Series) *:</label>
+              <input type="text" class="form-control" [(ngModel)]="newSeries" placeholder="Ví dụ: ETS 2024" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Số Thứ Tự Test Trong Bộ (Test Number):</label>
+              <input type="number" class="form-control" [(ngModel)]="newTestNumber" min="1" max="20" />
+            </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Tên đề thi (Tiếng Anh) *:</label>
-            <input type="text" class="form-control" [(ngModel)]="newTestTitle" placeholder="Ví dụ: ETS TOEIC 2024 Test 01" />
+            <label class="form-label">Mã bài test (Unique Code) *:</label>
+            <input type="text" class="form-control" [(ngModel)]="newTestCode" placeholder="Ví dụ: ETS2024-T1" />
           </div>
           <div class="form-group">
-            <label class="form-label">Tiêu đề đề thi (Tiếng Việt):</label>
+            <label class="form-label">Tên bài test (Tiếng Anh) *:</label>
+            <input type="text" class="form-control" [(ngModel)]="newTestTitle" placeholder="Ví dụ: ETS 2024 Test 1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tiêu đề bài test (Tiếng Việt):</label>
             <input type="text" class="form-control" [(ngModel)]="newTestTitleVi" placeholder="Ví dụ: Đề thi thử ETS 2024 Đề 1" />
           </div>
           <div class="form-row-2">
@@ -819,11 +955,11 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Bộ sách (Series):</label>
-              <input type="text" class="form-control" [(ngModel)]="newSeries" placeholder="ETS 2024" />
+              <label class="form-label">Điểm mục tiêu:</label>
+              <input type="number" class="form-control" [(ngModel)]="newTargetScore" min="10" max="990" />
             </div>
           </div>
-          <div class="form-row-3">
+          <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Số câu hỏi:</label>
               <input type="number" class="form-control" [(ngModel)]="newTotalQuestions" min="1" max="200" />
@@ -832,16 +968,12 @@
               <label class="form-label">Thời lượng (phút):</label>
               <input type="number" class="form-control" [(ngModel)]="newDurationMinutes" min="1" max="180" />
             </div>
-            <div class="form-group">
-              <label class="form-label">Điểm mục tiêu:</label>
-              <input type="number" class="form-control" [(ngModel)]="newTargetScore" min="10" max="990" />
-            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="isCreateModalOpen.set(false)">Hủy</button>
           <button type="button" class="btn-save" (click)="submitCreateTest()" [disabled]="isSubmittingCreate()">
-            {{ isSubmittingCreate() ? 'Đang tạo...' : 'Tạo Khung Đề' }}
+            {{ isSubmittingCreate() ? 'Đang tạo...' : (modalMode === 'CREATE_NEW_SET' ? 'Tạo Bộ Đề Mới' : 'Thêm Test & Soạn Đề') }}
           </button>
         </div>
       </div>
@@ -853,22 +985,15 @@
     <div class="modal-backdrop" (click)="isRandomModalOpen.set(false)">
       <div class="modal-container modal-md" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Sinh Đề Ngẫu Nhiên Theo Ma Trận (Random Blueprint)</h3>
+          <h3>Sinh Đề Ngẫu Nhiên Vào Bộ Đề</h3>
           <button type="button" class="btn-close" (click)="isRandomModalOpen.set(false)">×</button>
         </div>
         <div class="modal-body">
-          <p class="modal-desc">
-            Hệ thống sẽ tự động bốc câu hỏi từ ngân hàng câu hỏi. Đối với Part 3, 4, 6, 7 câu hỏi sẽ được bốc theo chùm passage hoàn chỉnh, không xé lẻ câu.
-          </p>
-          <div class="form-group">
-            <label class="form-label">Mã đề thi mới *:</label>
-            <input type="text" class="form-control" [(ngModel)]="randomTestCode" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Tiêu đề đề thi *:</label>
-            <input type="text" class="form-control" [(ngModel)]="randomTestTitle" />
-          </div>
           <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Bộ đề mục tiêu:</label>
+              <input type="text" class="form-control" [(ngModel)]="randomSeries" />
+            </div>
             <div class="form-group">
               <label class="form-label">Loại đề:</label>
               <select class="form-control" [(ngModel)]="randomTestType">
@@ -876,10 +1001,14 @@
                 <option value="MINI_TEST">Mini Test</option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label">Lọc theo bộ sách:</label>
-              <input type="text" class="form-control" [(ngModel)]="randomSeries" placeholder="ETS 2024" />
-            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mã bài test mới *:</label>
+            <input type="text" class="form-control" [(ngModel)]="randomTestCode" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tiêu đề bài test *:</label>
+            <input type="text" class="form-control" [(ngModel)]="randomTestTitle" />
           </div>
           <div class="form-group">
             <label class="form-label">Tỷ lệ độ khó (%):</label>
@@ -902,7 +1031,7 @@
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="isRandomModalOpen.set(false)">Hủy</button>
           <button type="button" class="btn-save" (click)="submitRandomGeneration()" [disabled]="isSubmittingRandom()">
-            {{ isSubmittingRandom() ? 'Đang tạo & sinh câu hỏi...' : 'Sinh Đề Ngay' }}
+            {{ isSubmittingRandom() ? 'Đang tạo & sinh câu hỏi...' : 'Sinh Test Ngay' }}
           </button>
         </div>
       </div>
@@ -914,7 +1043,7 @@
     <div class="modal-backdrop" (click)="isImportModalOpen.set(false)">
       <div class="modal-container modal-md" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Import Đề Thi Từ questions_and_answers.json</h3>
+          <h3>Import Đề Thi Vào Bộ Đề</h3>
           <button type="button" class="btn-close" (click)="isImportModalOpen.set(false)">×</button>
         </div>
         <div class="modal-body">
@@ -924,7 +1053,7 @@
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Bộ sách (Series):</label>
+              <label class="form-label">Bộ đề mục tiêu (Series):</label>
               <input type="text" class="form-control" [(ngModel)]="importSeries" placeholder="ETS 2024" />
             </div>
             <div class="form-group">
@@ -933,7 +1062,7 @@
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Tên đề thi (để trống sẽ tự sinh):</label>
+            <label class="form-label">Tên bài test (để trống sẽ tự sinh):</label>
             <input type="text" class="form-control" [(ngModel)]="importTitle" placeholder="Ví dụ: ETS 2024 Test 01" />
           </div>
           <div class="form-row-2 checkboxes">
@@ -943,7 +1072,7 @@
             </label>
             <label class="checkbox-label">
               <input type="checkbox" [(ngModel)]="importCreateTest" />
-              <span>Tạo luôn đề thi và liên kết toàn bộ câu hỏi</span>
+              <span>Tạo bài test và gán câu hỏi vào bộ đề</span>
             </label>
           </div>
 
@@ -968,23 +1097,23 @@
     </div>
   }
 
-  <!-- MODAL: XÁC NHẬN XÓA ĐỀ THI -->
+  <!-- MODAL: XÁC NHẬN XÓA BÀI TEST -->
   @if (deletingTest()) {
     <div class="modal-backdrop" (click)="deletingTest.set(null)">
       <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Xác Nhận Xóa Đề Thi</h3>
+          <h3>Xác Nhận Xóa Bài Test</h3>
           <button type="button" class="btn-close" (click)="deletingTest.set(null)">×</button>
         </div>
         <div class="modal-body">
           <p>
-            Bạn có chắc chắn muốn xóa mềm đề thi <strong>{{ deletingTest()?.testCode }}</strong> - {{ deletingTest()?.title }}?
+            Bạn có chắc chắn muốn xóa mềm bài test <strong>{{ deletingTest()?.testCode }}</strong> - {{ deletingTest()?.title }} khỏi bộ đề <strong>{{ deletingTest()?.series }}</strong>?
           </p>
           <p class="warning-text">Các câu hỏi trong ngân hàng vẫn được giữ nguyên và không bị xóa.</p>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="deletingTest.set(null)">Hủy</button>
-          <button type="button" class="btn-danger" (click)="executeDelete()">Xóa Đề Thi</button>
+          <button type="button" class="btn-danger" (click)="executeDelete()">Xóa Bài Test</button>
         </div>
       </div>
     </div>

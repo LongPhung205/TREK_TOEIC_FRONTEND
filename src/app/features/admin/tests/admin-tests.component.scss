@@ -161,7 +161,7 @@
 /* KPI GRID */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
 
@@ -391,72 +391,425 @@
   }
 }
 
-/* FILTER PANEL */
-.filter-panel {
+/* ========================================================================= */
+/* 1. MASTER-DETAIL 2-COLUMN SPLIT VIEW: CỘT BỘ ĐỀ (TRÁI) & CÁC TEST (PHẢI)  */
+/* ========================================================================= */
+
+.split-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+
+  @media (max-width: 991px) {
+    flex-direction: column;
+  }
+}
+
+/* CỘT BÊN TRÁI: BỘ ĐỀ (SERIES) */
+.sets-sidebar {
+  width: 380px;
+  flex-shrink: 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 16px 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-direction: column;
 
-  .search-box {
+  @media (max-width: 991px) {
+    width: 100%;
+  }
+
+  .sets-sidebar-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    padding: 16px 18px;
     background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 8px 14px;
-    min-width: 320px;
-    flex: 1;
-    max-width: 520px;
+    border-bottom: 1px solid #e2e8f0;
 
-    svg {
-      width: 18px;
-      height: 18px;
-      color: #94a3b8;
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .col-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: 0.5px;
+      }
+
+      .count-pill {
+        font-size: 11.5px;
+        font-weight: 700;
+        background: #e2e8f0;
+        color: #334155;
+        padding: 2px 7px;
+        border-radius: 10px;
+      }
     }
 
-    .search-input {
+    .btn-new-set-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      background: #2563eb;
+      color: #ffffff;
       border: none;
-      background: transparent;
-      outline: none;
-      width: 100%;
-      font-size: 13.5px;
-      color: #0f172a;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+
+      svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      &:hover {
+        background: #1d4ed8;
+      }
     }
   }
 
-  .filter-group {
+  .sets-search-box {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
 
-    .filter-select {
-      padding: 9px 14px;
-      background: #ffffff;
+    svg {
+      width: 16px;
+      height: 16px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .search-input {
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13.5px;
-      color: #334155;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      width: 100%;
       outline: none;
-      cursor: pointer;
 
       &:focus {
         border-color: #2563eb;
       }
     }
   }
+
+  .sets-list-scroll {
+    max-height: calc(100vh - 360px);
+    min-height: 420px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+
+    .set-item-card {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 4px solid transparent;
+
+      &:hover {
+        background: #f8fafc;
+      }
+
+      &.active {
+        background: #eff6ff;
+        border-left-color: #2563eb;
+
+        .set-name-text {
+          color: #1d4ed8;
+          font-weight: 800;
+        }
+      }
+
+      .set-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .set-brand-and-name {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .set-brand-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+
+            &[data-cat='ETS'] {
+              background: #dbeafe;
+              color: #1d4ed8;
+            }
+
+            &[data-cat='HACKER'] {
+              background: #fee2e2;
+              color: #b91c1c;
+            }
+
+            &[data-cat='OTHER'] {
+              background: #f1f5f9;
+              color: #475569;
+            }
+          }
+
+          .set-name-text {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f172a;
+          }
+        }
+
+        .set-badge-tests {
+          font-size: 11.5px;
+          font-weight: 700;
+          background: #e0f2fe;
+          color: #0284c7;
+          padding: 2px 7px;
+          border-radius: 10px;
+        }
+      }
+
+      .set-card-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #64748b;
+
+        .set-status-chip {
+          font-weight: 600;
+          padding: 2px 6px;
+          border-radius: 4px;
+          background: #f1f5f9;
+          color: #475569;
+
+          &.complete {
+            background: #dcfce7;
+            color: #15803d;
+          }
+        }
+      }
+    }
+  }
 }
 
-/* ======================================================== */
-/* HIERARCHICAL TREE VIEW STYLES                            */
-/* ======================================================== */
+/* CỘT BÊN PHẢI: CÁC BÀI TEST TRONG BỘ ĐỀ ĐANG CHỌN */
+.tests-main-panel {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+
+  .tests-panel-header {
+    padding: 20px 24px;
+    background: linear-gradient(to right, #f8fafc, #ffffff);
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    .set-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .badge-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .cat-pill {
+          font-size: 11px;
+          font-weight: 700;
+          padding: 2px 8px;
+          border-radius: 10px;
+
+          &[data-cat='ETS'] {
+            background: #dbeafe;
+            color: #1d4ed8;
+          }
+
+          &[data-cat='HACKER'] {
+            background: #fee2e2;
+            color: #b91c1c;
+          }
+
+          &[data-cat='OTHER'] {
+            background: #f1f5f9;
+            color: #475569;
+          }
+        }
+
+        .set-badge-tests {
+          font-size: 11.5px;
+          font-weight: 700;
+          background: #e0f2fe;
+          color: #0284c7;
+          padding: 2px 8px;
+          border-radius: 10px;
+        }
+      }
+
+      .current-set-title {
+        margin: 2px 0 0;
+        font-size: 20px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
+      .set-meta-desc {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #64748b;
+      }
+    }
+
+    .btn-add-test-to-set {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &:hover {
+        background: #1d4ed8;
+      }
+    }
+  }
+
+  .tests-subfilter-bar {
+    padding: 12px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 12px;
+      min-width: 280px;
+      flex: 1;
+      max-width: 440px;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        color: #94a3b8;
+      }
+
+      .search-input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 13px;
+        color: #0f172a;
+      }
+    }
+
+    .filter-select {
+      padding: 7px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 13px;
+      color: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+  }
+
+  .empty-tests-in-set {
+    padding: 60px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    svg {
+      width: 44px;
+      height: 44px;
+      color: #94a3b8;
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 16px;
+      color: #1e293b;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      color: #64748b;
+    }
+  }
+}
+
+.test-index-tag {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 800;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #dbeafe;
+  display: inline-block;
+}
+
+/* ========================================================================= */
+/* 2. HIERARCHICAL TREE VIEW STYLES                                          */
+/* ========================================================================= */
 
 .tree-view-wrapper {
   display: flex;
@@ -643,7 +996,7 @@
   background: #ffffff;
 }
 
-/* SERIES CARD (LEVEL 2) */
+/* SERIES CARD (LEVEL 2 IN TREE) */
 .series-tree-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -795,7 +1148,6 @@
   }
 }
 
-/* SERIES BODY: CHILD TESTS (LEVEL 3) */
 .series-tree-body {
   position: relative;
   padding: 10px 14px 12px 28px;
@@ -904,11 +1256,6 @@
         align-items: center;
         gap: 4px;
 
-        svg {
-          width: 12px;
-          height: 12px;
-        }
-
         &.questions {
           background: #f8fafc;
           color: #475569;
@@ -919,12 +1266,6 @@
           background: #f8fafc;
           color: #475569;
           border: 1px solid #e2e8f0;
-        }
-
-        &.score {
-          background: #faf5ff;
-          color: #7e22ce;
-          border: 1px solid #f3e8ff;
         }
       }
     }
@@ -943,9 +1284,9 @@
   }
 }
 
-/* ======================================================== */
-/* TABULAR VIEW STYLES                                      */
-/* ======================================================== */
+/* ========================================================================= */
+/* 3. TABULAR VIEW STYLES                                                    */
+/* ========================================================================= */
 
 .card-wrapper {
   background: #ffffff;

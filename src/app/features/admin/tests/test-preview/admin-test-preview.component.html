@@ -6,12 +6,12 @@
         <nav class="breadcrumb">
           <a routerLink="/admin" class="crumb-link">Admin</a>
           <span class="crumb-sep">/</span>
-          <a routerLink="/admin/tests" class="crumb-link">Quản Lý Đề Thi</a>
+          <a routerLink="/admin/tests" class="crumb-link">Quản Lý Bộ Đề</a>
           <span class="crumb-sep">/</span>
-          <span class="current">Xem Trước & Phê Duyệt</span>
+          <span class="current">Xem Trước & Phê Duyệt Bài Test</span>
         </nav>
         <div class="title-with-badge">
-          <h1>{{ test()?.title || 'Xem Trước & Phê Duyệt Đề Thi' }}</h1>
+          <h1>{{ test()?.title || 'Xem Trước & Phê Duyệt Bài Test' }}</h1>
           @if (test()?.status) {
             <span class="status-badge" [attr.data-status]="test()?.status">
               {{ test()?.status }}
@@ -19,7 +19,7 @@
           }
         </div>
         <p class="subtitle">
-          Mã đề: <strong>{{ test()?.testCode }}</strong> • Loại: <strong>{{ test()?.testType }}</strong> •
+          Bộ đề: <strong>{{ test()?.series || 'Chưa gán' }}</strong> • Mã test: <strong>{{ test()?.testCode }}</strong> •
           Số câu: <strong>{{ questions().length }}/{{ test()?.totalQuestions }}</strong>
         </p>
       </div>
@@ -29,7 +29,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Danh Sách Đề</span>
+          <span>Danh Sách Bộ Đề</span>
         </a>
         <button type="button" class="btn-top-action outline" (click)="goToEdit()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
