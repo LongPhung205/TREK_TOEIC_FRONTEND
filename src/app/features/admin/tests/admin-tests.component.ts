@@ -103,6 +103,7 @@ export class AdminTestsComponent implements OnInit {
   newDurationMinutes = 120;
   newTargetScore = 700;
   newSeries = 'ETS 2024';
+  newSeriesDbId?: number;
   newTestNumber = 1;
   newSeriesImageUrl = '';
 
@@ -144,44 +145,95 @@ export class AdminTestsComponent implements OnInit {
   // COMPUTED SIGNALS FOR 2-COLUMN & TREE VIEWS
   // ==========================================
 
-  // All Series Groups from tests & DB series
+  // All Series Groups from tests & DB series (Consolidated case-insensitively and by seriesId)
   readonly allSeriesGroups = computed<SeriesGroup[]>(() => {
     const allTests = this.tests();
     const expSeries = this.expandedSeriesMap();
     const dbList = this.seriesList();
 
-    // Group tests by raw series
-    const seriesMap = new Map<string, ToeicTest[]>();
-    for (const t of allTests) {
-      const s = (t.series || 'Tự do').trim();
-      if (!seriesMap.has(s)) {
-        seriesMap.set(s, []);
+    // Map by normalized key: lower-cased trimmed seriesName
+    const seriesMap = new Map<string, { info: Partial<SeriesGroup>; tests: ToeicTest[] }>();
+
+    // 1. Initialize all DB series groups first
+    for (const dbs of dbList) {
+      const key = dbs.seriesName.trim().toLowerCase();
+      let cat: 'ETS' | 'HACKER' | 'OTHER' = 'OTHER';
+      if (dbs.category === 'ETS' || dbs.category === 'HACKER') {
+        cat = dbs.category;
+      } else if (dbs.seriesName.toLowerCase().includes('ets')) {
+        cat = 'ETS';
+      } else if (dbs.seriesName.toLowerCase().includes('hacker')) {
+        cat = 'HACKER';
       }
-      seriesMap.get(s)!.push(t);
+      const sId = dbs.seriesName.toLowerCase().replace(/\s+/g, '-');
+      seriesMap.set(key, {
+        info: {
+          id: sId,
+          name: dbs.seriesName,
+          rawSeries: dbs.seriesName,
+          category: cat,
+          seriesDbId: dbs.id,
+          imageUrl: dbs.imageUrl || undefined,
+          description: dbs.description
+        },
+        tests: []
+      });
+    }
+
+    // 2. Distribute all tests into their matched series group
+    for (const t of allTests) {
+      let matchedKey: string | null = null;
+      if (t.seriesId) {
+        const foundDb = dbList.find(d => d.id === t.seriesId);
+        if (foundDb) {
+          matchedKey = foundDb.seriesName.trim().toLowerCase();
+        }
+      }
+      if (!matchedKey && t.series) {
+        const lower = t.series.trim().toLowerCase();
+        if (seriesMap.has(lower)) {
+          matchedKey = lower;
+        } else {
+          // Check stripped spaces
+          const stripped = lower.replace(/\s+/g, '');
+          for (const k of seriesMap.keys()) {
+            if (k.replace(/\s+/g, '') === stripped) {
+              matchedKey = k;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!matchedKey) {
+        const raw = (t.series || 'Bộ Đề Tự Do').trim();
+        matchedKey = raw.toLowerCase();
+        if (!seriesMap.has(matchedKey)) {
+          let cat: 'ETS' | 'HACKER' | 'OTHER' = 'OTHER';
+          if (matchedKey.includes('ets')) cat = 'ETS';
+          else if (matchedKey.includes('hacker')) cat = 'HACKER';
+          seriesMap.set(matchedKey, {
+            info: {
+              id: matchedKey.replace(/\s+/g, '-'),
+              name: this.formatSeriesName(raw),
+              rawSeries: raw,
+              category: cat,
+              seriesDbId: t.seriesId,
+              imageUrl: t.imageUrl || undefined
+            },
+            tests: []
+          });
+        }
+      }
+
+      seriesMap.get(matchedKey)!.tests.push(t);
     }
 
     const groups: SeriesGroup[] = [];
-    seriesMap.forEach((testsInSeries, rawSeries) => {
-      const lower = rawSeries.toLowerCase();
-      let category: 'ETS' | 'HACKER' | 'OTHER' = 'OTHER';
-      if (lower.includes('ets')) {
-        category = 'ETS';
-      } else if (lower.includes('hacker')) {
-        category = 'HACKER';
-      }
+    seriesMap.forEach((entry, key) => {
+      const testsInSeries = entry.tests;
+      const imageUrl = entry.info.imageUrl || testsInSeries.find(t => t.imageUrl)?.imageUrl || undefined;
 
-      // Find matching DB series record
-      const matchedDb = dbList.find(
-        d =>
-          d.seriesName.toLowerCase() === rawSeries.toLowerCase() ||
-          d.seriesCode.toLowerCase() === rawSeries.toLowerCase().replace(/\s+/g, '_')
-      );
-
-      const seriesDbId = matchedDb?.id;
-      const imageUrl = matchedDb?.imageUrl || testsInSeries.find(t => t.imageUrl)?.imageUrl || undefined;
-      const description = matchedDb?.description;
-
-      // Ensure every test in this series inherits the series cover image if missing
       testsInSeries.forEach(t => {
         if (!t.imageUrl) {
           t.imageUrl = imageUrl;
@@ -195,61 +247,25 @@ export class AdminTestsComponent implements OnInit {
         return numA - numB;
       });
 
-      const formattedName = this.formatSeriesName(rawSeries);
-      const seriesId = rawSeries.toLowerCase().replace(/\s+/g, '-');
+      const seriesId = entry.info.id || key.replace(/\s+/g, '-');
       const totalQuestions = testsInSeries.reduce((acc, cur) => acc + (cur.totalQuestions || 0), 0);
       const published = testsInSeries.filter(t => t.status === 'PUBLISHED').length;
 
       groups.push({
         id: seriesId,
-        name: formattedName,
-        rawSeries,
-        category,
+        name: entry.info.name || key,
+        rawSeries: entry.info.rawSeries || key,
+        category: entry.info.category || 'OTHER',
         expanded: expSeries[seriesId] !== undefined ? expSeries[seriesId] : true,
         totalTests: testsInSeries.length,
         publishedTests: published,
         totalQuestions,
         tests: testsInSeries,
-        seriesDbId,
+        seriesDbId: entry.info.seriesDbId,
         imageUrl,
-        description
+        description: entry.info.description
       });
     });
-
-    // Merge any DB series that have 0 tests
-    for (const dbs of dbList) {
-      const exists = groups.some(
-        g =>
-          g.seriesDbId === dbs.id ||
-          g.name.toLowerCase() === dbs.seriesName.toLowerCase() ||
-          g.rawSeries.toLowerCase() === dbs.seriesName.toLowerCase()
-      );
-      if (!exists) {
-        const sId = dbs.seriesName.toLowerCase().replace(/\s+/g, '-');
-        let cat: 'ETS' | 'HACKER' | 'OTHER' = 'OTHER';
-        if (dbs.category === 'ETS' || dbs.category === 'HACKER') {
-          cat = dbs.category;
-        } else if (dbs.seriesName.toLowerCase().includes('ets')) {
-          cat = 'ETS';
-        } else if (dbs.seriesName.toLowerCase().includes('hacker')) {
-          cat = 'HACKER';
-        }
-        groups.push({
-          id: sId,
-          name: dbs.seriesName,
-          rawSeries: dbs.seriesName,
-          category: cat,
-          expanded: expSeries[sId] !== undefined ? expSeries[sId] : true,
-          totalTests: dbs.totalTests || 0,
-          publishedTests: dbs.publishedTests || 0,
-          totalQuestions: dbs.totalQuestions || 0,
-          tests: [],
-          seriesDbId: dbs.id,
-          imageUrl: dbs.imageUrl || undefined,
-          description: dbs.description
-        });
-      }
-    }
 
     // Sort series groups (ETS 2026, 2024, 2023 ... 2018; Hacker 3, 2)
     groups.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
@@ -548,6 +564,7 @@ export class AdminTestsComponent implements OnInit {
 
     this.modalMode = 'ADD_TEST_TO_SET';
     this.newSeries = setName;
+    this.newSeriesDbId = set?.seriesDbId;
     this.newTestNumber = nextNum;
     this.newTestCode = candidateCode;
     this.newTestTitle = `${setName} Test ${nextNum}`;
@@ -564,6 +581,7 @@ export class AdminTestsComponent implements OnInit {
   openCreateSetModal(): void {
     this.modalMode = 'CREATE_NEW_SET';
     this.newSeries = 'ETS 2025';
+    this.newSeriesDbId = undefined;
 
     let nextNum = 1;
     let candidateCode = 'ETS2025-T1';
@@ -619,6 +637,7 @@ export class AdminTestsComponent implements OnInit {
       durationMinutes: this.newDurationMinutes,
       targetScore: this.newTargetScore,
       series: this.newSeries.trim() || undefined,
+      seriesId: this.modalMode === 'ADD_TEST_TO_SET' ? this.newSeriesDbId : undefined,
       imageUrl: this.newSeriesImageUrl.trim() || undefined,
       testNumber: this.newTestNumber
     };
@@ -630,9 +649,11 @@ export class AdminTestsComponent implements OnInit {
         this.isCreateModalOpen.set(false);
         this.showSuccess(`Đã thêm bài test ${res.data.title} vào bộ đề ${res.data.series} thành công!`);
 
-        // Select the series of the created test
+        // Select and expand the series of the created test
         if (res.data.series) {
-          this.selectedSeriesId.set(res.data.series.toLowerCase().replace(/\s+/g, '-'));
+          const sId = res.data.series.toLowerCase().replace(/\s+/g, '-');
+          this.selectedSeriesId.set(sId);
+          this.expandedSeriesMap.update(m => ({ ...m, [sId]: true }));
         }
 
         this.loadTests();
