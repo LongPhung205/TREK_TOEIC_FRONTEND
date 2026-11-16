@@ -1,0 +1,392 @@
+<div class="admin-page">
+  <!-- HEADER -->
+  <header class="admin-header">
+    <div class="header-inner">
+      <div>
+        <nav class="breadcrumb">
+          <a routerLink="/admin" class="crumb-link">Admin</a>
+          <span class="crumb-sep">/</span>
+          <a routerLink="/admin/tests" class="crumb-link">Quản Lý Đề Thi</a>
+          <span class="crumb-sep">/</span>
+          <span class="current">Xem Trước & Phê Duyệt</span>
+        </nav>
+        <div class="title-with-badge">
+          <h1>{{ test()?.title || 'Xem Trước & Phê Duyệt Đề Thi' }}</h1>
+          @if (test()?.status) {
+            <span class="status-badge" [attr.data-status]="test()?.status">
+              {{ test()?.status }}
+            </span>
+          }
+        </div>
+        <p class="subtitle">
+          Mã đề: <strong>{{ test()?.testCode }}</strong> • Loại: <strong>{{ test()?.testType }}</strong> •
+          Số câu: <strong>{{ questions().length }}/{{ test()?.totalQuestions }}</strong>
+        </p>
+      </div>
+
+      <div class="header-controls">
+        <a routerLink="/admin/tests" class="btn-top-action outline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Danh Sách Đề</span>
+        </a>
+        <button type="button" class="btn-top-action outline" (click)="goToEdit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>Soạn Câu Hỏi (QD03)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="content-body">
+    <!-- TOASTS -->
+    @if (successMessage()) {
+      <div class="toast-success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+    @if (errorMessage()) {
+      <div class="toast-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- TWO-COLUMN WORKSPACE: LEFT = EXAM PAPER, RIGHT = APPROVAL PANEL -->
+    <div class="preview-layout">
+      <!-- LEFT: EXAM PAPER VIEW -->
+      <main class="exam-paper-column">
+        <!-- MODE TOGGLE TOOLBAR -->
+        <div class="view-mode-bar">
+          <span class="mode-label">Chế độ hiển thị:</span>
+          <div class="toggle-pills">
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="previewMode() === 'ADMIN'"
+              (click)="switchMode('ADMIN')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>Quản trị viên (Hiện đáp án & Giải thích)</span>
+            </button>
+            <button
+              type="button"
+              class="pill-btn"
+              [class.active]="previewMode() === 'STUDENT'"
+              (click)="switchMode('STUDENT')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Thí sinh (Bảo mật: Ẩn đáp án & Giải thích)</span>
+            </button>
+          </div>
+        </div>
+
+        @if (isLoading()) {
+          <div class="loading-state">
+            <div class="spinner-main"></div>
+            <p>Đang chuẩn bị đề thi...</p>
+          </div>
+        } @else if (questions().length === 0) {
+          <div class="empty-state">
+            <p>Đề thi chưa có câu hỏi nào để hiển thị.</p>
+          </div>
+        } @else {
+          <div class="paper-container">
+            @for (item of questions(); track item.id) {
+              <!-- PASSAGE HEADER (IF FIRST QUESTION OF PASSAGE OR STANDALONE) -->
+              @if (item.passage) {
+                <div class="passage-box">
+                  <div class="passage-head">
+                    <span class="passage-tag">Bài Đọc / Nghe Chùm (Part {{ item.passage.partNumber }})</span>
+                    @if (item.passage.title) {
+                      <h4 class="passage-title">{{ item.passage.title }}</h4>
+                    }
+                  </div>
+                  @if (item.passage.audioUrl) {
+                    <div class="passage-audio">
+                      <audio [src]="item.passage.audioUrl" controls class="full-audio"></audio>
+                    </div>
+                  }
+                  @if (item.passage.content) {
+                    <div class="passage-content">
+                      <p>{{ item.passage.content }}</p>
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- QUESTION CARD -->
+              <div class="question-paper-card">
+                <div class="q-header">
+                  <span class="q-order">Câu {{ item.displayOrder }}</span>
+                  <span class="q-part">Part {{ item.question.partNumber }}</span>
+                  <span class="q-code">{{ item.question.questionCode }}</span>
+                  @if (previewMode() === 'ADMIN') {
+                    <span class="q-diff">{{ item.question.difficulty }}</span>
+                  }
+                </div>
+
+                <!-- IMAGE -->
+                @if (item.question.imageUrl) {
+                  <div class="q-image-wrap">
+                    <img [src]="item.question.imageUrl" alt="Question" class="q-img" />
+                  </div>
+                }
+
+                <!-- AUDIO -->
+                @if (item.question.audioUrl) {
+                  <div class="q-audio-wrap">
+                    <audio [src]="item.question.audioUrl" controls class="q-audio"></audio>
+                  </div>
+                }
+
+                <!-- QUESTION TEXT -->
+                <p class="q-text">{{ item.question.questionText }}</p>
+
+                <!-- OPTIONS -->
+                <div class="q-options">
+                  <label class="opt-choice" [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'A'">
+                    <input type="radio" [name]="'q_' + item.id" value="A" />
+                    <span class="opt-letter">A</span>
+                    <span class="opt-text">{{ item.question.optionA }}</span>
+                    @if (previewMode() === 'ADMIN' && item.question.correctOption === 'A') {
+                      <span class="correct-check">✓ Đáp án đúng</span>
+                    }
+                  </label>
+
+                  <label class="opt-choice" [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'B'">
+                    <input type="radio" [name]="'q_' + item.id" value="B" />
+                    <span class="opt-letter">B</span>
+                    <span class="opt-text">{{ item.question.optionB }}</span>
+                    @if (previewMode() === 'ADMIN' && item.question.correctOption === 'B') {
+                      <span class="correct-check">✓ Đáp án đúng</span>
+                    }
+                  </label>
+
+                  <label class="opt-choice" [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'C'">
+                    <input type="radio" [name]="'q_' + item.id" value="C" />
+                    <span class="opt-letter">C</span>
+                    <span class="opt-text">{{ item.question.optionC }}</span>
+                    @if (previewMode() === 'ADMIN' && item.question.correctOption === 'C') {
+                      <span class="correct-check">✓ Đáp án đúng</span>
+                    }
+                  </label>
+
+                  @if (item.question.partNumber !== 2 && item.question.optionD) {
+                    <label class="opt-choice" [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'D'">
+                      <input type="radio" [name]="'q_' + item.id" value="D" />
+                      <span class="opt-letter">D</span>
+                      <span class="opt-text">{{ item.question.optionD }}</span>
+                      @if (previewMode() === 'ADMIN' && item.question.correctOption === 'D') {
+                        <span class="correct-check">✓ Đáp án đúng</span>
+                      }
+                    </label>
+                  }
+                </div>
+
+                <!-- ADMIN EXPLANATION & TRANSCRIPT -->
+                @if (previewMode() === 'ADMIN') {
+                  @if (item.question.transcript) {
+                    <div class="transcript-box">
+                      <span class="box-tag">Transcript:</span>
+                      <p>{{ item.question.transcript }}</p>
+                    </div>
+                  }
+                  @if (item.question.explanation) {
+                    <div class="explanation-box">
+                      <span class="box-tag">Lời giải thích chi tiết:</span>
+                      <p>{{ item.question.explanation }}</p>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </main>
+
+      <!-- RIGHT: APPROVAL & STATUS PANEL -->
+      <aside class="approval-panel-column">
+        <div class="panel-card sticky-panel">
+          <div class="panel-header">
+            <h3>Luồng Phê Duyệt & Xuất Bản</h3>
+          </div>
+
+          <div class="panel-body">
+            <!-- STATUS BADGE -->
+            <div class="status-summary-box">
+              <span class="sub-label">Trạng thái hiện tại:</span>
+              <span class="status-badge-lg" [attr.data-status]="test()?.status">
+                {{ test()?.status }}
+              </span>
+            </div>
+
+            <!-- REJECTION REASON (IF REJECTED) -->
+            @if (test()?.status === 'REJECTED' && test()?.rejectionReason) {
+              <div class="rejection-alert">
+                <span class="alert-title">Lý do từ chối:</span>
+                <p>{{ test()?.rejectionReason }}</p>
+              </div>
+            }
+
+            <!-- TEST METADATA -->
+            <div class="meta-list">
+              <div class="meta-item">
+                <span class="meta-k">Mã đề:</span>
+                <span class="meta-v">{{ test()?.testCode }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Loại đề:</span>
+                <span class="meta-v">{{ test()?.testType }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Số câu hỏi:</span>
+                <span class="meta-v">{{ questions().length }} / {{ test()?.totalQuestions }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Thời lượng:</span>
+                <span class="meta-v">{{ test()?.durationMinutes }} phút</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-k">Bộ sách:</span>
+                <span class="meta-v">{{ test()?.series || 'Tự do' }}</span>
+              </div>
+              @if (test()?.createdByName) {
+                <div class="meta-item">
+                  <span class="meta-k">Người tạo:</span>
+                  <span class="meta-v">{{ test()?.createdByName }}</span>
+                </div>
+              }
+              @if (test()?.approvedByName) {
+                <div class="meta-item">
+                  <span class="meta-k">Người duyệt:</span>
+                  <span class="meta-v">{{ test()?.approvedByName }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- WORKFLOW BUTTONS -->
+            <div class="workflow-actions">
+              <!-- If PENDING_REVIEW: Approve or Reject -->
+              @if (test()?.status === 'PENDING_REVIEW') {
+                <button type="button" class="btn-workflow btn-approve" (click)="onApprove()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Phê Duyệt Đề Thi (APPROVED)</span>
+                </button>
+                <button type="button" class="btn-workflow btn-reject" (click)="openRejectModal()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                  </svg>
+                  <span>Từ Chối Đề Thi (REJECTED)</span>
+                </button>
+              }
+
+              <!-- If DRAFT or REJECTED: Submit Review -->
+              @if (test()?.status === 'DRAFT' || test()?.status === 'REJECTED') {
+                <button type="button" class="btn-workflow btn-submit" (click)="onSubmitReview()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                  <span>Gửi Lên Phê Duyệt</span>
+                </button>
+              }
+
+              <!-- If APPROVED: Publish or Archive -->
+              @if (test()?.status === 'APPROVED') {
+                <button type="button" class="btn-workflow btn-publish" (click)="onPublish()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Xuất Bản Cho Học Viên (PUBLISHED)</span>
+                </button>
+              }
+
+              <!-- If PUBLISHED: Archive -->
+              @if (test()?.status === 'PUBLISHED') {
+                <button type="button" class="btn-workflow btn-archive" (click)="onArchive()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                    <rect x="1" y="3" width="22" height="5"></rect>
+                  </svg>
+                  <span>Lưu Trữ Đề Thi (ARCHIVED)</span>
+                </button>
+              }
+
+              <!-- If ARCHIVED: Unarchive -->
+              @if (test()?.status === 'ARCHIVED') {
+                <button type="button" class="btn-workflow btn-publish" (click)="onUnarchive()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  <span>Khôi Phục Phát Hành</span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL TỪ CHỐI ĐỀ THI (REJECT REASON) -->
+  @if (isRejectModalOpen()) {
+    <div class="modal-backdrop" (click)="isRejectModalOpen.set(false)">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Từ Chối Phê Duyệt Đề Thi</h3>
+          <button type="button" class="btn-close" (click)="isRejectModalOpen.set(false)">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">
+            Vui lòng nhập lý do từ chối cụ thể để người soạn đề thi biết điểm cần chỉnh sửa (bổ sung audio, viết lại lời giải thích, thay đổi độ khó...):
+          </p>
+          <div class="form-group">
+            <label class="form-label">Lý do từ chối <span class="required">*</span>:</label>
+            <textarea
+              class="form-control"
+              rows="4"
+              [(ngModel)]="rejectionReason"
+              placeholder="Nhập chi tiết lý do từ chối đề thi..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="isRejectModalOpen.set(false)">Hủy</button>
+          <button
+            type="button"
+            class="btn-danger"
+            (click)="submitReject()"
+            [disabled]="isSubmittingReject() || !rejectionReason.trim()"
+          >
+            {{ isSubmittingReject() ? 'Đang gửi...' : 'Xác Nhận Từ Chối' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
