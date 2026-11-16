@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440" width="320" height="440">
+  <defs>
+    <linearGradient id="bg-custom-series" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="spine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.4)" />
+      <stop offset="100%" stop-color="rgba(255,255,255,0.05)" />
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="440" rx="16" fill="url(#bg-custom-series)" />
+
+  <rect width="18" height="440" fill="url(#spine)" />
+  <line x1="18" y1="0" x2="18" y2="440" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+
+  <circle cx="270" cy="80" r="120" fill="none" stroke="#6ee7b7" stroke-width="1" opacity="0.15" />
+  <circle cx="270" cy="80" r="80" fill="none" stroke="#6ee7b7" stroke-width="1.5" opacity="0.2" />
+  <circle cx="50" cy="380" r="90" fill="none" stroke="#6ee7b7" stroke-width="1" opacity="0.1" />
+
+  <rect x="40" y="40" width="120" height="24" rx="12" fill="rgba(255,255,255,0.15)" />
+  <text x="100" y="56" fill="#ffffff" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle" letter-spacing="1.5">TREK TOEIC</text>
+
+  <text x="40" y="140" fill="#6ee7b7" font-family="sans-serif" font-size="20" font-weight="700" letter-spacing="2">TREK TOEIC</text>
+  <text x="40" y="210" fill="#ffffff" font-family="sans-serif" font-size="56" font-weight="900" letter-spacing="-1">CUSTOM</text>
+
+  <text x="40" y="240" fill="rgba(255,255,255,0.8)" font-family="sans-serif" font-size="12" font-weight="600" letter-spacing="1">STANDARDIZED PRACTICE</text>
+
+  <line x1="40" y1="270" x2="280" y2="270" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+
+  <rect x="40" y="320" width="240" height="70" rx="10" fill="rgba(0,0,0,0.25)" />
+  <text x="60" y="348" fill="#ffffff" font-family="sans-serif" font-size="13" font-weight="700">10 FULL ACTUAL TESTS</text>
+  <text x="60" y="370" fill="rgba(255,255,255,0.7)" font-family="sans-serif" font-size="11" font-weight="500">Listening &amp; Reading - 200 Questions</text>
+</svg>

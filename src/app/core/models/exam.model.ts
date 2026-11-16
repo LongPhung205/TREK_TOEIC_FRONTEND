@@ -31,12 +31,47 @@ export interface ToeicTest {
   approvedByName?: string;
   rejectionReason?: string;
   series?: string;
+  seriesId?: number;
+  imageUrl?: string;
+  seriesImageUrl?: string;
   testNumber?: number;
   audioFullUrl?: string;
   createdAt?: string;
   updatedAt?: string;
   approvedAt?: string;
   assignedQuestionsCount: number;
+}
+
+export interface TestSeries {
+  id: number;
+  seriesCode: string;
+  seriesName: string;
+  category: string;
+  imageUrl?: string;
+  description?: string;
+  targetYear?: number;
+  totalTests: number;
+  publishedTests: number;
+  totalQuestions: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateTestSeriesRequest {
+  seriesCode?: string;
+  seriesName: string;
+  category?: string;
+  imageUrl?: string;
+  description?: string;
+  targetYear?: number;
+}
+
+export interface UpdateTestSeriesRequest {
+  seriesName: string;
+  category?: string;
+  imageUrl?: string;
+  description?: string;
+  targetYear?: number;
 }
 
 export interface Question {
@@ -102,6 +137,8 @@ export interface CreateToeicTestRequest {
   durationMinutes?: number;
   targetScore?: number;
   series?: string;
+  seriesId?: number;
+  imageUrl?: string;
   testNumber?: number;
   audioFullUrl?: string;
 }
@@ -172,6 +209,8 @@ export interface CreateRandomTestRequest {
   durationMinutes?: number;
   targetScore?: number;
   series?: string;
+  seriesId?: number;
+  imageUrl?: string;
   testNumber?: number;
   audioFullUrl?: string;
   partDistribution?: Record<number, number>;

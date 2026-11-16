@@ -9,6 +9,7 @@ import {
   CreatePassageRequest,
   CreateRandomTestRequest,
   CreateSingleQuestionRequest,
+  CreateTestSeriesRequest,
   CreateToeicTestRequest,
   DifficultyLevel,
   ExamStats,
@@ -19,11 +20,13 @@ import {
   RandomTestGenerateRequest,
   RejectTestRequest,
   ReorderTestQuestionsRequest,
+  TestSeries,
   TestStatus,
   TestType,
   ToeicTest,
   ToeicTestDetail,
-  UpdateQuestionRequest
+  UpdateQuestionRequest,
+  UpdateTestSeriesRequest
 } from '../models/exam.model';
 
 export interface SpringPageResponse<T> {
@@ -279,5 +282,33 @@ export class ExamService {
 
   getStats(): Observable<ApiResponse<ExamStats>> {
     return this.http.get<ApiResponse<ExamStats>>(`${this.baseUrl}/stats`);
+  }
+
+  // ==========================================
+  // 6. TEST SERIES (BỘ ĐỀ THI)
+  // ==========================================
+
+  getAllSeries(): Observable<ApiResponse<TestSeries[]>> {
+    return this.http.get<ApiResponse<TestSeries[]>>(`${this.baseUrl}/series`);
+  }
+
+  getSeriesById(id: number): Observable<ApiResponse<TestSeries>> {
+    return this.http.get<ApiResponse<TestSeries>>(`${this.baseUrl}/series/${id}`);
+  }
+
+  createSeries(request: CreateTestSeriesRequest): Observable<ApiResponse<TestSeries>> {
+    return this.http.post<ApiResponse<TestSeries>>(`${this.baseUrl}/series`, request);
+  }
+
+  updateSeries(id: number, request: UpdateTestSeriesRequest): Observable<ApiResponse<TestSeries>> {
+    return this.http.put<ApiResponse<TestSeries>>(`${this.baseUrl}/series/${id}`, request);
+  }
+
+  updateSeriesImage(id: number, imageUrl: string): Observable<ApiResponse<TestSeries>> {
+    return this.http.put<ApiResponse<TestSeries>>(`${this.baseUrl}/series/${id}/image`, { imageUrl });
+  }
+
+  deleteSeries(id: number): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/series/${id}`);
   }
 }

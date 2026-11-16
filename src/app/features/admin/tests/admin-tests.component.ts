@@ -5,10 +5,13 @@ import { Router, RouterLink } from '@angular/router';
 import { ExamService } from '../../../core/services/exam.service';
 import {
   CreateRandomTestRequest,
+  CreateTestSeriesRequest,
   CreateToeicTestRequest,
+  TestSeries,
   TestStatus,
   TestType,
-  ToeicTest
+  ToeicTest,
+  UpdateTestSeriesRequest
 } from '../../../core/models/exam.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -23,6 +26,9 @@ export interface SeriesGroup {
   publishedTests: number;
   totalQuestions: number;
   tests: ToeicTest[];
+  seriesDbId?: number;
+  imageUrl?: string;
+  description?: string;
 }
 
 export interface CategoryGroup {
@@ -50,6 +56,7 @@ export class AdminTestsComponent implements OnInit {
   readonly translationService = inject(TranslationService);
 
   readonly tests = signal<ToeicTest[]>([]);
+  readonly seriesList = signal<TestSeries[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -97,6 +104,27 @@ export class AdminTestsComponent implements OnInit {
   newTargetScore = 700;
   newSeries = 'ETS 2024';
   newTestNumber = 1;
+  newSeriesImageUrl = '';
+
+  // Modal Change Series Cover
+  readonly isChangeCoverModalOpen = signal<boolean>(false);
+  readonly isSubmittingCover = signal<boolean>(false);
+  targetSeriesForCover: SeriesGroup | null = null;
+  selectedCoverPreset = '/images/series/ets-2024.png';
+  customCoverUrl = '';
+
+  readonly PRESET_COVERS = [
+    { label: 'ETS 2026', url: '/images/series/ets-2026.png' },
+    { label: 'ETS 2024', url: '/images/series/ets-2024.png' },
+    { label: 'ETS 2023', url: '/images/series/ets-2023.png' },
+    { label: 'ETS 2022', url: '/images/series/ets-2022.png' },
+    { label: 'ETS 2020', url: '/images/series/ets-2020.png' },
+    { label: 'ETS 2019', url: '/images/series/ets-2019.png' },
+    { label: 'ETS 2018', url: '/images/series/ets-2018.png' },
+    { label: 'Hackers 3', url: '/images/series/hacker-3.png' },
+    { label: 'Hackers 2', url: '/images/series/hacker-2.png' },
+    { label: 'Custom / Chung', url: '/images/series/custom-series.png' }
+  ];
 
   // Modal Random Test Generation
   readonly isRandomModalOpen = signal<boolean>(false);
@@ -127,10 +155,11 @@ export class AdminTestsComponent implements OnInit {
   // COMPUTED SIGNALS FOR 2-COLUMN & TREE VIEWS
   // ==========================================
 
-  // All Series Groups from tests
+  // All Series Groups from tests & DB series
   readonly allSeriesGroups = computed<SeriesGroup[]>(() => {
     const allTests = this.tests();
     const expSeries = this.expandedSeriesMap();
+    const dbList = this.seriesList();
 
     // Group tests by raw series
     const seriesMap = new Map<string, ToeicTest[]>();
@@ -151,6 +180,24 @@ export class AdminTestsComponent implements OnInit {
       } else if (lower.includes('hacker')) {
         category = 'HACKER';
       }
+
+      // Find matching DB series record
+      const matchedDb = dbList.find(
+        d =>
+          d.seriesName.toLowerCase() === rawSeries.toLowerCase() ||
+          d.seriesCode.toLowerCase() === rawSeries.toLowerCase().replace(/\s+/g, '_')
+      );
+
+      const seriesDbId = matchedDb?.id;
+      const imageUrl = matchedDb?.imageUrl || testsInSeries.find(t => t.imageUrl)?.imageUrl || this.getDefaultCoverImage(rawSeries);
+      const description = matchedDb?.description;
+
+      // Ensure every test in this series inherits the series cover image if missing
+      testsInSeries.forEach(t => {
+        if (!t.imageUrl) {
+          t.imageUrl = imageUrl;
+        }
+      });
 
       // Sort tests within series by testNumber ascending (1 -> 10)
       testsInSeries.sort((a, b) => {
@@ -173,9 +220,47 @@ export class AdminTestsComponent implements OnInit {
         totalTests: testsInSeries.length,
         publishedTests: published,
         totalQuestions,
-        tests: testsInSeries
+        tests: testsInSeries,
+        seriesDbId,
+        imageUrl,
+        description
       });
     });
+
+    // Merge any DB series that have 0 tests
+    for (const dbs of dbList) {
+      const exists = groups.some(
+        g =>
+          g.seriesDbId === dbs.id ||
+          g.name.toLowerCase() === dbs.seriesName.toLowerCase() ||
+          g.rawSeries.toLowerCase() === dbs.seriesName.toLowerCase()
+      );
+      if (!exists) {
+        const sId = dbs.seriesName.toLowerCase().replace(/\s+/g, '-');
+        let cat: 'ETS' | 'HACKER' | 'OTHER' = 'OTHER';
+        if (dbs.category === 'ETS' || dbs.category === 'HACKER') {
+          cat = dbs.category;
+        } else if (dbs.seriesName.toLowerCase().includes('ets')) {
+          cat = 'ETS';
+        } else if (dbs.seriesName.toLowerCase().includes('hacker')) {
+          cat = 'HACKER';
+        }
+        groups.push({
+          id: sId,
+          name: dbs.seriesName,
+          rawSeries: dbs.seriesName,
+          category: cat,
+          expanded: expSeries[sId] !== undefined ? expSeries[sId] : true,
+          totalTests: dbs.totalTests || 0,
+          publishedTests: dbs.publishedTests || 0,
+          totalQuestions: dbs.totalQuestions || 0,
+          tests: [],
+          seriesDbId: dbs.id,
+          imageUrl: dbs.imageUrl || this.getDefaultCoverImage(dbs.seriesName),
+          description: dbs.description
+        });
+      }
+    }
 
     // Sort series groups (ETS 2026, 2024, 2023 ... 2018; Hacker 3, 2)
     groups.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
@@ -297,8 +382,20 @@ export class AdminTestsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadSeries();
     this.loadTests();
     this.loadStats();
+  }
+
+  loadSeries(): void {
+    this.examService.getAllSeries().subscribe({
+      next: res => {
+        if (res.data) {
+          this.seriesList.set(res.data);
+        }
+      },
+      error: () => {}
+    });
   }
 
   loadTests(): void {
@@ -433,6 +530,7 @@ export class AdminTestsComponent implements OnInit {
     this.newTotalQuestions = 200;
     this.newDurationMinutes = 120;
     this.newTargetScore = 700;
+    this.newSeriesImageUrl = set?.imageUrl || this.getDefaultCoverImage(setName);
     this.isCreateModalOpen.set(true);
   }
 
@@ -448,6 +546,7 @@ export class AdminTestsComponent implements OnInit {
     this.newTotalQuestions = 200;
     this.newDurationMinutes = 120;
     this.newTargetScore = 700;
+    this.newSeriesImageUrl = this.getDefaultCoverImage(this.newSeries);
     this.isCreateModalOpen.set(true);
   }
 
@@ -485,6 +584,7 @@ export class AdminTestsComponent implements OnInit {
       durationMinutes: this.newDurationMinutes,
       targetScore: this.newTargetScore,
       series: this.newSeries.trim() || undefined,
+      imageUrl: this.newSeriesImageUrl.trim() || undefined,
       testNumber: this.newTestNumber
     };
 
@@ -729,6 +829,101 @@ export class AdminTestsComponent implements OnInit {
       return 'Hacker ' + trimmed.substring(6).trim();
     }
     return trimmed;
+  }
+
+  getDefaultCoverImage(seriesName: string): string {
+    const lower = (seriesName || '').toLowerCase();
+    if (lower.includes('2026')) return '/images/series/ets-2026.png';
+    if (lower.includes('2024')) return '/images/series/ets-2024.png';
+    if (lower.includes('2023')) return '/images/series/ets-2023.png';
+    if (lower.includes('2022')) return '/images/series/ets-2022.png';
+    if (lower.includes('2020')) return '/images/series/ets-2020.png';
+    if (lower.includes('2019')) return '/images/series/ets-2019.png';
+    if (lower.includes('2018')) return '/images/series/ets-2018.png';
+    if (lower.includes('hacker') && lower.includes('2')) return '/images/series/hacker-2.png';
+    if (lower.includes('hacker') && lower.includes('3')) return '/images/series/hacker-3.png';
+    return '/images/series/custom-series.png';
+  }
+
+  onCoverError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    if (target && !target.src.includes('custom-series.png')) {
+      target.src = '/images/series/custom-series.png';
+    }
+  }
+
+  openChangeSeriesCoverModal(group: SeriesGroup): void {
+    this.targetSeriesForCover = group;
+    this.selectedCoverPreset = group.imageUrl || '/images/series/custom-series.png';
+    this.customCoverUrl = group.imageUrl || '';
+    this.isChangeCoverModalOpen.set(true);
+  }
+
+  selectCoverPreset(url: string): void {
+    this.selectedCoverPreset = url;
+    this.customCoverUrl = url;
+  }
+
+  onUploadCoverFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      this.examService.uploadMedia(file, 'image').subscribe({
+        next: res => {
+          if (res.data?.fileUrl) {
+            this.customCoverUrl = res.data.fileUrl;
+            this.selectedCoverPreset = res.data.fileUrl;
+            this.showSuccess('Tải ảnh bìa thành công!');
+          }
+        },
+        error: err => {
+          this.showError(err.error?.message || 'Không thể upload ảnh bìa');
+        }
+      });
+    }
+  }
+
+  saveSeriesCover(): void {
+    if (!this.targetSeriesForCover) return;
+    const finalUrl = this.customCoverUrl.trim() || this.selectedCoverPreset;
+    const dbId = this.targetSeriesForCover.seriesDbId;
+
+    this.isSubmittingCover.set(true);
+
+    if (dbId) {
+      this.examService.updateSeriesImage(dbId, finalUrl).subscribe({
+        next: () => {
+          this.isSubmittingCover.set(false);
+          this.isChangeCoverModalOpen.set(false);
+          this.showSuccess(`Đã cập nhật ảnh bìa bộ đề ${this.targetSeriesForCover?.name} và áp dụng cho toàn bộ ${this.targetSeriesForCover?.totalTests} bài test!`);
+          this.loadSeries();
+          this.loadTests();
+        },
+        error: err => {
+          this.isSubmittingCover.set(false);
+          this.showError(err.error?.message || 'Lỗi khi cập nhật ảnh bìa bộ đề');
+        }
+      });
+    } else {
+      const req: CreateTestSeriesRequest = {
+        seriesName: this.targetSeriesForCover.name,
+        category: this.targetSeriesForCover.category,
+        imageUrl: finalUrl
+      };
+      this.examService.createSeries(req).subscribe({
+        next: () => {
+          this.isSubmittingCover.set(false);
+          this.isChangeCoverModalOpen.set(false);
+          this.showSuccess(`Đã cập nhật ảnh bìa bộ đề ${this.targetSeriesForCover?.name} và áp dụng cho toàn bộ bài test!`);
+          this.loadSeries();
+          this.loadTests();
+        },
+        error: err => {
+          this.isSubmittingCover.set(false);
+          this.showError(err.error?.message || 'Lỗi khi cập nhật ảnh bìa bộ đề');
+        }
+      });
+    }
   }
 
   private showSuccess(msg: string): void {

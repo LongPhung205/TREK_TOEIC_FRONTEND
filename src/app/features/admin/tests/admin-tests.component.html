@@ -317,23 +317,34 @@
                 [class.active]="series.id === selectedSeriesGroup()?.id"
                 (click)="selectSeries(series.id)"
               >
-                <div class="set-card-top">
-                  <div class="set-brand-and-name">
-                    <span class="set-brand-badge" [attr.data-cat]="series.category">
-                      {{ series.category === 'ETS' ? 'ETS' : (series.category === 'HACKER' ? 'HACKERS' : 'KHÁC') }}
-                    </span>
-                    <h4 class="set-name-text">{{ series.name }}</h4>
+                <div class="set-card-inner">
+                  <div class="series-cover-thumb">
+                    <img
+                      [src]="series.imageUrl || '/images/series/custom-series.png'"
+                      [alt]="series.name"
+                      (error)="onCoverError($event)"
+                    />
                   </div>
-                  <span class="set-badge-tests">{{ series.totalTests }} bài test</span>
-                </div>
+                  <div class="set-card-details">
+                    <div class="set-card-top">
+                      <div class="set-brand-and-name">
+                        <span class="set-brand-badge" [attr.data-cat]="series.category">
+                          {{ series.category === 'ETS' ? 'ETS' : (series.category === 'HACKER' ? 'HACKERS' : 'KHÁC') }}
+                        </span>
+                        <h4 class="set-name-text">{{ series.name }}</h4>
+                      </div>
+                      <span class="set-badge-tests">{{ series.totalTests }} tests</span>
+                    </div>
 
-                <div class="set-card-bottom">
-                  <span class="set-questions-info">
-                    {{ series.totalQuestions | number }} câu hỏi
-                  </span>
-                  <span class="set-status-chip" [class.complete]="series.publishedTests === series.totalTests">
-                    {{ series.publishedTests }}/{{ series.totalTests }} Đã xuất bản
-                  </span>
+                    <div class="set-card-bottom">
+                      <span class="set-questions-info">
+                        {{ series.totalQuestions | number }} câu hỏi
+                      </span>
+                      <span class="set-status-chip" [class.complete]="series.publishedTests === series.totalTests">
+                        {{ series.publishedTests }}/{{ series.totalTests }} Xuất bản
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             }
@@ -345,20 +356,59 @@
           @if (selectedSeriesGroup(); as currentSet) {
             <!-- PANEL HEADER -->
             <div class="tests-panel-header">
-              <div class="set-header-left">
-                <div class="badge-row">
-                  <span class="cat-pill" [attr.data-cat]="currentSet.category">
-                    {{ currentSet.category === 'ETS' ? 'Bộ Đề Chuẩn ETS' : (currentSet.category === 'HACKER' ? 'Bộ Đề Hackers' : 'Bộ Đề Tự Do') }}
-                  </span>
-                  <span class="set-badge-tests">{{ currentSet.totalTests }} Bài Test</span>
+              <div class="set-hero-banner">
+                <div class="set-hero-cover-wrap">
+                  <img
+                    [src]="currentSet.imageUrl || '/images/series/custom-series.png'"
+                    [alt]="currentSet.name"
+                    class="set-cover-img"
+                    (error)="onCoverError($event)"
+                  />
+                  <button
+                    type="button"
+                    class="btn-change-cover-pill"
+                    (click)="openChangeSeriesCoverModal(currentSet)"
+                    title="Đổi ảnh bìa bộ đề"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    <span>Đổi ảnh</span>
+                  </button>
                 </div>
-                <h2 class="current-set-title">{{ currentSet.name }}</h2>
-                <p class="set-meta-desc">
-                  Tổng cộng: <strong>{{ currentSet.totalTests }} bài test</strong> • <strong>{{ currentSet.totalQuestions | number }} câu hỏi trắc nghiệm</strong> • <strong>120 phút/test</strong> • Mục tiêu: <strong>700+ điểm</strong>
-                </p>
+
+                <div class="set-header-left">
+                  <div class="badge-row">
+                    <span class="cat-pill" [attr.data-cat]="currentSet.category">
+                      {{ currentSet.category === 'ETS' ? 'Bộ Đề Chuẩn ETS' : (currentSet.category === 'HACKER' ? 'Bộ Đề Hackers' : 'Bộ Đề Tự Do') }}
+                    </span>
+                    <span class="set-badge-tests">{{ currentSet.totalTests }} Bài Test</span>
+                    <span class="set-shared-image-notice">
+                      Ảnh bìa dùng chung cho tất cả các đề trong bộ
+                    </span>
+                  </div>
+                  <h2 class="current-set-title">{{ currentSet.name }}</h2>
+                  <p class="set-meta-desc">
+                    Tổng cộng: <strong>{{ currentSet.totalTests }} bài test</strong> • <strong>{{ currentSet.totalQuestions | number }} câu hỏi trắc nghiệm</strong> • <strong>120 phút/test</strong> • Mục tiêu: <strong>700+ điểm</strong>
+                  </p>
+                </div>
               </div>
 
               <div class="set-header-right">
+                <button
+                  type="button"
+                  class="btn-change-cover-btn"
+                  (click)="openChangeSeriesCoverModal(currentSet)"
+                  title="Đổi ảnh bìa bộ đề"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <span>Đổi Ảnh Bìa</span>
+                </button>
                 <button
                   type="button"
                   class="btn-add-test-to-set"
@@ -453,11 +503,20 @@
                           <span class="code-badge">{{ test.testCode }}</span>
                         </td>
                         <td>
-                          <div class="test-title-cell">
-                            <span class="primary-title">{{ test.title }}</span>
-                            @if (test.titleVi) {
-                              <span class="sub-title">{{ test.titleVi }}</span>
-                            }
+                          <div class="test-title-with-thumb">
+                            <div class="test-row-thumb">
+                              <img
+                                [src]="test.imageUrl || currentSet.imageUrl || '/images/series/custom-series.png'"
+                                [alt]="test.title"
+                                (error)="onCoverError($event)"
+                              />
+                            </div>
+                            <div class="test-title-cell">
+                              <span class="primary-title">{{ test.title }}</span>
+                              @if (test.titleVi) {
+                                <span class="sub-title">{{ test.titleVi }}</span>
+                              }
+                            </div>
                           </div>
                         </td>
                         <td>
@@ -658,6 +717,14 @@
                           </svg>
                         </div>
 
+                        <div class="series-tree-thumb">
+                          <img
+                            [src]="series.imageUrl || '/images/series/custom-series.png'"
+                            [alt]="series.name"
+                            (error)="onCoverError($event)"
+                          />
+                        </div>
+
                         <div class="series-name-group">
                           <span class="series-title-text">{{ series.name }}</span>
                           <span class="series-test-count-badge">{{ series.totalTests }} bài test</span>
@@ -671,6 +738,20 @@
                         <span class="series-stat-chip status" [class.all-published]="series.publishedTests === series.totalTests">
                           {{ series.publishedTests }}/{{ series.totalTests }} Đã xuất bản
                         </span>
+
+                        <button
+                          type="button"
+                          class="btn-change-cover-sm"
+                          (click)="$event.stopPropagation(); openChangeSeriesCoverModal(series)"
+                          title="Đổi ảnh bìa bộ đề"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                          </svg>
+                          <span>Đổi bìa</span>
+                        </button>
 
                         <button
                           type="button"
@@ -969,6 +1050,23 @@
               <input type="number" class="form-control" [(ngModel)]="newDurationMinutes" min="1" max="180" />
             </div>
           </div>
+          <div class="form-group">
+            <label class="form-label">Ảnh Bìa Bộ Đề / Bài Test (Cover Image):</label>
+            <div class="input-with-preview">
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="newSeriesImageUrl"
+                placeholder="Đường dẫn ảnh bìa (để trống sẽ tự động lấy ảnh bìa của bộ đề)"
+              />
+              <img
+                [src]="newSeriesImageUrl || getDefaultCoverImage(newSeries)"
+                class="mini-input-thumb"
+                alt="Preview"
+                (error)="onCoverError($event)"
+              />
+            </div>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="isCreateModalOpen.set(false)">Hủy</button>
@@ -1091,6 +1189,93 @@
           <button type="button" class="btn-cancel" (click)="isImportModalOpen.set(false)">Đóng</button>
           <button type="button" class="btn-save" (click)="submitImportJson()" [disabled]="isSubmittingImport()">
             {{ isSubmittingImport() ? 'Đang import...' : 'Bắt Đầu Import' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: ĐỔI ẢNH BÌA BỘ ĐỀ THI -->
+  @if (isChangeCoverModalOpen()) {
+    <div class="modal-backdrop" (click)="isChangeCoverModalOpen.set(false)">
+      <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3>Đổi Ảnh Bìa Bộ Đề: {{ targetSeriesForCover?.name }}</h3>
+            <p class="modal-subtitle">
+              Ảnh bìa sẽ được cập nhật cho bộ đề và tự động đồng bộ xuống tất cả {{ targetSeriesForCover?.totalTests }} bài test trong bộ đề.
+            </p>
+          </div>
+          <button type="button" class="btn-close" (click)="isChangeCoverModalOpen.set(false)">×</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- CURRENT PREVIEW -->
+          <div class="cover-modal-preview-box">
+            <div class="preview-card">
+              <img
+                [src]="customCoverUrl.trim() || selectedCoverPreset"
+                alt="Preview Cover"
+                class="preview-img"
+                (error)="onCoverError($event)"
+              />
+              <div class="preview-info">
+                <h4>{{ targetSeriesForCover?.name }}</h4>
+                <p>Ảnh bìa chung áp dụng cho {{ targetSeriesForCover?.totalTests }} bài test</p>
+                <span class="preview-url-badge">{{ customCoverUrl.trim() || selectedCoverPreset }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRESETS SELECTOR -->
+          <div class="presets-section">
+            <label class="form-label font-bold">Chọn ảnh bìa từ thư viện chuẩn (Presets):</label>
+            <div class="preset-covers-grid">
+              @for (preset of PRESET_COVERS; track preset.url) {
+                <div
+                  class="preset-card"
+                  [class.selected]="(customCoverUrl.trim() || selectedCoverPreset) === preset.url"
+                  (click)="selectCoverPreset(preset.url)"
+                >
+                  <img [src]="preset.url" [alt]="preset.label" (error)="onCoverError($event)" />
+                  <span class="preset-label">{{ preset.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- OR CUSTOM URL / UPLOAD -->
+          <div class="cover-custom-section">
+            <label class="form-label font-bold">Hoặc tải ảnh từ máy tính / nhập URL ảnh khác:</label>
+            <div class="cover-custom-inputs">
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Nhập đường dẫn ảnh (URL hoặc /images/series/...)"
+                [(ngModel)]="customCoverUrl"
+              />
+              <label class="btn-upload-file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Tải ảnh lên</span>
+                <input type="file" accept="image/*" (change)="onUploadCoverFile($event)" style="display: none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="isChangeCoverModalOpen.set(false)">Hủy</button>
+          <button
+            type="button"
+            class="btn-save"
+            [disabled]="isSubmittingCover()"
+            (click)="saveSeriesCover()"
+          >
+            {{ isSubmittingCover() ? 'Đang lưu...' : 'Lưu & Đồng Bộ Toàn Bộ Test' }}
           </button>
         </div>
       </div>
