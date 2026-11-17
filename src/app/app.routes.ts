@@ -59,6 +59,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'exams',
+    redirectTo: 'exam',
+    pathMatch: 'full'
+  },
+  {
     path: 'admin',
     loadComponent: () =>
       import('./features/admin/layout/admin-layout.component').then(
