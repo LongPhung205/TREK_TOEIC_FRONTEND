@@ -1,0 +1,155 @@
+<div class="result-container">
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-box">
+    <div class="spinner"></div>
+    <p>Đang tổng hợp điểm số và phân tích kết quả...</p>
+  </div>
+
+  <div *ngIf="!loading() && result()" class="content-wrapper">
+    <!-- Breadcrumb & Title -->
+    <header class="result-header">
+      <div class="breadcrumb">
+        <a routerLink="/exam" class="crumb-link">Danh Sách Đề Thi</a>
+        <span class="crumb-sep">/</span>
+        <span class="current">Báo Cáo Kết Quả</span>
+      </div>
+      <h1 class="header-title">Kết Quả Bài Thi TOEIC</h1>
+      <p class="header-sub">
+        Đề thi: <strong>{{ result()?.testTitle }}</strong> (Mã đề: <code>{{ result()?.testCode }}</code>)
+      </p>
+    </header>
+
+    <!-- Score Overview Cards -->
+    <section class="scores-hero-card">
+      <div class="hero-main-score">
+        <span class="score-label">TỔNG ĐIỂM TOEIC</span>
+        <div class="score-number">{{ result()?.totalScore }}</div>
+        <span class="score-scale">Thang điểm chuẩn 10 - 990</span>
+      </div>
+
+      <div class="hero-split-scores">
+        <!-- Listening Score -->
+        <div class="sub-score-box listening-box">
+          <div class="box-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span class="box-title">Listening</span>
+          </div>
+          <div class="box-score">{{ result()?.listeningScore }} <span>/ 495</span></div>
+          <p class="box-meta">Số câu đúng: <strong>{{ result()?.listeningCorrect }}</strong> / 100 câu</p>
+        </div>
+
+        <!-- Reading Score -->
+        <div class="sub-score-box reading-box">
+          <div class="box-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span class="box-title">Reading</span>
+          </div>
+          <div class="box-score">{{ result()?.readingScore }} <span>/ 495</span></div>
+          <p class="box-meta">Số câu đúng: <strong>{{ result()?.readingCorrect }}</strong> / 100 câu</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- General Stats Row -->
+    <section class="meta-stats-row">
+      <div class="meta-cell">
+        <span class="meta-lbl">Thời Gian Làm Bài</span>
+        <span class="meta-val">{{ formatDuration(result()?.timeSpentSeconds || 0) }}</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-lbl">Tổng Câu Đúng</span>
+        <span class="meta-val text-success">{{ result()?.totalCorrect }} / {{ result()?.totalQuestions }}</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-lbl">Tỷ Lệ Chính Xác</span>
+        <span class="meta-val text-primary">{{ result()?.overallAccuracyPercentage }}%</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-lbl">Chế Độ Thi</span>
+        <span class="meta-val">{{ result()?.mode === 'FULL_TEST' ? 'Full Test 200 câu' : 'Luyện tập' }}</span>
+      </div>
+    </section>
+
+    <!-- Part Breakdown Table -->
+    <section class="breakdown-card">
+      <h3 class="section-title">Thống Kê Chi Tiết Từng Phần (Part 1 - 7)</h3>
+
+      <div class="table-responsive">
+        <table class="part-table">
+          <thead>
+            <tr>
+              <th>Phần Thi</th>
+              <th>Kỹ Năng</th>
+              <th class="text-center">Số Câu</th>
+              <th class="text-center">Đúng</th>
+              <th class="text-center">Sai</th>
+              <th class="text-center">Bỏ Qua</th>
+              <th class="text-right">Tỷ Lệ Chính Xác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of result()?.partStats">
+              <td class="font-bold">{{ p.partName }}</td>
+              <td>
+                <span class="section-badge" [class.badge-listening]="p.section === 'LISTENING'" [class.badge-reading]="p.section === 'READING'">
+                  {{ p.section }}
+                </span>
+              </td>
+              <td class="text-center">{{ p.totalQuestions }}</td>
+              <td class="text-center text-success font-bold">{{ p.correctCount }}</td>
+              <td class="text-center text-danger">{{ p.wrongCount }}</td>
+              <td class="text-center text-muted">{{ p.unattemptedCount }}</td>
+              <td class="text-right">
+                <div class="accuracy-bar-wrap">
+                  <div class="accuracy-bar-bg">
+                    <div class="accuracy-bar-fill" [style.width.%]="p.accuracyPercentage"></div>
+                  </div>
+                  <span class="accuracy-num">{{ p.accuracyPercentage }}%</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Primary Action Buttons -->
+    <footer class="actions-bar">
+      <a routerLink="/exam" class="btn-action-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Về Danh Sách Đề</span>
+      </a>
+
+      <button type="button" class="btn-action-secondary" (click)="practiceWrongQuestions()" [disabled]="startingPractice()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span *ngIf="!startingPractice()">Luyện Lại Câu Sai</span>
+        <span *ngIf="startingPractice()">Đang Tải Câu Sai...</span>
+      </button>
+
+      <button type="button" class="btn-action-secondary" (click)="retakeTest()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+        </svg>
+        <span>Làm Lại Đề Này</span>
+      </button>
+
+      <button type="button" class="btn-action-primary" (click)="goToReview()">
+        <span>Xem Lời Giải Chi Tiết</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </footer>
+  </div>
+</div>

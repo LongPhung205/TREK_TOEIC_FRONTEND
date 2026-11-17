@@ -18,5 +18,17 @@ export const EXAM_ROUTES: Routes = [
     loadComponent: () =>
       import('./tt03-exam-room/tt03-exam-room.component').then(m => m.Tt03ExamRoomComponent),
     title: 'Phòng Thi Trực Tuyến | TREK_TOEIC'
+  },
+  {
+    path: 'result/:attemptId',
+    loadComponent: () =>
+      import('./tt04-exam-result/tt04-exam-result.component').then(m => m.Tt04ExamResultComponent),
+    title: 'Báo Cáo Kết Quả Thi | TREK_TOEIC'
+  },
+  {
+    path: 'review/:attemptId',
+    loadComponent: () =>
+      import('./tt05-exam-review/tt05-exam-review.component').then(m => m.Tt05ExamReviewComponent),
+    title: 'Xem Lại Lời Giải Chi Tiết | TREK_TOEIC'
   }
 ];
