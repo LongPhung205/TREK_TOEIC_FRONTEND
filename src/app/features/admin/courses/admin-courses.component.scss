@@ -11,9 +11,9 @@
   padding: 24px 0;
 
   .header-inner {
-    max-width: 1360px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -144,9 +144,9 @@
 }
 
 .admin-container {
-  max-width: 1360px;
-  margin: 28px auto 0;
-  padding: 0 24px;
+  max-width: 1440px;
+  margin: 20px auto 0;
+  padding: 0 20px;
 }
 
 .alert {
@@ -194,7 +194,7 @@
 .card {
   background: #ffffff;
   border-radius: 12px;
-  padding: 24px;
+  padding: 16px 20px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
@@ -293,12 +293,16 @@
     color: #475569;
     font-weight: 700;
     text-align: left;
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-bottom: 1px solid #e2e8f0;
     white-space: nowrap;
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.04em;
+
+    &:first-child {
+      width: 96px;
+    }
 
     &.text-right {
       text-align: right;
@@ -306,9 +310,13 @@
   }
 
   td {
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
+
+    &:first-child {
+      width: 96px;
+    }
 
     &.text-right {
       text-align: right;
@@ -322,28 +330,27 @@
 
 .code-col {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 128px;
+  align-items: center;
+  min-width: 88px;
+  width: 88px;
 
   &.banner-only {
     gap: 0;
-    min-width: 128px;
-    width: 128px;
+    min-width: 88px;
+    width: 88px;
 
     .thumb-wrapper {
-      width: 128px;
-      height: 72px;
-      border-radius: 8px;
+      width: 88px;
+      height: 50px;
+      border-radius: 6px;
     }
   }
 
   .thumb-wrapper {
     display: block;
-    width: 128px;
-    height: 72px;
-    border-radius: 8px;
+    width: 88px;
+    height: 50px;
+    border-radius: 6px;
     overflow: hidden;
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -354,7 +361,7 @@
 
     &:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.12);
       border-color: #cbd5e1;
 
       .course-thumb-img {
@@ -379,8 +386,8 @@
       cursor: default;
 
       svg {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
       }
     }
   }
@@ -594,15 +601,15 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
 
   .btn-action-sm {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
-    font-size: 12px;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 11.5px;
     font-weight: 600;
     border-radius: 6px;
     cursor: pointer;
@@ -610,8 +617,8 @@
     transition: all 0.15s ease;
 
     svg {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
     }
 
