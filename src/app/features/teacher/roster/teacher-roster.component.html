@@ -14,9 +14,15 @@
       </svg>
       <span>{{ (isAdmin() ? 'admin.menuClasses' : 'teacher.classes') | translate }}</span>
     </a>
-    <span class="crumb-sep">/</span>
+    <span class="crumb-sep">&rsaquo;</span>
+    @if (isAdmin()) {
+      <a routerLink="/admin/attendance" class="crumb-link">
+        <span>{{ 'admin.menuLiveRoster' | translate }}</span>
+      </a>
+      <span class="crumb-sep">&rsaquo;</span>
+    }
     <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }} ({{ currentClass()?.classCode }})</span>
-    <span class="crumb-sep">/</span>
+    <span class="crumb-sep">&rsaquo;</span>
     <span class="crumb-tag">{{ 'teacher.roster.title' | translate }}</span>
   </div>
 
@@ -26,13 +32,18 @@
       <div class="class-title-group">
         <div class="badges-row">
           <span class="badge score">TOEIC {{ currentClass()?.targetScore || 450 }}+</span>
-          <span class="badge format">{{ currentClass()?.learningFormat || 'OFFLINE' }}</span>
+          <span class="badge format" [class.online]="currentClass()?.learningFormat === 'ONLINE'">
+            {{ currentClass()?.learningFormat || 'OFFLINE' }}
+          </span>
           <span class="badge status" [class.open]="currentClass()?.status === 'OPEN'">
-            {{ currentClass()?.status || 'IN_PROGRESS' }}
+            {{ currentClass()?.status === 'IN_PROGRESS' ? 'ĐANG DẠY' : (currentClass()?.status === 'OPEN' ? 'SẮP MỞ' : currentClass()?.status) }}
           </span>
         </div>
         <h1 class="class-name-heading">{{ currentClass()?.className || 'Sổ Điểm Danh & Quản Lý Học Viên' }}</h1>
-        <p class="class-code-sub">{{ currentClass()?.classCode }} • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
+        <p class="class-code-sub">
+          <strong>{{ currentClass()?.classCode }}</strong> • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}
+          • Giảng viên: <strong>{{ currentClass()?.teacherName || 'Chưa phân công' }}</strong>
+        </p>
       </div>
 
       <div class="hero-actions">

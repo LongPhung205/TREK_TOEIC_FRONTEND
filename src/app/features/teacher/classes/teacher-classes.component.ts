@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TeacherService } from '../../../core/services/teacher.service';
+import { ClassManagementService } from '../../../core/services/class-management.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TeacherClassSummary } from '../../../core/models/teacher.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -16,6 +17,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 })
 export class TeacherClassesComponent implements OnInit {
   private readonly teacherService = inject(TeacherService);
+  private readonly classService = inject(ClassManagementService);
   private readonly userState = inject(UserStateService);
 
   readonly isAdmin = computed(() => this.userState.currentUser()?.role === 'ADMIN');
@@ -67,6 +69,53 @@ export class TeacherClassesComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.isAdmin()) {
+      this.classService.getClasses({}, 0, 100).subscribe({
+        next: (res) => {
+          if (res.code === 1000 && res.data?.content) {
+            const mapped: TeacherClassSummary[] = res.data.content.map(c => {
+              const total = c.totalSessions || 24;
+              const completed = c.completedSessions || 0;
+              const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+              const capacity = c.maxStudents > 0 ? Math.round((c.currentStudents / c.maxStudents) * 100) : 0;
+              return {
+                classId: c.id,
+                classCode: c.classCode,
+                className: c.className,
+                courseTitle: c.courseName,
+                targetScore: 650,
+                learningFormat: c.learningFormat,
+                classroomName: c.roomOrLink,
+                roomOrLink: c.roomOrLink,
+                bannerUrl: c.bannerUrl,
+                teacherId: c.teacherId,
+                teacherName: c.teacherName,
+                currentStudents: c.currentStudents,
+                maxStudents: c.maxStudents,
+                capacityRatePercent: c.occupancyRate || capacity,
+                completedSessions: completed,
+                totalSessions: total,
+                progressPercent: progress,
+                startDate: c.startDate,
+                endDate: c.endDate,
+                status: c.status,
+                scheduleText: c.scheduleText
+              };
+            });
+            this.classes.set(mapped);
+            this.isLoading.set(false);
+          } else {
+            this.loadTeacherClasses();
+          }
+        },
+        error: () => this.loadTeacherClasses()
+      });
+    } else {
+      this.loadTeacherClasses();
+    }
+  }
+
+  private loadTeacherClasses(): void {
     this.teacherService.getTeacherClasses().subscribe({
       next: (res) => {
         this.classes.set(res.data || []);

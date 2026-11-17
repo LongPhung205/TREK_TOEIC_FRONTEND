@@ -29,7 +29,7 @@ export interface TeacherClassSummary {
   className: string;
   courseTitle?: string;
   targetScore?: number;
-  learningFormat: 'ONLINE' | 'OFFLINE';
+  learningFormat: 'ONLINE' | 'OFFLINE' | 'HYBRID';
   classroomName?: string;
   roomOrLink?: string;
   bannerUrl?: string;

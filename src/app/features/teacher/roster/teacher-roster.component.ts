@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AttendanceService } from '../../../core/services/attendance.service';
 import { TeacherService } from '../../../core/services/teacher.service';
+import { ClassManagementService } from '../../../core/services/class-management.service';
 import { LiveRoomService } from '../../../core/services/live-room.service';
 import {
   AttendanceSessionData,
@@ -31,6 +32,7 @@ export class TeacherRosterComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly attendanceService = inject(AttendanceService);
   private readonly teacherService = inject(TeacherService);
+  private readonly classService = inject(ClassManagementService);
   private readonly liveRoomService = inject(LiveRoomService);
   private readonly translationService = inject(TranslationService);
   private readonly userState = inject(UserStateService);
@@ -142,6 +144,50 @@ export class TeacherRosterComponent implements OnInit {
   }
 
   loadClassInfo(classId: number): void {
+    if (this.isAdmin()) {
+      this.classService.getClassDetail(classId).subscribe({
+        next: (res) => {
+          if (res.code === 1000 && res.data) {
+            const d = res.data;
+            const total = d.totalSessions || 24;
+            const completed = d.completedSessions || 0;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+            const capacity = d.maxStudents > 0 ? Math.round((d.currentStudents / d.maxStudents) * 100) : 0;
+            this.currentClass.set({
+              classId: d.id,
+              classCode: d.classCode,
+              className: d.className,
+              courseTitle: d.courseName,
+              targetScore: 650,
+              learningFormat: d.learningFormat,
+              classroomName: d.roomOrLink,
+              roomOrLink: d.roomOrLink,
+              bannerUrl: d.bannerUrl,
+              teacherId: d.teacherId,
+              teacherName: d.teacherName,
+              currentStudents: d.currentStudents,
+              maxStudents: d.maxStudents,
+              capacityRatePercent: d.occupancyRate || capacity,
+              completedSessions: completed,
+              totalSessions: total,
+              progressPercent: progress,
+              startDate: d.startDate,
+              endDate: d.endDate,
+              status: d.status,
+              scheduleText: d.scheduleText
+            });
+          } else {
+            this.fallbackTeacherClassInfo(classId);
+          }
+        },
+        error: () => this.fallbackTeacherClassInfo(classId)
+      });
+    } else {
+      this.fallbackTeacherClassInfo(classId);
+    }
+  }
+
+  private fallbackTeacherClassInfo(classId: number): void {
     this.teacherService.getTeacherClasses().subscribe({
       next: (res) => {
         const found = res.data?.find((c) => c.classId === classId);
