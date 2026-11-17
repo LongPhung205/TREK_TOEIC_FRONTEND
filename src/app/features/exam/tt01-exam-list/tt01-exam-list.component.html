@@ -46,10 +46,10 @@
             Tất Cả Bộ Đề
           </button>
           <button
-            *ngFor="let s of seriesList()"
+            *ngFor="let s of displaySeriesList()"
             type="button"
             class="pill-btn"
-            [class.active]="selectedSeries() === s.seriesCode"
+            [class.active]="isSeriesActive(s)"
             (click)="setSeries(s.seriesCode)"
           >
             {{ s.seriesName }}
@@ -92,7 +92,7 @@
     <!-- Active Filter Summary & Result Count -->
     <div class="results-header">
       <div class="result-count">
-        Hiển thị <strong>{{ tests().length }}</strong> đề thi trong <strong>{{ seriesGroups().length }}</strong> bộ đề thi
+        Hiển thị <strong>{{ filteredTests().length }}</strong> đề thi trong <strong>{{ seriesGroups().length }}</strong> bộ đề thi
       </div>
       <button
         *ngIf="searchKeyword() || selectedSeries() !== 'ALL' || selectedStatus() !== 'ALL'"

@@ -29,8 +29,8 @@ export class Tt01ExamListComponent implements OnInit {
   private readonly examService = inject(ExamService);
   private readonly router = inject(Router);
 
-  // State signals
-  readonly tests = signal<StudentExamTestItem[]>([]);
+  // Raw data signals
+  readonly allTests = signal<StudentExamTestItem[]>([]);
   readonly seriesList = signal<TestSeries[]>([]);
   readonly loading = signal<boolean>(false);
   readonly totalElements = signal<number>(0);
@@ -44,35 +44,119 @@ export class Tt01ExamListComponent implements OnInit {
   readonly showResumeModal = signal<boolean>(false);
   readonly pendingTest = signal<StudentExamTestItem | null>(null);
 
-  // Computed series groups (nhóm đề thi theo từng bộ đề chuẩn như /courses)
+  /**
+   * Computed Series List: Combines API data with dynamic series extracted from tests.
+   * Guarantees series pills are never empty even if the metadata API is loading or fails.
+   */
+  readonly displaySeriesList = computed<TestSeries[]>(() => {
+    const fromApi = this.seriesList();
+    if (fromApi.length > 0) return fromApi;
+
+    const tests = this.allTests();
+    const seriesSet = new Set<string>();
+    const generated: TestSeries[] = [];
+    for (const t of tests) {
+      const sName = t.series?.trim();
+      if (sName && !seriesSet.has(sName)) {
+        seriesSet.add(sName);
+        generated.push({
+          id: t.seriesId || 0,
+          seriesCode: sName.toUpperCase().replace(/\s+/g, '_'),
+          seriesName: sName,
+          category: sName.toUpperCase().includes('HACKER') ? 'HACKER' : 'ETS',
+          imageUrl: t.imageUrl,
+          targetYear: parseInt((sName.match(/\d{4}/) || ['0'])[0]) || undefined,
+          totalTests: 0,
+          publishedTests: 0,
+          totalQuestions: 0
+        });
+      }
+    }
+    return generated.sort((a, b) => {
+      const yA = a.targetYear || 0;
+      const yB = b.targetYear || 0;
+      if (yA !== 0 && yB !== 0) return yB - yA;
+      return a.seriesName.localeCompare(b.seriesName);
+    });
+  });
+
+  /**
+   * Filtered Tests: Reactively filters allTests based on selectedSeries, selectedStatus, searchKeyword.
+   * Delivers zero-latency instant filtering for student interactions.
+   */
+  readonly filteredTests = computed<StudentExamTestItem[]>(() => {
+    let list = this.allTests();
+    const series = this.selectedSeries().trim();
+    const status = this.selectedStatus().trim();
+    const keyword = this.searchKeyword().trim().toLowerCase();
+
+    // 1. Filter by Series
+    if (series && series !== 'ALL') {
+      const sNorm = series.replace(/_/g, ' ').toLowerCase();
+      list = list.filter(t => {
+        const tSeries = (t.series || '').replace(/_/g, ' ').toLowerCase();
+        return tSeries.includes(sNorm) || sNorm.includes(tSeries);
+      });
+    }
+
+    // 2. Filter by Status (Chưa Làm / Đã Làm)
+    if (status === 'ATTEMPTED') {
+      list = list.filter(t => t.hasCompletedByMe === true);
+    } else if (status === 'NOT_ATTEMPTED') {
+      list = list.filter(t => !t.hasCompletedByMe);
+    }
+
+    // 3. Filter by Search Keyword
+    if (keyword) {
+      list = list.filter(t => {
+        const code = (t.testCode || '').toLowerCase();
+        const title = (t.title || '').toLowerCase();
+        const titleVi = (t.titleVi || '').toLowerCase();
+        const seriesName = (t.series || '').toLowerCase();
+        return (
+          code.includes(keyword) ||
+          title.includes(keyword) ||
+          titleVi.includes(keyword) ||
+          seriesName.includes(keyword)
+        );
+      });
+    }
+
+    return list;
+  });
+
+  /**
+   * Computed Series Groups: Groups filteredTests into series rows similar to /courses.
+   */
   readonly seriesGroups = computed<ExamSeriesGroup[]>(() => {
-    const list = this.tests();
-    const seriesData = this.seriesList();
+    const list = this.filteredTests();
+    const seriesData = this.displaySeriesList();
     if (list.length === 0) return [];
 
     const seriesMetaMap = new Map<string, { id: number; name: string; desc: string }>();
     for (const s of seriesData) {
       const meta = { id: s.id, name: s.seriesName, desc: s.description || '' };
-      seriesMetaMap.set(s.seriesCode, meta);
-      seriesMetaMap.set(s.seriesName, meta);
-      seriesMetaMap.set(s.seriesCode.replace(/_/g, ' '), meta);
+      seriesMetaMap.set(s.seriesCode.toLowerCase(), meta);
+      seriesMetaMap.set(s.seriesName.toLowerCase(), meta);
+      seriesMetaMap.set(s.seriesCode.replace(/_/g, ' ').toLowerCase(), meta);
     }
 
     const groupMap = new Map<string, ExamSeriesGroup>();
 
     for (const test of list) {
-      const seriesKey = test.series?.trim() || 'ETS';
-      if (!groupMap.has(seriesKey)) {
-        const meta = seriesMetaMap.get(seriesKey);
-        groupMap.set(seriesKey, {
+      const rawSeries = test.series?.trim() || 'ETS';
+      const normKey = rawSeries.toLowerCase();
+      if (!groupMap.has(normKey)) {
+        const meta = seriesMetaMap.get(normKey);
+        groupMap.set(normKey, {
           seriesId: meta?.id || test.seriesId || 0,
-          seriesCode: seriesKey,
-          seriesName: meta?.name || seriesKey,
-          description: meta?.desc || `Bộ đề thi TOEIC chuẩn ${meta?.name || seriesKey}`,
+          seriesCode: rawSeries,
+          seriesName: meta?.name || rawSeries,
+          description: meta?.desc || `Bộ đề thi TOEIC chuẩn ${meta?.name || rawSeries}`,
           tests: []
         });
       }
-      groupMap.get(seriesKey)!.tests.push(test);
+      groupMap.get(normKey)!.tests.push(test);
     }
 
     // Sort tests inside each series by testNumber, then by testCode
@@ -100,26 +184,34 @@ export class Tt01ExamListComponent implements OnInit {
   }
 
   loadSeriesList(): void {
-    this.examService.getAllSeries().subscribe({
+    this.examAttemptService.getSeriesList().subscribe({
       next: res => {
-        if (res.data) {
+        if (res.data && res.data.length > 0) {
           this.seriesList.set(res.data);
         }
       },
-      error: () => {}
+      error: () => {
+        // Fallback to admin series API if available
+        this.examService.getAllSeries().subscribe({
+          next: res => {
+            if (res.data) this.seriesList.set(res.data);
+          },
+          error: () => {}
+        });
+      }
     });
   }
 
   loadTests(): void {
     this.loading.set(true);
-    // Request up to 100 tests to group and display across series
+    // Request all published tests (up to 200) to populate the catalog for instant filtering
     this.examAttemptService
-      .getAvailableTests(this.selectedSeries(), this.selectedStatus(), this.searchKeyword(), 0, 100)
+      .getAvailableTests('ALL', 'ALL', '', 0, 200)
       .subscribe({
         next: res => {
           this.loading.set(false);
           if (res.data) {
-            this.tests.set(res.data.content);
+            this.allTests.set(res.data.content);
             this.totalElements.set(res.data.totalElements);
           }
         },
@@ -130,24 +222,42 @@ export class Tt01ExamListComponent implements OnInit {
   }
 
   setSeries(seriesCode: string): void {
-    this.selectedSeries.set(seriesCode);
-    this.loadTests();
+    if (this.selectedSeries() === seriesCode) {
+      this.selectedSeries.set('ALL');
+    } else {
+      this.selectedSeries.set(seriesCode);
+    }
+  }
+
+  isSeriesActive(s: TestSeries): boolean {
+    const current = this.selectedSeries();
+    if (!current || current === 'ALL') return false;
+    const normCurrent = current.replace(/_/g, ' ').trim().toLowerCase();
+    const normCode = s.seriesCode.replace(/_/g, ' ').trim().toLowerCase();
+    const normName = s.seriesName.replace(/_/g, ' ').trim().toLowerCase();
+    return normCurrent === normCode || normCurrent === normName;
   }
 
   setStatus(status: string): void {
-    this.selectedStatus.set(status);
-    this.loadTests();
+    if (this.selectedStatus() === status) {
+      this.selectedStatus.set('ALL');
+    } else {
+      this.selectedStatus.set(status);
+    }
+  }
+
+  onSearchInput(value: string): void {
+    this.searchKeyword.set(value);
   }
 
   onSearch(): void {
-    this.loadTests();
+    // Reactive computed takes effect immediately
   }
 
   resetFilters(): void {
     this.searchKeyword.set('');
     this.selectedSeries.set('ALL');
     this.selectedStatus.set('ALL');
-    this.loadTests();
   }
 
   scrollRow(seriesKey: string, direction: 'left' | 'right'): void {

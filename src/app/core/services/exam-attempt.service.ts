@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { SpringPageResponse } from './exam.service';
+import { TestSeries } from '../models/exam.model';
 import {
   AttemptProgressResponse,
   AttemptResultResponse,
@@ -24,6 +25,13 @@ import {
 export class ExamAttemptService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/exam`;
+
+  /**
+   * TT01: Lấy danh sách bộ đề thi TOEIC cho học viên.
+   */
+  getSeriesList(): Observable<ApiResponse<TestSeries[]>> {
+    return this.http.get<ApiResponse<TestSeries[]>>(`${this.baseUrl}/series`);
+  }
 
   /**
    * TT01: Lấy danh sách đề thi đã xuất bản cho học viên kèm bộ lọc.
