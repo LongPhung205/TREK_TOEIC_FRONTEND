@@ -1,0 +1,148 @@
+<div class="device-check-container">
+  <!-- Loading state -->
+  <div *ngIf="loading()" class="loading-box">
+    <div class="spinner"></div>
+    <p>Đang tải thông tin đề thi...</p>
+  </div>
+
+  <div *ngIf="!loading() && test()" class="content-wrapper">
+    <!-- Header -->
+    <header class="check-header">
+      <div class="badge-tag">HƯỚNG DẪN & CHUẨN BỊ VÀO PHÒNG THI</div>
+      <h1 class="test-title">{{ test()?.title }}</h1>
+      <p class="test-meta">
+        Mã đề: <strong>{{ test()?.testCode }}</strong> •
+        Bộ sách: <strong>{{ test()?.series || 'ETS' }}</strong> •
+        Số câu: <strong>{{ test()?.totalQuestions }} câu</strong> •
+        Thời gian: <strong>{{ test()?.durationMinutes }} phút</strong>
+      </p>
+    </header>
+
+    <div class="cards-grid">
+      <!-- Card 1: Kiểm Tra Âm Thanh -->
+      <section class="card audio-card">
+        <div class="card-icon-header">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title">1. Kiểm Tra Thiết Bị Âm Thanh</h2>
+            <p class="card-subtitle">Hãy đảm bảo bạn nghe rõ âm thanh qua tai nghe hoặc loa ngoài trước khi bấm vào thi.</p>
+          </div>
+        </div>
+
+        <div class="audio-tester-box">
+          <button
+            type="button"
+            class="btn-audio-toggle"
+            [class.playing]="isAudioPlaying()"
+            (click)="toggleSampleAudio()"
+          >
+            <svg *ngIf="!isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg *ngIf="isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+            <span>{{ isAudioPlaying() ? 'Dừng Nghe Thử' : 'Nghe Thử Đoạn Mẫu (10s)' }}</span>
+          </button>
+
+          <!-- Waveform indicator -->
+          <div class="waveform" [class.active]="isAudioPlaying()">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="volume-control">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              [ngModel]="audioVolume()"
+              (ngModelChange)="onVolumeChange($event)"
+              class="volume-slider"
+            />
+            <span class="volume-val">{{ audioVolume() }}%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Quy Chế Phòng Thi -->
+      <section class="card rules-card">
+        <div class="card-icon-header">
+          <div class="icon-wrap alert-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title">2. Quy Định Phòng Thi Trực Tuyến</h2>
+            <p class="card-subtitle">Vui lòng đọc kỹ các quy tắc dưới đây để bài thi đạt kết quả chính xác nhất.</p>
+          </div>
+        </div>
+
+        <ul class="rules-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Thời gian:</strong> Bài thi gồm 120 phút. Đồng hồ đếm ngược sẽ bắt đầu chạy ngay khi bạn vào phòng thi.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Tự động lưu (Auto-save):</strong> Hệ thống tự động lưu đáp án của bạn lên máy chủ mỗi 15 giây. Nếu lỡ tay reload trang hoặc mất kết nối mạng tạm thời, bài làm sẽ tự khôi phục lại.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Phần Listening (Part 1 - 4):</strong> Audio phát theo tiến trình chuẩn thi thật. Không thể tua nhanh đoạn nghe trong chế độ Full Test.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Tự động nộp bài:</strong> Khi đồng hồ về 00:00, hệ thống sẽ tự động khóa bài và tiến hành chấm điểm ngay lập tức.</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Actions Footer -->
+    <div class="actions-footer">
+      <a routerLink="/exam" class="btn-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Quay Lại Danh Sách Đề</span>
+      </a>
+
+      <button
+        type="button"
+        class="btn-ready"
+        [disabled]="starting()"
+        (click)="startExam()"
+      >
+        <span *ngIf="!starting()">Tôi Đã Sẵn Sàng Vào Thi</span>
+        <span *ngIf="starting()">Đang Khởi Tạo Phòng Thi...</span>
+        <svg *ngIf="!starting()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
