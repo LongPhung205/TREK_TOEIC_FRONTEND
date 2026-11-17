@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HomeworkService } from '../../../core/services/homework.service';
 import { TeacherService } from '../../../core/services/teacher.service';
+import { UserStateService } from '../../../core/services/user-state.service';
 import {
   HomeworkAssignment,
   HomeworkSubmission,
@@ -30,8 +31,10 @@ export class TeacherHomeworkComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly homeworkService = inject(HomeworkService);
   private readonly teacherService = inject(TeacherService);
+  private readonly userState = inject(UserStateService);
   private readonly fb = inject(FormBuilder);
 
+  readonly isAdmin = computed(() => this.userState.currentUser()?.role === 'ADMIN');
   readonly classId = signal<number>(0);
   readonly currentClass = signal<TeacherClassSummary | null>(null);
   readonly assignments = signal<HomeworkAssignment[]>([]);

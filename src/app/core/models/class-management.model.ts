@@ -102,6 +102,7 @@ export interface PreviewScheduleResponse {
 export interface ClassFilter {
   keyword?: string;
   courseId?: number;
+  teacherId?: number;
   status?: ClassStatus;
   learningFormat?: RoomType;
 }

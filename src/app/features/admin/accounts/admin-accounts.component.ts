@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
   AccountAuditLogItem,
   AccountProfile,
@@ -25,6 +25,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 })
 export class AdminAccountsComponent implements OnInit {
   private readonly accountService = inject(AccountService);
+  private readonly route = inject(ActivatedRoute);
   readonly translationService = inject(TranslationService);
 
   readonly activeView = signal<'accounts' | 'audit-logs'>('accounts');
@@ -94,7 +95,12 @@ export class AdminAccountsComponent implements OnInit {
   auditEndDate = '';
 
   ngOnInit(): void {
-    this.loadAccounts();
+    this.route.queryParams.subscribe(params => {
+      if (params['role']) {
+        this.selectedRole = params['role'];
+      }
+      this.loadAccounts();
+    });
   }
 
   setView(view: 'accounts' | 'audit-logs'): void {

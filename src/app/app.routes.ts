@@ -90,6 +90,34 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'attendance',
+        loadComponent: () =>
+          import('./features/teacher/classes/teacher-classes.component').then(
+            m => m.TeacherClassesComponent
+          )
+      },
+      {
+        path: 'classes/:id/roster',
+        loadComponent: () =>
+          import('./features/teacher/roster/teacher-roster.component').then(
+            m => m.TeacherRosterComponent
+          )
+      },
+      {
+        path: 'classes/:id/curriculum',
+        loadComponent: () =>
+          import('./features/teacher/curriculum/teacher-curriculum.component').then(
+            m => m.TeacherCurriculumComponent
+          )
+      },
+      {
+        path: 'classes/:id/homework',
+        loadComponent: () =>
+          import('./features/teacher/homework/teacher-homework.component').then(
+            m => m.TeacherHomeworkComponent
+          )
+      },
+      {
         path: 'timetable',
         loadComponent: () =>
           import('./features/admin/timetable/admin-timetable.component').then(

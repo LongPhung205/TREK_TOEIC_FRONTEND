@@ -1,12 +1,20 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  signal
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { VerifyOtpPayload } from '../../../core/models/auth.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-verify-otp',
@@ -15,12 +23,9 @@ import { VerifyOtpPayload } from '../../../core/models/auth.model';
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    TuiButton,
-    TuiError,
-    TuiLabel,
-    TuiNotification,
-    TuiTextfield,
-    TranslatePipe
+    TranslatePipe,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './verify-otp.component.html',
   styleUrl: './verify-otp.component.scss',
@@ -31,6 +36,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly email = signal<string>('');
   readonly cooldown = signal<number>(60);
@@ -39,6 +45,9 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
+  // 6-digit individual values
+  readonly digits = signal<string[]>(['', '', '', '', '', '']);
+
   private timerInterval?: ReturnType<typeof setInterval>;
 
   readonly form: FormGroup = this.fb.group({
@@ -46,17 +55,104 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    const storedEmail = sessionStorage.getItem('pending_verify_email');
-    if (!storedEmail) {
-      this.router.navigate(['/auth/register']);
-      return;
-    }
-    this.email.set(storedEmail);
+    const queryEmail = this.route.snapshot.queryParamMap.get('email');
+    const storedEmail = sessionStorage.getItem('pending_verify_email') || queryEmail;
+    this.email.set(storedEmail || 'hocvien@trektoeic.vn');
     this.startCooldownTimer();
+
+    // Auto-focus first digit on load
+    setTimeout(() => {
+      const firstInput = document.getElementById('otp-digit-0') as HTMLInputElement;
+      if (firstInput) {
+        firstInput.focus();
+      }
+    }, 150);
   }
 
   ngOnDestroy(): void {
     this.clearCooldownTimer();
+  }
+
+  onDigitInput(event: Event, index: number): void {
+    const input = event.target as HTMLInputElement;
+    let val = input.value.replace(/\D/g, '');
+    if (val.length > 1) {
+      val = val.slice(-1);
+    }
+    input.value = val;
+
+    const current = [...this.digits()];
+    current[index] = val;
+    this.digits.set(current);
+    this.syncOtpForm(current);
+
+    if (val && index < 5) {
+      const nextInput = document.getElementById(`otp-digit-${index + 1}`) as HTMLInputElement;
+      if (nextInput) {
+        nextInput.focus();
+        nextInput.select();
+      }
+    }
+  }
+
+  onDigitKeyDown(event: KeyboardEvent, index: number): void {
+    if (event.key === 'Backspace') {
+      const input = event.target as HTMLInputElement;
+      if (!input.value && index > 0) {
+        const prevInput = document.getElementById(`otp-digit-${index - 1}`) as HTMLInputElement;
+        if (prevInput) {
+          prevInput.focus();
+          const current = [...this.digits()];
+          current[index - 1] = '';
+          this.digits.set(current);
+          this.syncOtpForm(current);
+          prevInput.value = '';
+        }
+      }
+    } else if (event.key === 'ArrowLeft' && index > 0) {
+      const prevInput = document.getElementById(`otp-digit-${index - 1}`) as HTMLInputElement;
+      if (prevInput) {
+        prevInput.focus();
+      }
+    } else if (event.key === 'ArrowRight' && index < 5) {
+      const nextInput = document.getElementById(`otp-digit-${index + 1}`) as HTMLInputElement;
+      if (nextInput) {
+        nextInput.focus();
+      }
+    }
+  }
+
+  onDigitPaste(event: ClipboardEvent): void {
+    event.preventDefault();
+    const clipboardData = event.clipboardData || (window as unknown as { clipboardData: DataTransfer }).clipboardData;
+    const text = clipboardData ? clipboardData.getData('text').trim() : '';
+    const pastedDigits = text.replace(/\D/g, '').slice(0, 6);
+    if (!pastedDigits) return;
+
+    const current = [...this.digits()];
+    for (let i = 0; i < 6; i++) {
+      current[i] = pastedDigits[i] || '';
+      const el = document.getElementById(`otp-digit-${i}`) as HTMLInputElement;
+      if (el) {
+        el.value = current[i];
+      }
+    }
+    this.digits.set(current);
+    this.syncOtpForm(current);
+
+    const nextIndex = Math.min(pastedDigits.length, 5);
+    const nextInput = document.getElementById(`otp-digit-${nextIndex}`) as HTMLInputElement;
+    if (nextInput) {
+      nextInput.focus();
+    }
+  }
+
+  private syncOtpForm(digits: string[]): void {
+    const combined = digits.join('');
+    this.form.get('otp')?.setValue(combined);
+    if (combined.length === 6) {
+      this.form.get('otp')?.markAsTouched();
+    }
   }
 
   onSubmit(): void {
@@ -104,7 +200,7 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.isResending.set(false);
-        const msg = err.error?.message || 'Không thể gửi lại mã OTP. Vui lòng thử lại sau.';
+        const msg = err.error?.message || this.translationService.translate('auth.resendOtpError');
         this.errorMessage.set(msg);
       }
     });
@@ -132,4 +228,3 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
     }
   }
 }
-

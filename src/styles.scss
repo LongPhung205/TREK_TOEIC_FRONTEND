@@ -1,1 +1,18 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Global Baseline Layout & Horizontal Overflow Prevention */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+tui-root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}

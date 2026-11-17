@@ -22,7 +22,6 @@ export interface RegisterPayload {
   email: string;
   phoneNumber: string;
   password: string;
-  rePassword: string;
   targetScore?: number | null;
 }
 

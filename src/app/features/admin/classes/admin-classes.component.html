@@ -165,6 +165,15 @@
         </div>
 
         <div class="select-wrapper">
+          <select [value]="teacherFilter()" (change)="onTeacherFilterChange($event)">
+            <option value="ALL">-- Tất Cả Giảng Viên --</option>
+            @for (t of teachers(); track t.id) {
+              <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="select-wrapper">
           <select [value]="statusFilter()" (change)="onStatusFilterChange($event)">
             <option value="ALL">-- Trạng Thái Lớp --</option>
             <option value="OPEN">Đang mở tuyển sinh</option>
@@ -305,6 +314,16 @@
                   </td>
                   <td class="text-right">
                     <div class="action-buttons">
+                      <a
+                        [routerLink]="['/admin/classes', c.id, 'roster']"
+                        class="btn-icon live"
+                        title="Sổ điểm danh & Mở phòng học trực tuyến (LiveClass)"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                        </svg>
+                      </a>
                       <button
                         type="button"
                         class="btn-icon drawer"
@@ -635,6 +654,17 @@
               <span class="meta-tag">{{ selectedClassForDrawer()?.courseName }}</span>
               <span class="meta-tag">GV: {{ selectedClassForDrawer()?.teacherName || 'Chưa phân công' }}</span>
               <span class="meta-tag">Sĩ số: {{ selectedClassForDrawer()?.currentStudents }}/{{ selectedClassForDrawer()?.maxStudents }}</span>
+              <a
+                [routerLink]="['/admin/classes', selectedClassForDrawer()?.id, 'roster']"
+                class="meta-tag live-roster-link"
+                title="Mở Sổ Điểm Danh & Phòng Học Trực Tuyến"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                <span>Sổ điểm danh & LiveClass</span>
+              </a>
             </div>
           </div>
           <button type="button" class="drawer-close-btn" (click)="closeDrawer()">&times;</button>
@@ -695,10 +725,24 @@
                   <div class="session-status-col">
                     @if (session.status === 'COMPLETED') {
                       <span class="session-status-tag completed">Đã học</span>
+                      <a
+                        [routerLink]="['/live/sessions', session.id, 'summary']"
+                        class="btn-view-summary"
+                        title="Xem báo cáo tổng kết buổi học"
+                      >
+                        Báo cáo
+                      </a>
                     } @else if (session.status === 'CANCELLED') {
                       <span class="session-status-tag cancelled">Đã nghỉ</span>
                     } @else {
                       <span class="session-status-tag scheduled">Sắp tới</span>
+                      <a
+                        [routerLink]="['/live/sessions', session.id, 'lobby']"
+                        class="btn-join-live"
+                        title="Vào sảnh phòng học trực tuyến"
+                      >
+                        Vào phòng
+                      </a>
                     }
                     @if (session.status !== 'COMPLETED') {
                       <button

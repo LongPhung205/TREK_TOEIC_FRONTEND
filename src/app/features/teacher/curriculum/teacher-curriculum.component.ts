@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, F
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CurriculumService } from '../../../core/services/curriculum.service';
 import { TeacherService } from '../../../core/services/teacher.service';
+import { UserStateService } from '../../../core/services/user-state.service';
 import { CurriculumLesson, CreateLessonRequest, UpdateLessonRequest, LessonStatus } from '../../../core/models/curriculum.model';
 import { TeacherClassSummary } from '../../../core/models/teacher.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -21,8 +22,10 @@ export class TeacherCurriculumComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly curriculumService = inject(CurriculumService);
   private readonly teacherService = inject(TeacherService);
+  private readonly userState = inject(UserStateService);
   private readonly fb = inject(FormBuilder);
 
+  readonly isAdmin = computed(() => this.userState.currentUser()?.role === 'ADMIN');
   readonly classId = signal<number>(0);
   readonly currentClass = signal<TeacherClassSummary | null>(null);
   readonly lessons = signal<CurriculumLesson[]>([]);

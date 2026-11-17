@@ -10,18 +10,12 @@ import {
   Validators
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiError, TuiLabel, TuiNotification, TuiTextfield } from '@taiga-ui/core';
-import { TuiInputPassword } from '@taiga-ui/kit';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { RegisterPayload } from '../../../core/models/auth.model';
-
-export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const password = control.get('password')?.value;
-  const rePassword = control.get('rePassword')?.value;
-  return password && rePassword && password !== rePassword ? { passwordMismatch: true } : null;
-};
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 export const targetScoreValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const score = control.value;
@@ -42,13 +36,9 @@ export const targetScoreValidator: ValidatorFn = (control: AbstractControl): Val
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    TuiButton,
-    TuiError,
-    TuiLabel,
-    TuiNotification,
-    TuiTextfield,
-    TuiInputPassword,
-    TranslatePipe
+    TranslatePipe,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
@@ -60,28 +50,56 @@ export class RegisterComponent {
   private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
 
-  readonly isLoading = signal(false);
+  readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly socialNotice = signal<string | null>(null);
+  readonly showPassword = signal<boolean>(false);
+  readonly passwordStrength = signal<number>(0);
 
-  readonly form: FormGroup = this.fb.group(
-    {
-      fullName: ['', [Validators.required, Validators.maxLength(100)]],
-      email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^0\d{9}$/)]],
-      targetScore: ['', [targetScoreValidator]],
-      password: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(8),
-          Validators.maxLength(50),
-          Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/)
-        ]
-      ],
-      rePassword: ['', [Validators.required]]
-    },
-    { validators: [passwordMatchValidator] }
-  );
+  readonly form: FormGroup = this.fb.group({
+    fullName: ['', [Validators.required, Validators.maxLength(100)]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^0\d{9}$/)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+    password: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.maxLength(50),
+        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/)
+      ]
+    ],
+    targetScore: [650, [targetScoreValidator]],
+    agreePolicy: [true, [Validators.requiredTrue]]
+  });
+
+  updatePasswordStrength(): void {
+    const val: string = this.form.get('password')?.value || '';
+    if (!val || val.length === 0) {
+      this.passwordStrength.set(0);
+      return;
+    }
+    let score = 0;
+    if (val.length >= 6) {
+      score++;
+    }
+    if (val.length >= 8 && /[A-Z]/.test(val) && /[0-9]/.test(val)) {
+      score++;
+    }
+    if (val.length >= 10 && /[^A-Za-z0-9]/.test(val)) {
+      score++;
+    }
+    this.passwordStrength.set(score);
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword.update(v => !v);
+  }
+
+  onSocialLogin(provider: string): void {
+    const msg = this.translationService.translate('auth.socialComingSoon', { provider });
+    this.socialNotice.set(msg);
+  }
 
   onSubmit(): void {
     if (this.form.invalid) {
@@ -91,6 +109,7 @@ export class RegisterComponent {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
+    this.socialNotice.set(null);
 
     const val = this.form.value;
     const payload: RegisterPayload = {
@@ -98,7 +117,6 @@ export class RegisterComponent {
       email: val.email.trim().toLowerCase(),
       phoneNumber: val.phoneNumber.trim(),
       password: val.password,
-      rePassword: val.rePassword,
       targetScore: val.targetScore ? Number(val.targetScore) : null
     };
 
@@ -110,10 +128,9 @@ export class RegisterComponent {
       },
       error: err => {
         this.isLoading.set(false);
-        const msg = err.error?.message || 'Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.';
+        const msg = err.error?.message || this.translationService.translate('auth.defaultLoginError');
         this.errorMessage.set(msg);
       }
     });
   }
 }
-

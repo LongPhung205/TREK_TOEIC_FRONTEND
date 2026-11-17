@@ -612,6 +612,14 @@
       border-color: #fef08a;
     }
 
+    &.live {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #a7f3d0;
+      text-decoration: none;
+      &:hover { background: #059669; color: #fff; border-color: #059669; }
+    }
+
     &.delete:hover {
       background: #fef2f2;
       color: #dc2626;
@@ -782,6 +790,19 @@
         border-radius: 4px;
         color: #475569;
         font-weight: 500;
+
+        &.live-roster-link {
+          background: #ecfdf5;
+          border-color: #a7f3d0;
+          color: #047857;
+          font-weight: 600;
+          text-decoration: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          svg { width: 14px; height: 14px; }
+          &:hover { background: #059669; color: #fff; border-color: #059669; }
+        }
       }
     }
 
@@ -964,6 +985,30 @@
               background: #eff6ff;
               color: #2563eb;
             }
+          }
+
+          .btn-view-summary,
+          .btn-join-live {
+            display: block;
+            margin-top: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            text-decoration: none;
+            text-align: center;
+          }
+          .btn-view-summary {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+            &:hover { background: #047857; color: #fff; }
+          }
+          .btn-join-live {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            &:hover { background: #1d4ed8; color: #fff; }
           }
 
           .btn-coordinate-session {
