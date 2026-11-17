@@ -28,7 +28,8 @@ import {
   ToeicTestDetail,
   ToeicTestDetailResponse,
   UpdateQuestionRequest,
-  UpdateTestSeriesRequest
+  UpdateTestSeriesRequest,
+  UpdateToeicTestRequest
 } from '../models/exam.model';
 
 export interface SpringPageResponse<T> {
@@ -91,6 +92,10 @@ export class ExamService {
 
   createTest(request: CreateToeicTestRequest): Observable<ApiResponse<ToeicTest>> {
     return this.http.post<ApiResponse<ToeicTest>>(`${this.baseUrl}/tests`, request);
+  }
+
+  updateTest(id: number, request: UpdateToeicTestRequest): Observable<ApiResponse<ToeicTest>> {
+    return this.http.put<ApiResponse<ToeicTest>>(`${this.baseUrl}/tests/${id}`, request);
   }
 
   createAndGenerateRandomTest(request: CreateRandomTestRequest): Observable<ApiResponse<ToeicTestDetail>> {

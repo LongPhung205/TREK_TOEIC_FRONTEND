@@ -151,6 +151,18 @@ export interface CreateToeicTestRequest {
   audioFullUrl?: string;
 }
 
+export interface UpdateToeicTestRequest {
+  title: string;
+  titleVi?: string;
+  series?: string;
+  seriesId?: number;
+  durationMinutes?: number;
+  targetScore?: number;
+  testNumber?: number;
+  imageUrl?: string;
+  audioFullUrl?: string;
+}
+
 export interface CreateSingleQuestionRequest {
   partNumber: number;
   questionText: string;

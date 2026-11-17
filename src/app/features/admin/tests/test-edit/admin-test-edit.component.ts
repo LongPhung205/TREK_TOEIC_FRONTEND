@@ -16,7 +16,9 @@ import {
   TestQuestionItem,
   TestStatus,
   TestType,
-  ToeicTest
+  ToeicTest,
+  UpdateQuestionRequest,
+  UpdateToeicTestRequest
 } from '../../../../core/models/exam.model';
 import { TranslationService } from '../../../../core/services/translation.service';
 import { TranslatePipe } from '../../../../core/pipes/translate.pipe';
@@ -43,6 +45,39 @@ export class AdminTestEditComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
 
   testId: number = 0;
+
+  // 0. Sửa Thông Tin Cơ Bản Đề Thi (Tiêu đề, bộ đề, thời lượng)
+  readonly isEditingBasicInfo = signal<boolean>(false);
+  readonly isSavingBasicInfo = signal<boolean>(false);
+  editTitle: string = '';
+  editTitleVi: string = '';
+  editDurationMinutes: number = 120;
+  editTargetScore: number = 700;
+  editSeries: string = '';
+
+  // 0.1 Sửa Trực Tiếp Câu Hỏi Trong Đề Thi
+  readonly isEditQuestionModalOpen = signal<boolean>(false);
+  readonly isSubmittingEditQuestion = signal<boolean>(false);
+  editingQuestionId: number = 0;
+  editingPartNumber: number = 5;
+  editingQuestionCode: string = '';
+  editingQuestionText: string = '';
+  editingOptionA: string = '';
+  editingOptionB: string = '';
+  editingOptionC: string = '';
+  editingOptionD: string = '';
+  editingCorrectOption: string = 'A';
+  editingDifficulty: DifficultyLevel = 'MEDIUM';
+  editingExplanation: string = '';
+  editingTranscript: string = '';
+  editingAudioUrl: string = '';
+  editingImageUrl: string = '';
+
+  // Helper: Đề thi có cho phép chỉnh sửa không (DRAFT, REJECTED, ARCHIVED)
+  isTestModifiable(): boolean {
+    const s = this.test()?.status;
+    return s === 'DRAFT' || s === 'REJECTED' || s === 'ARCHIVED';
+  }
 
   // Question Picker Modal (Thêm từ ngân hàng)
   readonly isPickerModalOpen = signal<boolean>(false);
@@ -122,6 +157,105 @@ export class AdminTestEditComponent implements OnInit {
       error: err => {
         this.errorMessage.set(err.error?.message || 'Không thể tải chi tiết đề thi');
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  // Sửa Thông Tin Cơ Bản Đề Thi (Tiêu đề, bộ đề, thời lượng)
+  openEditBasicInfo(): void {
+    const t = this.test();
+    if (!t) return;
+    this.editTitle = t.title || '';
+    this.editTitleVi = t.titleVi || '';
+    this.editDurationMinutes = t.durationMinutes || 120;
+    this.editTargetScore = t.targetScore || 700;
+    this.editSeries = t.series || '';
+    this.isEditingBasicInfo.set(true);
+  }
+
+  cancelEditBasicInfo(): void {
+    this.isEditingBasicInfo.set(false);
+  }
+
+  saveBasicInfo(): void {
+    if (!this.editTitle.trim()) {
+      this.showError('Tiêu đề đề thi không được để trống.');
+      return;
+    }
+    this.isSavingBasicInfo.set(true);
+    const req: UpdateToeicTestRequest = {
+      title: this.editTitle.trim(),
+      titleVi: this.editTitleVi.trim() || undefined,
+      durationMinutes: this.editDurationMinutes,
+      targetScore: this.editTargetScore,
+      series: this.editSeries.trim() || undefined
+    };
+
+    this.examService.updateTest(this.testId, req).subscribe({
+      next: () => {
+        this.isSavingBasicInfo.set(false);
+        this.isEditingBasicInfo.set(false);
+        this.showSuccess('Cập nhật tiêu đề và thông tin đề thi thành công!');
+        this.loadTestDetail();
+      },
+      error: err => {
+        this.isSavingBasicInfo.set(false);
+        this.showError(err?.error?.message || 'Không thể cập nhật thông tin đề thi.');
+      }
+    });
+  }
+
+  // Sửa Trực Tiếp Câu Hỏi Trong Đề
+  openEditQuestionModal(item: TestQuestionItem): void {
+    const q = item.question;
+    this.editingQuestionId = q.id;
+    this.editingPartNumber = q.partNumber;
+    this.editingQuestionCode = q.questionCode;
+    this.editingQuestionText = q.questionText || '';
+    this.editingOptionA = q.optionA || '';
+    this.editingOptionB = q.optionB || '';
+    this.editingOptionC = q.optionC || '';
+    this.editingOptionD = q.optionD || '';
+    this.editingCorrectOption = q.correctOption || 'A';
+    this.editingDifficulty = q.difficulty || 'MEDIUM';
+    this.editingExplanation = q.explanation || '';
+    this.editingTranscript = q.transcript || '';
+    this.editingAudioUrl = q.audioUrl || '';
+    this.editingImageUrl = q.imageUrl || '';
+    this.isEditQuestionModalOpen.set(true);
+  }
+
+  saveQuestionEdit(): void {
+    if (!this.editingQuestionText.trim()) {
+      this.showError('Nội dung câu hỏi không được để trống.');
+      return;
+    }
+    this.isSubmittingEditQuestion.set(true);
+    const req: UpdateQuestionRequest = {
+      partNumber: this.editingPartNumber,
+      questionText: this.editingQuestionText.trim(),
+      optionA: this.editingOptionA.trim(),
+      optionB: this.editingOptionB.trim(),
+      optionC: this.editingOptionC.trim(),
+      optionD: this.editingOptionD.trim(),
+      correctOption: this.editingCorrectOption,
+      difficulty: this.editingDifficulty,
+      explanation: this.editingExplanation.trim() || undefined,
+      transcript: this.editingTranscript.trim() || undefined,
+      audioUrl: this.editingAudioUrl.trim() || undefined,
+      imageUrl: this.editingImageUrl.trim() || undefined
+    };
+
+    this.examService.updateQuestion(this.editingQuestionId, req).subscribe({
+      next: () => {
+        this.isSubmittingEditQuestion.set(false);
+        this.isEditQuestionModalOpen.set(false);
+        this.showSuccess('Đã cập nhật nội dung câu hỏi thành công!');
+        this.loadTestDetail();
+      },
+      error: err => {
+        this.isSubmittingEditQuestion.set(false);
+        this.showError(err?.error?.message || 'Không thể cập nhật câu hỏi.');
       }
     });
   }
