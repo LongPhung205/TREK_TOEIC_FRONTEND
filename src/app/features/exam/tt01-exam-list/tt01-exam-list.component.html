@@ -1,228 +1,350 @@
-<div class="exam-list-container">
-  <!-- Header & Title -->
-  <header class="page-header">
-    <div class="header-content">
-      <div class="breadcrumb">
-        <a routerLink="/" class="crumb-link">Trang Chủ</a>
-        <span class="crumb-sep">/</span>
-        <span class="current">Luyện Thi TOEIC Trực Tuyến</span>
-      </div>
-      <h1 class="page-title">Kho Đề Thi Thử TOEIC Chuẩn Quốc Tế</h1>
-      <p class="page-subtitle">
-        Hệ thống đề thi chuẩn format 200 câu / 120 phút với đầy đủ âm thanh Listening chất lượng cao, phiếu trả lời thông minh và chấm điểm tự động.
-      </p>
-    </div>
-  </header>
+<div class="exam-list-page">
+  <!-- 1. Standard Platform Header -->
+  <app-header />
 
-  <!-- Filters & Search Toolbar -->
-  <div class="toolbar-card">
-    <div class="filter-group">
-      <!-- Search Input -->
+  <!-- 2. Hero Section (Đồng bộ chuẩn phong cách /courses) -->
+  <section class="catalog-hero">
+    <div class="hero-content">
+      <span class="hero-badge">KHO ĐỀ THI TOEIC TRỰC TUYẾN</span>
+      <h1 class="hero-title">Luyện Thi TOEIC Chuẩn Format ETS & Chấm Điểm Tự Động</h1>
+      <p class="hero-subtitle">
+        Thư viện đề thi chuẩn format 200 câu / 120 phút từ các bộ đề ETS 2026, 2024, 2023, Hackers 3... với đầy đủ âm thanh Listening chất lượng cao, phiếu trả lời thông minh và giải thích chi tiết.
+      </p>
+
+      <!-- Search Box -->
       <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
         <input
           type="text"
-          [(ngModel)]="searchKeyword"
+          placeholder="Tìm theo tên đề thi hoặc mã đề (ví dụ: Test 1, ETS 2024, Hacker 3)..."
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event)"
           (keyup.enter)="onSearch()"
-          placeholder="Tìm theo tên đề thi hoặc mã đề..."
-          class="search-input"
         />
-        <button *ngIf="searchKeyword" (click)="searchKeyword = ''; onSearch()" class="btn-clear" type="button">✕</button>
+        <button type="button" class="btn-search" (click)="onSearch()">Tìm Kiếm</button>
       </div>
+    </div>
+  </section>
 
-      <!-- Series Filter -->
-      <div class="select-box">
-        <label for="seriesFilter" class="select-label">Bộ Đề:</label>
-        <select id="seriesFilter" [(ngModel)]="selectedSeries" (change)="onFilterChange()" class="filter-select">
-          <option value="ALL">Tất Cả Bộ Đề</option>
-          <option *ngFor="let s of seriesList()" [value]="s.seriesCode">
+  <!-- 3. Main Catalog Container -->
+  <div class="catalog-container">
+    <!-- Filter Section (Pills) -->
+    <div class="filter-section">
+      <!-- Bộ Đề (Series) Filter Pills -->
+      <div class="filter-group">
+        <span class="filter-label">Bộ Đề:</span>
+        <div class="filter-pills">
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedSeries() === 'ALL'"
+            (click)="setSeries('ALL')"
+          >
+            Tất Cả Bộ Đề
+          </button>
+          <button
+            *ngFor="let s of seriesList()"
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedSeries() === s.seriesCode"
+            (click)="setSeries(s.seriesCode)"
+          >
             {{ s.seriesName }}
-          </option>
-        </select>
+          </button>
+        </div>
       </div>
 
-      <!-- Status Filter -->
-      <div class="select-box">
-        <label for="statusFilter" class="select-label">Trạng Thái:</label>
-        <select id="statusFilter" [(ngModel)]="selectedStatus" (change)="onFilterChange()" class="filter-select">
-          <option value="ALL">Tất Cả</option>
-          <option value="NOT_ATTEMPTED">Chưa Làm</option>
-          <option value="ATTEMPTED">Đã Làm</option>
-        </select>
+      <!-- Trạng Thái (Status) Filter Pills -->
+      <div class="filter-group">
+        <span class="filter-label">Trạng Thái:</span>
+        <div class="filter-pills">
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedStatus() === 'ALL'"
+            (click)="setStatus('ALL')"
+          >
+            Tất Cả
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedStatus() === 'NOT_ATTEMPTED'"
+            (click)="setStatus('NOT_ATTEMPTED')"
+          >
+            Chưa Làm
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedStatus() === 'ATTEMPTED'"
+            (click)="setStatus('ATTEMPTED')"
+          >
+            Đã Làm
+          </button>
+        </div>
       </div>
+    </div>
 
-      <button type="button" class="btn-search" (click)="onSearch()">
-        Tìm Kiếm
+    <!-- Active Filter Summary & Result Count -->
+    <div class="results-header">
+      <div class="result-count">
+        Hiển thị <strong>{{ tests().length }}</strong> đề thi trong <strong>{{ seriesGroups().length }}</strong> bộ đề thi
+      </div>
+      <button
+        *ngIf="searchKeyword() || selectedSeries() !== 'ALL' || selectedStatus() !== 'ALL'"
+        type="button"
+        class="btn-reset-filters"
+        (click)="resetFilters()"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        Xóa bộ lọc
       </button>
     </div>
-  </div>
 
-  <!-- Loading State -->
-  <div *ngIf="loading()" class="loading-state">
-    <div class="spinner"></div>
-    <p>Đang tải danh sách đề thi...</p>
-  </div>
+    <!-- Loading State -->
+    <div *ngIf="loading()" class="loading-state">
+      <div class="spinner"></div>
+      <p>Đang chuẩn bị danh sách bộ đề và đề thi...</p>
+    </div>
 
-  <!-- Empty State -->
-  <div *ngIf="!loading() && tests().length === 0" class="empty-state">
-    <div class="empty-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <!-- Empty State -->
+    <div *ngIf="!loading() && seriesGroups().length === 0" class="empty-state">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
         <polyline points="14 2 14 8 20 8"></polyline>
         <line x1="9" y1="15" x2="15" y2="15"></line>
       </svg>
+      <h3>Không tìm thấy đề thi phù hợp</h3>
+      <p>Vui lòng thử lại với từ khóa hoặc bộ lọc khác.</p>
+      <button type="button" class="btn-reset-btn" (click)="resetFilters()">Xem tất cả đề thi</button>
     </div>
-    <h3>Không tìm thấy đề thi phù hợp</h3>
-    <p>Vui lòng thử lại với từ khóa hoặc bộ lọc khác.</p>
-  </div>
 
-  <!-- Test Cards Grid -->
-  <div *ngIf="!loading() && tests().length > 0" class="test-grid">
-    <article *ngFor="let test of tests()" class="test-card">
-      <!-- Card Image / Header -->
-      <div class="card-cover">
-        <img
-          *ngIf="test.imageUrl"
-          [src]="test.imageUrl"
-          [alt]="test.title"
-          class="cover-img"
-          loading="lazy"
-        />
-        <div *ngIf="!test.imageUrl" class="cover-fallback">
-          <span class="fallback-series">{{ test.series || 'TOEIC' }}</span>
-          <span class="fallback-code">{{ test.testCode }}</span>
-        </div>
-
-        <!-- Badges -->
-        <div class="card-badges">
-          <span *ngIf="test.hasInProgressByMe" class="badge badge-warning">
-            Đang Làm Dở
-          </span>
-          <span *ngIf="test.hasCompletedByMe" class="badge badge-success">
-            Đã Hoàn Thành
-          </span>
-          <span *ngIf="!test.hasCompletedByMe && !test.hasInProgressByMe" class="badge badge-neutral">
-            Chưa Làm
-          </span>
-        </div>
-      </div>
-
-      <!-- Card Body -->
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="meta-tag">{{ test.series || 'Full Test' }}</span>
-          <span class="meta-code">{{ test.testCode }}</span>
-        </div>
-
-        <h3 class="test-title" [title]="test.title">
-          {{ test.title }}
-        </h3>
-
-        <div class="test-specs">
-          <div class="spec-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-            <span>{{ test.durationMinutes || 120 }} phút</span>
+    <!-- 4. SERIES HORIZONTAL SECTIONS (Trưng bày các bộ đề & đề thi giống /courses) -->
+    <div *ngIf="!loading() && seriesGroups().length > 0" class="series-catalog-sections">
+      <section *ngFor="let sg of seriesGroups()" class="series-horizontal-section">
+        <!-- Section Top Header with Nav Arrows -->
+        <div class="section-top-header">
+          <div class="section-title-wrap">
+            <h3 class="section-title">{{ sg.seriesName }}</h3>
+            <span class="title-underline"></span>
+            <p class="section-desc" *ngIf="sg.description">{{ sg.description }}</p>
           </div>
 
-          <div class="spec-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-            </svg>
-            <span>{{ test.totalQuestions || 200 }} câu hỏi</span>
-          </div>
-
-          <div class="spec-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-            <span>{{ test.totalCompletedAttempts || 0 }} lượt thi</span>
+          <div class="section-nav-arrows" *ngIf="sg.tests.length > 2">
+            <button
+              type="button"
+              class="btn-nav-arrow"
+              (click)="scrollRow(sg.seriesCode, 'left')"
+              title="Trượt sang trái"
+              aria-label="Previous tests"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="btn-nav-arrow"
+              (click)="scrollRow(sg.seriesCode, 'right')"
+              title="Trượt sang phải"
+              aria-label="Next tests"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div class="card-actions">
-          <button
-            type="button"
-            class="btn-start"
-            [class.btn-resume]="test.hasInProgressByMe"
-            (click)="onStartTest(test)"
-          >
-            <span *ngIf="test.hasInProgressByMe">Tiếp Tục Làm Bài</span>
-            <span *ngIf="!test.hasInProgressByMe && test.hasCompletedByMe">Thi Lại Lần Nữa</span>
-            <span *ngIf="!test.hasInProgressByMe && !test.hasCompletedByMe">Bắt Đầu Làm Bài</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
+        <!-- Horizontal Scroll Track Area -->
+        <div class="horizontal-scroll-area">
+          <div class="horizontal-track" [id]="'row-track-' + sg.seriesCode">
+            <!-- 1. SERIES POSTER CARD (Thẻ poster đại diện của bộ đề ở vị trí đầu) -->
+            <div class="series-poster-card" [ngClass]="getSeriesThemeClass(sg.seriesCode)">
+              <div class="decor-sparkles">
+                <span class="sparkle sp-1">✦</span>
+                <span class="sparkle sp-2">★</span>
+                <span class="sparkle sp-3">✦</span>
+                <span class="number-tag tag-score">{{ getSeriesYear(sg.seriesCode) }}</span>
+              </div>
+
+              <div class="poster-center-badge">
+                <span class="brand-sub">TREK TOEIC</span>
+                <h2 class="brand-main">{{ sg.seriesName }}</h2>
+                <span class="target-sub">{{ sg.tests.length }} ĐỀ THI CHUẨN</span>
+              </div>
+
+              <div class="poster-mascot-row">
+                <div class="mascot-trophy">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.45 1-1 1H7"></path>
+                    <path d="M14 14.66V17c0 .55.45 1 1 1h2"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                  </svg>
+                </div>
+                <div class="mascot-cap">
+                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="poster-footer-cta">
+                <span>{{ sg.tests.length }} Đề Thực Chiến</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. EXAM TEST CARDS (Các đề thi thuộc bộ đề này) -->
+            <div *ngFor="let test of sg.tests" class="test-item-card">
+              <!-- Top Banner / Graphic Header -->
+              <div class="test-card-header">
+                <img
+                  *ngIf="test.imageUrl"
+                  [src]="test.imageUrl"
+                  [alt]="test.title"
+                  class="test-card-banner-img"
+                  loading="lazy"
+                />
+                <div *ngIf="!test.imageUrl" class="test-header-graphic" [ngClass]="getSeriesThemeClass(sg.seriesCode)">
+                  <div class="graphic-decor-left">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </div>
+                  <div class="graphic-center-card">
+                    <span class="graphic-series-name">{{ test.series || sg.seriesName }}</span>
+                    <span class="graphic-code-text">{{ test.testCode }}</span>
+                  </div>
+                  <div class="graphic-decor-right">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Status Badges Overlay -->
+                <div class="status-badge-overlay">
+                  <span *ngIf="test.hasInProgressByMe" class="badge-status in-progress">
+                    Đang Làm Dở
+                  </span>
+                  <span *ngIf="test.hasCompletedByMe" class="badge-status completed">
+                    Đã Làm
+                  </span>
+                  <span *ngIf="!test.hasCompletedByMe && !test.hasInProgressByMe" class="badge-status not-started">
+                    Chưa Làm
+                  </span>
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="test-card-body">
+                <div class="test-card-meta">
+                  <span class="meta-code">{{ test.testCode }}</span>
+                  <span class="meta-part-tag">Full Test 200Q</span>
+                </div>
+
+                <h4 class="test-name" [title]="test.title">{{ test.title }}</h4>
+
+                <div class="test-stats-grid">
+                  <div class="stat-cell">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>{{ test.durationMinutes || 120 }} phút</span>
+                  </div>
+
+                  <div class="stat-cell">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>{{ test.totalQuestions || 200 }} câu</span>
+                  </div>
+
+                  <div class="stat-cell">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                    <span>{{ test.totalCompletedAttempts || 0 }} lượt</span>
+                  </div>
+                </div>
+
+                <div class="test-card-footer">
+                  <button
+                    type="button"
+                    class="btn-card-start"
+                    [class.btn-resume]="test.hasInProgressByMe"
+                    (click)="onStartTest(test)"
+                  >
+                    <span *ngIf="test.hasInProgressByMe">Tiếp tục làm bài</span>
+                    <span *ngIf="!test.hasInProgressByMe && test.hasCompletedByMe">Thi lại lần nữa</span>
+                    <span *ngIf="!test.hasInProgressByMe && !test.hasCompletedByMe">Bắt đầu làm bài</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </article>
+      </section>
+    </div>
   </div>
 
-  <!-- Pagination -->
-  <div *ngIf="!loading() && totalPages() > 1" class="pagination-bar">
-    <button
-      class="btn-page"
-      [disabled]="currentPage() === 0"
-      (click)="loadTests(currentPage() - 1)"
-      type="button"
-    >
-      Trang Trước
-    </button>
-    <span class="page-info">Trang {{ currentPage() + 1 }} / {{ totalPages() }}</span>
-    <button
-      class="btn-page"
-      [disabled]="currentPage() >= totalPages() - 1"
-      (click)="loadTests(currentPage() + 1)"
-      type="button"
-    >
-      Trang Sau
-    </button>
-  </div>
-</div>
+  <!-- 5. Standard Platform Footer -->
+  <app-footer />
 
-<!-- Modal Hỏi Tiếp Tục Phiên Dở Dang -->
-<div *ngIf="showResumeModal()" class="modal-backdrop" (click)="closeModal()">
-  <div class="modal-dialog" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <div class="modal-icon-warning">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
+  <!-- 6. Resume Modal -->
+  <div *ngIf="showResumeModal()" class="resume-modal-backdrop" (click)="closeModal()">
+    <div class="resume-modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon-warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3 class="modal-title">Phát Hiện Phiên Thi Đang Dở Dang</h3>
       </div>
-      <h3 class="modal-title">Phát Hiện Phiên Thi Đang Dở Dang</h3>
-    </div>
 
-    <div class="modal-body">
-      <p class="modal-desc">
-        Bạn đang có một lượt thi chưa nộp cho bài:
-        <strong>{{ pendingTest()?.title }}</strong> (Mã đề: <code>{{ pendingTest()?.testCode }}</code>).
-      </p>
-      <p class="modal-sub">
-        Bạn có muốn tiếp tục làm tiếp bài thi này để bảo toàn các câu đã trả lời hay bắt đầu một lượt thi mới?
-      </p>
-    </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Bạn đang có một lượt thi chưa nộp cho bài:
+          <strong>{{ pendingTest()?.title }}</strong> (Mã đề: <code>{{ pendingTest()?.testCode }}</code>).
+        </p>
+        <p class="modal-sub">
+          Bạn có muốn tiếp tục làm tiếp bài thi này để bảo toàn các câu đã trả lời hay bắt đầu một lượt thi mới?
+        </p>
+      </div>
 
-    <div class="modal-footer">
-      <button type="button" class="btn-modal-secondary" (click)="startNewAttempt()">
-        Bắt Đầu Lượt Mới
-      </button>
-      <button type="button" class="btn-modal-primary" (click)="continueInProgress()">
-        Tiếp Tục Bài Đang Làm
-      </button>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-secondary" (click)="startNewAttempt()">
+          Bắt Đầu Lượt Mới
+        </button>
+        <button type="button" class="btn-modal-primary" (click)="continueInProgress()">
+          Tiếp Tục Bài Đang Làm
+        </button>
+      </div>
     </div>
   </div>
 </div>
