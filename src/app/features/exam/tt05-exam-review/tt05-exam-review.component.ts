@@ -116,6 +116,37 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
     return this.expandedTranscripts().has(questionId);
   }
 
+  getDisplayImage(q: QuestionReviewItem): string | null {
+    if (q.partNumber === 1) {
+      if (q.imageUrl && q.imageUrl.trim().length > 0) {
+        return q.imageUrl.trim();
+      }
+      if (q.passageImageUrls && q.passageImageUrls.length > 0) {
+        return q.passageImageUrls[0].trim();
+      }
+      return null;
+    }
+
+    if (q.imageUrl && q.imageUrl.trim().length > 0) {
+      return q.imageUrl.trim();
+    }
+    if (q.passageImageUrls && q.passageImageUrls.length > 0) {
+      return q.passageImageUrls[0].trim();
+    }
+    return null;
+  }
+
+  getAdditionalPassageImages(q: QuestionReviewItem): string[] {
+    if (q.partNumber <= 4) return [];
+
+    const main = this.getDisplayImage(q);
+    if (!q.passageImageUrls || q.passageImageUrls.length <= 1) return [];
+
+    return q.passageImageUrls
+      .map(url => url.trim())
+      .filter(url => url.length > 0 && url !== main);
+  }
+
   playAudioSnippet(q: QuestionReviewItem): void {
     const url = q.passageAudioUrl || q.audioUrl;
     if (!url) return;

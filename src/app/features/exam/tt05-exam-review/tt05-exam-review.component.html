@@ -152,28 +152,28 @@
           </button>
         </div>
 
-        <!-- Passage (Part 3, 4, 6, 7) -->
-        <div *ngIf="q.passageId" class="passage-review-box">
-          <h4 class="passage-rev-title">{{ q.passageTitle || 'Đoạn Văn / Bài Nói' }}</h4>
-
-          <div *ngIf="q.passageImageUrls && q.passageImageUrls.length > 0" class="passage-rev-images">
-            <img
-              *ngFor="let img of q.passageImageUrls"
-              [src]="img"
-              alt="Passage graphic"
-              class="passage-rev-img"
-              loading="lazy"
-            />
-          </div>
-
-          <div *ngIf="q.passageText" class="passage-rev-text">
+        <!-- Passage Text (Part 3, 4, 6, 7 if passageText exists) -->
+        <div *ngIf="q.partNumber > 2 && q.passageText" class="passage-review-box">
+          <h4 *ngIf="q.passageTitle" class="passage-rev-title">{{ q.passageTitle }}</h4>
+          <div class="passage-rev-text">
             <p>{{ q.passageText }}</p>
           </div>
         </div>
 
-        <!-- Question Image (Part 1) -->
-        <div *ngIf="q.imageUrl" class="q-image-box">
-          <img [src]="q.imageUrl" alt="Question graphic" class="q-img" />
+        <!-- Question / Passage Image (Deduplicated Single Image) -->
+        <div *ngIf="getDisplayImage(q)" class="q-image-box">
+          <img [src]="getDisplayImage(q)!" alt="Question illustration" class="q-img" />
+        </div>
+
+        <!-- Additional Passage Images (for multi-passage Part 7) -->
+        <div *ngIf="getAdditionalPassageImages(q).length > 0" class="additional-passage-images">
+          <img
+            *ngFor="let extraImg of getAdditionalPassageImages(q)"
+            [src]="extraImg"
+            alt="Additional passage graphic"
+            class="q-img"
+            loading="lazy"
+          />
         </div>
 
         <!-- Question Prompt -->
