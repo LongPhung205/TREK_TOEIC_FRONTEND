@@ -33,6 +33,8 @@ export interface TeacherClassSummary {
   classroomName?: string;
   roomOrLink?: string;
   bannerUrl?: string;
+  teacherId?: number;
+  teacherName?: string;
   currentStudents: number;
   maxStudents: number;
   capacityRatePercent: number;
