@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -37,7 +37,9 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   readonly questions = signal<ExamQuestionItem[]>([]);
   readonly currentIndex = signal<number>(0);
   readonly selectedTabPart = signal<number>(1);
+  readonly sheetTab = signal<number | 'ALL'>('ALL');
   readonly remainingSeconds = signal<number>(120 * 60);
+  readonly textZoom = signal<number>(100);
 
   // Answers Map: questionId -> LocalAnswerState
   private readonly answersMap = new Map<number, LocalAnswerState>();
@@ -47,24 +49,95 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   readonly isAudioPlaying = signal<boolean>(false);
   readonly currentAudioTime = signal<number>(0);
   readonly audioDuration = signal<number>(0);
-  readonly audioVolume = signal<number>(85);
+  readonly audioPlaybackRate = signal<number>(1.0);
   private audioElement: HTMLAudioElement | null = null;
   private currentPlayingPassageId: number | null = null;
   private currentPlayingAudioUrl: string | null = null;
 
+  // Waveform pre-generated visual bar heights (36 bars)
+  readonly waveformHeights: number[] = [
+    8, 14, 22, 16, 10, 18, 26, 20, 12, 16, 24, 28, 18, 12, 22, 26, 14, 10,
+    18, 24, 28, 20, 16, 22, 26, 18, 12, 14, 20, 24, 16, 10, 16, 22, 18, 10
+  ];
+
   // Modals
   readonly showSubmitModal = signal<boolean>(false);
+  readonly showAnswerSheetModal = signal<boolean>(false);
+  readonly showExitModal = signal<boolean>(false);
 
   // Subscriptions & Timers
   private timerSub?: Subscription;
   private readonly destroy$ = new Subject<void>();
   private readonly autoSaveTrigger$ = new Subject<void>();
 
-  // Computed properties
+  // ==========================================
+  // COMPUTED PROPERTIES
+  // ==========================================
+
   readonly currentQuestion = computed(() => {
     const list = this.questions();
     const idx = this.currentIndex();
     return list[idx] || null;
+  });
+
+  readonly currentPartName = computed<string>(() => {
+    const q = this.currentQuestion();
+    if (!q) return 'Part 1: Photographs';
+    switch (q.partNumber) {
+      case 1:
+        return 'Part 1: Photographs';
+      case 2:
+        return 'Part 2: Question - Response';
+      case 3:
+        return 'Part 3: Short Conversations';
+      case 4:
+        return 'Part 4: Short Talks';
+      case 5:
+        return 'Part 5: Incomplete Sentences';
+      case 6:
+        return 'Part 6: Text Completion';
+      case 7:
+        return 'Part 7: Reading Comprehension';
+      default:
+        return `Part ${q.partNumber}`;
+    }
+  });
+
+  readonly displayImage = computed<string | null>(() => {
+    const q = this.currentQuestion();
+    if (!q) return null;
+
+    // For Part 1 (Photographs): strictly single image
+    if (q.partNumber === 1) {
+      if (q.imageUrl && q.imageUrl.trim().length > 0) {
+        return q.imageUrl.trim();
+      }
+      if (q.passageImageUrls && q.passageImageUrls.length > 0) {
+        return q.passageImageUrls[0].trim();
+      }
+      return null;
+    }
+
+    // For other parts (Part 3, 4, 6, 7):
+    if (q.imageUrl && q.imageUrl.trim().length > 0) {
+      return q.imageUrl.trim();
+    }
+    if (q.passageImageUrls && q.passageImageUrls.length > 0) {
+      return q.passageImageUrls[0].trim();
+    }
+    return null;
+  });
+
+  readonly passageAdditionalImages = computed<string[]>(() => {
+    const q = this.currentQuestion();
+    if (!q || q.partNumber <= 4) return [];
+
+    const main = this.displayImage();
+    if (!q.passageImageUrls || q.passageImageUrls.length <= 1) return [];
+
+    return q.passageImageUrls
+      .map(url => url.trim())
+      .filter(url => url.length > 0 && url !== main);
   });
 
   readonly answeredCount = computed(() => {
@@ -89,6 +162,14 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     return Math.max(0, this.questions().length - this.answeredCount());
   });
 
+  readonly availableParts = computed<number[]>(() => {
+    const parts = new Set<number>();
+    for (const q of this.questions()) {
+      parts.add(q.partNumber);
+    }
+    return Array.from(parts).sort((a, b) => a - b);
+  });
+
   readonly timerText = computed(() => {
     const s = this.remainingSeconds();
     const hours = Math.floor(s / 3600);
@@ -101,6 +182,16 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   });
 
   readonly isLowTime = computed(() => this.remainingSeconds() < 300); // < 5 minutes
+
+  readonly audioProgressPercent = computed(() => {
+    const dur = this.audioDuration();
+    if (dur <= 0) return 0;
+    return Math.min(100, (this.currentAudioTime() / dur) * 100);
+  });
+
+  // ==========================================
+  // LIFECYCLE
+  // ==========================================
 
   ngOnInit(): void {
     if (!this.attemptId || isNaN(this.attemptId)) {
@@ -120,20 +211,79 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   }
 
   // ==========================================
+  // KEYBOARD ACCESSIBILITY
+  // ==========================================
+
+  @HostListener('window:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      if (this.showAnswerSheetModal()) this.closeAnswerSheetModal();
+      if (this.showSubmitModal()) this.closeSubmitModal();
+      if (this.showExitModal()) this.closeExitModal();
+      return;
+    }
+
+    if (event.code === 'Space') {
+      event.preventDefault();
+      this.toggleAudio();
+      return;
+    }
+
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const q = this.currentQuestion();
+      if (q && q.partNumber <= 4 && this.audioElement) {
+        this.seekRelative(-3);
+      } else {
+        this.prevQuestion();
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      const q = this.currentQuestion();
+      if (q && q.partNumber <= 4 && this.audioElement) {
+        this.seekRelative(5);
+      } else {
+        this.nextQuestion();
+      }
+      return;
+    }
+
+    const q = this.currentQuestion();
+    if (!q) return;
+
+    const key = event.key.toUpperCase();
+    if (key === 'A' || key === '1') {
+      if (q.optionA) this.selectOption(q.questionId, 'A');
+    } else if (key === 'B' || key === '2') {
+      if (q.optionB) this.selectOption(q.questionId, 'B');
+    } else if (key === 'C' || key === '3') {
+      if (q.optionC) this.selectOption(q.questionId, 'C');
+    } else if (key === 'D' || key === '4') {
+      if (q.optionD && q.partNumber !== 2) this.selectOption(q.questionId, 'D');
+    }
+  }
+
+  // ==========================================
   // 1. SESSION LOADING & TIMER
   // ==========================================
 
   private loadExamSession(): void {
     this.loading.set(true);
 
-    // Call resume API to get remaining seconds and existing cached answers
     this.examAttemptService.resumeAttempt(this.attemptId).subscribe({
       next: resumeRes => {
         const resumeData = resumeRes.data;
         if (resumeData) {
           this.remainingSeconds.set(resumeData.remainingSeconds);
 
-          // Populate answers from Redis
           if (resumeData.answers) {
             for (const a of resumeData.answers) {
               this.answersMap.set(a.questionId, {
@@ -143,30 +293,49 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
             }
             this.answersVersion.update(v => v + 1);
           }
+
+          // If backend provided embedded questions, initialize immediately
+          if (resumeData.questions && resumeData.questions.length > 0) {
+            this.loading.set(false);
+            this.questions.set(resumeData.questions);
+            this.testInfo.set({
+              attemptId: resumeData.attemptId,
+              testId: resumeData.testId,
+              testCode: resumeData.testCode,
+              testTitle: resumeData.testTitle,
+              mode: resumeData.mode,
+              durationSeconds: 120 * 60,
+              remainingSeconds: resumeData.remainingSeconds,
+              startedAt: resumeData.startedAt,
+              totalQuestions: resumeData.questions.length,
+              questions: resumeData.questions
+            });
+
+            this.selectedTabPart.set(resumeData.questions[0].partNumber);
+            this.startTimer();
+            this.playAudioForCurrentQuestion();
+            return;
+          }
         }
 
-        // Fetch question paper
+        // Fallback: fetch questions via startExamAttempt
         this.fetchQuestionsAndInit();
       },
       error: () => {
-        // Fallback: try fetching questions directly
         this.fetchQuestionsAndInit();
       }
     });
   }
 
   private fetchQuestionsAndInit(): void {
-    // If the attempt has expired already
     if (this.remainingSeconds() <= 0) {
       this.autoSubmit();
       return;
     }
 
-    // Call start/resume attempt to get questions list
     this.examAttemptService.resumeAttempt(this.attemptId).subscribe({
       next: res => {
         const testId = res.data.testId;
-        // Start or continue attempt to get full questions list
         this.examAttemptService.startExamAttempt(testId).subscribe({
           next: startRes => {
             this.loading.set(false);
@@ -174,16 +343,11 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
               this.testInfo.set(startRes.data);
               this.questions.set(startRes.data.questions);
 
-              // Set active part tab based on first question
               if (startRes.data.questions.length > 0) {
-                const firstQ = startRes.data.questions[0];
-                this.selectedTabPart.set(firstQ.partNumber);
+                this.selectedTabPart.set(startRes.data.questions[0].partNumber);
               }
 
-              // Start the countdown timer
               this.startTimer();
-
-              // Auto-play audio if starting at Part 1
               this.playAudioForCurrentQuestion();
             }
           },
@@ -228,16 +392,14 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private initAutoSavePipeline(): void {
-    // Periodic auto-save every 15 seconds
     interval(15000)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         this.executeAutoSave();
       });
 
-    // Debounced auto-save after user clicks answer option (500ms debounce)
     this.autoSaveTrigger$
-      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .pipe(debounceTime(400), takeUntil(this.destroy$))
       .subscribe(() => {
         this.executeAutoSave();
       });
@@ -246,7 +408,6 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   private executeAutoSave(): void {
     if (this.isSubmitting() || this.loading()) return;
 
-    // Convert map to flat array matching Spring DTO List<StudentAnswerDto>
     const payload: StudentAnswerDto[] = Array.from(this.answersMap.entries(), ([questionId, val]) => ({
       questionId,
       option: val.option,
@@ -265,12 +426,10 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
   selectOption(questionId: number, option: string): void {
     const existing = this.answersMap.get(questionId) || { option: null, flagged: false };
-    // If clicking same option, allow unselecting
     const newOption = existing.option === option ? null : option;
     this.answersMap.set(questionId, { ...existing, option: newOption });
     this.answersVersion.update(v => v + 1);
 
-    // Trigger auto-save debounced
     this.autoSaveTrigger$.next();
   }
 
@@ -290,6 +449,11 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   isQuestionAnswered(questionId: number): boolean {
     this.answersVersion();
     return Boolean(this.answersMap.get(questionId)?.option);
+  }
+
+  getQuestionAnswer(questionId: number): string | null {
+    this.answersVersion();
+    return this.answersMap.get(questionId)?.option || null;
   }
 
   isQuestionFlagged(questionId: number): boolean {
@@ -320,43 +484,42 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     this.goToQuestion(this.currentIndex() + 1);
   }
 
-  selectPartTab(part: number): void {
-    this.selectedTabPart.set(part);
-    // Find first question in this part
-    const idx = this.questions().findIndex(q => q.partNumber === part);
-    if (idx !== -1) {
-      this.goToQuestion(idx);
-    }
+  setSheetTab(tab: number | 'ALL'): void {
+    this.sheetTab.set(tab);
   }
 
-  getQuestionsForPart(part: number): { q: ExamQuestionItem; index: number }[] {
-    const result: { q: ExamQuestionItem; index: number }[] = [];
+  getQuestionsForSheet(): { q: ExamQuestionItem; index: number }[] {
+    const tab = this.sheetTab();
     const list = this.questions();
+    const result: { q: ExamQuestionItem; index: number }[] = [];
+
     for (let i = 0; i < list.length; i++) {
-      if (list[i].partNumber === part) {
+      if (tab === 'ALL' || list[i].partNumber === tab) {
         result.push({ q: list[i], index: i });
       }
     }
     return result;
   }
 
+  jumpFromSheet(index: number): void {
+    this.goToQuestion(index);
+    this.closeAnswerSheetModal();
+  }
+
   // ==========================================
-  // 5. AUDIO PLAYBACK (WITH PASSAGE GROUPING)
+  // 5. AUDIO PLAYBACK & WAVEFORM
   // ==========================================
 
   private playAudioForCurrentQuestion(): void {
     const q = this.currentQuestion();
     if (!q) return;
 
-    // Reading parts (Part 5 - 7): stop audio
     if (q.partNumber > 4) {
       this.stopAudio();
       return;
     }
 
-    // Grouped listening questions (Part 3 & 4)
     if (q.passageId) {
-      // If same passage audio is ALREADY playing or paused, do NOT restart from beginning!
       if (this.currentPlayingPassageId === q.passageId && this.audioElement) {
         return;
       }
@@ -367,7 +530,6 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
         this.playAudioUrl(audioUrl);
       }
     } else {
-      // Single question (Part 1 & 2)
       this.currentPlayingPassageId = null;
       if (q.audioUrl) {
         this.playAudioUrl(q.audioUrl);
@@ -384,12 +546,7 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     this.currentPlayingAudioUrl = url;
 
     this.audioElement = new Audio(url);
-    this.audioElement.volume = this.audioVolume() / 100;
-
-    // Block seeking on Full Test
-    this.audioElement.addEventListener('seeking', () => {
-      // Prevent user from fast-forwarding audio in test mode
-    });
+    this.audioElement.playbackRate = this.audioPlaybackRate();
 
     this.audioElement.ontimeupdate = () => {
       if (this.audioElement) {
@@ -400,9 +557,7 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
     this.audioElement.onplay = () => this.isAudioPlaying.set(true);
     this.audioElement.onpause = () => this.isAudioPlaying.set(false);
-    this.audioElement.onended = () => {
-      this.isAudioPlaying.set(false);
-    };
+    this.audioElement.onended = () => this.isAudioPlaying.set(false);
 
     this.audioElement.play().catch(() => {
       this.isAudioPlaying.set(false);
@@ -422,11 +577,43 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     }
   }
 
-  setVolume(vol: number): void {
-    this.audioVolume.set(vol);
+  seekRelative(seconds: number): void {
+    if (!this.audioElement) return;
+    const dur = this.audioDuration();
+    const target = Math.max(0, Math.min(dur || 9999, this.audioElement.currentTime + seconds));
+    this.audioElement.currentTime = target;
+    this.currentAudioTime.set(target);
+  }
+
+  seekToPercent(event: MouseEvent): void {
+    if (!this.audioElement || this.audioDuration() <= 0) return;
+    const target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    const clickX = event.clientX - rect.left;
+    const percent = Math.max(0, Math.min(1, clickX / rect.width));
+    const seekTime = percent * this.audioDuration();
+
+    this.audioElement.currentTime = seekTime;
+    this.currentAudioTime.set(seekTime);
+  }
+
+  togglePlaybackRate(): void {
+    const rates = [1.0, 1.25, 1.5, 0.75];
+    const current = this.audioPlaybackRate();
+    const nextIdx = (rates.indexOf(current) + 1) % rates.length;
+    const nextRate = rates[nextIdx];
+
+    this.audioPlaybackRate.set(nextRate);
     if (this.audioElement) {
-      this.audioElement.volume = vol / 100;
+      this.audioElement.playbackRate = nextRate;
     }
+  }
+
+  formatTime(seconds: number): string {
+    if (!seconds || isNaN(seconds)) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   }
 
   private stopAudio(): void {
@@ -441,8 +628,46 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   }
 
   // ==========================================
-  // 6. SUBMIT
+  // 6. TEXT ZOOM
   // ==========================================
+
+  zoomIn(): void {
+    if (this.textZoom() < 130) {
+      this.textZoom.update(z => z + 10);
+    }
+  }
+
+  zoomOut(): void {
+    if (this.textZoom() > 80) {
+      this.textZoom.update(z => z - 10);
+    }
+  }
+
+  // ==========================================
+  // 7. MODALS
+  // ==========================================
+
+  openAnswerSheetModal(): void {
+    this.showAnswerSheetModal.set(true);
+  }
+
+  closeAnswerSheetModal(): void {
+    this.showAnswerSheetModal.set(false);
+  }
+
+  openExitModal(): void {
+    this.showExitModal.set(true);
+  }
+
+  closeExitModal(): void {
+    this.showExitModal.set(false);
+  }
+
+  confirmExit(): void {
+    this.stopAudio();
+    this.stopTimer();
+    this.router.navigate(['/exam']);
+  }
 
   openSubmitModal(): void {
     this.showSubmitModal.set(true);
@@ -477,13 +702,11 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
       next: res => {
         this.isSubmitting.set(false);
         if (res.data) {
-          // Navigate to TT04: Result Screen
           this.router.navigate(['/exam/result', res.data.attemptId]);
         }
       },
       error: () => {
         this.isSubmitting.set(false);
-        // Fallback navigation
         this.router.navigate(['/exam/result', this.attemptId]);
       }
     });

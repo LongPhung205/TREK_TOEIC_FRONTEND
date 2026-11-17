@@ -1,6 +1,6 @@
 import { PassageType, TestType } from './exam.model';
 
-export type AttemptMode = 'FULL_TEST' | 'PRACTICE_WRONG';
+export type AttemptMode = 'FULL_TEST' | 'PRACTICE_WRONG' | 'PRACTICE_PART';
 export type AttemptStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
 
 export interface StudentExamTestItem {
@@ -65,6 +65,11 @@ export interface StartPracticeRequest {
   questionIds: number[];
 }
 
+export interface StartTestRequest {
+  mode?: AttemptMode;
+  parts?: number[];
+}
+
 export interface SubmitAttemptRequest {
   answers?: StudentAnswerDto[];
 }
@@ -91,6 +96,7 @@ export interface AttemptProgressResponse {
   remainingSeconds: number;
   startedAt: string;
   answers: StudentAnswerDto[];
+  questions?: ExamQuestionItem[];
 }
 
 export interface PartStatDto {

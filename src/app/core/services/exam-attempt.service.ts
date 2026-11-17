@@ -12,6 +12,7 @@ import {
   MyAttemptItem,
   SaveProgressRequest,
   StartPracticeRequest,
+  StartTestRequest,
   StudentAnswerDto,
   StudentExamTestItem,
   SubmitAttemptRequest
@@ -57,10 +58,10 @@ export class ExamAttemptService {
   }
 
   /**
-   * TT02 -> TT03: Bắt đầu hoặc tiếp tục một lượt thi chính thức.
+   * TT02 -> TT03: Bắt đầu hoặc tiếp tục một lượt thi chính thức hoặc luyện theo Part.
    */
-  startExamAttempt(testId: number): Observable<ApiResponse<AttemptStartResponse>> {
-    return this.http.post<ApiResponse<AttemptStartResponse>>(`${this.baseUrl}/tests/${testId}/start`, {});
+  startExamAttempt(testId: number, request?: StartTestRequest): Observable<ApiResponse<AttemptStartResponse>> {
+    return this.http.post<ApiResponse<AttemptStartResponse>>(`${this.baseUrl}/tests/${testId}/start`, request || {});
   }
 
   /**

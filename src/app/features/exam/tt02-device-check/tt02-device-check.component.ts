@@ -1,9 +1,18 @@
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
-import { StudentExamTestItem } from '../../../core/models/exam-attempt.model';
+import { StudentExamTestItem, StartTestRequest } from '../../../core/models/exam-attempt.model';
+
+export interface PartMetaOption {
+  part: number;
+  name: string;
+  desc: string;
+  questions: number;
+  estMinutes: number;
+  section: 'LISTENING' | 'READING';
+}
 
 @Component({
   selector: 'app-tt02-device-check',
@@ -22,6 +31,44 @@ export class Tt02DeviceCheckComponent implements OnInit, OnDestroy {
   readonly starting = signal<boolean>(false);
   readonly isAudioPlaying = signal<boolean>(false);
   readonly audioVolume = signal<number>(80);
+
+  // Pre-exam Mode Selection: Full Test vs Practice by Part
+  readonly selectedMode = signal<'FULL_TEST' | 'PRACTICE_PART'>('FULL_TEST');
+  readonly selectedParts = signal<Set<number>>(new Set([1, 2, 3, 4, 5, 6, 7]));
+
+  readonly partOptions: PartMetaOption[] = [
+    { part: 1, name: 'Part 1: Photographs', desc: 'Mô tả tranh', questions: 6, estMinutes: 5, section: 'LISTENING' },
+    { part: 2, name: 'Part 2: Question - Response', desc: 'Hỏi & Đáp', questions: 25, estMinutes: 12, section: 'LISTENING' },
+    { part: 3, name: 'Part 3: Short Conversations', desc: 'Đoạn hội thoại ngắn', questions: 39, estMinutes: 20, section: 'LISTENING' },
+    { part: 4, name: 'Part 4: Short Talks', desc: 'Bài nói ngắn', questions: 30, estMinutes: 18, section: 'LISTENING' },
+    { part: 5, name: 'Part 5: Incomplete Sentences', desc: 'Điền câu ngữ pháp & từ vựng', questions: 30, estMinutes: 15, section: 'READING' },
+    { part: 6, name: 'Part 6: Text Completion', desc: 'Hoàn thành đoạn văn bản', questions: 16, estMinutes: 10, section: 'READING' },
+    { part: 7, name: 'Part 7: Reading Comprehension', desc: 'Đọc hiểu đoạn đơn, đoạn kép, ba', questions: 54, estMinutes: 50, section: 'READING' },
+  ];
+
+  readonly selectedQuestionsCount = computed(() => {
+    if (this.selectedMode() === 'FULL_TEST') return 200;
+    const parts = this.selectedParts();
+    return this.partOptions
+      .filter(p => parts.has(p.part))
+      .reduce((sum, p) => sum + p.questions, 0);
+  });
+
+  readonly selectedEstMinutes = computed(() => {
+    if (this.selectedMode() === 'FULL_TEST') return 120;
+    const parts = this.selectedParts();
+    return this.partOptions
+      .filter(p => parts.has(p.part))
+      .reduce((sum, p) => sum + p.estMinutes, 0);
+  });
+
+  readonly canStart = computed(() => {
+    if (this.starting()) return false;
+    if (this.selectedMode() === 'PRACTICE_PART') {
+      return this.selectedParts().size > 0;
+    }
+    return true;
+  });
 
   // Sample audio player
   private audioElement: HTMLAudioElement | null = null;
@@ -94,20 +141,56 @@ export class Tt02DeviceCheckComponent implements OnInit, OnDestroy {
     }
   }
 
+  setMode(mode: 'FULL_TEST' | 'PRACTICE_PART'): void {
+    this.selectedMode.set(mode);
+    if (mode === 'PRACTICE_PART' && this.selectedParts().size === 0) {
+      this.selectedParts.set(new Set([1, 2]));
+    }
+  }
+
+  togglePart(part: number): void {
+    const current = new Set(this.selectedParts());
+    if (current.has(part)) {
+      current.delete(part);
+    } else {
+      current.add(part);
+    }
+    this.selectedParts.set(current);
+  }
+
+  isPartSelected(part: number): boolean {
+    return this.selectedParts().has(part);
+  }
+
+  selectAllParts(): void {
+    this.selectedParts.set(new Set([1, 2, 3, 4, 5, 6, 7]));
+  }
+
+  deselectAllParts(): void {
+    this.selectedParts.set(new Set());
+  }
+
   startExam(): void {
     const t = this.test();
-    if (!t || this.starting()) return;
+    if (!t || !this.canStart()) return;
 
     if (this.audioElement) {
       this.audioElement.pause();
     }
 
     this.starting.set(true);
-    this.examAttemptService.startExamAttempt(t.id).subscribe({
+
+    const payload: StartTestRequest = this.selectedMode() === 'FULL_TEST'
+      ? { mode: 'FULL_TEST' }
+      : {
+          mode: 'PRACTICE_PART',
+          parts: Array.from(this.selectedParts()).sort((a, b) => a - b)
+        };
+
+    this.examAttemptService.startExamAttempt(t.id, payload).subscribe({
       next: res => {
         this.starting.set(false);
         if (res.data) {
-          // Điều hướng sang TT03: Phòng thi trực tuyến
           this.router.navigate(['/exam/take', res.data.attemptId]);
         }
       },
