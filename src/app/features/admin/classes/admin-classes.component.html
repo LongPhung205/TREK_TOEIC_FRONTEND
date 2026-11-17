@@ -169,7 +169,7 @@
             <option value="ALL">-- Trạng Thái Lớp --</option>
             <option value="OPEN">Đang mở tuyển sinh</option>
             <option value="FULL">Đã đầy sĩ số</option>
-            <option value="IN_PROGRESS">Đang học</option>
+            <option value="IN_PROGRESS">Đang dạy</option>
             <option value="CLOSED">Đã kết thúc</option>
           </select>
         </div>
@@ -201,7 +201,6 @@
             <tr>
               <th>ẢNH LỚP</th>
               <th>Mã Lớp</th>
-              <th>Khóa Học</th>
               <th>Giảng Viên</th>
               <th>Lịch Học Tuần</th>
               <th>Tiến Độ Buổi</th>
@@ -214,14 +213,14 @@
           <tbody>
             @if (isLoading()) {
               <tr>
-                <td colspan="10" class="loading-state">
+                <td colspan="9" class="loading-state">
                   <div class="spinner"></div>
                   <span>Đang tải danh sách lớp học...</span>
                 </td>
               </tr>
             } @else if (classes().length === 0) {
               <tr>
-                <td colspan="10" class="empty-state">
+                <td colspan="9" class="empty-state">
                   <div class="empty-icon-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -253,12 +252,13 @@
                     </div>
                   </td>
                   <td>
-                    <span class="class-code-badge">{{ c.classCode }}</span>
+                    <div class="class-code-row">
+                      <span class="class-code-badge">{{ c.classCode }}</span>
+                      @if (c.courseCode) {
+                        <span class="course-mini-tag" [title]="c.courseName">{{ c.courseCode }}</span>
+                      }
+                    </div>
                     <div class="class-name-sub">{{ c.className }}</div>
-                  </td>
-                  <td>
-                    <span class="course-code-tag">{{ c.courseCode }}</span>
-                    <div class="course-name-sub">{{ c.courseName }}</div>
                   </td>
                   <td>
                     <span class="teacher-name">{{ c.teacherName || 'Chưa phân công' }}</span>
@@ -298,7 +298,7 @@
                     } @else if (c.status === 'FULL') {
                       <span class="status-badge full"><span class="dot"></span> Đã Đầy</span>
                     } @else if (c.status === 'IN_PROGRESS') {
-                      <span class="status-badge in-progress"><span class="dot"></span> Đang Học</span>
+                      <span class="status-badge in-progress"><span class="dot"></span> Đang Dạy</span>
                     } @else {
                       <span class="status-badge closed"><span class="dot"></span> Đã Đóng</span>
                     }
