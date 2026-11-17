@@ -93,9 +93,8 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>ẢNH KHÓA HỌC</th>
+                <th>ẢNH</th>
                 <th>TÊN KHÓA HỌC & LỘ TRÌNH</th>
-                <th>MỤC TIÊU ETS</th>
                 <th>THỜI LƯỢNG</th>
                 <th>HỌC PHÍ GỐC</th>
                 <th>HỌC PHÍ ƯU ĐÃI</th>
@@ -128,14 +127,12 @@
                     <strong class="item-title">{{ c.courseName }}</strong>
                     <div class="course-meta">
                       <span class="course-code-pill">{{ c.courseCode }}</span>
+                      <span class="target-chip" [class.high]="c.targetScore >= 800" [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
+                        {{ c.targetScore }}+ Điểm
+                      </span>
                       <span class="bullet">&bull;</span>
                       <span class="item-sub">{{ c.categoryName || 'Khóa Luyện Thi TOEIC' }}</span>
                     </div>
-                  </td>
-                  <td>
-                    <span class="target-chip" [class.high]="c.targetScore >= 800" [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
-                      {{ c.targetScore }}+ Điểm
-                    </span>
                   </td>
                   <td>
                     <span class="duration-text">{{ c.durationWeeks }} tuần &bull; {{ c.totalSessions }} buổi</span>
@@ -180,9 +177,14 @@
                       <a
                         [routerLink]="['/admin/classes']"
                         [queryParams]="{ courseId: c.id }"
-                        class="btn-action-sm outline"
+                        class="btn-action-sm classes"
                         title="Xem danh sách lớp của khóa này"
                       >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                          <line x1="8" y1="21" x2="16" y2="21"></line>
+                          <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
                         Xem Lớp
                       </a>
                       <button type="button" class="btn-action-sm edit" (click)="openEditCourseModal(c)" title="Sửa thông tin khóa học">
@@ -199,9 +201,6 @@
                         </svg>
                         Xóa
                       </button>
-                      <a [routerLink]="['/courses', c.id]" target="_blank" class="btn-action-sm outline" title="Xem trên web học viên">
-                        Web &nearr;
-                      </a>
                     </div>
                   </td>
                 </tr>

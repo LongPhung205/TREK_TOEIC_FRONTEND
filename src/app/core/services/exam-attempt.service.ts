@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { SpringPageResponse } from './exam.service';
+import { TestSeries } from '../models/exam.model';
 import {
   AttemptProgressResponse,
   AttemptResultResponse,
@@ -12,6 +13,7 @@ import {
   MyAttemptItem,
   SaveProgressRequest,
   StartPracticeRequest,
+  StartTestRequest,
   StudentAnswerDto,
   StudentExamTestItem,
   SubmitAttemptRequest
@@ -23,6 +25,13 @@ import {
 export class ExamAttemptService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/exam`;
+
+  /**
+   * TT01: Lấy danh sách bộ đề thi TOEIC cho học viên.
+   */
+  getSeriesList(): Observable<ApiResponse<TestSeries[]>> {
+    return this.http.get<ApiResponse<TestSeries[]>>(`${this.baseUrl}/series`);
+  }
 
   /**
    * TT01: Lấy danh sách đề thi đã xuất bản cho học viên kèm bộ lọc.
@@ -57,10 +66,10 @@ export class ExamAttemptService {
   }
 
   /**
-   * TT02 -> TT03: Bắt đầu hoặc tiếp tục một lượt thi chính thức.
+   * TT02 -> TT03: Bắt đầu hoặc tiếp tục một lượt thi chính thức hoặc luyện theo Part.
    */
-  startExamAttempt(testId: number): Observable<ApiResponse<AttemptStartResponse>> {
-    return this.http.post<ApiResponse<AttemptStartResponse>>(`${this.baseUrl}/tests/${testId}/start`, {});
+  startExamAttempt(testId: number, request?: StartTestRequest): Observable<ApiResponse<AttemptStartResponse>> {
+    return this.http.post<ApiResponse<AttemptStartResponse>>(`${this.baseUrl}/tests/${testId}/start`, request || {});
   }
 
   /**

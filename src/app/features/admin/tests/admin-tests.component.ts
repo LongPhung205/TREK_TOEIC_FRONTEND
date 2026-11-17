@@ -107,6 +107,13 @@ export class AdminTestsComponent implements OnInit {
   newTestNumber = 1;
   newSeriesImageUrl = '';
 
+  // Modal Quick Edit Test Title
+  readonly isQuickEditTitleModalOpen = signal<boolean>(false);
+  readonly isSubmittingQuickEditTitle = signal<boolean>(false);
+  quickEditTest: ToeicTest | null = null;
+  quickEditTitle = '';
+  quickEditTitleVi = '';
+
   // Modal Change Series Cover
   readonly isChangeCoverModalOpen = signal<boolean>(false);
   readonly isSubmittingCover = signal<boolean>(false);
@@ -841,6 +848,36 @@ export class AdminTestsComponent implements OnInit {
   // Navigation
   openEdit(testId: number): void {
     this.router.navigate(['/admin/tests', testId, 'edit']);
+  }
+
+  openQuickEditTitleModal(test: ToeicTest): void {
+    this.quickEditTest = test;
+    this.quickEditTitle = test.title || '';
+    this.quickEditTitleVi = test.titleVi || '';
+    this.isQuickEditTitleModalOpen.set(true);
+  }
+
+  saveQuickEditTitle(): void {
+    if (!this.quickEditTest || !this.quickEditTitle.trim()) {
+      this.showError('Tiêu đề đề thi không được để trống.');
+      return;
+    }
+    this.isSubmittingQuickEditTitle.set(true);
+    this.examService.updateTest(this.quickEditTest.id, {
+      title: this.quickEditTitle.trim(),
+      titleVi: this.quickEditTitleVi.trim() || undefined
+    }).subscribe({
+      next: () => {
+        this.isSubmittingQuickEditTitle.set(false);
+        this.isQuickEditTitleModalOpen.set(false);
+        this.showSuccess('Cập nhật tiêu đề đề thi thành công!');
+        this.loadTests();
+      },
+      error: err => {
+        this.isSubmittingQuickEditTitle.set(false);
+        this.showError(err?.error?.message || 'Không thể cập nhật tiêu đề.');
+      }
+    });
   }
 
   openPreview(testId: number): void {

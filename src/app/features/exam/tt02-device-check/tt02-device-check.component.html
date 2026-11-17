@@ -98,19 +98,19 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span><strong>Thời gian:</strong> Bài thi gồm 120 phút. Đồng hồ đếm ngược sẽ bắt đầu chạy ngay khi bạn vào phòng thi.</span>
+            <span><strong>Thời gian:</strong> Đồng hồ đếm ngược sẽ bắt đầu chạy ngay khi bạn vào phòng thi.</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span><strong>Tự động lưu (Auto-save):</strong> Hệ thống tự động lưu đáp án của bạn lên máy chủ mỗi 15 giây. Nếu lỡ tay reload trang hoặc mất kết nối mạng tạm thời, bài làm sẽ tự khôi phục lại.</span>
+            <span><strong>Tự động lưu (Auto-save):</strong> Hệ thống tự động lưu đáp án của bạn lên máy chủ mỗi 15 giây. Nếu lỡ tay reload trang hoặc mất mạng tạm thời, bài làm sẽ tự khôi phục lại.</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span><strong>Phần Listening (Part 1 - 4):</strong> Audio phát theo tiến trình chuẩn thi thật. Không thể tua nhanh đoạn nghe trong chế độ Full Test.</span>
+            <span><strong>Phần Listening (Part 1 - 4):</strong> Audio phát theo chuẩn thi thật. Bạn có thể dùng phím tắt Space (Phát/Dừng), mũi tên trái/phải để tua lại hoặc tiến tới.</span>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -121,6 +121,108 @@
         </ul>
       </section>
     </div>
+
+    <!-- Card 3: Chọn Chế Độ Làm Bài (Full Test hoặc Luyện Từng Part) -->
+    <section class="card mode-selection-card">
+      <div class="card-icon-header">
+        <div class="icon-wrap mode-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title">3. Chọn Hình Thức Làm Bài</h2>
+          <p class="card-subtitle">Bạn có thể chọn làm bài thi đầy đủ 200 câu hoặc chọn riêng các Part muốn rèn luyện.</p>
+        </div>
+      </div>
+
+      <div class="mode-options-grid">
+        <!-- Option 1: Full Test -->
+        <div
+          class="mode-card"
+          [class.active]="selectedMode() === 'FULL_TEST'"
+          (click)="setMode('FULL_TEST')"
+        >
+          <div class="mode-card-radio">
+            <span class="radio-circle" [class.checked]="selectedMode() === 'FULL_TEST'"></span>
+          </div>
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h3 class="mode-name">Luyện Thi Full Test</h3>
+              <span class="mode-badge-full">Đề Chuẩn 120 Phút</span>
+            </div>
+            <p class="mode-desc">
+              Làm trọn vẹn toàn bộ 200 câu hỏi (Part 1 đến Part 7). Hệ thống tính điểm chuẩn ETS từ 10 đến 990 và phân tích năng lực toàn diện.
+            </p>
+            <div class="mode-summary-pill">
+              <strong>200 câu hỏi</strong> • <strong>120 phút</strong> • Listening & Reading
+            </div>
+          </div>
+        </div>
+
+        <!-- Option 2: Practice by Part -->
+        <div
+          class="mode-card"
+          [class.active]="selectedMode() === 'PRACTICE_PART'"
+          (click)="setMode('PRACTICE_PART')"
+        >
+          <div class="mode-card-radio">
+            <span class="radio-circle" [class.checked]="selectedMode() === 'PRACTICE_PART'"></span>
+          </div>
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h3 class="mode-name">Luyện Tập Theo Từng Part</h3>
+              <span class="mode-badge-part">Tuỳ Chọn Part</span>
+            </div>
+            <p class="mode-desc">
+              Tập trung ôn luyện chuyên sâu vào các Part bạn cần cải thiện. Hệ thống tính thời gian tương ứng với số câu đã chọn.
+            </p>
+            <div class="mode-summary-pill">
+              <strong>{{ selectedQuestionsCount() }} câu hỏi</strong> • <strong>~{{ selectedEstMinutes() }} phút</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part Checkbox List (Visible when PRACTICE_PART is active) -->
+      <div *ngIf="selectedMode() === 'PRACTICE_PART'" class="part-picker-section">
+        <div class="part-picker-header">
+          <span class="picker-label">Chọn các Part bạn muốn làm trong lượt này:</span>
+          <div class="picker-quick-actions">
+            <button type="button" class="btn-picker-action" (click)="selectAllParts()">Chọn tất cả</button>
+            <button type="button" class="btn-picker-action" (click)="deselectAllParts()">Bỏ chọn tất cả</button>
+          </div>
+        </div>
+
+        <div class="parts-checkbox-grid">
+          <label
+            *ngFor="let opt of partOptions"
+            class="part-checkbox-card"
+            [class.checked]="isPartSelected(opt.part)"
+          >
+            <input
+              type="checkbox"
+              [checked]="isPartSelected(opt.part)"
+              (change)="togglePart(opt.part)"
+            />
+            <div class="part-card-info">
+              <div class="part-top">
+                <span class="part-num-tag">{{ opt.part <= 4 ? 'Listening' : 'Reading' }} · Part {{ opt.part }}</span>
+                <span class="part-time-tag">~{{ opt.estMinutes }} phút</span>
+              </div>
+              <h4 class="part-title-text">{{ opt.name }}</h4>
+              <p class="part-desc-text">{{ opt.desc }} ({{ opt.questions }} câu)</p>
+            </div>
+          </label>
+        </div>
+
+        <div *ngIf="selectedParts().size === 0" class="part-alert-warning">
+          Vui lòng chọn ít nhất 1 Part để bắt đầu luyện tập.
+        </div>
+      </div>
+    </section>
 
     <!-- Actions Footer -->
     <div class="actions-footer">
@@ -134,10 +236,12 @@
       <button
         type="button"
         class="btn-ready"
-        [disabled]="starting()"
+        [disabled]="!canStart()"
         (click)="startExam()"
       >
-        <span *ngIf="!starting()">Tôi Đã Sẵn Sàng Vào Thi</span>
+        <span *ngIf="!starting()">
+          {{ selectedMode() === 'FULL_TEST' ? 'Vào Thi Full Test (120 phút)' : 'Bắt Đầu Luyện Tập (' + selectedQuestionsCount() + ' câu)' }}
+        </span>
         <span *ngIf="starting()">Đang Khởi Tạo Phòng Thi...</span>
         <svg *ngIf="!starting()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="9 18 15 12 9 6"></polyline>
