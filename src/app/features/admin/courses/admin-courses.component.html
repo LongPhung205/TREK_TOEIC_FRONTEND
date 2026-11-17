@@ -93,7 +93,7 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>ẢNH KHÓA HỌC</th>
+                <th>ẢNH</th>
                 <th>TÊN KHÓA HỌC & LỘ TRÌNH</th>
                 <th>MỤC TIÊU ETS</th>
                 <th>THỜI LƯỢNG</th>
@@ -180,9 +180,14 @@
                       <a
                         [routerLink]="['/admin/classes']"
                         [queryParams]="{ courseId: c.id }"
-                        class="btn-action-sm outline"
+                        class="btn-action-sm classes"
                         title="Xem danh sách lớp của khóa này"
                       >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                          <line x1="8" y1="21" x2="16" y2="21"></line>
+                          <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
                         Xem Lớp
                       </a>
                       <button type="button" class="btn-action-sm edit" (click)="openEditCourseModal(c)" title="Sửa thông tin khóa học">
@@ -199,9 +204,6 @@
                         </svg>
                         Xóa
                       </button>
-                      <a [routerLink]="['/courses', c.id]" target="_blank" class="btn-action-sm outline" title="Xem trên web học viên">
-                        Web &nearr;
-                      </a>
                     </div>
                   </td>
                 </tr>

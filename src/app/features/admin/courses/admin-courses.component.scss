@@ -11,7 +11,7 @@
   padding: 24px 0;
 
   .header-inner {
-    max-width: 1200px;
+    max-width: 1360px;
     margin: 0 auto;
     padding: 0 24px;
     display: flex;
@@ -144,7 +144,7 @@
 }
 
 .admin-container {
-  max-width: 1200px;
+  max-width: 1360px;
   margin: 28px auto 0;
   padding: 0 24px;
 }
@@ -291,7 +291,7 @@
   th {
     background-color: #f8fafc;
     color: #475569;
-    font-weight: 600;
+    font-weight: 700;
     text-align: left;
     padding: 12px 14px;
     border-bottom: 1px solid #e2e8f0;
@@ -299,12 +299,20 @@
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.04em;
+
+    &.text-right {
+      text-align: right;
+    }
   }
 
   td {
-    padding: 14px;
+    padding: 12px 14px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
+
+    &.text-right {
+      text-align: right;
+    }
   }
 
   tr:hover td {
@@ -317,46 +325,47 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  min-width: 160px;
+  min-width: 128px;
 
   &.banner-only {
     gap: 0;
-    min-width: 220px;
+    min-width: 128px;
+    width: 128px;
 
     .thumb-wrapper {
-      width: 220px;
-      height: 124px; // Tỷ lệ chuẩn 16:9 sắc nét, hiển thị to rõ ràng
-      border-radius: 10px;
+      width: 128px;
+      height: 72px;
+      border-radius: 8px;
     }
   }
 
   .thumb-wrapper {
     display: block;
-    width: 160px;
-    height: 90px;
+    width: 128px;
+    height: 72px;
     border-radius: 8px;
     overflow: hidden;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 16px -2px rgba(0, 0, 0, 0.12);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.12);
       border-color: #cbd5e1;
 
       .course-thumb-img {
-        transform: scale(1.04);
+        transform: scale(1.05);
       }
     }
 
     .course-thumb-img {
       width: 100%;
       height: 100%;
-      object-fit: cover; // Lấp đầy toàn bộ khung ảnh sắc nét, không bị viền đen
+      object-fit: cover;
       display: block;
       transition: transform 0.25s ease;
     }
@@ -370,8 +379,8 @@
       cursor: default;
 
       svg {
-        width: 32px;
-        height: 32px;
+        width: 24px;
+        height: 24px;
       }
     }
   }
@@ -500,16 +509,19 @@
 .duration-text {
   color: #475569;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .fee-base {
   color: #475569;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .fee-sale {
   color: #16a34a;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .text-gray {
@@ -583,23 +595,36 @@
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
+  white-space: nowrap;
 
   .btn-action-sm {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
+    gap: 5px;
+    padding: 5px 10px;
     font-size: 12px;
     font-weight: 600;
     border-radius: 6px;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
 
     svg {
       width: 14px;
       height: 14px;
       flex-shrink: 0;
+    }
+
+    &.classes {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #16a34a;
+
+      &:hover {
+        background: #16a34a;
+        color: #ffffff;
+        border-color: #15803d;
+      }
     }
 
     &.primary {
