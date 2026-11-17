@@ -1,0 +1,295 @@
+@if (isOpen) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="header-left">
+          <div class="modal-icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="modal-title">
+              {{ questionToEdit ? 'Chỉnh Sửa Câu Hỏi TOEIC' : (passageId ? 'Thêm Câu Hỏi Vào Passage' : 'Thêm Câu Hỏi Mới') }}
+            </h3>
+            <p class="modal-subtitle">
+              {{ questionToEdit ? 'Mã câu hỏi: ' + questionToEdit.questionCode : 'Nhập thông tin câu hỏi và đáp án chuẩn khảo thí' }}
+            </p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="onClose()" title="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <!-- PART SELECTOR -->
+        <div class="form-group">
+          <label class="form-label">Phần thi TOEIC (Part):</label>
+          <div class="part-selector-chips">
+            @for (p of [1, 2, 3, 4, 5, 6, 7]; track p) {
+              <button
+                type="button"
+                class="chip-part"
+                [class.active]="partNumber === p"
+                [disabled]="!!passageId || !!questionToEdit"
+                (click)="onPartChange(p)"
+              >
+                Part {{ p }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- QUESTION TEXT -->
+        <div class="form-group">
+          <label class="form-label" for="questionText">
+            Nội dung câu hỏi <span class="required">*</span>:
+          </label>
+          <textarea
+            id="questionText"
+            class="form-control"
+            rows="3"
+            [(ngModel)]="questionText"
+            placeholder="Nhập nội dung câu hỏi hoặc mô tả..."
+          ></textarea>
+        </div>
+
+        <!-- MEDIA UPLOAD ROW -->
+        <div class="media-row">
+          <!-- IMAGE UPLOAD -->
+          @if (partNumber === 1 || partNumber === 7) {
+            <div class="form-group media-field">
+              <label class="form-label">
+                Hình ảnh minh họa {{ partNumber === 1 ? '*' : '' }}:
+              </label>
+              <div class="media-upload-box">
+                <input
+                  #imgInput
+                  type="file"
+                  accept="image/png, image/jpeg, image/webp"
+                  style="display: none;"
+                  (change)="onImageFileSelected($event)"
+                />
+                <button
+                  type="button"
+                  class="btn-upload"
+                  (click)="imgInput.click()"
+                  [disabled]="isUploadingImage()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <span>{{ isUploadingImage() ? 'Đang tải ảnh...' : 'Chọn ảnh tải lên' }}</span>
+                </button>
+                @if (imageUrl) {
+                  <div class="media-preview-container">
+                    <img [src]="imageUrl" alt="Preview" class="image-preview" />
+                    <button type="button" class="btn-clear-media" (click)="imageUrl = ''" title="Xóa ảnh">×</button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- AUDIO UPLOAD -->
+          @if (partNumber <= 4) {
+            <div class="form-group media-field">
+              <label class="form-label">
+                Tệp âm thanh nghe {{ (partNumber === 1 || partNumber === 2) ? '*' : '' }}:
+              </label>
+              <div class="media-upload-box">
+                <input
+                  #audioInput
+                  type="file"
+                  accept="audio/mp3, audio/wav, audio/mpeg"
+                  style="display: none;"
+                  (change)="onAudioFileSelected($event)"
+                />
+                <button
+                  type="button"
+                  class="btn-upload"
+                  (click)="audioInput.click()"
+                  [disabled]="isUploadingAudio()"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <span>{{ isUploadingAudio() ? 'Đang tải audio...' : 'Chọn tệp MP3' }}</span>
+                </button>
+                @if (audioUrl) {
+                  <div class="audio-preview-container">
+                    <audio [src]="audioUrl" controls class="audio-player"></audio>
+                    <button type="button" class="btn-clear-media" (click)="audioUrl = ''" title="Xóa audio">×</button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- OPTIONS GRID -->
+        <div class="form-group">
+          <label class="form-label">Các lựa chọn đáp án & Chọn đáp án đúng <span class="required">*</span>:</label>
+          <div class="options-grid">
+            <!-- OPTION A -->
+            <div class="option-row" [class.is-correct]="correctOption === 'A'">
+              <label class="option-indicator" (click)="correctOption = 'A'">
+                <input type="radio" name="correctOpt" value="A" [checked]="correctOption === 'A'" (change)="correctOption = 'A'" />
+                <span class="letter">A</span>
+              </label>
+              <input
+                type="text"
+                class="form-control opt-input"
+                [(ngModel)]="optionA"
+                placeholder="Nội dung đáp án A..."
+              />
+            </div>
+
+            <!-- OPTION B -->
+            <div class="option-row" [class.is-correct]="correctOption === 'B'">
+              <label class="option-indicator" (click)="correctOption = 'B'">
+                <input type="radio" name="correctOpt" value="B" [checked]="correctOption === 'B'" (change)="correctOption = 'B'" />
+                <span class="letter">B</span>
+              </label>
+              <input
+                type="text"
+                class="form-control opt-input"
+                [(ngModel)]="optionB"
+                placeholder="Nội dung đáp án B..."
+              />
+            </div>
+
+            <!-- OPTION C -->
+            <div class="option-row" [class.is-correct]="correctOption === 'C'">
+              <label class="option-indicator" (click)="correctOption = 'C'">
+                <input type="radio" name="correctOpt" value="C" [checked]="correctOption === 'C'" (change)="correctOption = 'C'" />
+                <span class="letter">C</span>
+              </label>
+              <input
+                type="text"
+                class="form-control opt-input"
+                [(ngModel)]="optionC"
+                placeholder="Nội dung đáp án C..."
+              />
+            </div>
+
+            <!-- OPTION D (Hidden for Part 2) -->
+            @if (partNumber !== 2) {
+              <div class="option-row" [class.is-correct]="correctOption === 'D'">
+                <label class="option-indicator" (click)="correctOption = 'D'">
+                  <input type="radio" name="correctOpt" value="D" [checked]="correctOption === 'D'" (change)="correctOption = 'D'" />
+                  <span class="letter">D</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control opt-input"
+                  [(ngModel)]="optionD"
+                  placeholder="Nội dung đáp án D..."
+                />
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- META ROW: DIFFICULTY & TOPIC TAG -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="difficulty">Độ khó:</label>
+            <select id="difficulty" class="form-control form-select" [(ngModel)]="difficulty">
+              @for (d of difficultyOptions; track d) {
+                <option [value]="d">{{ d }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="topicTag">Chủ đề (Topic Tag):</label>
+            <input
+              id="topicTag"
+              type="text"
+              class="form-control"
+              [(ngModel)]="topicTag"
+              placeholder="Ví dụ: Business, Travel, Office..."
+            />
+          </div>
+        </div>
+
+        <!-- EXPLANATION -->
+        <div class="form-group">
+          <div class="label-with-hint">
+            <label class="form-label" for="explanation">
+              Lời giải thích chi tiết <span class="required">*</span>:
+            </label>
+            <span class="char-count" [class.valid]="explanation.trim().length >= 20">
+              {{ explanation.trim().length }}/20 ký tự tối thiểu
+            </span>
+          </div>
+          <textarea
+            id="explanation"
+            class="form-control"
+            rows="3"
+            [(ngModel)]="explanation"
+            placeholder="Giải thích vì sao đáp án đúng, dịch nghĩa và bẫy thường gặp (tối thiểu 20 ký tự)..."
+          ></textarea>
+        </div>
+
+        <!-- TRANSCRIPT (FOR LISTENING) -->
+        @if (partNumber <= 4) {
+          <div class="form-group">
+            <label class="form-label" for="transcript">Transcript (Nội dung bài nghe):</label>
+            <textarea
+              id="transcript"
+              class="form-control"
+              rows="2"
+              [(ngModel)]="transcript"
+              placeholder="Nhập nội dung lời thoại tiếng Anh..."
+            ></textarea>
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isSubmitting()">
+          Hủy Bỏ
+        </button>
+        <button
+          type="button"
+          class="btn-save"
+          (click)="onSubmit()"
+          [disabled]="isSubmitting() || isUploadingImage() || isUploadingAudio()"
+        >
+          @if (isSubmitting()) {
+            <span class="spinner-sm"></span>
+            <span>Đang lưu...</span>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Lưu Câu Hỏi</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

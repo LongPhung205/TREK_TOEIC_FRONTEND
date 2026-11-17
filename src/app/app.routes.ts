@@ -144,6 +144,34 @@ export const routes: Routes = [
           import('./features/admin/vouchers/admin-vouchers.component').then(
             m => m.AdminVouchersComponent
           )
+      },
+      {
+        path: 'tests',
+        loadComponent: () =>
+          import('./features/admin/tests/admin-tests.component').then(
+            m => m.AdminTestsComponent
+          )
+      },
+      {
+        path: 'tests/:id/edit',
+        loadComponent: () =>
+          import('./features/admin/tests/test-edit/admin-test-edit.component').then(
+            m => m.AdminTestEditComponent
+          )
+      },
+      {
+        path: 'tests/:id/preview',
+        loadComponent: () =>
+          import('./features/admin/tests/test-preview/admin-test-preview.component').then(
+            m => m.AdminTestPreviewComponent
+          )
+      },
+      {
+        path: 'questions',
+        loadComponent: () =>
+          import('./features/admin/questions/admin-questions.component').then(
+            m => m.AdminQuestionsComponent
+          )
       }
     ]
   },
