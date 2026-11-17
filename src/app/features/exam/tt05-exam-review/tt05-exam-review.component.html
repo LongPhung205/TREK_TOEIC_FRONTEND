@@ -1,21 +1,25 @@
-<div class="review-page-container">
-  <!-- Top Bar -->
-  <header class="review-topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <button type="button" class="btn-back-score" (click)="goBackToResult()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          <span>Quay Lại Bảng Điểm</span>
-        </button>
-        <div class="exam-title-badge">
-          <h2>{{ reviewData()?.testTitle }}</h2>
-          <span class="score-pill">Điểm: {{ reviewData()?.totalScore }} / 990</span>
-        </div>
-      </div>
+<div class="review-room-container" [style.fontSize.%]="textZoom()">
+  <!-- Top Bar (Dark Slate) -->
+  <header class="room-topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn-exit" (click)="goBackToResult()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Bảng điểm</span>
+      </button>
 
-      <!-- Segmented Filter -->
+      <div class="title-and-score">
+        <h1 class="test-title-text">{{ reviewData()?.testTitle || 'Xem Lại Chi Tiết Đề Thi' }}</h1>
+        <span class="score-badge">
+          Điểm: <strong>{{ reviewData()?.totalScore }}</strong> / 990
+          (L: {{ reviewData()?.listeningScore }} · R: {{ reviewData()?.readingScore }})
+        </span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Segmented Filter Buttons -->
       <div class="filter-segmented">
         <button
           type="button"
@@ -42,238 +46,544 @@
           Đánh Dấu ({{ flaggedCount() }})
         </button>
       </div>
+
+      <!-- Font Zoom Controls -->
+      <div class="font-zoom-ctrl">
+        <span class="zoom-label">T</span>
+        <button type="button" class="btn-zoom" (click)="zoomOut()" [disabled]="textZoom() <= 80" title="Giảm cỡ chữ">−</button>
+        <span class="zoom-val">{{ textZoom() }}%</span>
+        <button type="button" class="btn-zoom" (click)="zoomIn()" [disabled]="textZoom() >= 130" title="Tăng cỡ chữ">+</button>
+      </div>
+
+      <!-- Question Matrix Modal Trigger -->
+      <button type="button" class="btn-open-matrix" (click)="openMatrixModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Danh sách câu</span>
+        <span class="matrix-counter">
+          {{ filteredQuestions().length > 0 ? (currentIndex() + 1) : 0 }}/{{ filteredQuestions().length }}
+        </span>
+      </button>
+
+      <!-- Practice Wrong Button -->
+      <button
+        *ngIf="wrongCount() > 0"
+        type="button"
+        class="btn-practice-wrong"
+        [disabled]="isStartingPractice()"
+        (click)="startPracticeWrong()"
+        title="Bắt đầu lượt luyện lại các câu hỏi làm sai"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>{{ isStartingPractice() ? 'Đang khởi tạo...' : 'Luyện lại câu sai' }}</span>
+      </button>
     </div>
   </header>
 
   <!-- Loading State -->
-  <div *ngIf="loading()" class="loading-box">
+  <div *ngIf="loading()" class="loading-overlay">
     <div class="spinner"></div>
-    <p>Đang tải chi tiết bài làm và lời giải...</p>
+    <p>Đang tải chi tiết đề thi và lời giải...</p>
   </div>
 
-  <div *ngIf="!loading() && reviewData()" class="review-layout">
-    <!-- Sticky Question Number Navigator Strip -->
-    <aside class="nav-strip-card">
-      <h4 class="strip-title">Danh Sách Câu Hỏi</h4>
-      <div class="strip-bubbles">
+  <!-- Empty Filter State -->
+  <div *ngIf="!loading() && filteredQuestions().length === 0" class="empty-state-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <h3>Không có câu hỏi nào trong bộ lọc này</h3>
+    <p>Hãy chuyển sang bộ lọc "Tất Cả" để xem lại các câu hỏi của đề thi.</p>
+    <button type="button" class="btn-reset-filter" (click)="setFilter('ALL')">Xem tất cả câu hỏi</button>
+  </div>
+
+  <!-- Main Split Layout (Left: Media / Passage; Right: Question & Options) -->
+  <main *ngIf="!loading() && currentQuestion()" class="room-split-layout">
+    <!-- LEFT COLUMN: Part Heading, Single Cluster Image, Passage Text, Audio Player & Transcript -->
+    <section class="left-media-column">
+      <div class="part-banner-header">
+        <h2 class="part-heading">{{ currentPartName() }}</h2>
+        <span *ngIf="currentQuestion()!.section" class="section-tag">{{ currentQuestion()!.section }}</span>
+      </div>
+
+      <!-- Single Deduplicated Image (Only 1 image per cluster/question) -->
+      <div *ngIf="displayImage()" class="media-image-frame">
+        <img [src]="displayImage()!" alt="Toeic question graphic" class="main-question-image" />
+      </div>
+
+      <!-- Additional Passage Images (for multi-text Part 7) -->
+      <div *ngIf="passageAdditionalImages().length > 0" class="additional-images-list">
+        <img
+          *ngFor="let extraImg of passageAdditionalImages()"
+          [src]="extraImg"
+          alt="Passage graphic"
+          class="extra-passage-image"
+          loading="lazy"
+        />
+      </div>
+
+      <!-- Passage Text (For Part 6 & 7) -->
+      <div *ngIf="currentQuestion()!.passageText" class="passage-text-frame">
+        <div class="passage-subheading" *ngIf="currentQuestion()!.passageTitle">
+          {{ currentQuestion()!.passageTitle }}
+        </div>
+        <p class="passage-paragraphs">{{ currentQuestion()!.passageText }}</p>
+      </div>
+
+      <!-- Audio Player Widget (For Listening Parts 1-4) -->
+      <div *ngIf="currentQuestion()!.partNumber <= 4" class="listening-audio-widget">
+        <div class="audio-widget-top">
+          <div class="audio-channel-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span>Part {{ currentQuestion()!.partNumber }} · Listening audio</span>
+          </div>
+
+          <div class="audio-right-ctrls">
+            <!-- Speed Button (1x / 1.25x / 1.5x / 0.75x) -->
+            <button
+              type="button"
+              class="btn-playback-rate"
+              (click)="togglePlaybackRate()"
+              title="Tốc độ phát âm thanh"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>{{ audioPlaybackRate() }}x</span>
+            </button>
+
+            <!-- Circular Play / Pause Button -->
+            <button
+              type="button"
+              class="btn-circle-play"
+              (click)="toggleAudio()"
+              [title]="isAudioPlaying() ? 'Tạm dừng (Space)' : 'Phát lại âm thanh (Space)'"
+            >
+              <svg *ngIf="!isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <svg *ngIf="isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Waveform Seeker Row -->
+        <div class="waveform-seeker-row">
+          <span class="time-stamp current">{{ formatTime(currentAudioTime()) }}</span>
+
+          <div class="waveform-container" (click)="seekToPercent($event)">
+            <div
+              *ngFor="let h of waveformHeights; let idx = index"
+              class="waveform-bar"
+              [style.height.px]="h"
+              [class.filled]="(idx / waveformHeights.length) * 100 <= audioProgressPercent()"
+            ></div>
+          </div>
+
+          <span class="time-stamp total">{{ formatTime(audioDuration()) }}</span>
+        </div>
+
+        <!-- Keyboard Shortcuts Hint Pills -->
+        <div class="audio-shortcuts-hint">
+          <span class="hint-pill">
+            <kbd>Space</kbd> Phát/Dừng
+          </span>
+          <span class="hint-pill" (click)="seekRelative(-3)">
+            <kbd>←</kbd> Tua lại 3s
+          </span>
+          <span class="hint-pill" (click)="seekRelative(5)">
+            <kbd>→</kbd> Tua tới 5s
+          </span>
+        </div>
+      </div>
+
+      <!-- Transcript Collapsible Box -->
+      <div *ngIf="currentQuestion()!.transcript" class="transcript-collapsible-box">
         <button
-          *ngFor="let q of filteredQuestions(); let i = index"
           type="button"
-          class="bubble-btn"
-          [class.correct]="q.isCorrect"
-          [class.wrong]="!q.isCorrect && q.selectedOption"
-          [class.unattempted]="!q.selectedOption"
-          [class.flagged]="q.isFlagged"
-          [class.active]="selectedQuestionId() === q.questionId"
-          (click)="scrollToQuestion(q.questionId)"
-          [title]="'Câu ' + q.displayOrder + (q.isCorrect ? ' (Đúng)' : ' (Sai)')"
+          class="btn-toggle-transcript"
+          (click)="toggleTranscript()"
         >
-          {{ q.displayOrder }}
-          <span *ngIf="q.isFlagged" class="flag-dot"></span>
-        </button>
-      </div>
-
-      <div class="strip-legend">
-        <div class="leg-item"><span class="leg-box leg-correct"></span> Đúng</div>
-        <div class="leg-item"><span class="leg-box leg-wrong"></span> Sai</div>
-        <div class="leg-item"><span class="leg-box leg-empty"></span> Bỏ qua</div>
-        <div class="leg-item"><span class="leg-box leg-flag"></span> Có cờ</div>
-      </div>
-    </aside>
-
-    <!-- Main Questions List Column -->
-    <main class="questions-list-column">
-      <!-- Empty Filter State -->
-      <div *ngIf="filteredQuestions().length === 0" class="empty-filter-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-        <h3>Không có câu hỏi nào trong bộ lọc này</h3>
-        <p>Vui lòng chọn bộ lọc khác để xem lại câu hỏi.</p>
-      </div>
-
-      <!-- Question Cards -->
-      <article
-        *ngFor="let q of filteredQuestions()"
-        [id]="'question-card-' + q.questionId"
-        class="review-question-card"
-        [class.card-correct]="q.isCorrect"
-        [class.card-wrong]="!q.isCorrect"
-      >
-        <!-- Card Header -->
-        <div class="card-top">
-          <div class="q-identity">
-            <span class="q-order-badge">Câu {{ q.displayOrder }}</span>
-            <span class="q-part-tag">Part {{ q.partNumber }}</span>
-            <span class="q-sec-tag">{{ q.section }}</span>
-            <span *ngIf="q.isFlagged" class="q-flag-badge">Có Cờ Xem Lại</span>
-          </div>
-
-          <div class="q-status-badge">
-            <span *ngIf="q.isCorrect" class="status-correct">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              Làm Đúng
-            </span>
-            <span *ngIf="!q.isCorrect && q.selectedOption" class="status-wrong">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-              Làm Sai
-            </span>
-            <span *ngIf="!q.selectedOption" class="status-empty">
-              Chưa Làm (Bỏ Trống)
-            </span>
-          </div>
-        </div>
-
-        <!-- Audio Snippet Button (for Listening parts) -->
-        <div *ngIf="q.partNumber <= 4 && (q.audioUrl || q.passageAudioUrl)" class="audio-snippet-bar">
-          <button
-            type="button"
-            class="btn-audio-snippet"
-            [class.playing]="activeAudioQuestionId() === q.questionId && isAudioPlaying()"
-            (click)="playAudioSnippet(q)"
-          >
-            <svg *ngIf="activeAudioQuestionId() !== q.questionId || !isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-            <svg *ngIf="activeAudioQuestionId() === q.questionId && isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="4" width="4" height="16"></rect>
-              <rect x="14" y="4" width="4" height="16"></rect>
-            </svg>
-            <span>
-              {{ activeAudioQuestionId() === q.questionId && isAudioPlaying() ? 'Dừng Nghe' : 'Nghe Lại Đoạn Này' }}
-            </span>
-          </button>
-        </div>
-
-        <!-- Passage Text (Part 3, 4, 6, 7 if passageText exists) -->
-        <div *ngIf="q.partNumber > 2 && q.passageText" class="passage-review-box">
-          <h4 *ngIf="q.passageTitle" class="passage-rev-title">{{ q.passageTitle }}</h4>
-          <div class="passage-rev-text">
-            <p>{{ q.passageText }}</p>
-          </div>
-        </div>
-
-        <!-- Question / Passage Image (Deduplicated Single Image) -->
-        <div *ngIf="getDisplayImage(q)" class="q-image-box">
-          <img [src]="getDisplayImage(q)!" alt="Question illustration" class="q-img" />
-        </div>
-
-        <!-- Additional Passage Images (for multi-passage Part 7) -->
-        <div *ngIf="getAdditionalPassageImages(q).length > 0" class="additional-passage-images">
-          <img
-            *ngFor="let extraImg of getAdditionalPassageImages(q)"
-            [src]="extraImg"
-            alt="Additional passage graphic"
-            class="q-img"
-            loading="lazy"
-          />
-        </div>
-
-        <!-- Question Prompt -->
-        <div *ngIf="q.questionText" class="q-text-prompt">
-          <p>{{ q.questionText }}</p>
-        </div>
-
-        <!-- Options Comparison -->
-        <div class="options-comparison-grid">
-          <!-- Option A -->
-          <div
-            *ngIf="q.optionA"
-            class="opt-item"
-            [class.is-correct-target]="q.correctOption === 'A'"
-            [class.is-user-pick]="q.selectedOption === 'A'"
-            [class.is-wrong-pick]="q.selectedOption === 'A' && q.correctOption !== 'A'"
-          >
-            <span class="opt-key">A</span>
-            <span class="opt-val">{{ q.optionA }}</span>
-            <span *ngIf="q.correctOption === 'A'" class="tag-correct-ans">Đáp Án Đúng</span>
-            <span *ngIf="q.selectedOption === 'A'" class="tag-user-ans">Lựa Chọn Của Bạn</span>
-          </div>
-
-          <!-- Option B -->
-          <div
-            *ngIf="q.optionB"
-            class="opt-item"
-            [class.is-correct-target]="q.correctOption === 'B'"
-            [class.is-user-pick]="q.selectedOption === 'B'"
-            [class.is-wrong-pick]="q.selectedOption === 'B' && q.correctOption !== 'B'"
-          >
-            <span class="opt-key">B</span>
-            <span class="opt-val">{{ q.optionB }}</span>
-            <span *ngIf="q.correctOption === 'B'" class="tag-correct-ans">Đáp Án Đúng</span>
-            <span *ngIf="q.selectedOption === 'B'" class="tag-user-ans">Lựa Chọn Của Bạn</span>
-          </div>
-
-          <!-- Option C -->
-          <div
-            *ngIf="q.optionC"
-            class="opt-item"
-            [class.is-correct-target]="q.correctOption === 'C'"
-            [class.is-user-pick]="q.selectedOption === 'C'"
-            [class.is-wrong-pick]="q.selectedOption === 'C' && q.correctOption !== 'C'"
-          >
-            <span class="opt-key">C</span>
-            <span class="opt-val">{{ q.optionC }}</span>
-            <span *ngIf="q.correctOption === 'C'" class="tag-correct-ans">Đáp Án Đúng</span>
-            <span *ngIf="q.selectedOption === 'C'" class="tag-user-ans">Lựa Chọn Của Bạn</span>
-          </div>
-
-          <!-- Option D -->
-          <div
-            *ngIf="q.optionD"
-            class="opt-item"
-            [class.is-correct-target]="q.correctOption === 'D'"
-            [class.is-user-pick]="q.selectedOption === 'D'"
-            [class.is-wrong-pick]="q.selectedOption === 'D' && q.correctOption !== 'D'"
-          >
-            <span class="opt-key">D</span>
-            <span class="opt-val">{{ q.optionD }}</span>
-            <span *ngIf="q.correctOption === 'D'" class="tag-correct-ans">Đáp Án Đúng</span>
-            <span *ngIf="q.selectedOption === 'D'" class="tag-user-ans">Lựa Chọn Của Bạn</span>
-          </div>
-        </div>
-
-        <!-- Transcript Collapsible -->
-        <div *ngIf="q.transcript" class="transcript-collapsible">
-          <button
-            type="button"
-            class="btn-toggle-transcript"
-            (click)="toggleTranscript(q.questionId)"
-          >
+          <div class="transcript-title-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
             <span>Transcript Lời Thoại Tiếng Anh</span>
-            <span class="toggle-icon">{{ isTranscriptExpanded(q.questionId) ? '▲ Thu gọn' : '▼ Mở rộng' }}</span>
+          </div>
+          <span class="transcript-expand-label">{{ expandedTranscript() ? '▲ Thu gọn' : '▼ Xem chi tiết' }}</span>
+        </button>
+
+        <div *ngIf="expandedTranscript()" class="transcript-body">
+          <p>{{ currentQuestion()!.transcript }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Question, Comparison Options, Detailed Explanation -->
+    <section class="right-question-column">
+      <div class="question-column-header">
+        <h3 class="question-header-title">Question</h3>
+
+        <div class="q-header-badges">
+          <!-- Correctness Badge -->
+          <span *ngIf="currentQuestion()!.isCorrect" class="badge-status-correct">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Làm đúng
+          </span>
+
+          <span *ngIf="!currentQuestion()!.isCorrect && currentQuestion()!.selectedOption" class="badge-status-wrong">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            Làm sai
+          </span>
+
+          <span *ngIf="!currentQuestion()!.selectedOption" class="badge-status-empty">
+            Bỏ trống
+          </span>
+
+          <!-- Flag Badge -->
+          <span *ngIf="currentQuestion()!.isFlagged" class="badge-flag">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+            Đã gắn cờ
+          </span>
+        </div>
+      </div>
+
+      <!-- Question Number & Prompt -->
+      <div class="question-number-prompt">
+        <span class="q-idx-number">{{ currentQuestion()!.displayOrder }}.</span>
+        <span *ngIf="currentQuestion()!.questionText" class="q-prompt-text">
+          {{ currentQuestion()!.questionText }}
+        </span>
+      </div>
+
+      <!-- Option Cards (A, B, C, D) with Answers Comparison -->
+      <div class="options-comparison-list">
+        <!-- Option A -->
+        <div
+          *ngIf="currentQuestion()!.optionA || currentQuestion()!.partNumber <= 2"
+          class="option-review-card"
+          [class.target-correct]="currentQuestion()!.correctOption === 'A'"
+          [class.user-wrong]="currentQuestion()!.selectedOption === 'A' && !currentQuestion()!.isCorrect"
+          [class.user-correct]="currentQuestion()!.selectedOption === 'A' && currentQuestion()!.isCorrect"
+        >
+          <div class="opt-indicator">
+            <svg *ngIf="currentQuestion()!.correctOption === 'A'" class="icon-correct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <svg *ngIf="currentQuestion()!.selectedOption === 'A' && !currentQuestion()!.isCorrect" class="icon-wrong" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span *ngIf="currentQuestion()!.correctOption !== 'A' && currentQuestion()!.selectedOption !== 'A'" class="dot-neutral"></span>
+          </div>
+
+          <div class="opt-text-wrap">
+            <span class="opt-label">(A)</span>
+            <span *ngIf="currentQuestion()!.optionA" class="opt-body">{{ currentQuestion()!.optionA }}</span>
+          </div>
+
+          <div class="opt-tags">
+            <span *ngIf="currentQuestion()!.correctOption === 'A'" class="tag-correct-answer">Đáp án đúng</span>
+            <span *ngIf="currentQuestion()!.selectedOption === 'A'" class="tag-user-choice" [class.wrong]="!currentQuestion()!.isCorrect">
+              Lựa chọn của bạn
+            </span>
+          </div>
+        </div>
+
+        <!-- Option B -->
+        <div
+          *ngIf="currentQuestion()!.optionB || currentQuestion()!.partNumber <= 2"
+          class="option-review-card"
+          [class.target-correct]="currentQuestion()!.correctOption === 'B'"
+          [class.user-wrong]="currentQuestion()!.selectedOption === 'B' && !currentQuestion()!.isCorrect"
+          [class.user-correct]="currentQuestion()!.selectedOption === 'B' && currentQuestion()!.isCorrect"
+        >
+          <div class="opt-indicator">
+            <svg *ngIf="currentQuestion()!.correctOption === 'B'" class="icon-correct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <svg *ngIf="currentQuestion()!.selectedOption === 'B' && !currentQuestion()!.isCorrect" class="icon-wrong" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span *ngIf="currentQuestion()!.correctOption !== 'B' && currentQuestion()!.selectedOption !== 'B'" class="dot-neutral"></span>
+          </div>
+
+          <div class="opt-text-wrap">
+            <span class="opt-label">(B)</span>
+            <span *ngIf="currentQuestion()!.optionB" class="opt-body">{{ currentQuestion()!.optionB }}</span>
+          </div>
+
+          <div class="opt-tags">
+            <span *ngIf="currentQuestion()!.correctOption === 'B'" class="tag-correct-answer">Đáp án đúng</span>
+            <span *ngIf="currentQuestion()!.selectedOption === 'B'" class="tag-user-choice" [class.wrong]="!currentQuestion()!.isCorrect">
+              Lựa chọn của bạn
+            </span>
+          </div>
+        </div>
+
+        <!-- Option C -->
+        <div
+          *ngIf="currentQuestion()!.optionC || currentQuestion()!.partNumber <= 2"
+          class="option-review-card"
+          [class.target-correct]="currentQuestion()!.correctOption === 'C'"
+          [class.user-wrong]="currentQuestion()!.selectedOption === 'C' && !currentQuestion()!.isCorrect"
+          [class.user-correct]="currentQuestion()!.selectedOption === 'C' && currentQuestion()!.isCorrect"
+        >
+          <div class="opt-indicator">
+            <svg *ngIf="currentQuestion()!.correctOption === 'C'" class="icon-correct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <svg *ngIf="currentQuestion()!.selectedOption === 'C' && !currentQuestion()!.isCorrect" class="icon-wrong" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span *ngIf="currentQuestion()!.correctOption !== 'C' && currentQuestion()!.selectedOption !== 'C'" class="dot-neutral"></span>
+          </div>
+
+          <div class="opt-text-wrap">
+            <span class="opt-label">(C)</span>
+            <span *ngIf="currentQuestion()!.optionC" class="opt-body">{{ currentQuestion()!.optionC }}</span>
+          </div>
+
+          <div class="opt-tags">
+            <span *ngIf="currentQuestion()!.correctOption === 'C'" class="tag-correct-answer">Đáp án đúng</span>
+            <span *ngIf="currentQuestion()!.selectedOption === 'C'" class="tag-user-choice" [class.wrong]="!currentQuestion()!.isCorrect">
+              Lựa chọn của bạn
+            </span>
+          </div>
+        </div>
+
+        <!-- Option D (Part 2 has only A, B, C) -->
+        <div
+          *ngIf="currentQuestion()!.partNumber !== 2 && (currentQuestion()!.optionD || currentQuestion()!.partNumber === 1)"
+          class="option-review-card"
+          [class.target-correct]="currentQuestion()!.correctOption === 'D'"
+          [class.user-wrong]="currentQuestion()!.selectedOption === 'D' && !currentQuestion()!.isCorrect"
+          [class.user-correct]="currentQuestion()!.selectedOption === 'D' && currentQuestion()!.isCorrect"
+        >
+          <div class="opt-indicator">
+            <svg *ngIf="currentQuestion()!.correctOption === 'D'" class="icon-correct" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <svg *ngIf="currentQuestion()!.selectedOption === 'D' && !currentQuestion()!.isCorrect" class="icon-wrong" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span *ngIf="currentQuestion()!.correctOption !== 'D' && currentQuestion()!.selectedOption !== 'D'" class="dot-neutral"></span>
+          </div>
+
+          <div class="opt-text-wrap">
+            <span class="opt-label">(D)</span>
+            <span *ngIf="currentQuestion()!.optionD" class="opt-body">{{ currentQuestion()!.optionD }}</span>
+          </div>
+
+          <div class="opt-tags">
+            <span *ngIf="currentQuestion()!.correctOption === 'D'" class="tag-correct-answer">Đáp án đúng</span>
+            <span *ngIf="currentQuestion()!.selectedOption === 'D'" class="tag-user-choice" [class.wrong]="!currentQuestion()!.isCorrect">
+              Lựa chọn của bạn
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Explanation Box -->
+      <div *ngIf="currentQuestion()!.explanation" class="detailed-explanation-card">
+        <div class="explanation-card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="exp-title-text">Lời Giải Thích Chi Tiết & Ngữ Pháp</span>
+        </div>
+        <div class="explanation-card-body">
+          <p>{{ currentQuestion()!.explanation }}</p>
+        </div>
+      </div>
+
+      <!-- Meta Topic / Type Tags -->
+      <div *ngIf="currentQuestion()!.topicTag || currentQuestion()!.questionType" class="question-meta-tags">
+        <span *ngIf="currentQuestion()!.topicTag" class="tag-meta-pill">
+          Chủ đề: <strong>{{ currentQuestion()!.topicTag }}</strong>
+        </span>
+        <span *ngIf="currentQuestion()!.questionType" class="tag-meta-pill">
+          Dạng câu: <strong>{{ currentQuestion()!.questionType }}</strong>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar -->
+  <footer *ngIf="!loading() && currentQuestion()" class="room-bottom-nav">
+    <div class="bottom-nav-inner">
+      <div class="nav-question-status">
+        Câu <strong>{{ currentQuestion()!.displayOrder }}</strong> / {{ allQuestions().length }}
+        <span *ngIf="currentQuestion()!.isCorrect" class="status-indicator-tag correct">
+          · Làm đúng (+5 điểm)
+        </span>
+        <span *ngIf="!currentQuestion()!.isCorrect && currentQuestion()!.selectedOption" class="status-indicator-tag wrong">
+          · Làm sai (Đáp án: {{ currentQuestion()!.correctOption }})
+        </span>
+        <span *ngIf="!currentQuestion()!.selectedOption" class="status-indicator-tag empty">
+          · Bỏ trống (Đáp án: {{ currentQuestion()!.correctOption }})
+        </span>
+      </div>
+
+      <div class="nav-arrows-group">
+        <!-- Prev Button -->
+        <button
+          type="button"
+          class="btn-nav-arrow"
+          [disabled]="currentIndex() === 0"
+          (click)="prevQuestion()"
+          title="Câu trước (Mũi tên trái)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Next Button -->
+        <button
+          type="button"
+          class="btn-nav-arrow"
+          [disabled]="currentIndex() >= filteredQuestions().length - 1"
+          (click)="nextQuestion()"
+          title="Câu tiếp (Mũi tên phải)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL: DANH SÁCH CÂU HỎI & LỜI GIẢI         -->
+  <!-- ========================================== -->
+  <div *ngIf="showMatrixModal()" class="modal-backdrop" (click)="closeMatrixModal()">
+    <div class="review-matrix-modal-card" (click)="$event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="matrix-modal-header">
+        <div class="matrix-modal-title-box">
+          <h3 class="matrix-modal-title">Danh Sách Câu Hỏi & Kết Quả</h3>
+          <p class="matrix-modal-meta">
+            Đúng: <strong class="text-green">{{ correctCount() }}</strong> •
+            Sai: <strong class="text-red">{{ wrongCount() }}</strong> •
+            Bỏ qua: <strong class="text-slate">{{ unattemptedCount() }}</strong> •
+            Đánh dấu: <strong class="text-amber">{{ flaggedCount() }}</strong>
+          </p>
+        </div>
+
+        <button type="button" class="btn-close-modal" (click)="closeMatrixModal()" title="Đóng cửa sổ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter Controls Row -->
+      <div class="matrix-filters-bar">
+        <div class="part-tabs-scroll">
+          <button
+            type="button"
+            class="tab-pill"
+            [class.active]="selectedPartFilter() === 'ALL'"
+            (click)="setPartFilter('ALL')"
+          >
+            Tất cả ({{ allQuestions().length }})
           </button>
 
-          <div *ngIf="isTranscriptExpanded(q.questionId)" class="transcript-content">
-            <p>{{ q.transcript }}</p>
+          <button
+            *ngFor="let p of availableParts()"
+            type="button"
+            class="tab-pill"
+            [class.active]="selectedPartFilter() === p"
+            (click)="setPartFilter(p)"
+          >
+            Part {{ p }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Bubbles Matrix -->
+      <div class="matrix-modal-grid">
+        <div
+          *ngFor="let q of filteredQuestions()"
+          class="matrix-bubble-item"
+          [class.current]="currentQuestion().questionId === q.questionId"
+          [class.correct]="q.isCorrect"
+          [class.wrong]="!q.isCorrect && q.selectedOption"
+          [class.unattempted]="!q.selectedOption"
+          [class.flagged]="q.isFlagged"
+          (click)="jumpFromModal(q.displayOrder)"
+        >
+          <span class="bubble-idx">{{ q.displayOrder }}</span>
+          <span class="bubble-ans-pair">
+            <strong [class.text-green]="q.isCorrect" [class.text-red]="!q.isCorrect && q.selectedOption">
+              {{ q.selectedOption || '-' }}
+            </strong>
+            <small *ngIf="!q.isCorrect">({{ q.correctOption }})</small>
+          </span>
+          <span *ngIf="q.isFlagged" class="bubble-flag-dot" title="Đã đánh dấu"></span>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="matrix-modal-footer">
+        <div class="matrix-legend-items">
+          <div class="legend-entry">
+            <span class="legend-box correct"></span>
+            <span>Làm đúng</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box wrong"></span>
+            <span>Làm sai</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box unattempted"></span>
+            <span>Bỏ qua</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box flagged"></span>
+            <span>Đánh dấu cờ</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box current"></span>
+            <span>Đang xem</span>
           </div>
         </div>
 
-        <!-- Explanation Block -->
-        <div *ngIf="q.explanation" class="explanation-box">
-          <div class="exp-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            <span>Lời Giải Thích Chi Tiết & Ngữ Pháp</span>
-          </div>
-          <div class="exp-body">
-            <p>{{ q.explanation }}</p>
-          </div>
-        </div>
-      </article>
-    </main>
+        <button type="button" class="btn-close-sheet" (click)="closeMatrixModal()">
+          Đóng
+        </button>
+      </div>
+    </div>
   </div>
 </div>
