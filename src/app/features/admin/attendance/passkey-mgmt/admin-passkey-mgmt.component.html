@@ -1,0 +1,209 @@
+<div class="passkey-mgmt-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Giám sát & Bảo mật Passkey FIDO2</h1>
+      <p class="page-subtitle">Theo dõi danh sách khóa phần cứng, bộ đếm chữ ký Signature Counter chống sao chép và quản lý quyền truy cập (CC06)</p>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-box alert-success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-box alert-danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon bg-indigo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Tổng số Passkey đăng ký</span>
+        <span class="stat-value">{{ totalCredentials() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon bg-emerald">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Đang kích hoạt (Active)</span>
+        <span class="stat-value">{{ activeCredentials() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon bg-rose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Bị khóa / Nghi vấn</span>
+        <span class="stat-value">{{ lockedCredentials() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="filter-card">
+    <div class="search-input-wrapper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        placeholder="Tìm kiếm theo tên giáo viên, email hoặc tên thiết bị..."
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <!-- Credentials Table -->
+  <div class="table-card">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <span class="spinner"></span>
+        <p>Đang tải danh sách thiết bị Passkey...</p>
+      </div>
+    } @else if (filteredCredentials().length === 0) {
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <p>Không có thiết bị Passkey nào phù hợp</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Giảng viên</th>
+              <th>Thiết bị / Tên khóa</th>
+              <th>Giao thức (Transports)</th>
+              <th>Signature Counter</th>
+              <th>Ngày tạo</th>
+              <th>Lần dùng cuối</th>
+              <th>Trạng thái</th>
+              <th>Hành động bảo mật</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of filteredCredentials(); track c.id) {
+              <tr>
+                <td>
+                  <div class="teacher-cell">
+                    <span class="teacher-name">{{ c.teacherName }}</span>
+                    <span class="teacher-email">{{ c.teacherEmail }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="device-cell">
+                    <span class="device-name">{{ c.credentialNickname }}</span>
+                    <span class="credential-id" [title]="c.credentialId">
+                      ID: {{ c.credentialId.slice(0, 16) }}...
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span class="transport-badge">{{ c.transports || 'internal' }}</span>
+                </td>
+                <td>
+                  <div class="counter-cell">
+                    <span class="counter-badge" title="Bộ đếm chữ ký xác thực FIDO2">
+                      {{ c.signatureCount }}
+                    </span>
+                    <small class="counter-hint">lần xác thực</small>
+                  </div>
+                </td>
+                <td>
+                  <span class="text-sm text-muted">{{ c.createdAt | date:'dd/MM/yyyy' }}</span>
+                </td>
+                <td>
+                  @if (c.lastUsedAt) {
+                    <span class="text-sm font-semibold">{{ c.lastUsedAt | date:'HH:mm dd/MM' }}</span>
+                  } @else {
+                    <span class="text-muted text-xs">Chưa dùng</span>
+                  }
+                </td>
+                <td>
+                  <span class="status-badge" [class.status-active]="c.isActive" [class.status-locked]="!c.isActive">
+                    {{ c.isActive ? 'Đang kích hoạt' : 'Đã bị khóa' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      type="button"
+                      class="btn-action-lock"
+                      [class.btn-unlock]="!c.isActive"
+                      (click)="handleToggleLock(c)"
+                      [disabled]="isActionInProgress()"
+                      [title]="c.isActive ? 'Khóa tạm thời thiết bị này' : 'Mở khóa thiết bị'"
+                    >
+                      @if (c.isActive) {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Khóa
+                      } @else {
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                        </svg>
+                        Mở khóa
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-action-revoke"
+                      (click)="handleRevoke(c)"
+                      [disabled]="isActionInProgress()"
+                      title="Thu hồi vĩnh viễn khóa này"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                      Thu hồi
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
