@@ -1,573 +1,1004 @@
-.device-check-container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 5rem;
+// ===================================================================
+// TT02: DEVICE CHECK & PRE-EXAM PREPARATION
+// Standardized to match TT03 Exam Room (Phòng thi trực tuyến)
+// Dark Slate Navy Topbar #203248, Split Layout, Audio Widget & Mode Selection
+// ===================================================================
+
+.exam-room-container {
+  min-height: 100vh;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1e293b;
 }
 
-.loading-box {
-  text-align: center;
-  padding: 5rem 2rem;
+// -------------------------------------------------------------------
+// 1. TOP NAVIGATION BAR (DARK SLATE NAVY #203248 - MATCHING TT03)
+// -------------------------------------------------------------------
+
+.room-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 58px;
+  background-color: #203248; // Dark Slate Navy matching TT03
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .btn-exit {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      color: #e2e8f0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+    }
+
+    .test-title-text {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 380px;
+
+      @media (max-width: 768px) {
+        max-width: 180px;
+        font-size: 0.9375rem;
+      }
+    }
+
+    .test-code-badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+
+      @media (max-width: 640px) {
+        display: none;
+      }
+    }
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .prep-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+
+      .prep-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+        animation: pulse-dot 2s infinite;
+      }
+
+      @media (max-width: 768px) {
+        display: none;
+      }
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.8125rem;
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      @media (max-width: 640px) {
+        display: none;
+      }
+    }
+
+    .sheet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      color: #ffffff;
+      font-size: 0.8125rem;
+      font-weight: 600;
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      @media (max-width: 640px) {
+        display: none;
+      }
+    }
+
+    .btn-submit-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: #16a34a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 1rem;
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
+
+      &:hover:not(:disabled) {
+        background-color: #15803d;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(22, 163, 74, 0.4);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+// -------------------------------------------------------------------
+// 2. LOADING STATE
+// -------------------------------------------------------------------
+
+.loading-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rem 2rem;
 
   .spinner {
     width: 44px;
     height: 44px;
     border: 3px solid #e2e8f0;
-    border-top-color: #3b82f6;
+    border-top-color: #2563eb;
     border-radius: 50%;
-    margin: 0 auto 1rem;
     animation: spin 0.8s linear infinite;
+    margin-bottom: 1rem;
   }
 
   p {
     color: #64748b;
     font-size: 0.9375rem;
+    font-weight: 500;
   }
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
+  to { transform: rotate(360deg); }
+}
+
+// -------------------------------------------------------------------
+// 3. MAIN SPLIT LAYOUT (MATCHING TT03 EXAM ROOM)
+// -------------------------------------------------------------------
+
+.room-split-layout {
+  flex: 1;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+    padding: 1rem 1rem 5rem;
+    gap: 1.25rem;
   }
 }
 
-.check-header {
-  text-align: center;
-  margin-bottom: 2.5rem;
+// -------------------------------------------------------------------
+// 4. ROOM CARDS & SHARED COMPONENTS
+// -------------------------------------------------------------------
 
-  .badge-tag {
-    display: inline-block;
-    padding: 0.35rem 0.875rem;
-    background: #eff6ff;
-    color: #2563eb;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.75rem;
-  }
+.left-panel-col,
+.right-panel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
 
-  .test-title {
-    font-size: 2rem;
-    font-weight: 800;
-    color: #0f172a;
-    margin: 0 0 0.75rem;
-    letter-spacing: -0.025em;
-  }
+.room-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 
-  .test-meta {
-    font-size: 0.9375rem;
-    color: #64748b;
-    margin: 0;
+  .card-head-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
 
-    strong {
-      color: #334155;
+    .card-head-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+
+      .card-icon-box {
+        width: 2.375rem;
+        height: 2.375rem;
+        border-radius: 0.625rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+
+        &.icon-blue {
+          background: rgba(37, 99, 235, 0.1);
+          color: #2563eb;
+        }
+
+        &.icon-amber {
+          background: rgba(217, 119, 6, 0.1);
+          color: #d97706;
+        }
+
+        &.icon-orange {
+          background: rgba(255, 94, 26, 0.1);
+          color: #ff5e1a;
+        }
+      }
+
+      .head-title {
+        font-size: 1.0625rem;
+        font-weight: 750;
+        color: #0f172a;
+        margin: 0;
+        line-height: 1.25;
+      }
+
+      .head-sub {
+        font-size: 0.8125rem;
+        color: #64748b;
+        margin: 0.2rem 0 0 0;
+        line-height: 1.35;
+      }
+    }
+
+    .status-indicator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #64748b;
+
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+
+      &.active {
+        background: #ecfdf5;
+        color: #059669;
+
+        .status-dot {
+          background: #10b981;
+          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+      }
     }
   }
 }
 
-.cards-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
+// -------------------------------------------------------------------
+// 5. AUDIO PLAYER WIDGET (MATCHING TT03 EXAM ROOM)
+// -------------------------------------------------------------------
+
+.listening-audio-widget {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.125rem 1.25rem;
+
+  .audio-widget-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.875rem;
+
+    .audio-channel-info {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #0284c7;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .audio-right-ctrls {
+      .btn-circle-play {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #0284c7;
+        border: none;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+
+        svg {
+          width: 17px;
+          height: 17px;
+        }
+
+        &:hover {
+          background: #0369a1;
+          transform: scale(1.05);
+        }
+
+        &.playing {
+          background: #ea580c;
+          box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
+
+          &:hover {
+            background: #c2410c;
+          }
+        }
+      }
+    }
+  }
+
+  // Waveform Visualizer
+  .waveform-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.875rem;
+
+    .waveform-bars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+
+      .wave-bar {
+        width: 3px;
+        height: 8px;
+        background: #cbd5e1;
+        border-radius: 2px;
+        transition: height 0.2s ease;
+      }
+    }
+
+    &.active {
+      border-color: #bae6fd;
+      background: #f0f9ff;
+
+      .waveform-bars .wave-bar {
+        background: #0284c7;
+        animation: waveJump 1s infinite ease-in-out alternate;
+
+        &:nth-child(2) { animation-delay: 0.1s; }
+        &:nth-child(3) { animation-delay: 0.2s; }
+        &:nth-child(4) { animation-delay: 0.3s; }
+        &:nth-child(5) { animation-delay: 0.4s; }
+        &:nth-child(6) { animation-delay: 0.5s; }
+        &:nth-child(7) { animation-delay: 0.15s; }
+        &:nth-child(8) { animation-delay: 0.25s; }
+        &:nth-child(9) { animation-delay: 0.35s; }
+        &:nth-child(10) { animation-delay: 0.45s; }
+        &:nth-child(11) { animation-delay: 0.2s; }
+        &:nth-child(12) { animation-delay: 0.3s; }
+      }
+    }
+
+    .waveform-status-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+  }
+
+  // Volume Slider Bar
+  .volume-slider-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .vol-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+      white-space: nowrap;
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    .volume-range-input {
+      flex: 1;
+      accent-color: #0284c7;
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .volume-percent-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      min-width: 38px;
+      text-align: right;
+    }
+  }
 }
 
-.card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 1.75rem 2rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+@keyframes waveJump {
+  0% { height: 6px; }
+  50% { height: 22px; }
+  100% { height: 10px; }
+}
 
-  .card-icon-header {
+// -------------------------------------------------------------------
+// 6. EXAM RULES LIST (CLEAN GRID)
+// -------------------------------------------------------------------
+
+.rules-list-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+
+  .rule-item {
     display: flex;
     align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
 
-    .icon-wrap {
-      width: 44px;
-      height: 44px;
-      background: #eff6ff;
-      color: #2563eb;
-      border-radius: 12px;
+    .rule-icon-circle {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      margin-top: 0.1rem;
 
       svg {
-        width: 22px;
-        height: 22px;
+        width: 0.875rem;
+        height: 0.875rem;
       }
 
-      &.alert-wrap {
-        background: #fef3c7;
-        color: #d97706;
+      &.bg-emerald {
+        background: #dcfce7;
+        color: #16a34a;
+      }
+
+      &.bg-blue {
+        background: #dbeafe;
+        color: #2563eb;
+      }
+
+      &.bg-indigo {
+        background: #e0e7ff;
+        color: #4f46e5;
+      }
+
+      &.bg-rose {
+        background: #ffe4e6;
+        color: #e11d48;
       }
     }
 
-    .card-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0 0 0.25rem;
-    }
+    .rule-content {
+      h4 {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 0.15rem 0;
+      }
 
-    .card-subtitle {
-      font-size: 0.875rem;
-      color: #64748b;
-      margin: 0;
-      line-height: 1.4;
+      p {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin: 0;
+        line-height: 1.4;
+      }
     }
   }
 }
 
-.audio-tester-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+// -------------------------------------------------------------------
+// 7. MODE SELECTION CARDS
+// -------------------------------------------------------------------
 
-  .btn-audio-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.75rem 1.25rem;
-    background: #0f172a;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
+.mode-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.875rem;
 
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    &:hover {
-      background: #1e293b;
-    }
-
-    &.playing {
-      background: #dc2626;
-      &:hover {
-        background: #b91c1c;
-      }
-    }
-  }
-
-  .waveform {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 24px;
-
-    .bar {
-      width: 4px;
-      height: 6px;
-      background: #cbd5e1;
-      border-radius: 2px;
-      transition: height 0.2s;
-    }
-
-    &.active {
-      .bar {
-        background: #2563eb;
-        animation: pulse 1s infinite alternate ease-in-out;
-
-        &:nth-child(1) { animation-delay: 0.1s; }
-        &:nth-child(2) { animation-delay: 0.3s; }
-        &:nth-child(3) { animation-delay: 0.5s; }
-        &:nth-child(4) { animation-delay: 0.2s; }
-        &:nth-child(5) { animation-delay: 0.4s; }
-      }
-    }
-  }
-
-  .volume-control {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-
-    svg {
-      width: 18px;
-      height: 18px;
-      color: #64748b;
-    }
-
-    .volume-slider {
-      width: 120px;
-      accent-color: #2563eb;
-      cursor: pointer;
-    }
-
-    .volume-val {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: #475569;
-      min-width: 38px;
-    }
-  }
-}
-
-@keyframes pulse {
-  0% { height: 6px; }
-  100% { height: 22px; }
-}
-
-.rules-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-
-  li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 0.9375rem;
-    color: #334155;
-    line-height: 1.5;
-
-    svg {
-      width: 18px;
-      height: 18px;
-      color: #16a34a;
-      flex-shrink: 0;
-      margin-top: 0.15rem;
-    }
-
-    strong {
-      color: #0f172a;
-    }
-  }
-}
-
-.mode-selection-card {
-  margin-top: 1.5rem;
-  margin-bottom: 2.5rem;
-
-  .mode-wrap {
-    background: #f0fdf4;
-    color: #16a34a;
-  }
-
-  .mode-options-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
-
-    @media (max-width: 768px) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .mode-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    border: 2px solid #e2e8f0;
+  .mode-select-box {
+    border: 1.5px solid #e2e8f0;
     border-radius: 12px;
-    background: #ffffff;
+    padding: 1rem 1.25rem;
     cursor: pointer;
+    background: #ffffff;
     transition: all 0.2s ease;
 
     &:hover {
-      border-color: #93c5fd;
-      background: #f8fafc;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
     }
 
     &.active {
       border-color: #2563eb;
       background: #eff6ff;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
-    }
 
-    .mode-card-radio {
-      padding-top: 0.25rem;
+      .custom-radio {
+        border-color: #2563eb;
+        background: #2563eb;
 
-      .radio-circle {
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        border: 2px solid #94a3b8;
-        border-radius: 50%;
-        position: relative;
-        transition: all 0.2s;
-
-        &.checked {
-          border-color: #2563eb;
-
-          &::after {
-            content: '';
-            position: absolute;
-            top: 3px;
-            left: 3px;
-            width: 10px;
-            height: 10px;
-            background: #2563eb;
-            border-radius: 50%;
-          }
+        &::after {
+          content: "";
+          display: block;
+          width: 6px;
+          height: 6px;
+          background: #ffffff;
+          border-radius: 50%;
         }
       }
     }
 
-    .mode-card-body {
-      flex: 1;
-
-      .mode-title-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-
-        .mode-name {
-          font-size: 1.0625rem;
-          font-weight: 700;
-          color: #0f172a;
-          margin: 0;
-        }
-
-        .mode-badge-full {
-          font-size: 0.6875rem;
-          font-weight: 700;
-          background: #dbeafe;
-          color: #1e40af;
-          padding: 0.2rem 0.5rem;
-          border-radius: 9999px;
-        }
-
-        .mode-badge-part {
-          font-size: 0.6875rem;
-          font-weight: 700;
-          background: #dcfce7;
-          color: #15803d;
-          padding: 0.2rem 0.5rem;
-          border-radius: 9999px;
-        }
-      }
-
-      .mode-desc {
-        font-size: 0.875rem;
-        color: #64748b;
-        margin: 0 0 0.75rem;
-        line-height: 1.5;
-      }
-
-      .mode-summary-pill {
-        font-size: 0.8125rem;
-        color: #334155;
-        background: rgba(255, 255, 255, 0.7);
-        padding: 0.375rem 0.75rem;
-        border-radius: 6px;
-        display: inline-block;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-      }
-    }
-  }
-
-  .part-picker-section {
-    padding-top: 1rem;
-    border-top: 1px solid #e2e8f0;
-
-    .part-picker-header {
+    .mode-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
 
-      .picker-label {
-        font-size: 0.9375rem;
-        font-weight: 600;
-        color: #334155;
-      }
-
-      .picker-quick-actions {
+      .radio-pill-wrap {
         display: flex;
-        gap: 0.5rem;
+        align-items: center;
+        gap: 0.625rem;
 
-        .btn-picker-action {
-          background: #f1f5f9;
-          border: 1px solid #cbd5e1;
-          color: #475569;
-          font-size: 0.8125rem;
-          font-weight: 500;
-          padding: 0.25rem 0.625rem;
-          border-radius: 6px;
-          cursor: pointer;
-          transition: all 0.2s;
-
-          &:hover {
-            background: #e2e8f0;
-            color: #0f172a;
-          }
-        }
-      }
-    }
-
-    .parts-checkbox-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 0.875rem;
-    }
-
-    .part-checkbox-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.875rem 1rem;
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      input[type="checkbox"] {
-        margin-top: 0.25rem;
-        width: 17px;
-        height: 17px;
-        accent-color: #2563eb;
-        cursor: pointer;
-      }
-
-      &:hover {
-        background: #ffffff;
-        border-color: #94a3b8;
-      }
-
-      &.checked {
-        background: #eff6ff;
-        border-color: #3b82f6;
-      }
-
-      .part-card-info {
-        flex: 1;
-
-        .part-top {
+        .custom-radio {
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          border: 2px solid #cbd5e1;
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          margin-bottom: 0.25rem;
-
-          .part-num-tag {
-            font-size: 0.6875rem;
-            font-weight: 700;
-            color: #2563eb;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-          }
-
-          .part-time-tag {
-            font-size: 0.6875rem;
-            color: #64748b;
-          }
+          justify-content: center;
+          flex-shrink: 0;
+          transition: all 0.15s ease;
         }
 
-        .part-title-text {
-          font-size: 0.875rem;
-          font-weight: 700;
+        .mode-title-text {
+          font-size: 0.9375rem;
+          font-weight: 750;
           color: #0f172a;
-          margin: 0 0 0.125rem;
+        }
+      }
+
+      .mode-badge {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 0.2rem 0.5rem;
+        border-radius: 9999px;
+
+        &.badge-full {
+          background: #dbeafe;
+          color: #1e40af;
         }
 
-        .part-desc-text {
-          font-size: 0.75rem;
-          color: #64748b;
-          margin: 0;
+        &.badge-part {
+          background: #ffedd5;
+          color: #c2410c;
         }
       }
     }
 
-    .part-alert-warning {
-      margin-top: 1rem;
-      padding: 0.75rem 1rem;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      color: #b91c1c;
-      font-size: 0.875rem;
-      font-weight: 500;
+    .mode-desc-text {
+      font-size: 0.8125rem;
+      color: #64748b;
+      margin: 0 0 0.625rem 1.75rem;
+      line-height: 1.45;
+    }
+
+    .mode-footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: #475569;
+      margin-left: 1.75rem;
+
+      .text-blue { color: #2563eb; font-weight: 600; }
+      .text-orange { color: #ea580c; font-weight: 600; }
     }
   }
 }
 
-.actions-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+// -------------------------------------------------------------------
+// 8. PART PICKER (CHECKBOX TILES)
+// -------------------------------------------------------------------
 
-  .btn-back {
-    display: inline-flex;
+.part-picker-container {
+  margin-top: 1.125rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+
+  .part-picker-toolbar {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
     gap: 0.5rem;
-    padding: 0.75rem 1.25rem;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    color: #475569;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.2s;
+    flex-wrap: wrap;
 
-    svg {
-      width: 16px;
-      height: 16px;
+    .toolbar-title {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #334155;
     }
 
-    &:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
+    .toolbar-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      .btn-tool {
+        background: transparent;
+        border: none;
+        color: #2563eb;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+        text-decoration: underline;
+
+        &:hover {
+          color: #1d4ed8;
+        }
+      }
     }
   }
 
-  .btn-ready {
-    display: inline-flex;
-    align-items: center;
+  .parts-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 0.625rem;
-    padding: 0.875rem 2rem;
-    background: #2563eb;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    transition: all 0.2s;
+
+    .part-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.625rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      &:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+      }
+
+      &.checked {
+        background: #eff6ff;
+        border-color: #93c5fd;
+
+        .tile-check-circle {
+          background: #2563eb;
+          border-color: #2563eb;
+          color: #ffffff;
+        }
+      }
+
+      .sr-checkbox {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .tile-check-circle {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 1.5px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+        background: #ffffff;
+        transition: all 0.15s;
+
+        svg {
+          width: 12px;
+          height: 12px;
+        }
+      }
+
+      .tile-body {
+        flex: 1;
+
+        .tile-tag-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.25rem;
+          margin-bottom: 0.15rem;
+
+          .skill-tag {
+            font-size: 0.625rem;
+            font-weight: 700;
+            padding: 0.1rem 0.35rem;
+            border-radius: 3px;
+
+            &.badge-listening { background: #dbeafe; color: #1e40af; }
+            &.badge-reading { background: #fee2e2; color: #991b1b; }
+          }
+
+          .time-tag {
+            font-size: 0.625rem;
+            color: #64748b;
+            font-weight: 600;
+          }
+        }
+
+        .tile-name {
+          font-size: 0.775rem;
+          font-weight: 700;
+          color: #0f172a;
+          margin: 0;
+          line-height: 1.25;
+        }
+
+        .tile-desc {
+          font-size: 0.6875rem;
+          color: #64748b;
+          margin: 0.1rem 0 0 0;
+        }
+      }
+    }
+  }
+
+  .warning-alert-pill {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// -------------------------------------------------------------------
+// 9. LAUNCH ACTION CARD (MATCHING TT03 SUBMIT CTA)
+// -------------------------------------------------------------------
+
+.launch-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+
+  .launch-summary-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+
+    .summary-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+
+      .summary-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        .ready-badge {
+          background: #dcfce7;
+          color: #15803d;
+          font-size: 0.6875rem;
+          font-weight: 700;
+          padding: 0.2rem 0.5rem;
+          border-radius: 9999px;
+        }
+
+        .exam-title-summary {
+          font-size: 1.0625rem;
+          font-weight: 800;
+          color: #0f172a;
+          margin: 0;
+        }
+      }
+
+      .summary-stats-pills {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+
+        .stat-chip {
+          font-size: 0.75rem;
+          font-weight: 700;
+          padding: 0.25rem 0.625rem;
+          border-radius: 6px;
+
+          &.bg-slate { background: #f1f5f9; color: #475569; }
+          &.bg-blue { background: #eff6ff; color: #2563eb; }
+          &.bg-amber { background: #fffbeb; color: #b45309; }
+        }
+      }
     }
 
-    &:hover:not(:disabled) {
-      background: #1d4ed8;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-      transform: translateY(-1px);
-    }
+    .btn-launch-large {
+      width: 100%;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+      .btn-launch-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+
+        .btn-main-text {
+          font-size: 1.0625rem;
+          font-weight: 800;
+          letter-spacing: 0.02em;
+          line-height: 1.2;
+        }
+
+        .btn-sub-text {
+          font-size: 0.75rem;
+          opacity: 0.9;
+          font-weight: 500;
+          margin-top: 0.2rem;
+        }
+      }
+
+      .arrow-icon {
+        width: 22px;
+        height: 22px;
+        stroke: #ffffff;
+        transition: transform 0.2s ease;
+      }
+
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(22, 163, 74, 0.4);
+
+        .arrow-icon {
+          transform: translateX(4px);
+        }
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
     }
   }
 }
