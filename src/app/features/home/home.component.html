@@ -152,24 +152,6 @@
           <h2 class="section-heading">KHÓA HỌC TOEIC LISTENING &amp; READING NỔI BẬT</h2>
         </div>
         <div class="section-actions-wrap">
-          <div class="slider-header-controls">
-            <button
-              type="button"
-              class="btn-slider-arrow"
-              (click)="scrollTrack(courseTrack, -300)"
-              aria-label="Khóa học trước"
-            >
-              <span class="material-symbols-outlined icon-18">chevron_left</span>
-            </button>
-            <button
-              type="button"
-              class="btn-slider-arrow"
-              (click)="scrollTrack(courseTrack, 300)"
-              aria-label="Khóa học sau"
-            >
-              <span class="material-symbols-outlined icon-18">chevron_right</span>
-            </button>
-          </div>
           <a routerLink="/courses" class="link-view-all">
             <span>Xem tất cả khóa học</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
@@ -196,15 +178,6 @@
 
         <!-- Dynamic Course Cards Slider Track (Hidden scrollbar) -->
         <div class="cards-slider-wrapper">
-          <button
-            type="button"
-            class="slider-float-btn prev"
-            (click)="scrollTrack(courseTrack, -300)"
-            aria-label="Trước"
-          >
-            <span class="material-symbols-outlined">chevron_left</span>
-          </button>
-
           <div class="cards-scroll-track" #courseTrack>
             @if (isLoadingCourses()) {
               <!-- Skeletons -->
@@ -294,15 +267,6 @@
               }
             }
           </div>
-
-          <button
-            type="button"
-            class="slider-float-btn next"
-            (click)="scrollTrack(courseTrack, 300)"
-            aria-label="Tiếp"
-          >
-            <span class="material-symbols-outlined">chevron_right</span>
-          </button>
         </div>
       </div>
     </section>
@@ -315,24 +279,6 @@
           <h2 class="section-heading">CÁC BỘ ĐỀ THI TOEIC CHUẨN ETS &amp; HACKER HIỆN CÓ</h2>
         </div>
         <div class="section-actions-wrap">
-          <div class="slider-header-controls">
-            <button
-              type="button"
-              class="btn-slider-arrow"
-              (click)="scrollTrack(seriesTrack, -300)"
-              aria-label="Bộ đề trước"
-            >
-              <span class="material-symbols-outlined icon-18">chevron_left</span>
-            </button>
-            <button
-              type="button"
-              class="btn-slider-arrow"
-              (click)="scrollTrack(seriesTrack, 300)"
-              aria-label="Bộ đề sau"
-            >
-              <span class="material-symbols-outlined icon-18">chevron_right</span>
-            </button>
-          </div>
           <span class="badge-tag tag-blue hidden-mobile">Cập nhật bộ đề mới nhất 2026</span>
           <a routerLink="/exam" class="link-view-all">
             <span>Xem tất cả bộ đề</span>
@@ -360,15 +306,6 @@
 
         <!-- Dynamic Test Series Cards Slider Track (Hidden scrollbar) -->
         <div class="cards-slider-wrapper">
-          <button
-            type="button"
-            class="slider-float-btn prev"
-            (click)="scrollTrack(seriesTrack, -300)"
-            aria-label="Trước"
-          >
-            <span class="material-symbols-outlined">chevron_left</span>
-          </button>
-
           <div class="cards-scroll-track" #seriesTrack>
             @if (isLoadingSeries()) {
               <!-- Skeletons -->
@@ -458,15 +395,6 @@
               }
             }
           </div>
-
-          <button
-            type="button"
-            class="slider-float-btn next"
-            (click)="scrollTrack(seriesTrack, 300)"
-            aria-label="Tiếp"
-          >
-            <span class="material-symbols-outlined">chevron_right</span>
-          </button>
         </div>
       </div>
     </section>
