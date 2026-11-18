@@ -100,6 +100,37 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
+
+    .slider-header-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+
+      .btn-slider-arrow {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #f1f5f9;
+          border-color: #cbd5e1;
+          color: #0f172a;
+          transform: scale(1.06);
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
+      }
+    }
   }
 
   .link-view-all {
@@ -425,29 +456,31 @@
 }
 
 // ==========================================
-// 3. SHOWCASE GRID (POSTER + 3 CARDS EQUAL WIDTH)
+// 3. SHOWCASE GRID (POSTER + 3 CARDS EQUAL WIDTH + HIDDEN SCROLLBAR)
 // ==========================================
 .showcase-content-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
   gap: 1.25rem;
   align-items: stretch;
+  width: 100%;
 
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(4, 1fr);
+  @media (max-width: 1023px) {
+    flex-direction: column;
   }
 
   .poster-card {
+    flex: 0 0 calc((100% - 3.75rem) / 4);
+    width: calc((100% - 3.75rem) / 4);
     border-radius: 1rem;
     overflow: hidden;
     position: relative;
-    height: 100%;
-    min-height: 340px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+
+    @media (max-width: 1023px) {
+      flex: 0 0 auto;
+      width: 100%;
+      height: 280px;
+    }
 
     .poster-inner {
       display: block;
@@ -507,17 +540,86 @@
     color: #2563eb;
   }
 
-  .cards-subgrid {
-    display: contents;
+  .cards-slider-wrapper {
+    flex: 1;
+    min-width: 0; // Crucial for flex horizontal scroll
+    position: relative;
+    display: flex;
+    align-items: stretch;
 
-    @media (max-width: 1023px) {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-      grid-column: 1 / -1;
+    .slider-float-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s ease;
 
-      @media (min-width: 640px) {
-        grid-template-columns: repeat(2, 1fr);
+      &:hover {
+        background: #ffffff;
+        color: #2563eb;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        transform: translateY(-50%) scale(1.08);
+      }
+
+      &.prev {
+        left: -14px;
+      }
+
+      &.next {
+        right: -14px;
+      }
+
+      @media (max-width: 768px) {
+        display: none;
+      }
+    }
+  }
+
+  .cards-scroll-track {
+    width: 100%;
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding: 0.25rem 0.125rem 0.5rem;
+
+    // HIDE SCROLLBAR IN ALL BROWSERS
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    &::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    .item-card {
+      flex: 0 0 calc((100% - 2.5rem) / 3);
+      width: calc((100% - 2.5rem) / 3);
+      scroll-snap-align: start;
+
+      @media (max-width: 1023px) {
+        flex: 0 0 calc((100% - 1.25rem) / 2);
+        width: calc((100% - 1.25rem) / 2);
+      }
+
+      @media (max-width: 639px) {
+        flex: 0 0 80%;
+        width: 80%;
       }
     }
   }
