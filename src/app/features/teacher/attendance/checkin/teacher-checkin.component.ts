@@ -112,7 +112,10 @@ export class TeacherCheckinComponent implements OnInit {
       this.successMessage.set(`Check-in thành công ca dạy ${shift.shiftCode}! Trạng thái: ${checkInRes?.data?.attendanceStatus}`);
       this.loadData();
     } catch (err: any) {
-      const msg = err?.error?.message || err?.message || 'Xác thực Check-in thất bại';
+      let msg = err?.error?.message || err?.message || 'Xác thực Check-in thất bại';
+      if (err?.name === 'NotAllowedError') {
+        msg = 'Thao tác xác thực Passkey bị hủy hoặc quá thời gian chờ trên thiết bị.';
+      }
       this.errorMessage.set(msg);
     } finally {
       this.isActionInProgress.set(false);
@@ -150,7 +153,10 @@ export class TeacherCheckinComponent implements OnInit {
       this.successMessage.set(`Check-out thành công! Tổng thời lượng giảng dạy: ${checkOutRes?.data?.actualTeachingHours} giờ`);
       this.loadData();
     } catch (err: any) {
-      const msg = err?.error?.message || err?.message || 'Xác thực Check-out thất bại';
+      let msg = err?.error?.message || err?.message || 'Xác thực Check-out thất bại';
+      if (err?.name === 'NotAllowedError') {
+        msg = 'Thao tác xác thực Passkey bị hủy hoặc quá thời gian chờ trên thiết bị.';
+      }
       this.errorMessage.set(msg);
     } finally {
       this.isActionInProgress.set(false);

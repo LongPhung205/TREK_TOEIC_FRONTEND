@@ -19,23 +19,35 @@ export class WebAuthnBrowserService {
    * @param creationOptionsJson Chuỗi JSON sinh từ Yubico RelyingParty.toCredentialsCreateJson()
    * @returns Chuỗi JSON của PublicKeyCredential đã serialize sẵn sàng gửi lên backend
    */
-  async createPasskey(creationOptionsJson: string): Promise<string> {
+  async createPasskey(creationOptionsJson: string | object): Promise<string> {
     if (!this.isWebAuthnSupported()) {
       throw new Error('Trình duyệt của bạn không hỗ trợ tính năng bảo mật WebAuthn Passkey.');
     }
 
-    const rawOptions = JSON.parse(creationOptionsJson);
+    const parsed = typeof creationOptionsJson === 'string'
+      ? JSON.parse(creationOptionsJson)
+      : creationOptionsJson;
+
+    // Yubico java-webauthn-server returns { "publicKey": { ... } } via toCredentialsCreateJson()
+    const rawOptions = (parsed && parsed.publicKey) ? parsed.publicKey : parsed;
+
+    if (!rawOptions || !rawOptions.challenge) {
+      throw new Error('Dữ liệu yêu cầu đăng ký Passkey không hợp lệ hoặc thiếu challenge.');
+    }
+
     const publicKeyOptions: PublicKeyCredentialCreationOptions = {
       ...rawOptions,
       challenge: this.base64UrlToBuffer(rawOptions.challenge),
       user: {
         ...rawOptions.user,
-        id: this.base64UrlToBuffer(rawOptions.user.id)
+        id: this.base64UrlToBuffer(rawOptions.user?.id)
       },
-      excludeCredentials: rawOptions.excludeCredentials?.map((cred: any) => ({
-        ...cred,
-        id: this.base64UrlToBuffer(cred.id)
-      }))
+      excludeCredentials: Array.isArray(rawOptions.excludeCredentials) && rawOptions.excludeCredentials.length > 0
+        ? rawOptions.excludeCredentials.map((cred: any) => ({
+            ...cred,
+            id: this.base64UrlToBuffer(cred.id)
+          }))
+        : []
     };
 
     const credential = (await navigator.credentials.create({
@@ -54,19 +66,31 @@ export class WebAuthnBrowserService {
    * @param requestOptionsJson Chuỗi JSON sinh từ Yubico AssertionRequest.toCredentialsGetJson()
    * @returns Chuỗi JSON của Assertion response sẵn sàng gửi lên backend
    */
-  async getAssertion(requestOptionsJson: string): Promise<string> {
+  async getAssertion(requestOptionsJson: string | object): Promise<string> {
     if (!this.isWebAuthnSupported()) {
       throw new Error('Trình duyệt của bạn không hỗ trợ tính năng bảo mật WebAuthn Passkey.');
     }
 
-    const rawOptions = JSON.parse(requestOptionsJson);
+    const parsed = typeof requestOptionsJson === 'string'
+      ? JSON.parse(requestOptionsJson)
+      : requestOptionsJson;
+
+    // Yubico java-webauthn-server returns { "publicKey": { ... } } via toCredentialsGetJson()
+    const rawOptions = (parsed && parsed.publicKey) ? parsed.publicKey : parsed;
+
+    if (!rawOptions || !rawOptions.challenge) {
+      throw new Error('Dữ liệu yêu cầu xác thực Passkey không hợp lệ hoặc thiếu challenge.');
+    }
+
     const publicKeyOptions: PublicKeyCredentialRequestOptions = {
       ...rawOptions,
       challenge: this.base64UrlToBuffer(rawOptions.challenge),
-      allowCredentials: rawOptions.allowCredentials?.map((cred: any) => ({
-        ...cred,
-        id: this.base64UrlToBuffer(cred.id)
-      }))
+      allowCredentials: Array.isArray(rawOptions.allowCredentials) && rawOptions.allowCredentials.length > 0
+        ? rawOptions.allowCredentials.map((cred: any) => ({
+            ...cred,
+            id: this.base64UrlToBuffer(cred.id)
+          }))
+        : []
     };
 
     const credential = (await navigator.credentials.get({
@@ -86,7 +110,7 @@ export class WebAuthnBrowserService {
     const response = cred.response as AuthenticatorAttestationResponse;
     const clientExtensionResults = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
 
-    const serialized = {
+    const serialized: any = {
       id: cred.id,
       rawId: this.bufferToBase64Url(cred.rawId),
       type: cred.type,
@@ -96,6 +120,13 @@ export class WebAuthnBrowserService {
       },
       clientExtensionResults
     };
+
+    if (typeof (response as any).getTransports === 'function') {
+      const transports = (response as any).getTransports();
+      if (Array.isArray(transports) && transports.length > 0) {
+        serialized.response.transports = transports;
+      }
+    }
 
     return JSON.stringify(serialized);
   }
@@ -120,7 +151,20 @@ export class WebAuthnBrowserService {
     return JSON.stringify(serialized);
   }
 
-  private base64UrlToBuffer(base64Url: string): ArrayBuffer {
+  private base64UrlToBuffer(base64Url: string | ArrayBuffer | Uint8Array | null | undefined): ArrayBuffer {
+    if (!base64Url) {
+      return new ArrayBuffer(0);
+    }
+    if (base64Url instanceof ArrayBuffer) {
+      return base64Url;
+    }
+    if (ArrayBuffer.isView(base64Url)) {
+      return base64Url.buffer.slice(base64Url.byteOffset, base64Url.byteOffset + base64Url.byteLength);
+    }
+    if (typeof base64Url !== 'string') {
+      return new ArrayBuffer(0);
+    }
+
     const padding = '='.repeat((4 - (base64Url.length % 4)) % 4);
     const base64 = (base64Url + padding)
       .replace(/-/g, '+')

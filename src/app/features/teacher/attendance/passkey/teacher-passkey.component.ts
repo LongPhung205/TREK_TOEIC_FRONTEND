@@ -74,7 +74,10 @@ export class TeacherPasskeyComponent implements OnInit {
       this.deviceNickname.set('');
       this.loadCredentials();
     } catch (err: any) {
-      const msg = err?.error?.message || err?.message || 'Đăng ký Passkey thất bại hoặc bị hủy.';
+      let msg = err?.error?.message || err?.message || 'Đăng ký Passkey thất bại hoặc bị hủy.';
+      if (err?.name === 'NotAllowedError') {
+        msg = 'Thao tác đăng ký Passkey bị hủy hoặc quá thời gian chờ trên thiết bị.';
+      }
       this.errorMessage.set(msg);
     } finally {
       this.isCreating.set(false);
