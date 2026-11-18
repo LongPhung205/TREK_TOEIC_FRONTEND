@@ -178,6 +178,24 @@
           <h2 class="section-heading">KHÓA HỌC TOEIC LISTENING &amp; READING NỔI BẬT</h2>
         </div>
         <div class="section-actions-wrap">
+          <div class="slider-header-controls">
+            <button
+              type="button"
+              class="btn-slider-arrow"
+              (click)="scrollTrack(courseTrack, -300)"
+              aria-label="Khóa học trước"
+            >
+              <span class="material-symbols-outlined icon-18">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              class="btn-slider-arrow"
+              (click)="scrollTrack(courseTrack, 300)"
+              aria-label="Khóa học sau"
+            >
+              <span class="material-symbols-outlined icon-18">chevron_right</span>
+            </button>
+          </div>
           <a routerLink="/courses" class="link-view-all">
             <span>Xem tất cả khóa học</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
@@ -202,95 +220,115 @@
           </a>
         </div>
 
-        <!-- 3 Dynamic or Fallback Course Cards -->
-        <div class="cards-subgrid">
-          @if (isLoadingCourses()) {
-            <!-- Skeletons -->
-            @for (item of [1, 2, 3]; track item) {
-              <div class="item-card skeleton-card">
-                <div class="skeleton-thumb"></div>
-                <div class="skeleton-line line-title"></div>
-                <div class="skeleton-line line-sub"></div>
-                <div class="skeleton-line line-btn"></div>
-              </div>
-            }
-          } @else if (courses().length > 0) {
-            <!-- Real Dynamic Courses -->
-            @for (c of courses().slice(0, 3); track c.id; let idx = $index) {
-              <div class="item-card course-card">
-                <div class="card-thumb-wrap">
-                  <img
-                    [src]="getCourseThumbnail(c, idx)"
-                    [alt]="c.courseName"
-                    class="card-thumb-img"
-                  />
-                  <span class="badge-tag tag-blue">
-                    {{ c.targetScore ? ('TOEIC ' + c.targetScore + '+') : 'TOEIC' }}
-                  </span>
-                  <span class="badge-sessions">
-                    <span class="material-symbols-outlined icon-14">videocam</span>
-                    {{ c.totalSessions ? (c.totalSessions + ' bài giảng') : (c.durationWeeks ? (c.durationWeeks + ' tuần') : 'Toàn diện') }}
-                  </span>
-                </div>
+        <!-- Dynamic Course Cards Slider Track -->
+        <div class="cards-slider-wrapper">
+          <button
+            type="button"
+            class="slider-float-btn prev"
+            (click)="scrollTrack(courseTrack, -300)"
+            aria-label="Trước"
+          >
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
 
-                <div class="card-body">
-                  <h4 class="card-title" [title]="c.courseName">
-                    {{ c.courseName }}
-                  </h4>
-                  <p class="card-desc">
-                    {{ c.categoryName || 'Khóa học thiết kế chuyên sâu theo chuẩn cấu trúc đề thi ETS thực chiến.' }}
-                  </p>
+          <div class="cards-scroll-track" #courseTrack>
+            @if (isLoadingCourses()) {
+              <!-- Skeletons -->
+              @for (item of [1, 2, 3, 4]; track item) {
+                <div class="item-card skeleton-card">
+                  <div class="skeleton-thumb"></div>
+                  <div class="skeleton-line line-title"></div>
+                  <div class="skeleton-line line-sub"></div>
+                  <div class="skeleton-line line-btn"></div>
                 </div>
-
-                <div class="card-footer">
-                  <div class="price-wrap">
-                    <span class="price-current">
-                      {{ formatVnd(c.discountedFee || c.originalFee) }}
+              }
+            } @else if (courses().length > 0) {
+              <!-- Real Dynamic Courses -->
+              @for (c of courses(); track c.id; let idx = $index) {
+                <div class="item-card course-card">
+                  <div class="card-thumb-wrap">
+                    <img
+                      [src]="getCourseThumbnail(c, idx)"
+                      [alt]="c.courseName"
+                      class="card-thumb-img"
+                    />
+                    <span class="badge-tag tag-blue">
+                      {{ c.targetScore ? ('TOEIC ' + c.targetScore + '+') : 'TOEIC' }}
                     </span>
-                    @if (c.discountedFee && c.originalFee && c.discountedFee < c.originalFee) {
-                      <span class="price-original">
-                        {{ formatVnd(c.originalFee) }}
+                    <span class="badge-sessions">
+                      <span class="material-symbols-outlined icon-14">videocam</span>
+                      {{ c.totalSessions ? (c.totalSessions + ' bài giảng') : (c.durationWeeks ? (c.durationWeeks + ' tuần') : 'Toàn diện') }}
+                    </span>
+                  </div>
+
+                  <div class="card-body">
+                    <h4 class="card-title" [title]="c.courseName">
+                      {{ c.courseName }}
+                    </h4>
+                    <p class="card-desc">
+                      {{ c.categoryName || 'Khóa học thiết kế chuyên sâu theo chuẩn cấu trúc đề thi ETS thực chiến.' }}
+                    </p>
+                  </div>
+
+                  <div class="card-footer">
+                    <div class="price-wrap">
+                      <span class="price-current">
+                        {{ formatVnd(c.discountedFee || c.originalFee) }}
                       </span>
-                    }
+                      @if (c.discountedFee && c.originalFee && c.discountedFee < c.originalFee) {
+                        <span class="price-original">
+                          {{ formatVnd(c.originalFee) }}
+                        </span>
+                      }
+                    </div>
+                    <a [routerLink]="['/courses', c.id]" class="btn-card-action">
+                      Xem chi tiết
+                    </a>
                   </div>
-                  <a [routerLink]="['/courses', c.id]" class="btn-card-action">
-                    Xem chi tiết
-                  </a>
                 </div>
-              </div>
-            }
-          } @else {
-            <!-- Fallback Curated Courses -->
-            @for (fc of fallbackCourses; track fc.id) {
-              <div class="item-card course-card">
-                <div class="card-thumb-wrap">
-                  <img [src]="fc.bannerUrl" [alt]="fc.courseName" class="card-thumb-img" />
-                  <span class="badge-tag tag-blue">
-                    {{ 'TOEIC ' + fc.targetScore + '+' }}
-                  </span>
-                  <span class="badge-sessions">
-                    <span class="material-symbols-outlined icon-14">videocam</span>
-                    {{ fc.totalSessions + ' bài giảng' }}
-                  </span>
-                </div>
-
-                <div class="card-body">
-                  <h4 class="card-title">{{ fc.courseName }}</h4>
-                  <p class="card-desc">{{ fc.desc }}</p>
-                </div>
-
-                <div class="card-footer">
-                  <div class="price-wrap">
-                    <span class="price-current">{{ formatVnd(fc.discountedFee) }}</span>
-                    <span class="price-original">{{ formatVnd(fc.originalFee) }}</span>
+              }
+            } @else {
+              <!-- Fallback Curated Courses -->
+              @for (fc of fallbackCourses; track fc.id) {
+                <div class="item-card course-card">
+                  <div class="card-thumb-wrap">
+                    <img [src]="fc.bannerUrl" [alt]="fc.courseName" class="card-thumb-img" />
+                    <span class="badge-tag tag-blue">
+                      {{ 'TOEIC ' + fc.targetScore + '+' }}
+                    </span>
+                    <span class="badge-sessions">
+                      <span class="material-symbols-outlined icon-14">videocam</span>
+                      {{ fc.totalSessions + ' bài giảng' }}
+                    </span>
                   </div>
-                  <a routerLink="/courses" class="btn-card-action">
-                    Đăng ký
-                  </a>
+
+                  <div class="card-body">
+                    <h4 class="card-title">{{ fc.courseName }}</h4>
+                    <p class="card-desc">{{ fc.desc }}</p>
+                  </div>
+
+                  <div class="card-footer">
+                    <div class="price-wrap">
+                      <span class="price-current">{{ formatVnd(fc.discountedFee) }}</span>
+                      <span class="price-original">{{ formatVnd(fc.originalFee) }}</span>
+                    </div>
+                    <a routerLink="/courses" class="btn-card-action">
+                      Đăng ký
+                    </a>
+                  </div>
                 </div>
-              </div>
+              }
             }
-          }
+          </div>
+
+          <button
+            type="button"
+            class="slider-float-btn next"
+            (click)="scrollTrack(courseTrack, 300)"
+            aria-label="Tiếp"
+          >
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
         </div>
       </div>
     </section>
@@ -303,7 +341,25 @@
           <h2 class="section-heading">CÁC BỘ ĐỀ THI TOEIC CHUẨN ETS &amp; HACKER HIỆN CÓ</h2>
         </div>
         <div class="section-actions-wrap">
-          <span class="badge-tag tag-blue hidden-mobile">Cập nhật bộ đề mới nhất 2025</span>
+          <div class="slider-header-controls">
+            <button
+              type="button"
+              class="btn-slider-arrow"
+              (click)="scrollTrack(seriesTrack, -300)"
+              aria-label="Bộ đề trước"
+            >
+              <span class="material-symbols-outlined icon-18">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              class="btn-slider-arrow"
+              (click)="scrollTrack(seriesTrack, 300)"
+              aria-label="Bộ đề sau"
+            >
+              <span class="material-symbols-outlined icon-18">chevron_right</span>
+            </button>
+          </div>
+          <span class="badge-tag tag-blue hidden-mobile">Cập nhật bộ đề mới nhất 2026</span>
           <a routerLink="/exam" class="link-view-all">
             <span>Xem tất cả bộ đề</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
@@ -328,179 +384,115 @@
           </a>
         </div>
 
-        <!-- 3 Dynamic or Fallback Test Series Cards -->
-        <div class="cards-subgrid">
-          @if (isLoadingSeries()) {
-            <!-- Skeletons -->
-            @for (item of [1, 2, 3]; track item) {
-              <div class="item-card skeleton-card">
-                <div class="skeleton-thumb"></div>
-                <div class="skeleton-line line-title"></div>
-                <div class="skeleton-line line-sub"></div>
-                <div class="skeleton-line line-btn"></div>
-              </div>
-            }
-          } @else if (examSeries().length > 0) {
-            <!-- Real Dynamic Series -->
-            @for (s of examSeries().slice(0, 3); track s.id; let idx = $index) {
-              <div class="item-card series-card">
-                <div class="card-thumb-wrap">
-                  <img
-                    [src]="getSeriesThumbnail(s, idx)"
-                    [alt]="s.seriesName"
-                    class="card-thumb-img"
-                  />
-                  <span class="badge-tag" [ngClass]="s.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
-                    {{ s.category ? (s.category + ' Official') : 'ETS Official' }}
-                  </span>
-                  <span class="badge-sessions">
-                    <span class="material-symbols-outlined icon-14">menu_book</span>
-                    {{ (s.publishedTests || s.totalTests || 10) + ' Đề thi' }}
-                  </span>
-                </div>
+        <!-- Dynamic Test Series Cards Slider Track -->
+        <div class="cards-slider-wrapper">
+          <button
+            type="button"
+            class="slider-float-btn prev"
+            (click)="scrollTrack(seriesTrack, -300)"
+            aria-label="Trước"
+          >
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
 
-                <div class="card-body">
-                  <h4 class="card-title" [title]="s.seriesName">
-                    Bộ đề {{ s.seriesName }}
-                  </h4>
-                  <p class="card-desc">
-                    {{ cleanText(s.description) || ('Trọn bộ đề thi TOEIC chuẩn ' + s.seriesName + ' có đầy đủ đáp án và lời giải chi tiết.') }}
-                  </p>
-                  <div class="attempts-count">
-                    <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
-                    <span>Format chuẩn ETS 200 câu</span>
+          <div class="cards-scroll-track" #seriesTrack>
+            @if (isLoadingSeries()) {
+              <!-- Skeletons -->
+              @for (item of [1, 2, 3, 4]; track item) {
+                <div class="item-card skeleton-card">
+                  <div class="skeleton-thumb"></div>
+                  <div class="skeleton-line line-title"></div>
+                  <div class="skeleton-line line-sub"></div>
+                  <div class="skeleton-line line-btn"></div>
+                </div>
+              }
+            } @else if (examSeries().length > 0) {
+              <!-- Real Dynamic Series -->
+              @for (s of examSeries(); track s.id; let idx = $index) {
+                <div class="item-card series-card">
+                  <div class="card-thumb-wrap">
+                    <img
+                      [src]="getSeriesThumbnail(s, idx)"
+                      [alt]="s.seriesName"
+                      class="card-thumb-img"
+                    />
+                    <span class="badge-tag" [ngClass]="s.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
+                      {{ s.category ? (s.category + ' Official') : 'ETS Official' }}
+                    </span>
+                    <span class="badge-sessions">
+                      <span class="material-symbols-outlined icon-14">menu_book</span>
+                      {{ (s.publishedTests || s.totalTests || 10) + ' Đề thi' }}
+                    </span>
+                  </div>
+
+                  <div class="card-body">
+                    <h4 class="card-title" [title]="s.seriesName">
+                      Bộ đề {{ s.seriesName }}
+                    </h4>
+                    <p class="card-desc">
+                      {{ cleanText(s.description) || ('Trọn bộ đề thi TOEIC chuẩn ' + s.seriesName + ' có đầy đủ đáp án và lời giải chi tiết.') }}
+                    </p>
+                    <div class="attempts-count">
+                      <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
+                      <span>Format chuẩn ETS 200 câu</span>
+                    </div>
+                  </div>
+
+                  <div class="card-footer">
+                    <a [routerLink]="['/exam']" [queryParams]="{ series: s.seriesCode }" class="btn-card-action btn-blue-full">
+                      <span>Xem danh sách đề</span>
+                      <span class="material-symbols-outlined icon-16">arrow_forward</span>
+                    </a>
                   </div>
                 </div>
+              }
+            } @else {
+              <!-- Fallback Curated Series -->
+              @for (fs of fallbackSeries; track fs.id; let idx = $index) {
+                <div class="item-card series-card">
+                  <div class="card-thumb-wrap">
+                    <img
+                      [src]="fs.imageUrl || getSeriesThumbnail(fs, idx)"
+                      [alt]="fs.seriesName"
+                      class="card-thumb-img"
+                    />
+                    <span class="badge-tag" [ngClass]="fs.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
+                      {{ fs.category + ' Official' }}
+                    </span>
+                    <span class="badge-sessions">
+                      <span class="material-symbols-outlined icon-14">menu_book</span>
+                      {{ fs.totalTests + ' Đề thi' }}
+                    </span>
+                  </div>
 
-                <div class="card-footer">
-                  <a [routerLink]="['/exam']" [queryParams]="{ series: s.seriesCode }" class="btn-card-action btn-blue-full">
-                    <span>Xem danh sách đề</span>
-                    <span class="material-symbols-outlined icon-16">arrow_forward</span>
-                  </a>
-                </div>
-              </div>
-            }
-          } @else {
-            <!-- Fallback Curated Series -->
-            @for (fs of fallbackSeries; track fs.id; let idx = $index) {
-              <div class="item-card series-card">
-                <div class="card-thumb-wrap">
-                  <img
-                    [src]="fs.imageUrl || getSeriesThumbnail(fs, idx)"
-                    [alt]="fs.seriesName"
-                    class="card-thumb-img"
-                  />
-                  <span class="badge-tag" [ngClass]="fs.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
-                    {{ fs.category + ' Official' }}
-                  </span>
-                  <span class="badge-sessions">
-                    <span class="material-symbols-outlined icon-14">menu_book</span>
-                    {{ fs.totalTests + ' Đề thi' }}
-                  </span>
-                </div>
+                  <div class="card-body">
+                    <h4 class="card-title">Bộ đề {{ fs.seriesName }}</h4>
+                    <p class="card-desc">{{ fs.description }}</p>
+                    <div class="attempts-count">
+                      <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
+                      <span>Format chuẩn ETS 200 câu</span>
+                    </div>
+                  </div>
 
-                <div class="card-body">
-                  <h4 class="card-title">Bộ đề {{ fs.seriesName }}</h4>
-                  <p class="card-desc">{{ fs.description }}</p>
-                  <div class="attempts-count">
-                    <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
-                    <span>Format chuẩn ETS 200 câu</span>
+                  <div class="card-footer">
+                    <a [routerLink]="['/exam']" [queryParams]="{ series: fs.seriesCode }" class="btn-card-action btn-blue-full">
+                      <span>Xem danh sách đề</span>
+                      <span class="material-symbols-outlined icon-16">arrow_forward</span>
+                    </a>
                   </div>
                 </div>
-
-                <div class="card-footer">
-                  <a [routerLink]="['/exam']" [queryParams]="{ series: fs.seriesCode }" class="btn-card-action btn-blue-full">
-                    <span>Xem danh sách đề</span>
-                    <span class="material-symbols-outlined icon-16">arrow_forward</span>
-                  </a>
-                </div>
-              </div>
+              }
             }
-          }
-        </div>
-      </div>
-    </section>
+          </div>
 
-    <!-- SECTION 5: TOEIC 4 SKILLS (SPEAKING & WRITING WITH AI) -->
-    <section class="section-container skills-showcase-section">
-      <div class="section-header-row">
-        <div class="section-title-wrap">
-          <div class="title-accent-pill accent-emerald"></div>
-          <h2 class="section-heading">TOEIC 4 KỸ NĂNG: LUYỆN NÓI &amp; VIẾT VỚI TRỢ LÝ AI</h2>
-        </div>
-        <div class="section-actions-wrap">
-          <a routerLink="/courses" class="link-view-all">
-            <span>Xem khóa học 4 kỹ năng</span>
-            <span class="material-symbols-outlined icon-16">arrow_forward</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="cards-subgrid full-grid">
-        <!-- SW 1: Speaking -->
-        <div class="item-card course-card">
-          <div class="card-thumb-wrap">
-            <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6DMuOJZMJSyA0OeI_khSbqJrHG67jxvOH_5oL4qsvYSNDuDA3NnzHjLX_Ji-8nOIqM_9dwyPTn7x4JVvEJ_tM2gk61wicAe-DUWHyuWXL4HLi9ZiAUxDMSOHRJ5ST_VWInUT-bIB5k9B7GyL6gn7UFPYYBKkY_yD1CCNqOFZfWE8DwfiWBpCAClbFFDmZHzg3-MLcldanC-AHhNwA-Q5lNC8lydDsXhdaBwtpyEA"
-              alt="Luyện Nói TOEIC Speaking"
-              class="card-thumb-img"
-            />
-            <span class="badge-tag tag-emerald">Speaking 160+</span>
-          </div>
-          <div class="card-body">
-            <h4 class="card-title">Luyện Nói TOEIC Speaking Chuẩn Giọng Mỹ</h4>
-            <p class="card-desc">
-              Chuyên sâu Part 1 đọc văn bản, Part 2 miêu tả tranh và phản xạ trả lời câu hỏi công sở Part 3-5 với AI chấm điểm phát âm.
-            </p>
-          </div>
-          <div class="card-footer">
-            <span class="price-current">750.000đ</span>
-            <a routerLink="/courses" class="btn-card-action">Xem chi tiết</a>
-          </div>
-        </div>
-
-        <!-- SW 2: Writing -->
-        <div class="item-card course-card">
-          <div class="card-thumb-wrap">
-            <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuZApY5eVGuknF19MB3IgUECkm42J0vmdQUX6_7o94u9yovnR0gmaN8VOvFBWiszU7Dn_naRViYmvpFIAzCyOB50bllFekbeTG2fEwL70Itp4O_TcX5qqHTekm9wWNBkXJI9zapRLoJeBuHki-xEixtmoLwKBAshuw8TXNKqot6Lhv6YdW4rVb2P9oZyUXpIzFwIAVGMsPW2Gc2li-8fKrdOnctPkXfulM231rG2Y"
-              alt="Viết Email & Bài Luận TOEIC Writing"
-              class="card-thumb-img"
-            />
-            <span class="badge-tag tag-blue">Writing 150+</span>
-          </div>
-          <div class="card-body">
-            <h4 class="card-title">Viết Email &amp; Bài Luận TOEIC Writing</h4>
-            <p class="card-desc">
-              Công thức viết email phản hồi khách hàng trong 10 phút và dàn ý 300 từ bài luận nêu quan điểm mạch lạc kèm AI sửa ngữ pháp.
-            </p>
-          </div>
-          <div class="card-footer">
-            <span class="price-current">750.000đ</span>
-            <a routerLink="/courses" class="btn-card-action">Xem chi tiết</a>
-          </div>
-        </div>
-
-        <!-- SW 3: Combo 4 Skills -->
-        <div class="item-card course-card">
-          <div class="card-thumb-wrap">
-            <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCfj0hJHZwY5r7W6CFOD5XauzYirUHqm35Ma6wM4ksGZwvuKXJK27xKJXaGKb6n2CirmjQSr9cWIaGWFEj2zUS-wJWalh84hWQnv-ohWv09GXFMo9MLXGa_Ce4zdbUFSXtiJQwCrqGJeyyHNmiOIad4cs5Rd7J3ZjguNdg3m8ygiJDAVIQYK7t-tVxMUvfHmhFJVzQFJ8hSGrbZir-bq3hVaB2ef8xg9iS4jhIQjk"
-              alt="Combo Toàn Diện 4 Kỹ Năng"
-              class="card-thumb-img"
-            />
-            <span class="badge-tag tag-orange">Combo 4 Kỹ Năng</span>
-          </div>
-          <div class="card-body">
-            <h4 class="card-title">Combo Toàn Diện 4 Kỹ Năng L-R-S-W</h4>
-            <p class="card-desc">
-              Giải pháp toàn diện nhất để tự tin phỏng vấn việc làm tại các tập đoàn đa quốc gia và nhận chứng chỉ song song.
-            </p>
-          </div>
-          <div class="card-footer">
-            <span class="price-current">1.490.000đ</span>
-            <a routerLink="/courses" class="btn-card-action btn-orange">Đăng ký ngay</a>
-          </div>
+          <button
+            type="button"
+            class="slider-float-btn next"
+            (click)="scrollTrack(seriesTrack, 300)"
+            aria-label="Tiếp"
+          >
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
         </div>
       </div>
     </section>

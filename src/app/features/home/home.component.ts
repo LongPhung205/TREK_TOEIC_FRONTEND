@@ -124,6 +124,30 @@ export class HomeComponent implements OnInit, OnDestroy {
       discountedFee: 1190000,
       bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g',
       desc: 'Chuyên sâu giải 30 đề thi chuẩn IIG, giải mã 100% câu hỏi phân loại điểm 850-990 cùng giảng viên cao cấp.'
+    },
+    {
+      id: 4,
+      courseCode: 'TOEIC-SPEED',
+      courseName: 'Khóa Luyện Giải Đề Cấp Tốc 30 Ngày',
+      targetScore: 750,
+      durationWeeks: 4,
+      totalSessions: 30,
+      originalFee: 1500000,
+      discountedFee: 790000,
+      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDCfj0hJHZwY5r7W6CFOD5XauzYirUHqm35Ma6wM4ksGZwvuKXJK27xKJXaGKb6n2CirmjQSr9cWIaGWFEj2zUS-wJWalh84hWQnv-ohWv09GXFMo9MLXGa_Ce4zdbUFSXtiJQwCrqGJeyyHNmiOIad4cs5Rd7J3ZjguNdg3m8ygiJDAVIQYK7t-tVxMUvfHmhFJVzQFJ8hSGrbZir-bq3hVaB2ef8xg9iS4jhIQjk',
+      desc: 'Chiến thuật làm bài nhanh 200 câu trong 120 phút, phân bổ thời gian tối ưu cho từng phần thi.'
+    },
+    {
+      id: 5,
+      courseCode: 'TOEIC-990',
+      courseName: 'Khóa Bậc Thầy TOEIC Chinh Phục 900+',
+      targetScore: 900,
+      durationWeeks: 12,
+      totalSessions: 90,
+      originalFee: 2500000,
+      discountedFee: 1390000,
+      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD6DMuOJZMJSyA0OeI_khSbqJrHG67jxvOH_5oL4qsvYSNDuDA3NnzHjLX_Ji-8nOIqM_9dwyPTn7x4JVvEJ_tM2gk61wicAe-DUWHyuWXL4HLi9ZiAUxDMSOHRJ5ST_VWInUT-bIB5k9B7GyL6gn7UFPYYBKkY_yD1CCNqOFZfWE8DwfiWBpCAClbFFDmZHzg3-MLcldanC-AHhNwA-Q5lNC8lydDsXhdaBwtpyEA',
+      desc: 'Chinh phục điểm số tuyệt đối với bộ đề khó nhất, tinh chỉnh phản xạ nghe tốc độ 1.2x và phân tích ngữ pháp nâng cao.'
     }
   ];
 
@@ -168,6 +192,30 @@ export class HomeComponent implements OnInit, OnDestroy {
       publishedTests: 10,
       totalQuestions: 2000,
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA'
+    },
+    {
+      id: 4,
+      seriesCode: 'ETS_2022',
+      seriesName: 'ETS 2022',
+      category: 'ETS',
+      description: 'Bộ đề thi TOEIC chuẩn ETS phát hành năm 2022 gồm 10 đề thi có độ khó sát với đề thi thật tại IIG.',
+      targetYear: 2022,
+      totalTests: 10,
+      publishedTests: 10,
+      totalQuestions: 2000,
+      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF'
+    },
+    {
+      id: 5,
+      seriesCode: 'HACKER_2',
+      seriesName: 'Hacker 2',
+      category: 'HACKER',
+      description: 'Bộ đề Hackers TOEIC nâng cao tập 2 rèn luyện bẫy từ vựng Part 5 và bài đọc phức tạp Part 7.',
+      targetYear: 2023,
+      totalTests: 10,
+      publishedTests: 10,
+      totalQuestions: 2000,
+      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g'
     }
   ];
 
@@ -223,10 +271,16 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.goToSlide(this.currentSlide() - 1);
   }
 
+  // --- CAROUSEL / SLIDER SCROLL TRACK METHOD ---
+  scrollTrack(element: HTMLElement, distance: number): void {
+    if (!element) return;
+    element.scrollBy({ left: distance, behavior: 'smooth' });
+  }
+
   // --- DATA LOADING ---
   private loadFeaturedCourses(): void {
     this.isLoadingCourses.set(true);
-    this.courseService.getCourses({ size: 6, sortBy: 'id', sortDir: 'DESC' }).subscribe({
+    this.courseService.getCourses({ size: 20, sortBy: 'id', sortDir: 'DESC' }).subscribe({
       next: res => {
         if (res.data?.content && res.data.content.length > 0) {
           this.courses.set(res.data.content);
