@@ -302,7 +302,7 @@
                     <span class="part-code-badge" [class.badge-blue]="p.partNumber <= 4" [class.badge-orange]="p.partNumber > 4">
                       Part {{ p.partNumber }}
                     </span>
-                    <span class="part-name-label" [title]="p.partName">{{ p.partName }}</span>
+                    <span class="part-name-label" [title]="p.partName">{{ cleanPartName(p.partName) }}</span>
                     <span class="part-score-sub">{{ p.correctCount }}/{{ p.totalQuestions }} câu</span>
                   </div>
                 </div>
@@ -390,55 +390,7 @@
           </div>
         </section>
 
-        <!-- SECTION 3: PART BREAKDOWN DATA TABLE -->
-        <section class="section-card">
-          <div class="card-head-simple">
-            <h3 class="head-title">Bảng Thống Kê Điểm Số Chi Tiết Từng Phần</h3>
-            <p class="head-sub">Tóm tắt số câu đúng, câu sai và tiến độ chính xác theo từng kỹ năng Listening & Reading</p>
-          </div>
-
-          <div class="table-responsive">
-            <table class="parts-data-table">
-              <thead>
-                <tr>
-                  <th>{{ 'exam.result.partColPart' | translate }}</th>
-                  <th>{{ 'exam.result.partColSkill' | translate }}</th>
-                  <th class="text-center">{{ 'exam.result.partColQuestions' | translate }}</th>
-                  <th class="text-center text-emerald">{{ 'exam.result.partColCorrect' | translate }}</th>
-                  <th class="text-center text-rose">{{ 'exam.result.partColWrong' | translate }}</th>
-                  <th class="text-center text-muted">{{ 'exam.result.partColSkipped' | translate }}</th>
-                  <th class="text-right">{{ 'exam.result.partColAccuracy' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (p of sortedParts(); track p.partNumber) {
-                  <tr>
-                    <td class="font-bold">Part {{ p.partNumber }}: {{ p.partName }}</td>
-                    <td>
-                      <span class="section-badge" [class.badge-listening]="p.section === 'LISTENING' || p.partNumber <= 4" [class.badge-reading]="p.section === 'READING' || p.partNumber > 4">
-                        {{ p.section === 'LISTENING' || p.partNumber <= 4 ? ('exam.result.listeningTitle' | translate) : ('exam.result.readingTitle' | translate) }}
-                      </span>
-                    </td>
-                    <td class="text-center font-medium">{{ p.totalQuestions }}</td>
-                    <td class="text-center text-emerald font-bold">{{ p.correctCount }}</td>
-                    <td class="text-center text-rose font-medium">{{ p.wrongCount }}</td>
-                    <td class="text-center text-muted">{{ p.unattemptedCount }}</td>
-                    <td class="text-right">
-                      <div class="accuracy-progress-wrap">
-                        <div class="progress-bar-bg">
-                          <div class="progress-bar-fill" [style.width.%]="p.accuracyPercentage" [class.bg-blue]="p.partNumber <= 4" [class.bg-orange]="p.partNumber > 4"></div>
-                        </div>
-                        <span class="progress-pct">{{ p.accuracyPercentage }}%</span>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- SECTION 4: AI WEAKNESS DIAGNOSTIC & 6-DIMENSION RADAR -->
+        <!-- SECTION 3: AI WEAKNESS DIAGNOSTIC & 6-DIMENSION RADAR -->
         <section class="ai-radar-section">
           <!-- Left: AI Weakness Diagnostic -->
           <div class="section-card ai-diagnostic-card">
