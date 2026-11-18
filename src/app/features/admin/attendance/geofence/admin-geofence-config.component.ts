@@ -111,27 +111,48 @@ export class AdminGeofenceConfigComponent implements OnInit {
         this.isFetchingIp.set(false);
         const myIp = res.data?.ip;
         if (!myIp) {
-          this.gpsNotice.set('Không tìm thấy địa chỉ IP mạng hiện tại');
+          this.fallbackClientPublicIp();
           return;
         }
 
-        const currentIpVal = this.geofenceForm.get('allowedIpRanges')?.value || '';
-        let updatedIpVal = currentIpVal.trim();
-
-        if (!updatedIpVal) {
-          updatedIpVal = myIp;
-        } else if (!updatedIpVal.includes(myIp)) {
-          updatedIpVal = `${updatedIpVal}, ${myIp}`;
-        }
-
-        this.geofenceForm.patchValue({ allowedIpRanges: updatedIpVal });
-        this.gpsNotice.set(`Đã tự động lấy IP mạng hiện tại của thiết bị: ${myIp}`);
+        this.applyResolvedIp(myIp, res.data?.isPublic, res.data?.source);
       },
       error: () => {
-        this.isFetchingIp.set(false);
-        this.gpsNotice.set('Không thể lấy địa chỉ IP mạng. Vui lòng kiểm tra lại kết nối.');
+        this.fallbackClientPublicIp();
       }
     });
+  }
+
+  private fallbackClientPublicIp(): void {
+    fetch('https://api.ipify.org?format=json')
+      .then((r) => r.json())
+      .then((data: { ip?: string }) => {
+        this.isFetchingIp.set(false);
+        if (data.ip) {
+          this.applyResolvedIp(data.ip, true, 'CLIENT_ECHO');
+        } else {
+          this.gpsNotice.set('Không thể lấy địa chỉ IP mạng. Vui lòng kiểm tra lại kết nối.');
+        }
+      })
+      .catch(() => {
+        this.isFetchingIp.set(false);
+        this.gpsNotice.set('Không thể lấy địa chỉ IP mạng. Vui lòng kiểm tra lại kết nối hoặc nhập thủ công.');
+      });
+  }
+
+  private applyResolvedIp(myIp: string, isPublic?: boolean, source?: string): void {
+    const currentIpVal = this.geofenceForm.get('allowedIpRanges')?.value || '';
+    let updatedIpVal = currentIpVal.trim();
+
+    if (!updatedIpVal) {
+      updatedIpVal = myIp;
+    } else if (!updatedIpVal.includes(myIp)) {
+      updatedIpVal = `${updatedIpVal}, ${myIp}`;
+    }
+
+    this.geofenceForm.patchValue({ allowedIpRanges: updatedIpVal });
+    const ipTypeLabel = isPublic !== false ? 'Public WAN IP' : 'Local IP';
+    this.gpsNotice.set(`Đã tự động lấy ${ipTypeLabel}: ${myIp}${source ? ` (${source})` : ''}`);
   }
 
   onSave(): void {

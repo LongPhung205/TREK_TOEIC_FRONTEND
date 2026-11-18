@@ -48,6 +48,14 @@ export interface RejectAdjustmentPayload {
   adminResponseNote: string;
 }
 
+export interface PublicIpInfo {
+  ip: string;
+  clientIp?: string;
+  echoIp?: string;
+  isPublic?: boolean;
+  source?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -137,8 +145,8 @@ export class AdminAttendanceApiService {
     return this.http.get<ApiResponse<CampusItem[]>>(`${this.baseUrl}/admin/campuses`);
   }
 
-  getMyCurrentIp(): Observable<ApiResponse<{ ip: string }>> {
-    return this.http.get<ApiResponse<{ ip: string }>>(`${this.baseUrl}/admin/campuses/my-ip`);
+  getMyCurrentIp(): Observable<ApiResponse<PublicIpInfo>> {
+    return this.http.get<ApiResponse<PublicIpInfo>>(`${this.baseUrl}/admin/campuses/my-ip`);
   }
 
   updateCampusGeofence(campusId: number, payload: UpdateCampusGeofencePayload): Observable<ApiResponse<CampusItem>> {
