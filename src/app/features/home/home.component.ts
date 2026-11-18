@@ -59,26 +59,26 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly heroSlides: HeroSlide[] = [
     {
       id: 1,
-      title: 'Chinh Phục 990 TOEIC Vững Vàng Tương Lai',
-      subtitle: 'Hệ sinh thái luyện thi TOEIC thích ứng AI số 1 Việt Nam - Bứt phá 150-300+ điểm sau 30 ngày',
-      badge: 'Phương Pháp Đột Phá 2025',
-      image: 'https://lh3.googleusercontent.com/aida/ALJJyrB0v7MDCJIJkiTUGQsF2fBMVANQ0qW_BPEEcPbH7ssuZEm-V7WITAR8HaGVnbCX4QGSWuv1Law9gQrQQEg6YbVUF-Hbdjm5ZZD5hg5kNhyfczguk6U0iUMqq6xzWe6by20v0VuAYqhzUJQx629XZ2SExcz-VjU3eMe5o2PolCIyhUCbTgXwlx-wbB1WD6AefTYSUQFUmVlaUdExX8HIdd5f3yB2z_n71684X6wY7sgV',
-      link: '/courses'
-    },
-    {
-      id: 2,
-      title: 'Lộ Trình Cá Nhân Hóa AI - Tăng Tốc 60%',
-      subtitle: 'Tự động phát hiện lỗ hổng từ vựng, mẹo bẫy Part 3-4 và cấu trúc ngữ pháp Part 5-7',
-      badge: 'Công Nghệ Adaptive AI',
-      image: 'https://lh3.googleusercontent.com/aida/ALJJyrBD2YWkLz_25n29KIW6wL6IU5keEjHNGBQ-AYxleqgtFGLTabqGBWg5r8HLZPqAmBcS2HsocNl8chol4SrnbfwvKHkyANYC9MXsn92VaRFZX-VkC0ROIWsjOuqqY4iE-xhyXVhTF7FBglaF_CnB25nqvG46DaJEUDJGU1lp96DH3llizEiHpWGvh0nlur66_lMrOxaXRNmXkzhqiLKgE9x88ZdVHzI123bOLA5A2RY',
+      title: 'TREK TOEIC Master',
+      subtitle: '',
+      badge: '',
+      image: '/images/banners/banner1.jpg',
       link: '/exam'
     },
     {
+      id: 2,
+      title: 'TREK TOEIC Chinh Phục 990',
+      subtitle: '',
+      badge: '',
+      image: '/images/banners/banner2.jpg',
+      link: '/courses'
+    },
+    {
       id: 3,
-      title: 'Phòng Thi Thử Trực Tuyến Mô Phỏng 100% Đề ETS',
-      subtitle: 'Kho ngân hàng đề thi chuẩn ETS cập nhật liên tục 2024-2025 kèm giải thích đáp án siêu chi tiết',
-      badge: 'ETS Official Standard',
-      image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF',
+      title: 'TREK TOEIC Your Gateway to Fluency and Success',
+      subtitle: '',
+      badge: '',
+      image: '/images/banners/banner3.jpg',
       link: '/exam'
     }
   ];
