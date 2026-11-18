@@ -364,7 +364,7 @@
                     Bộ đề {{ s.seriesName }}
                   </h4>
                   <p class="card-desc">
-                    {{ s.description || ('Trọn bộ đề thi TOEIC chuẩn ' + s.seriesName + ' có đầy đủ đáp án và lời giải chi tiết.') }}
+                    {{ cleanText(s.description) || ('Trọn bộ đề thi TOEIC chuẩn ' + s.seriesName + ' có đầy đủ đáp án và lời giải chi tiết.') }}
                   </p>
                   <div class="attempts-count">
                     <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>

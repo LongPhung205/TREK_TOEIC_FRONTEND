@@ -302,6 +302,23 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isConsultationSubmitted.set(true);
   }
 
+  cleanText(text?: string): string {
+    if (!text) return '';
+    // Normalize any Mojibake character sequences if present
+    if (text.includes('Bá»™') || text.includes('Ä‘á»')) {
+      return text
+        .replace(/Bá»™\s*Ä‘á»[\u0080-\u009F]*/g, 'Bộ đề')
+        .replace(/Bá»™\s*Ä‘á»/g, 'Bộ đề')
+        .replace(/chuáº©n/g, 'chuẩn')
+        .replace(/cáº­p\s*nháº­t\s*má»›i\s*nháº¥t\s*nÄƒm/g, 'cập nhật mới nhất năm')
+        .replace(/cáºp\s*nháºt\s*má»›i\s*nháº¥t\s*nÄƒm/g, 'cập nhật mới nhất năm')
+        .replace(/phÃ¡t\s*hÃ nh\s*nÄƒm/g, 'phát hành năm')
+        .replace(/nÃ¢ng\s*cao\s*táº­p/g, 'nâng cao tập')
+        .replace(/nÃ¢ng\s*cao\s*táºp/g, 'nâng cao tập');
+    }
+    return text;
+  }
+
   resetConsultation(): void {
     this.consultationForm = {
       fullName: '',
