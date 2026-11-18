@@ -397,8 +397,8 @@
             <div class="card-head-simple between">
               <div class="header-icon-title">
                 <span class="icon-box ai-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/>
                   </svg>
                 </span>
                 <div>
@@ -406,75 +406,33 @@
                   <p class="head-sub">{{ 'exam.result.aiDiagnosticSub' | translate }}</p>
                 </div>
               </div>
-              <span class="badge-ai-version">{{ 'exam.result.adaptiveAiTag' | translate }}</span>
+              <span class="badge-ai-version">
+                <span class="pulse-dot"></span>
+                <span>{{ 'exam.result.adaptiveAiTag' | translate }}</span>
+              </span>
             </div>
 
             <div class="weakness-items-list">
-              <!-- Item 1: Grammar Traps Part 5 -->
-              <div class="weakness-card">
-                <div class="weakness-top">
-                  <div class="weakness-title-wrap">
-                    <span class="badge-num">1</span>
-                    <h4 class="weakness-name">Bẫy Thì & Mệnh đề quan hệ rút gọn (Part 5)</h4>
+              @for (item of aiDiagnostics(); track item.order) {
+                <div class="weakness-card">
+                  <div class="weakness-top">
+                    <div class="weakness-title-wrap">
+                      <span class="badge-num" [class.badge-num-1]="item.order === 1" [class.badge-num-2]="item.order === 2" [class.badge-num-3]="item.order === 3">
+                        {{ item.order }}
+                      </span>
+                      <h4 class="weakness-name">{{ item.title }}</h4>
+                    </div>
+                    <span class="badge-loss">{{ item.tag }}</span>
                   </div>
-                  <span class="badge-loss">Điểm nghẽn từ loại</span>
-                </div>
-                <p class="weakness-desc">
-                  Thường nhầm lẫn giữa phân từ hiện tại (V-ing chủ động) và quá khứ phân từ (V-ed/V3 bị động) trong câu phức có nhiều mệnh đề.
-                </p>
-                <div class="recommendation-tip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span><strong>{{ 'exam.result.recommendation' | translate }}</strong> Ôn luyện chuyên sâu chuyên đề "Cụm phân từ & Bẫy ngữ pháp Part 5" trong khóa học TOEIC.</span>
-                </div>
-              </div>
-
-              <!-- Item 2: Accent & Fast Speech Part 3 & 4 -->
-              <div class="weakness-card">
-                <div class="weakness-top">
-                  <div class="weakness-title-wrap">
-                    <span class="badge-num">2</span>
-                    <h4 class="weakness-name">Nuốt âm & Giọng Anh - Úc (Part 3 & 4)</h4>
+                  <p class="weakness-desc">{{ item.description }}</p>
+                  <div class="recommendation-tip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+                    </svg>
+                    <span><strong>{{ 'exam.result.recommendation' | translate }}</strong> {{ item.recommendation }}</span>
                   </div>
-                  <span class="badge-loss">Bắt âm đa giọng</span>
                 </div>
-                <p class="weakness-desc">
-                  Các đoạn hội thoại phát âm nguyên âm /aɪ/ thành /ɔɪ/ và nuốt âm đuôi /t/ khiến bạn mất từ khóa trong bài nói tốc độ nhanh.
-                </p>
-                <div class="recommendation-tip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span><strong>{{ 'exam.result.recommendation' | translate }}</strong> Áp dụng phương pháp Shadowing luyện nghe đoạn ngắn với transcript chi tiết.</span>
-                </div>
-              </div>
-
-              <!-- Item 3: Part 7 Time Management -->
-              <div class="weakness-card">
-                <div class="weakness-top">
-                  <div class="weakness-title-wrap">
-                    <span class="badge-num">3</span>
-                    <h4 class="weakness-name">Quản trị thời gian Đọc văn bản kép (Part 7)</h4>
-                  </div>
-                  <span class="badge-loss">Áp lực thời gian</span>
-                </div>
-                <p class="weakness-desc">
-                  Mất nhiều thời gian đối chiếu thông tin giữa 2-3 đoạn văn, dẫn đến các câu cuối phải chọn theo xác suất khi sắp hết giờ.
-                </p>
-                <div class="recommendation-tip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span><strong>{{ 'exam.result.recommendation' | translate }}</strong> Luyện kỹ năng Skimming & Scanning định vị từ khóa trước khi đọc toàn văn.</span>
-                </div>
-              </div>
+              }
             </div>
           </div>
 
