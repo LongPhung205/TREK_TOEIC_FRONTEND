@@ -17,22 +17,9 @@
               class="hero-slide"
               [class.active]="currentSlide() === idx"
             >
-              <img [src]="slide.image" [alt]="slide.title" class="slide-img" />
-              <div class="slide-overlay"></div>
-              <div class="slide-content">
-                <span class="slide-badge">{{ slide.badge }}</span>
-                <h1 class="slide-title">{{ slide.title }}</h1>
-                <p class="slide-subtitle">{{ slide.subtitle }}</p>
-                <div class="slide-cta-group">
-                  <a [routerLink]="slide.link" class="btn-slide-primary">
-                    <span>Khám phá ngay</span>
-                    <span class="material-symbols-outlined icon-18">arrow_forward</span>
-                  </a>
-                  <a routerLink="/exam" class="btn-slide-secondary">
-                    <span>Thi thử ETS miễn phí</span>
-                  </a>
-                </div>
-              </div>
+              <a [routerLink]="slide.link" class="slide-link">
+                <img [src]="slide.image" [alt]="slide.title" class="slide-img" />
+              </a>
             </div>
           }
         </div>
@@ -42,31 +29,18 @@
           type="button"
           class="carousel-nav-btn prev"
           (click)="prevSlide()"
-          aria-label="Previous slide"
+          aria-label="Previous banner"
         >
-          <span class="material-symbols-outlined">arrow_back_ios_new</span>
+          <span class="material-symbols-outlined">chevron_left</span>
         </button>
         <button
           type="button"
           class="carousel-nav-btn next"
           (click)="nextSlide()"
-          aria-label="Next slide"
+          aria-label="Next banner"
         >
-          <span class="material-symbols-outlined">arrow_forward_ios</span>
+          <span class="material-symbols-outlined">chevron_right</span>
         </button>
-
-        <!-- Dots Indicators -->
-        <div class="carousel-dots-container">
-          @for (slide of heroSlides; track slide.id; let idx = $index) {
-            <button
-              type="button"
-              class="carousel-dot"
-              [class.active]="currentSlide() === idx"
-              (click)="goToSlide(idx)"
-              [attr.aria-label]="'Go to slide ' + (idx + 1)"
-            ></button>
-          }
-        </div>
       </div>
     </section>
 
