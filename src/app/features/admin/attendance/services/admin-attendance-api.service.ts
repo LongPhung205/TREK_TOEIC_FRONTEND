@@ -137,6 +137,10 @@ export class AdminAttendanceApiService {
     return this.http.get<ApiResponse<CampusItem[]>>(`${this.baseUrl}/admin/campuses`);
   }
 
+  getMyCurrentIp(): Observable<ApiResponse<{ ip: string }>> {
+    return this.http.get<ApiResponse<{ ip: string }>>(`${this.baseUrl}/admin/campuses/my-ip`);
+  }
+
   updateCampusGeofence(campusId: number, payload: UpdateCampusGeofencePayload): Observable<ApiResponse<CampusItem>> {
     return this.http.put<ApiResponse<CampusItem>>(
       `${this.baseUrl}/admin/campuses/${campusId}/geofence`,

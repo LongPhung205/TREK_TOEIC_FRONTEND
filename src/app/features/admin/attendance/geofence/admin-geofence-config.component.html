@@ -157,7 +157,28 @@
 
             <!-- Network Validation Section -->
             <div class="form-section">
-              <h4 class="section-label">3. Kiểm thực mạng trung tâm (Network Validation)</h4>
+              <div class="section-header">
+                <h4 class="section-label">3. Kiểm thực mạng trung tâm (Network Validation)</h4>
+                <button
+                  type="button"
+                  class="btn-fetch-gps"
+                  (click)="fetchCurrentNetworkIp()"
+                  [disabled]="isFetchingIp()"
+                  title="Lấy địa chỉ IP mạng công cộng mà máy Admin đang kết nối"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                  </svg>
+                  @if (isFetchingIp()) {
+                    Đang lấy IP...
+                  } @else {
+                    Lấy IP mạng hiện tại
+                  }
+                </button>
+              </div>
               <div class="form-group">
                 <label for="ipInput" class="form-label">Dải IP hoặc danh sách IP công cộng cho phép</label>
                 <input
@@ -167,7 +188,7 @@
                   placeholder="Ví dụ: 14.162.144.0/24, 118.69.182.20"
                   class="form-input"
                 />
-                <span class="field-hint">Phân cách các IP/CIDR bằng dấu phẩy.</span>
+                <span class="field-hint">Bấm "Lấy IP mạng hiện tại" hoặc phân cách các IP/CIDR bằng dấu phẩy.</span>
               </div>
 
               <div class="form-group">

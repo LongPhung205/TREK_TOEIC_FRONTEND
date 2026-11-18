@@ -22,6 +22,7 @@ export class AdminGeofenceConfigComponent implements OnInit {
 
   readonly isLoading = signal<boolean>(true);
   readonly isSaving = signal<boolean>(false);
+  readonly isFetchingIp = signal<boolean>(false);
   readonly campuses = signal<CampusItem[]>([]);
   readonly selectedCampus = signal<CampusItem | null>(null);
 
@@ -99,6 +100,38 @@ export class AdminGeofenceConfigComponent implements OnInit {
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
+  }
+
+  fetchCurrentNetworkIp(): void {
+    this.gpsNotice.set(null);
+    this.isFetchingIp.set(true);
+
+    this.apiService.getMyCurrentIp().subscribe({
+      next: (res) => {
+        this.isFetchingIp.set(false);
+        const myIp = res.data?.ip;
+        if (!myIp) {
+          this.gpsNotice.set('Không tìm thấy địa chỉ IP mạng hiện tại');
+          return;
+        }
+
+        const currentIpVal = this.geofenceForm.get('allowedIpRanges')?.value || '';
+        let updatedIpVal = currentIpVal.trim();
+
+        if (!updatedIpVal) {
+          updatedIpVal = myIp;
+        } else if (!updatedIpVal.includes(myIp)) {
+          updatedIpVal = `${updatedIpVal}, ${myIp}`;
+        }
+
+        this.geofenceForm.patchValue({ allowedIpRanges: updatedIpVal });
+        this.gpsNotice.set(`Đã tự động lấy IP mạng hiện tại của thiết bị: ${myIp}`);
+      },
+      error: () => {
+        this.isFetchingIp.set(false);
+        this.gpsNotice.set('Không thể lấy địa chỉ IP mạng. Vui lòng kiểm tra lại kết nối.');
+      }
+    });
   }
 
   onSave(): void {
