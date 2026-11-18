@@ -58,6 +58,7 @@ export interface WebAuthnCredentialItem {
   credentialId: string;
   transports?: string;
   isActive: boolean;
+  active?: boolean;
   createdAt: string;
   lastUsedAt?: string;
   signatureCount: number;

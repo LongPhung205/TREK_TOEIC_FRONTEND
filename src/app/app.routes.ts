@@ -102,8 +102,22 @@ export const routes: Routes = [
       {
         path: 'attendance',
         loadComponent: () =>
-          import('./features/teacher/classes/teacher-classes.component').then(
-            m => m.TeacherClassesComponent
+          import('./features/admin/attendance/monitor/admin-attendance-monitor.component').then(
+            m => m.AdminAttendanceMonitorComponent
+          )
+      },
+      {
+        path: 'attendance/geofence',
+        loadComponent: () =>
+          import('./features/admin/attendance/geofence/admin-geofence-config.component').then(
+            m => m.AdminGeofenceConfigComponent
+          )
+      },
+      {
+        path: 'attendance/passkeys',
+        loadComponent: () =>
+          import('./features/admin/attendance/passkey-mgmt/admin-passkey-mgmt.component').then(
+            m => m.AdminPasskeyMgmtComponent
           )
       },
       {
