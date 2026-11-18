@@ -3,11 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { AttemptResultResponse } from '../../../core/models/exam-attempt.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-tt04-exam-result',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, HeaderComponent, FooterComponent],
   templateUrl: './tt04-exam-result.component.html',
   styleUrls: ['./tt04-exam-result.component.scss']
 })

@@ -1,9 +1,15 @@
-<div class="result-container">
-  <!-- Loading State -->
-  <div *ngIf="loading()" class="loading-box">
-    <div class="spinner"></div>
-    <p>Đang tổng hợp điểm số và phân tích kết quả...</p>
-  </div>
+<div class="exam-result-page">
+  <!-- 1. Standardized Platform Header -->
+  <app-header />
+
+  <!-- 2. Main Content Container -->
+  <main class="main-content">
+    <div class="result-container">
+      <!-- Loading State -->
+      <div *ngIf="loading()" class="loading-box">
+        <div class="spinner"></div>
+        <p>Đang tổng hợp điểm số và phân tích kết quả...</p>
+      </div>
 
   <div *ngIf="!loading() && result()" class="content-wrapper">
     <!-- Breadcrumb & Title -->
@@ -152,4 +158,9 @@
       </button>
     </footer>
   </div>
+</div>
+  </main>
+
+  <!-- 3. Standardized Platform Footer -->
+  <app-footer />
 </div>
