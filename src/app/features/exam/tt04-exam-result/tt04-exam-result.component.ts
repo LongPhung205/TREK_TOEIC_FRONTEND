@@ -141,7 +141,7 @@ export class Tt04ExamResultComponent implements OnInit {
       .slice(0, 3)
       .map(p => ({
         partNumber: p.partNumber,
-        partName: p.partName,
+        partName: this.cleanPartName(p.partName),
         wrongCount: Math.max(1, p.wrongCount || (p.totalQuestions - p.correctCount)),
         potentialPoints: Math.max(5, (p.wrongCount || (p.totalQuestions - p.correctCount)) * 5)
       }));
@@ -218,6 +218,11 @@ export class Tt04ExamResultComponent implements OnInit {
         this.router.navigate(['/exam']);
       }
     });
+  }
+
+  cleanPartName(name: string | undefined | null): string {
+    if (!name) return '';
+    return name.replace(/^(Part\s*\d+\s*[:\-]\s*)+/i, '').trim();
   }
 
   getPartEvaluation(acc: number): PartEvaluation {
