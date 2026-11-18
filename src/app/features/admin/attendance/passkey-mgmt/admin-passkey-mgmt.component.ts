@@ -24,6 +24,12 @@ export class AdminPasskeyMgmtComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
+  // Edit Modal State
+  readonly selectedCredential = signal<WebAuthnCredentialItem | null>(null);
+  readonly editNickname = signal<string>('');
+  readonly editIsActive = signal<boolean>(true);
+  readonly isEditModalOpen = signal<boolean>(false);
+
   // Filtered list
   readonly filteredCredentials = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
@@ -48,12 +54,60 @@ export class AdminPasskeyMgmtComponent implements OnInit {
     this.isLoading.set(true);
     this.apiService.getAllPasskeys().subscribe({
       next: (res) => {
-        this.credentials.set(res.data || []);
+        const items = (res.data || []).map((c) => ({
+          ...c,
+          isActive: c.isActive !== undefined ? c.isActive : ((c as any).active ?? true)
+        }));
+        this.credentials.set(items);
         this.isLoading.set(false);
       },
       error: (err) => {
         this.errorMessage.set(err?.error?.message || 'Không thể tải danh sách khóa Passkey');
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  openEditModal(cred: WebAuthnCredentialItem): void {
+    this.clearAlerts();
+    this.selectedCredential.set(cred);
+    this.editNickname.set(cred.credentialNickname || '');
+    this.editIsActive.set(cred.isActive ?? true);
+    this.isEditModalOpen.set(true);
+  }
+
+  closeEditModal(): void {
+    this.isEditModalOpen.set(false);
+    this.selectedCredential.set(null);
+  }
+
+  handleSaveEdit(): void {
+    const cred = this.selectedCredential();
+    if (!cred) return;
+
+    const nickname = this.editNickname().trim();
+    if (!nickname) {
+      this.errorMessage.set('Vui lòng nhập tên nhận diện thiết bị');
+      return;
+    }
+
+    this.clearAlerts();
+    this.isActionInProgress.set(true);
+
+    this.apiService.updatePasskey(cred.id, {
+      credentialNickname: nickname,
+      isActive: this.editIsActive()
+    }).subscribe({
+      next: () => {
+        this.isActionInProgress.set(false);
+        this.closeEditModal();
+        this.successMessage.set(`Cập nhật thông tin và trạng thái khóa Passkey "${nickname}" thành công`);
+        this.loadCredentials();
+        setTimeout(() => this.successMessage.set(null), 4000);
+      },
+      error: (err) => {
+        this.isActionInProgress.set(false);
+        this.errorMessage.set(err?.error?.message || 'Không thể cập nhật khóa Passkey');
       }
     });
   }

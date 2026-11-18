@@ -162,6 +162,10 @@ export class AdminAttendanceApiService {
     return this.http.get<ApiResponse<WebAuthnCredentialItem[]>>(`${this.baseUrl}/admin/webauthn/credentials`);
   }
 
+  updatePasskey(id: number, payload: { credentialNickname?: string; isActive?: boolean }): Observable<ApiResponse<WebAuthnCredentialItem>> {
+    return this.http.put<ApiResponse<WebAuthnCredentialItem>>(`${this.baseUrl}/admin/webauthn/credentials/${id}`, payload);
+  }
+
   toggleLockPasskey(id: number): Observable<ApiResponse<void>> {
     return this.http.put<ApiResponse<void>>(`${this.baseUrl}/admin/webauthn/credentials/${id}/lock`, {});
   }

@@ -33,7 +33,11 @@ export class TeacherPasskeyComponent implements OnInit {
     this.isLoading.set(true);
     this.apiService.getOwnCredentials().subscribe({
       next: res => {
-        this.credentials.set(res.data || []);
+        const items = (res.data || []).map(item => ({
+          ...item,
+          isActive: item.isActive !== undefined ? item.isActive : ((item as any).active ?? true)
+        }));
+        this.credentials.set(items);
         this.isLoading.set(false);
       },
       error: err => {
