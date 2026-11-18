@@ -10,8 +10,9 @@
         <div class="spinner-ring"></div>
         <h3 class="loading-title">{{ 'exam.result.loading' | translate }}</h3>
       </div>
-    } @else if (result(); as res) {
-      <div class="result-layout">
+    } @else {
+      @if (result(); as res) {
+        <div class="result-layout">
 
         <!-- Top Global Sub-Bar: Breadcrumb & Quick Actions -->
         <section class="top-action-bar">
@@ -677,7 +678,8 @@
           </div>
         </section>
 
-      </div>
+        </div>
+      }
     }
   </main>
 
