@@ -1,3 +1,16 @@
+.exam-result-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+}
+
 .result-container {
   max-width: 1040px;
   margin: 0 auto;
