@@ -132,14 +132,7 @@
 
       <div class="nav-group">
         <span class="group-title">{{ 'admin.groupSecurity' | translate }}</span>
-        <a routerLink="/admin/accounts" [queryParams]="{ role: 'TEACHER' }" routerLinkActive="active" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <span>{{ 'admin.menuTeachers' | translate }}</span>
-        </a>
-        <a routerLink="/admin/accounts" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active" class="nav-item">
+        <a routerLink="/admin/accounts" routerLinkActive="active" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="8.5" cy="7" r="4"></circle>
