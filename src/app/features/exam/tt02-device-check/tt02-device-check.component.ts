@@ -121,6 +121,10 @@ export class Tt02DeviceCheckComponent implements OnInit, OnDestroy {
     });
   }
 
+  goBack(): void {
+    this.router.navigate(['/exam']);
+  }
+
   toggleSampleAudio(): void {
     if (!this.audioElement) return;
 
