@@ -248,6 +248,27 @@ export const routes: Routes = [
           import('./features/teacher/schedule/teacher-schedule.component').then(
             m => m.TeacherScheduleComponent
           )
+      },
+      {
+        path: 'attendance',
+        loadComponent: () =>
+          import('./features/teacher/attendance/checkin/teacher-checkin.component').then(
+            m => m.TeacherCheckinComponent
+          )
+      },
+      {
+        path: 'attendance/passkey',
+        loadComponent: () =>
+          import('./features/teacher/attendance/passkey/teacher-passkey.component').then(
+            m => m.TeacherPasskeyComponent
+          )
+      },
+      {
+        path: 'attendance/history',
+        loadComponent: () =>
+          import('./features/teacher/attendance/history/teacher-history.component').then(
+            m => m.TeacherHistoryComponent
+          )
       }
     ]
   },

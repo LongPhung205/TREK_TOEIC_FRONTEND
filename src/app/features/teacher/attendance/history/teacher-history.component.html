@@ -1,0 +1,366 @@
+<div class="history-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Lịch sử chấm công & Giải trình</h1>
+      <p class="page-subtitle">Theo dõi công dạy hàng tháng, thông tin xác thực 5 lớp và quản lý đơn khiếu nại</p>
+    </div>
+
+    <!-- Month & Year Filter -->
+    <div class="filter-bar">
+      <div class="filter-item">
+        <label for="monthSelect">Tháng:</label>
+        <select id="monthSelect" [(ngModel)]="selectedMonth" (change)="onFilterChange()" class="filter-select">
+          @for (m of months; track m) {
+            <option [value]="m">Tháng {{ m }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label for="yearSelect">Năm:</label>
+        <select id="yearSelect" [(ngModel)]="selectedYear" (change)="onFilterChange()" class="filter-select">
+          @for (y of years(); track y) {
+            <option [value]="y">{{ y }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-box alert-success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-box alert-danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Stats Overview -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon bg-indigo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Tổng ca dạy</span>
+        <span class="stat-value">{{ totalShifts() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon bg-emerald">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Tổng giờ dạy tích lũy</span>
+        <span class="stat-value">{{ totalHours() | number:'1.1-2' }} <small>giờ</small></span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon bg-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Ca đúng giờ</span>
+        <span class="stat-value">{{ validShifts() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon bg-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Đi muộn / Về sớm</span>
+        <span class="stat-value">{{ lateOrEarlyShifts() }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon bg-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-label">Đơn giải trình chờ duyệt</span>
+        <span class="stat-value">{{ pendingAdjustments() }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Buttons -->
+  <div class="tabs-header">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'records'"
+      (click)="activeTab.set('records')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+      </svg>
+      Bảng chấm công chi tiết ({{ records().length }})
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'adjustments'"
+      (click)="activeTab.set('adjustments')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      Đơn giải trình của tôi ({{ adjustments().length }})
+    </button>
+  </div>
+
+  <!-- Content Tab 1: Records Table -->
+  @if (activeTab() === 'records') {
+    <div class="table-card">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <span class="spinner"></span>
+          <p>Đang tải dữ liệu chấm công...</p>
+        </div>
+      } @else if (records().length === 0) {
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <p>Không có bản ghi chấm công nào trong tháng {{ selectedMonth() }}/{{ selectedYear() }}</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã ca dạy</th>
+                <th>Cơ sở</th>
+                <th>Giờ Check-in</th>
+                <th>Giờ Check-out</th>
+                <th>Xác thực 5 lớp</th>
+                <th>Giờ dạy</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of records(); track r.id) {
+                <tr>
+                  <td>
+                    <span class="cell-code">{{ r.shiftCode }}</span>
+                  </td>
+                  <td>
+                    <span class="cell-campus">{{ r.campusName }}</span>
+                  </td>
+                  <td>
+                    @if (r.checkInTime) {
+                      <div class="time-cell">
+                        <span class="time-main">{{ r.checkInTime | date:'HH:mm' }}</span>
+                        <span class="time-date">{{ r.checkInTime | date:'dd/MM/yyyy' }}</span>
+                      </div>
+                    } @else {
+                      <span class="text-muted">Chưa check-in</span>
+                    }
+                  </td>
+                  <td>
+                    @if (r.checkOutTime) {
+                      <div class="time-cell">
+                        <span class="time-main">{{ r.checkOutTime | date:'HH:mm' }}</span>
+                        <span class="time-date">{{ r.checkOutTime | date:'dd/MM/yyyy' }}</span>
+                      </div>
+                    } @else {
+                      <span class="text-muted">Chưa check-out</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="auth-pill-group">
+                      <!-- Passkey badge -->
+                      <span class="auth-pill" [class.active]="r.checkInUserVerified" title="WebAuthn Passkey (PIN/Biometric)">
+                        Passkey
+                      </span>
+                      <!-- GPS badge -->
+                      <span
+                        class="auth-pill"
+                        [class.active]="r.gpsStatus === 'IN_RANGE'"
+                        [class.warning]="r.gpsStatus === 'OUT_OF_RANGE'"
+                        title="Định vị GPS Geofence"
+                      >
+                        GPS
+                      </span>
+                      <!-- Network badge -->
+                      <span
+                        class="auth-pill"
+                        [class.active]="r.networkStatus === 'MATCHED'"
+                        title="Mạng trung tâm Campus IP"
+                      >
+                        IP
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="hours-badge">{{ r.actualTeachingHours | number:'1.1-2' }}h</span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="'status-' + r.attendanceStatus.toLowerCase()">
+                      {{ getAttendanceStatusLabel(r.attendanceStatus) }}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-action-text"
+                      (click)="openAdjustmentModal(r)"
+                      title="Gửi đơn khiếu nại hoặc điều chỉnh công cho ca dạy này"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                      Giải trình
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Content Tab 2: Adjustments Table -->
+  @if (activeTab() === 'adjustments') {
+    <div class="table-card">
+      @if (adjustments().length === 0) {
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <p>Bạn chưa gửi đơn giải trình nào</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã ca</th>
+                <th>Loại giải trình</th>
+                <th>Giờ yêu cầu điều chỉnh</th>
+                <th>Lý do giải trình</th>
+                <th>Minh chứng</th>
+                <th>Ngày nộp</th>
+                <th>Trạng thái duyệt</th>
+                <th>Phản hồi Quản trị</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (adj of adjustments(); track adj.id) {
+                <tr>
+                  <td><span class="cell-code">{{ adj.shiftCode }}</span></td>
+                  <td>
+                    <span class="adj-type-badge">{{ getAdjustmentTypeLabel(adj.adjustmentType) }}</span>
+                  </td>
+                  <td>
+                    <div class="text-sm">
+                      @if (adj.requestedCheckIn) {
+                        <div>In: <strong>{{ adj.requestedCheckIn | date:'HH:mm dd/MM' }}</strong></div>
+                      }
+                      @if (adj.requestedCheckOut) {
+                        <div>Out: <strong>{{ adj.requestedCheckOut | date:'HH:mm dd/MM' }}</strong></div>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <span class="reason-text" [title]="adj.reason">{{ adj.reason }}</span>
+                  </td>
+                  <td>
+                    @if (adj.proofImageUrl) {
+                      <a [href]="adj.proofImageUrl" target="_blank" rel="noopener noreferrer" class="link-proof">
+                        Xem ảnh
+                      </a>
+                    } @else {
+                      <span class="text-muted">Không có</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="text-sm text-muted">{{ adj.createdAt | date:'HH:mm dd/MM/yyyy' }}</span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="'status-' + adj.approvalStatus.toLowerCase()">
+                      @if (adj.approvalStatus === 'PENDING') { Đang chờ duyệt }
+                      @else if (adj.approvalStatus === 'APPROVED') { Đã phê duyệt }
+                      @else if (adj.approvalStatus === 'REJECTED') { Bị từ chối }
+                    </span>
+                  </td>
+                  <td>
+                    @if (adj.adminResponseNote) {
+                      <div class="admin-note">
+                        <span>{{ adj.adminResponseNote }}</span>
+                        @if (adj.reviewedByName) {
+                          <small>({{ adj.reviewedByName }})</small>
+                        }
+                      </div>
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Adjustment Modal -->
+  @if (selectedRecordForAdjustment(); as selRecord) {
+    <app-adjustment-modal
+      [record]="selRecord"
+      (closed)="closeAdjustmentModal()"
+      (submitted)="onAdjustmentSubmitted()"
+    />
+  }
+</div>

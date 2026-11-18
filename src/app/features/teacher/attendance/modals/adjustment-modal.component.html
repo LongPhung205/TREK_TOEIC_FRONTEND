@@ -1,0 +1,135 @@
+<div class="modal-backdrop" (click)="onClose()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="header-left">
+        <div class="header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h3 class="modal-title">Gửi đơn giải trình chấm công</h3>
+          <p class="modal-subtitle">Ca dạy: <strong>{{ record.shiftCode }}</strong> - Cơ sở: {{ record.campusName }}</p>
+        </div>
+      </div>
+      <button type="button" class="btn-close" (click)="onClose()" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Error Alert -->
+    @if (errorMessage()) {
+      <div class="alert-box alert-danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Record Summary -->
+    <div class="summary-box">
+      <div class="summary-item">
+        <span class="label">Check-in ghi nhận:</span>
+        <span class="value">{{ record.checkInTime ? (record.checkInTime | date:'HH:mm dd/MM/yyyy') : 'Chưa có' }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Check-out ghi nhận:</span>
+        <span class="value">{{ record.checkOutTime ? (record.checkOutTime | date:'HH:mm dd/MM/yyyy') : 'Chưa có' }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Trạng thái công:</span>
+        <span class="status-badge" [ngClass]="'status-' + record.attendanceStatus.toLowerCase()">
+          {{ record.attendanceStatus }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="adjustmentForm" (ngSubmit)="onSubmit()" class="modal-form">
+      <!-- Adjustment Type -->
+      <div class="form-group">
+        <label for="adjustmentType" class="form-label">Loại giải trình <span class="required">*</span></label>
+        <select id="adjustmentType" formControlName="adjustmentType" class="form-select">
+          @for (type of adjustmentTypes; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Requested Times -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="requestedCheckIn" class="form-label">Giờ Check-in yêu cầu điều chỉnh</label>
+          <input
+            id="requestedCheckIn"
+            type="datetime-local"
+            formControlName="requestedCheckIn"
+            class="form-input"
+          />
+        </div>
+        <div class="form-group">
+          <label for="requestedCheckOut" class="form-label">Giờ Check-out yêu cầu điều chỉnh</label>
+          <input
+            id="requestedCheckOut"
+            type="datetime-local"
+            formControlName="requestedCheckOut"
+            class="form-input"
+          />
+        </div>
+      </div>
+
+      <!-- Reason -->
+      <div class="form-group">
+        <label for="reason" class="form-label">Lý do giải trình cụ thể <span class="required">*</span></label>
+        <textarea
+          id="reason"
+          rows="3"
+          formControlName="reason"
+          placeholder="Mô tả chi tiết nguyên nhân (ví dụ: máy tính hết pin, lỗi kết nối mạng trung tâm, v.v.)"
+          class="form-textarea"
+          [class.is-invalid]="adjustmentForm.get('reason')?.invalid && adjustmentForm.get('reason')?.touched"
+        ></textarea>
+        @if (adjustmentForm.get('reason')?.invalid && adjustmentForm.get('reason')?.touched) {
+          <div class="field-error">Lý do phải có từ 10 đến 500 ký tự.</div>
+        }
+      </div>
+
+      <!-- Proof Image URL -->
+      <div class="form-group">
+        <label for="proofImageUrl" class="form-label">Đường dẫn hình ảnh minh chứng (tùy chọn)</label>
+        <input
+          id="proofImageUrl"
+          type="url"
+          formControlName="proofImageUrl"
+          placeholder="https://drive.google.com/... hoặc link ảnh"
+          class="form-input"
+        />
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="isSubmitting()">
+          Hủy bỏ
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting() || adjustmentForm.invalid">
+          @if (isSubmitting()) {
+            <span class="spinner-sm"></span> Đang gửi đơn...
+          } @else {
+            Gửi đơn cho Quản trị viên
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
