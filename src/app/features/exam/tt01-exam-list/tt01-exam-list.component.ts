@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { ExamService } from '../../../core/services/exam.service';
 import { StudentExamTestItem } from '../../../core/models/exam-attempt.model';
@@ -28,6 +28,7 @@ export class Tt01ExamListComponent implements OnInit {
   private readonly examAttemptService = inject(ExamAttemptService);
   private readonly examService = inject(ExamService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   // Raw data signals
   readonly allTests = signal<StudentExamTestItem[]>([]);
@@ -179,6 +180,12 @@ export class Tt01ExamListComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      const seriesParam = params['series'];
+      if (seriesParam) {
+        this.selectedSeries.set(seriesParam);
+      }
+    });
     this.loadSeriesList();
     this.loadTests();
   }
@@ -196,7 +203,7 @@ export class Tt01ExamListComponent implements OnInit {
           next: res => {
             if (res.data) this.seriesList.set(res.data);
           },
-          error: () => {}
+          error: () => { }
         });
       }
     });

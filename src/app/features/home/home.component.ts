@@ -15,7 +15,7 @@ import { UserStateService } from '../../core/services/user-state.service';
 import { CourseService } from '../../core/services/course.service';
 import { ExamAttemptService } from '../../core/services/exam-attempt.service';
 import { CourseSummary } from '../../core/models/course.model';
-import { StudentExamTestItem } from '../../core/models/exam-attempt.model';
+import { TestSeries } from '../../core/models/exam.model';
 
 export interface HeroSlide {
   id: number;
@@ -127,41 +127,47 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   ];
 
-  // Dynamic Exam Test Data
-  readonly examTests = signal<StudentExamTestItem[]>([]);
-  readonly isLoadingTests = signal<boolean>(true);
+  // Dynamic Test Series Data (Hiển thị các bộ đề thi có sẵn)
+  readonly examSeries = signal<TestSeries[]>([]);
+  readonly isLoadingSeries = signal<boolean>(true);
 
-  // Fallback tests if database has fewer items
-  readonly fallbackTests = [
+  // Fallback series if database has fewer items
+  readonly fallbackSeries: TestSeries[] = [
     {
       id: 1,
-      testCode: 'ETS-2024-TEST-01',
-      title: 'ETS TOEIC 2024 - Test 01 (Listening & Reading)',
-      totalQuestions: 200,
-      durationMinutes: 120,
-      totalCompletedAttempts: 42810,
-      series: 'ETS Official 2024',
-      desc: 'Bộ đề chuẩn ETS mới nhất, độ khó tương đương 98% đề thi thật tại IIG Việt Nam.'
+      seriesCode: 'HACKER_3',
+      seriesName: 'Hacker 3',
+      category: 'HACKER',
+      description: 'Bộ đề thi Hackers TOEIC nâng cao tập 3 với các bẫy khó và độ khó tương đương 98% đề thi thật tại IIG.',
+      targetYear: 2024,
+      totalTests: 10,
+      publishedTests: 10,
+      totalQuestions: 2000,
+      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g'
     },
     {
       id: 2,
-      testCode: 'MINI-TEST-ADAPTIVE',
-      title: 'Khảo Sát Trình Độ Nhanh (30 câu - Thích ứng AI)',
-      totalQuestions: 30,
-      durationMinutes: 15,
-      totalCompletedAttempts: 128500,
-      series: 'Adaptive Test',
-      desc: 'Bài test thích ứng AI giúp xác định khoảng điểm TOEIC hiện tại và lỗ hổng kiến thức chính xác.'
+      seriesCode: 'ETS_2024',
+      seriesName: 'ETS 2024',
+      category: 'ETS',
+      description: 'Bộ đề chuẩn ETS mới nhất năm 2024, chuẩn format 200 câu với giọng đọc bản ngữ chuẩn phòng thi.',
+      targetYear: 2024,
+      totalTests: 10,
+      publishedTests: 10,
+      totalQuestions: 2000,
+      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF'
     },
     {
       id: 3,
-      testCode: 'PART-PRACTICE-BANK',
-      title: 'Ngân Hàng 5.000 Câu Theo Dạng (Part 1 - Part 7)',
-      totalQuestions: 100,
-      durationMinutes: 45,
-      totalCompletedAttempts: 95340,
-      series: 'Chuyên Đề Trọng Tâm',
-      desc: 'Luyện tập tập trung Part 5 từ loại, Part 7 đoạn văn kép hay bẫy tranh Part 1 theo mong muốn.'
+      seriesCode: 'ETS_2023',
+      seriesName: 'ETS 2023',
+      category: 'ETS',
+      description: 'Bộ đề kinh điển ETS 2023 gồm 10 đề thi có đáp án chi tiết và phân loại ngữ pháp Part 5-7.',
+      targetYear: 2023,
+      totalTests: 10,
+      publishedTests: 10,
+      totalQuestions: 2000,
+      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA'
     }
   ];
 
@@ -182,7 +188,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.startCarouselAutoplay();
     this.loadFeaturedCourses();
-    this.loadFeaturedTests();
+    this.loadFeaturedSeries();
   }
 
   ngOnDestroy(): void {
@@ -233,17 +239,17 @@ export class HomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadFeaturedTests(): void {
-    this.isLoadingTests.set(true);
-    this.examAttemptService.getAvailableTests('ALL', 'ALL', undefined, 0, 6).subscribe({
+  private loadFeaturedSeries(): void {
+    this.isLoadingSeries.set(true);
+    this.examAttemptService.getSeriesList().subscribe({
       next: res => {
-        if (res.data?.content && res.data.content.length > 0) {
-          this.examTests.set(res.data.content);
+        if (res.data && res.data.length > 0) {
+          this.examSeries.set(res.data);
         }
-        this.isLoadingTests.set(false);
+        this.isLoadingSeries.set(false);
       },
       error: () => {
-        this.isLoadingTests.set(false);
+        this.isLoadingSeries.set(false);
       }
     });
   }
@@ -262,6 +268,28 @@ export class HomeComponent implements OnInit, OnDestroy {
       'https://lh3.googleusercontent.com/aida-public/AB6AXuBe6R9UzuYjg9-oOzh5HoqtXSH1h5wsL7UG5VwiGTcKw-o3eaj_055bWlUrg5iCF11a1bKGdsFPuDBSV-6SjQkrtaA4rnrmGYl7FKrOuW7Jw1V9gGwyNby6zxoAgDNwkF_OfQwy5pkrbF2PXRWbPJKXUpXoCmA87Irpw45InSeYJDU745bUxRY5Ka73QzrzmwvoRE-deubxzr5kagLNRwtn2XC97QQGMN9NpS4Qug8',
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA',
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g'
+    ];
+    return fallbacks[index % fallbacks.length];
+  }
+
+  getSeriesThumbnail(series: TestSeries, index: number): string {
+    if (series.imageUrl && (series.imageUrl.startsWith('http://') || series.imageUrl.startsWith('https://'))) {
+      return series.imageUrl;
+    }
+    const sName = (series.seriesName || series.seriesCode || '').toUpperCase();
+    if (sName.includes('HACKER') || sName.includes('HACKERS')) {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g';
+    }
+    if (sName.includes('2024') || sName.includes('2026') || sName.includes('2025')) {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF';
+    }
+    if (sName.includes('2023') || sName.includes('2022')) {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA';
+    }
+    const fallbacks = [
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuBe6R9UzuYjg9-oOzh5HoqtXSH1h5wsL7UG5VwiGTcKw-o3eaj_055bWlUrg5iCF11a1bKGdsFPuDBSV-6SjQkrtaA4rnrmGYl7FKrOuW7Jw1V9gGwyNby6zxoAgDNwkF_OfQwy5pkrbF2PXRWbPJKXUpXoCmA87Irpw45InSeYJDU745bUxRY5Ka73QzrzmwvoRE-deubxzr5kagLNRwtn2XC97QQGMN9NpS4Qug8'
     ];
     return fallbacks[index % fallbacks.length];
   }

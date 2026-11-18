@@ -295,17 +295,17 @@
       </div>
     </section>
 
-    <!-- SECTION 4: ONLINE EXAM PRACTICE SHOWCASE (PHÒNG THI THỬ & ĐỀ THI ETS) -->
+    <!-- SECTION 4: TEST SERIES SHOWCASE (CÁC BỘ ĐỀ THI HIỆN CÓ) -->
     <section class="section-container tests-showcase-section" id="thi-truc-tuyen">
       <div class="section-header-row">
         <div class="section-title-wrap">
           <div class="title-accent-pill accent-blue"></div>
-          <h2 class="section-heading">PHÒNG THI THỬ ONLINE &amp; NGÂN HÀNG ĐỀ THI ETS</h2>
+          <h2 class="section-heading">CÁC BỘ ĐỀ THI TOEIC CHUẨN ETS &amp; HACKER HIỆN CÓ</h2>
         </div>
         <div class="section-actions-wrap">
-          <span class="badge-tag tag-blue hidden-mobile">Cập nhật đề thi mới nhất 2025</span>
+          <span class="badge-tag tag-blue hidden-mobile">Cập nhật bộ đề mới nhất 2025</span>
           <a routerLink="/exam" class="link-view-all">
-            <span>Xem tất cả đề thi</span>
+            <span>Xem tất cả bộ đề</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
           </a>
         </div>
@@ -322,85 +322,96 @@
             />
             <div class="poster-gradient"></div>
             <div class="poster-bottom-btn">
-              <span>Khám phá kho đề ETS</span>
+              <span>Khám phá kho bộ đề ETS</span>
               <span class="material-symbols-outlined icon-16">arrow_forward</span>
             </div>
           </a>
         </div>
 
-        <!-- 3 Dynamic or Fallback Exam Cards -->
+        <!-- 3 Dynamic or Fallback Test Series Cards -->
         <div class="cards-subgrid">
-          @if (isLoadingTests()) {
+          @if (isLoadingSeries()) {
             <!-- Skeletons -->
             @for (item of [1, 2, 3]; track item) {
               <div class="item-card skeleton-card">
+                <div class="skeleton-thumb"></div>
                 <div class="skeleton-line line-title"></div>
                 <div class="skeleton-line line-sub"></div>
                 <div class="skeleton-line line-btn"></div>
               </div>
             }
-          } @else if (examTests().length > 0) {
-            <!-- Real Dynamic Exam Tests -->
-            @for (t of examTests().slice(0, 3); track t.id) {
-              <div class="item-card exam-card">
-                <div class="exam-card-head">
-                  <span class="badge-tag" [ngClass]="t.testType === 'FULL_TEST' ? 'tag-blue' : 'tag-orange'">
-                    {{ t.testType === 'FULL_TEST' ? ('Full Test ' + (t.totalQuestions || 200) + ' Câu') : ('Mini Test ' + (t.totalQuestions || 30) + ' Câu') }}
+          } @else if (examSeries().length > 0) {
+            <!-- Real Dynamic Series -->
+            @for (s of examSeries().slice(0, 3); track s.id; let idx = $index) {
+              <div class="item-card series-card">
+                <div class="card-thumb-wrap">
+                  <img
+                    [src]="getSeriesThumbnail(s, idx)"
+                    [alt]="s.seriesName"
+                    class="card-thumb-img"
+                  />
+                  <span class="badge-tag" [ngClass]="s.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
+                    {{ s.category ? (s.category + ' Official') : 'ETS Official' }}
                   </span>
-                  <span class="time-badge">
-                    <span class="material-symbols-outlined icon-14">schedule</span>
-                    {{ (t.durationMinutes || 120) + ' phút' }}
+                  <span class="badge-sessions">
+                    <span class="material-symbols-outlined icon-14">menu_book</span>
+                    {{ (s.publishedTests || s.totalTests || 10) + ' Đề thi' }}
                   </span>
                 </div>
 
                 <div class="card-body">
-                  <h4 class="card-title" [title]="t.title || t.testCode">
-                    {{ t.title || t.testCode }}
+                  <h4 class="card-title" [title]="s.seriesName">
+                    Bộ đề {{ s.seriesName }}
                   </h4>
                   <p class="card-desc">
-                    {{ t.series ? ('Bộ đề ' + t.series + ' sát 98% chuẩn format IIG.') : 'Bộ đề luyện thi chuẩn ETS mới nhất kèm giải thích chi tiết.' }}
+                    {{ s.description || ('Trọn bộ đề thi TOEIC chuẩn ' + s.seriesName + ' có đầy đủ đáp án và lời giải chi tiết.') }}
                   </p>
                   <div class="attempts-count">
-                    <span class="material-symbols-outlined icon-16 text-emerald">people</span>
-                    <span>{{ (t.totalCompletedAttempts || 1250) | number }} lượt thi</span>
+                    <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
+                    <span>Format chuẩn ETS 200 câu</span>
                   </div>
                 </div>
 
                 <div class="card-footer">
-                  <a [routerLink]="['/exam/start', t.id]" class="btn-card-action btn-blue-full">
-                    <span class="material-symbols-outlined icon-16">play_arrow</span>
-                    <span>Bắt đầu làm bài</span>
+                  <a [routerLink]="['/exam']" [queryParams]="{ series: s.seriesCode }" class="btn-card-action btn-blue-full">
+                    <span>Xem danh sách đề</span>
+                    <span class="material-symbols-outlined icon-16">arrow_forward</span>
                   </a>
                 </div>
               </div>
             }
           } @else {
-            <!-- Fallback Curated Tests -->
-            @for (ft of fallbackTests; track ft.id) {
-              <div class="item-card exam-card">
-                <div class="exam-card-head">
-                  <span class="badge-tag" [ngClass]="ft.totalQuestions === 200 ? 'tag-blue' : 'tag-orange'">
-                    {{ ft.totalQuestions === 200 ? 'Full Test 200 Câu' : 'Mini Test Cấp Tốc' }}
+            <!-- Fallback Curated Series -->
+            @for (fs of fallbackSeries; track fs.id; let idx = $index) {
+              <div class="item-card series-card">
+                <div class="card-thumb-wrap">
+                  <img
+                    [src]="fs.imageUrl || getSeriesThumbnail(fs, idx)"
+                    [alt]="fs.seriesName"
+                    class="card-thumb-img"
+                  />
+                  <span class="badge-tag" [ngClass]="fs.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
+                    {{ fs.category + ' Official' }}
                   </span>
-                  <span class="time-badge">
-                    <span class="material-symbols-outlined icon-14">schedule</span>
-                    {{ ft.durationMinutes + ' phút' }}
+                  <span class="badge-sessions">
+                    <span class="material-symbols-outlined icon-14">menu_book</span>
+                    {{ fs.totalTests + ' Đề thi' }}
                   </span>
                 </div>
 
                 <div class="card-body">
-                  <h4 class="card-title">{{ ft.title }}</h4>
-                  <p class="card-desc">{{ ft.desc }}</p>
+                  <h4 class="card-title">Bộ đề {{ fs.seriesName }}</h4>
+                  <p class="card-desc">{{ fs.description }}</p>
                   <div class="attempts-count">
-                    <span class="material-symbols-outlined icon-16 text-emerald">people</span>
-                    <span>{{ ft.totalCompletedAttempts | number }} lượt thi</span>
+                    <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
+                    <span>Format chuẩn ETS 200 câu</span>
                   </div>
                 </div>
 
                 <div class="card-footer">
-                  <a routerLink="/exam" class="btn-card-action btn-blue-full">
-                    <span class="material-symbols-outlined icon-16">play_arrow</span>
-                    <span>Bắt đầu làm bài</span>
+                  <a [routerLink]="['/exam']" [queryParams]="{ series: fs.seriesCode }" class="btn-card-action btn-blue-full">
+                    <span>Xem danh sách đề</span>
+                    <span class="material-symbols-outlined icon-16">arrow_forward</span>
                   </a>
                 </div>
               </div>
