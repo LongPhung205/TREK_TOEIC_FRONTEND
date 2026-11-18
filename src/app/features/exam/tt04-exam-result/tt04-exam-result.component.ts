@@ -20,6 +20,15 @@ export interface WeaknessInsight {
   potentialPoints: number;
 }
 
+export interface AIDiagnosticItem {
+  order: number;
+  partNumber: number;
+  title: string;
+  tag: string;
+  description: string;
+  recommendation: string;
+}
+
 @Component({
   selector: 'app-tt04-exam-result',
   standalone: true,
@@ -149,6 +158,122 @@ export class Tt04ExamResultComponent implements OnInit {
 
   readonly totalPotentialPoints = computed(() => {
     return this.weakestInsights().reduce((acc, item) => acc + item.potentialPoints, 0) || 65;
+  });
+
+  readonly aiDiagnostics = computed<AIDiagnosticItem[]>(() => {
+    const insights = this.weakestInsights();
+    const partStats = this.result()?.partStats || [];
+
+    // If fewer than 3 weak parts below 85%, supplement with parts with the most wrong answers
+    const targetParts = [...insights];
+    if (targetParts.length < 3 && partStats.length > 0) {
+      const existingPartNums = new Set(targetParts.map(t => t.partNumber));
+      const sortedByWrong = [...partStats]
+        .filter(p => !existingPartNums.has(p.partNumber))
+        .sort((a, b) => (b.wrongCount || (b.totalQuestions - b.correctCount)) - (a.wrongCount || (a.totalQuestions - a.correctCount)));
+
+      for (const p of sortedByWrong) {
+        if (targetParts.length >= 3) break;
+        targetParts.push({
+          partNumber: p.partNumber,
+          partName: this.cleanPartName(p.partName),
+          wrongCount: Math.max(1, p.wrongCount || (p.totalQuestions - p.correctCount)),
+          potentialPoints: Math.max(5, (p.wrongCount || (p.totalQuestions - p.correctCount)) * 5)
+        });
+      }
+    }
+
+    if (targetParts.length === 0) {
+      return [
+        {
+          order: 1,
+          partNumber: 5,
+          title: 'Bẫy Thì & Mệnh đề quan hệ rút gọn (Part 5)',
+          tag: 'Điểm nghẽn từ loại',
+          description: 'Thường nhầm lẫn giữa phân từ hiện tại (V-ing chủ động) và quá khứ phân từ (V-ed/V3 bị động) trong câu phức có nhiều mệnh đề.',
+          recommendation: 'Ôn luyện chuyên sâu chuyên đề "Cụm phân từ & Bẫy ngữ pháp Part 5" trong ngân hàng câu hỏi.'
+        },
+        {
+          order: 2,
+          partNumber: 3,
+          title: 'Nuốt âm & Giọng Anh - Úc (Part 3 & 4)',
+          tag: 'Bắt âm đa giọng',
+          description: 'Các đoạn hội thoại phát âm nguyên âm /aɪ/ thành /ɔɪ/ và nuốt âm đuôi /t/ khiến bạn mất từ khóa trong bài nói tốc độ nhanh.',
+          recommendation: 'Áp dụng phương pháp Shadowing luyện nghe đoạn ngắn với transcript chi tiết.'
+        },
+        {
+          order: 3,
+          partNumber: 7,
+          title: 'Quản trị thời gian Đọc văn bản kép (Part 7)',
+          tag: 'Áp lực thời gian',
+          description: 'Mất nhiều thời gian đối chiếu thông tin giữa 2-3 đoạn văn, dẫn đến các câu cuối phải chọn theo xác suất khi sắp hết giờ.',
+          recommendation: 'Luyện kỹ năng Skimming & Scanning định vị từ khóa trước khi đọc toàn văn.'
+        }
+      ];
+    }
+
+    const PART_META: Record<number, { title: string; tag: string; desc: string; rec: string }> = {
+      1: {
+        title: 'Bẫy hành động & Chi tiết tranh mô tả (Part 1)',
+        tag: 'Bẫy động từ V-ing',
+        desc: 'Thường bị đánh lừa bởi các danh từ xuất hiện trong tranh nhưng động từ mô tả sai hành động, hoặc nhầm lẫn giữa thì Hiện tại tiếp diễn và Bị động.',
+        rec: 'Tập trung bắt động từ chính (Verb) và giới từ chỉ vị trí ngay từ những giây đầu nghe audio.'
+      },
+      2: {
+        title: 'Bẫy câu trả lời gián tiếp & Từ đồng âm (Part 2)',
+        tag: 'Phản xạ bẫy âm',
+        desc: 'Mất điểm ở các câu trả lời tránh né không trực diện (Indirect response) và bẫy lặp lại từ cùng phát âm nhưng khác nghĩa.',
+        rec: 'Xác định nhanh loại câu hỏi (Wh-, Yes/No, Choice) và làm quen với các câu trả lời bất quy tắc.'
+      },
+      3: {
+        title: 'Nuốt âm, Nối âm & Giọng Anh - Úc (Part 3)',
+        tag: 'Bắt âm đa giọng',
+        desc: 'Các đoạn hội thoại phát âm nguyên âm /aɪ/ thành /ɔɪ/ và nuốt âm đuôi /t/ khiến bạn mất từ khóa trong bài nói tốc độ nhanh.',
+        rec: 'Tận dụng 30 giây nghỉ giữa 2 đoạn hội thoại để đọc lướt trước câu hỏi và gạch chân từ khóa.'
+      },
+      4: {
+        title: 'Bắt ý bài nói độc thoại & Chi tiết số liệu (Part 4)',
+        tag: 'Quản trị thông tin',
+        desc: 'Dễ bị nhiễu thông tin khi người nói liên tục đưa ra dữ kiện về thời gian, địa điểm và lý do thay đổi lịch trình.',
+        rec: 'Luyện kỹ năng nghe định hướng cấu trúc bài nói thông báo, tin nhắn thoại để bắt trọng tâm.'
+      },
+      5: {
+        title: 'Bẫy Thì & Mệnh đề quan hệ rút gọn (Part 5)',
+        tag: 'Điểm nghẽn từ loại',
+        desc: 'Thường nhầm lẫn giữa phân từ hiện tại (V-ing chủ động) và quá khứ phân từ (V-ed/V3 bị động) trong câu phức có nhiều mệnh đề.',
+        rec: 'Ôn luyện chuyên sâu chuyên đề "Cụm phân từ & Bẫy ngữ pháp Part 5" trong ngân hàng bài tập.'
+      },
+      6: {
+        title: 'Điền câu theo mạch văn & Liên từ chuyển ý (Part 6)',
+        tag: 'Mạch văn ngữ cảnh',
+        desc: 'Mất nhiều thời gian đối với câu hỏi chọn cả câu hoàn chỉnh và chọn sai liên từ logic (However, Therefore, Although).',
+        rec: 'Đọc lướt trọn vẹn đoạn văn để nắm mạch văn trước khi chọn câu chèn vào vị trí trống.'
+      },
+      7: {
+        title: 'Quản trị thời gian Đọc văn bản kép (Part 7)',
+        tag: 'Áp lực thời gian',
+        desc: 'Mất nhiều thời gian đối chiếu thông tin giữa 2-3 đoạn văn, dẫn đến các câu cuối phải chọn theo xác suất khi sắp hết giờ.',
+        rec: 'Áp dụng phương pháp Skimming & Scanning định vị từ khóa trước khi đọc toàn văn.'
+      }
+    };
+
+    return targetParts.slice(0, 3).map((w, index) => {
+      const meta = PART_META[w.partNumber] || {
+        title: `Điểm nghẽn kỹ năng Part ${w.partNumber}: ${w.partName}`,
+        tag: `Sai ${w.wrongCount} câu`,
+        desc: `Cần cải thiện độ chính xác và phản xạ làm bài ở Part ${w.partNumber} để tăng tốc độ làm bài và tối ưu điểm số.`,
+        rec: `Ôn tập lại các câu đã làm sai trong Part ${w.partNumber} bằng tính năng Luyện câu sai.`
+      };
+
+      return {
+        order: index + 1,
+        partNumber: w.partNumber,
+        title: meta.title,
+        tag: `Sai ${w.wrongCount} câu (-${w.potentialPoints}đ)`,
+        description: meta.desc,
+        recommendation: meta.rec
+      };
+    });
   });
 
   // Radar chart polygon points calculation
