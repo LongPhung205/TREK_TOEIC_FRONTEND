@@ -1068,27 +1068,50 @@
 // SHARED HEADERS
 // -------------------------------------------------------------------
 .card-head-simple {
-  margin-bottom: 1.125rem;
+  margin-bottom: 0.75rem;
 
   &.between {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem;
     flex-wrap: wrap;
   }
 
+  .header-icon-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    .icon-box {
+      width: 1.875rem;
+      height: 1.875rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+  }
+
   .head-title {
-    font-size: 1.125rem;
-    font-weight: 800;
+    font-size: 0.9375rem;
+    font-weight: 750;
     color: #0f172a;
     margin: 0;
+    line-height: 1.25;
   }
 
   .head-sub {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     color: #64748b;
-    margin: 0.25rem 0 0 0;
+    margin: 0.1rem 0 0 0;
+    line-height: 1.3;
   }
 }
 
@@ -1110,24 +1133,24 @@
     background: linear-gradient(135deg, rgba(255, 94, 26, 0.15) 0%, rgba(245, 158, 11, 0.2) 100%) !important;
     color: #ea580c !important;
     border: 1px solid rgba(255, 94, 26, 0.2);
-    box-shadow: 0 2px 8px rgba(255, 94, 26, 0.12);
+    box-shadow: 0 1px 4px rgba(255, 94, 26, 0.1);
   }
 
   .badge-ai-version {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     background: #eff6ff;
     color: #2563eb;
     border: 1px solid #bfdbfe;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 700;
-    padding: 0.25rem 0.625rem;
+    padding: 0.15rem 0.5rem;
     border-radius: 9999px;
 
     .pulse-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #10b981;
       box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
@@ -1138,8 +1161,8 @@
   .weakness-items-list {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1rem;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
   }
 
   .weakness-card {
@@ -1272,8 +1295,9 @@
     font-weight: 700;
     color: #475569;
     background: #f1f5f9;
-    padding: 0.2rem 0.5rem;
-    border-radius: 0.25rem;
+    border: 1px solid #e2e8f0;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
   }
 
   .radar-svg-container {
