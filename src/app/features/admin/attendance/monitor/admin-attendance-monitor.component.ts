@@ -34,9 +34,9 @@ export class AdminAttendanceMonitorComponent implements OnInit {
 
   // Filter models
   selectedCampusId: number | null = null;
-  selectedStatus: string = '';
-  fromDate: string = '';
-  toDate: string = '';
+  selectedStatus = '';
+  fromDate = '';
+  toDate = '';
 
   // Records Page
   readonly records = signal<AttendanceRecordDetail[]>([]);

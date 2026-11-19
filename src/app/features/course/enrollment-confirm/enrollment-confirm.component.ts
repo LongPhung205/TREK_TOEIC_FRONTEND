@@ -51,7 +51,7 @@ export class EnrollmentConfirmComponent implements OnInit {
       const classId = Number(classIdParam);
       this.loadClass(classId);
     } else {
-      this.submitError.set('Không tìm thấy thông tin lớp học cần đăng ký');
+      this.submitError.set(this.translationService.translate('enrollment.errClassNotFound'));
       this.isLoading.set(false);
     }
   }
@@ -76,13 +76,13 @@ export class EnrollmentConfirmComponent implements OnInit {
         if (res.data) {
           this.courseClass.set(res.data);
           if (res.data.status !== 'OPEN' || res.data.remainingSeats <= 0) {
-            this.submitError.set('Lớp học này đã đủ sĩ số hoặc không còn nhận đăng ký.');
+            this.submitError.set(this.translationService.translate('enrollment.errClassFull'));
           }
         }
       },
       error: err => {
         this.isLoading.set(false);
-        this.submitError.set('Không thể tải thông tin lớp học. Vui lòng thử lại sau.');
+        this.submitError.set(this.translationService.translate('enrollment.errLoadClass'));
         console.error(err);
       }
     });
@@ -92,7 +92,7 @@ export class EnrollmentConfirmComponent implements OnInit {
     const code = this.form.get('voucherCodeInput')?.value?.trim();
     const cls = this.courseClass();
     if (!code) {
-      this.voucherError.set('Vui lòng nhập mã giảm giá');
+      this.voucherError.set(this.translationService.translate('enrollment.errVoucherRequired'));
       return;
     }
     if (!cls) return;
@@ -111,7 +111,7 @@ export class EnrollmentConfirmComponent implements OnInit {
       error: err => {
         this.isApplyingVoucher.set(false);
         this.appliedVoucher.set(null);
-        this.voucherError.set(err.error?.message || 'Mã giảm giá không hợp lệ hoặc không đủ điều kiện áp dụng.');
+        this.voucherError.set(err.error?.message || this.translationService.translate('enrollment.errVoucherInvalid'));
       }
     });
   }
@@ -155,7 +155,7 @@ export class EnrollmentConfirmComponent implements OnInit {
       error: err => {
         this.isSubmitting.set(false);
         this.submitError.set(
-          err.error?.message || 'Đăng ký giữ chỗ không thành công. Vui lòng kiểm tra lại thông tin.'
+          err.error?.message || this.translationService.translate('enrollment.errSubmitFailed')
         );
       }
     });
@@ -165,7 +165,7 @@ export class EnrollmentConfirmComponent implements OnInit {
     this.showPolicyModal.set(true);
   }
 
-  closePolicyModal(agree: boolean = false): void {
+  closePolicyModal(agree = false): void {
     this.showPolicyModal.set(false);
     if (agree) {
       this.form.get('termsAgreed')?.setValue(true);
@@ -173,9 +173,7 @@ export class EnrollmentConfirmComponent implements OnInit {
   }
 
   formatCurrency(value?: number): string {
-    if (value == null) return '0 đ';
-    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
+    return this.translationService.formatCurrency(value);
   }
 
   formatDate(dateStr?: string): string {

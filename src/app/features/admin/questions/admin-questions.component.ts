@@ -7,8 +7,7 @@ import {
   CreatePassageRequest,
   DifficultyLevel,
   PassageType,
-  Question,
-  QuestionPassage
+  Question
 } from '../../../core/models/exam.model';
 import { QuestionModalComponent } from './question-modal/question-modal.component';
 import { TranslationService } from '../../../core/services/translation.service';

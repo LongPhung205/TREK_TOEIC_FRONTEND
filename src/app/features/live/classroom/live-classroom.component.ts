@@ -13,13 +13,12 @@ import {
   Room,
   RoomEvent,
   VideoPresets,
-  Track,
   Participant,
   LocalParticipant,
   RemoteParticipant
 } from 'livekit-client';
 import { LiveRoomService } from '../../../core/services/live-room.service';
-import { ChatMessage, LiveRoomState, LiveTokenResponse } from '../../../core/models/live-room.model';
+import { ChatMessage } from '../../../core/models/live-room.model';
 import { ParticipantTileComponent } from './components/participant-tile/participant-tile.component';
 import { MediaToolbarComponent } from './components/media-toolbar/media-toolbar.component';
 import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
@@ -285,7 +284,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.updateParticipantsList();
     });
 
-    room.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant) => {
+    room.on(RoomEvent.DataReceived, (payload: Uint8Array, _participant?: RemoteParticipant) => {
       try {
         const text = new TextDecoder().decode(payload);
         const data = JSON.parse(text);

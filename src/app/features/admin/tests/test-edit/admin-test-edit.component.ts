@@ -14,8 +14,6 @@ import {
   RandomTestGenerateRequest,
   ReorderTestQuestionsRequest,
   TestQuestionItem,
-  TestStatus,
-  TestType,
   ToeicTest,
   UpdateQuestionRequest,
   UpdateToeicTestRequest
@@ -44,34 +42,34 @@ export class AdminTestEditComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
-  testId: number = 0;
+  testId = 0;
 
   // 0. Sửa Thông Tin Cơ Bản Đề Thi (Tiêu đề, bộ đề, thời lượng)
   readonly isEditingBasicInfo = signal<boolean>(false);
   readonly isSavingBasicInfo = signal<boolean>(false);
-  editTitle: string = '';
-  editTitleVi: string = '';
-  editDurationMinutes: number = 120;
-  editTargetScore: number = 700;
-  editSeries: string = '';
+  editTitle = '';
+  editTitleVi = '';
+  editDurationMinutes = 120;
+  editTargetScore = 700;
+  editSeries = '';
 
   // 0.1 Sửa Trực Tiếp Câu Hỏi Trong Đề Thi
   readonly isEditQuestionModalOpen = signal<boolean>(false);
   readonly isSubmittingEditQuestion = signal<boolean>(false);
-  editingQuestionId: number = 0;
-  editingPartNumber: number = 5;
-  editingQuestionCode: string = '';
-  editingQuestionText: string = '';
-  editingOptionA: string = '';
-  editingOptionB: string = '';
-  editingOptionC: string = '';
-  editingOptionD: string = '';
-  editingCorrectOption: string = 'A';
+  editingQuestionId = 0;
+  editingPartNumber = 5;
+  editingQuestionCode = '';
+  editingQuestionText = '';
+  editingOptionA = '';
+  editingOptionB = '';
+  editingOptionC = '';
+  editingOptionD = '';
+  editingCorrectOption = 'A';
   editingDifficulty: DifficultyLevel = 'MEDIUM';
-  editingExplanation: string = '';
-  editingTranscript: string = '';
-  editingAudioUrl: string = '';
-  editingImageUrl: string = '';
+  editingExplanation = '';
+  editingTranscript = '';
+  editingAudioUrl = '';
+  editingImageUrl = '';
 
   // Helper: Đề thi có cho phép chỉnh sửa không (DRAFT, REJECTED, ARCHIVED)
   isTestModifiable(): boolean {

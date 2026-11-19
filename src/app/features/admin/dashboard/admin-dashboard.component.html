@@ -681,7 +681,19 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>{{ courseClassSuccess() }}</span>
+              <div class="modal-alert-content">
+                <span>{{ courseClassSuccess() }}</span>
+                @if (newClassCreatedInfo()) {
+                  <a
+                    routerLink="/admin/timetable"
+                    [queryParams]="{ date: newClassCreatedInfo()!.firstDate, classCode: newClassCreatedInfo()!.classCode }"
+                    (click)="closeCreateCourseClassModal()"
+                    class="btn-dashboard-timetable-jump"
+                  >
+                    Xem trên Thời Khóa Biểu &rarr;
+                  </a>
+                }
+              </div>
             </div>
           }
 
@@ -716,6 +728,16 @@
               </div>
 
               <div class="form-group col-half">
+                <label class="form-label" for="classTeacher">Giảng viên phụ trách</label>
+                <select id="classTeacher" class="form-select" [(ngModel)]="newClassTeacherId" name="classTeacherId">
+                  <option [ngValue]="null">-- Chưa phân công --</option>
+                  @for (t of availableTeachers(); track t.id) {
+                    <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-full">
                 <label class="form-label" for="classSchedule">Lịch học chi tiết *</label>
                 <input id="classSchedule" type="text" class="form-input" placeholder="VD: T2-4-6 (19:30 - 21:00)" [(ngModel)]="newClassScheduleText" name="classScheduleText" required />
               </div>

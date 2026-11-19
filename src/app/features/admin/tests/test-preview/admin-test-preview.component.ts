@@ -6,9 +6,7 @@ import { ExamService } from '../../../../core/services/exam.service';
 import {
   RejectTestRequest,
   TestQuestionItem,
-  TestStatus,
-  ToeicTest,
-  ToeicTestDetail
+  ToeicTest
 } from '../../../../core/models/exam.model';
 import { TranslationService } from '../../../../core/services/translation.service';
 import { TranslatePipe } from '../../../../core/pipes/translate.pipe';
@@ -46,7 +44,7 @@ export class AdminTestPreviewComponent implements OnInit {
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
-  testId: number = 0;
+  testId = 0;
 
   // View Mode: 'ADMIN' (Full answers & explanation) vs 'STUDENT' (Masked answers)
   readonly previewMode = signal<'ADMIN' | 'STUDENT'>('ADMIN');

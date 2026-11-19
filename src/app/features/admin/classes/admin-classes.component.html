@@ -31,8 +31,19 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
-        <span>{{ successMessage() }}</span>
-        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+        <div class="alert-content-row">
+          <span>{{ successMessage() }}</span>
+          @if (createdClassInfo()) {
+            <a
+              routerLink="/admin/timetable"
+              [queryParams]="{ date: createdClassInfo()!.firstDate, campus: createdClassInfo()!.campus, classCode: createdClassInfo()!.classCode }"
+              class="btn-timetable-jump"
+            >
+              Xem ngay trên Thời Khóa Biểu &rarr;
+            </a>
+          }
+        </div>
+        <button type="button" class="close-alert" (click)="clearAlerts(); createdClassInfo.set(null)">&times;</button>
       </div>
     }
 
@@ -328,7 +339,7 @@
                         type="button"
                         class="btn-icon drawer"
                         (click)="openDrawer(c)"
-                        title="Xem chi tiết 24 buổi học (Drawer)"
+                        title="Xem chi tiết các buổi học (Drawer)"
                       >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -337,6 +348,17 @@
                           <line x1="3" y1="10" x2="21" y2="10"></line>
                         </svg>
                       </button>
+                      <a
+                        [routerLink]="['/admin/timetable']"
+                        [queryParams]="{ date: c.firstSessionDate || c.startDate, campus: c.schedules[0].classroomCampus || 'ALL', classCode: c.classCode }"
+                        class="btn-icon timetable"
+                        title="Xem lớp trên Thời Khóa Biểu tuần"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                      </a>
                       <button
                         type="button"
                         class="btn-icon edit"

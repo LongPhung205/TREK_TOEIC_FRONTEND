@@ -1,0 +1,166 @@
+<div class="history-page-container">
+  <div class="history-content-wrapper">
+    <!-- Header -->
+    <div class="history-header">
+      <div>
+        <h1 class="page-title">{{ 'payment.history.pageTitle' | translate }}</h1>
+        <p class="page-subtitle">{{ 'payment.history.pageSubtitle' | translate }}</p>
+      </div>
+      <a routerLink="/my-courses" class="btn-back">
+        <span class="material-symbols-outlined">school</span>
+        <span>{{ 'payment.history.myCoursesBtn' | translate }}</span>
+      </a>
+    </div>
+
+    <!-- Table Card -->
+    <div class="history-card">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>{{ 'payment.history.loading' | translate }}</p>
+        </div>
+      } @else if (transactions().length === 0) {
+        <div class="empty-state">
+          <span class="material-symbols-outlined icon-empty">receipt_long</span>
+          <h3>{{ 'payment.history.emptyTitle' | translate }}</h3>
+          <p>{{ 'payment.history.emptyDesc' | translate }}</p>
+          <a routerLink="/courses" class="btn-primary">{{ 'payment.history.seeCoursesBtn' | translate }}</a>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>{{ 'payment.history.colTxnCode' | translate }}</th>
+                <th>{{ 'payment.history.colCourseClass' | translate }}</th>
+                <th>{{ 'payment.history.colAmount' | translate }}</th>
+                <th>{{ 'payment.history.colDate' | translate }}</th>
+                <th>{{ 'payment.history.colStatus' | translate }}</th>
+                <th>{{ 'payment.history.colAction' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of transactions(); track item.id) {
+                <tr>
+                  <td>
+                    <strong class="code-text monospace">{{ item.transactionCode }}</strong>
+                    <span class="sub-code">{{ 'payment.history.orderPrefix' | translate }} {{ item.enrollmentCode }}</span>
+                  </td>
+                  <td>
+                    <div class="course-name">{{ item.courseName }}</div>
+                    <div class="class-name">{{ 'payment.history.classPrefix' | translate }} {{ item.className }}</div>
+                  </td>
+                  <td>
+                    <strong class="amount-text">{{ formatCurrency(item.amount) }}</strong>
+                  </td>
+                  <td>
+                    <span class="date-text">
+                      {{ item.paidAt ? (item.paidAt | date:'dd/MM/yyyy HH:mm') : (item.createdAt | date:'dd/MM/yyyy HH:mm') }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [class.success]="item.status === 'SUCCESS'" [class.pending]="item.status === 'PENDING'" [class.review]="item.status === 'MANUAL_REVIEW'" [class.failed]="item.status === 'FAILED'">
+                      @switch (item.status) {
+                        @case ('SUCCESS') { {{ 'payment.history.statusSuccess' | translate }} }
+                        @case ('PENDING') { {{ 'payment.history.statusPending' | translate }} }
+                        @case ('MANUAL_REVIEW') { {{ 'payment.history.statusReview' | translate }} }
+                        @case ('FAILED') { {{ 'payment.history.statusFailed' | translate }} }
+                        @default { {{ item.status }} }
+                      }
+                    </span>
+                  </td>
+                  <td>
+                    @if (item.status === 'SUCCESS') {
+                      <button type="button" class="btn-receipt" (click)="viewReceipt(item.transactionCode)">
+                        <span class="material-symbols-outlined">receipt</span>
+                        <span>{{ 'payment.history.receiptBtn' | translate }}</span>
+                      </button>
+                    } @else if (item.status === 'PENDING') {
+                      <a [routerLink]="['/payment/checkout', item.enrollmentCode]" class="btn-retry">
+                        <span>{{ 'payment.history.payNowBtn' | translate }}</span>
+                      </a>
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="pagination-bar">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() === 0"
+              (click)="loadHistory(currentPage() - 1)"
+            >
+              {{ 'payment.history.paginationPrev' | translate }}
+            </button>
+            <span class="page-info">
+              {{ 'payment.history.pageInfo' | translate: { current: currentPage() + 1, total: totalPages(), totalElements: totalElements() } }}
+            </span>
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() >= totalPages() - 1"
+              (click)="loadHistory(currentPage() + 1)"
+            >
+              {{ 'payment.history.paginationNext' | translate }}
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- MODAL: XEM BIÊN LAI -->
+  @if (selectedReceipt()) {
+    <div class="modal-backdrop" (click)="closeReceiptModal()">
+      <div class="modal-card receipt-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ 'payment.history.modalTitle' | translate }}</h3>
+          <button type="button" class="btn-close" (click)="closeReceiptModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="printable-modal-receipt">
+          <div class="receipt-box">
+            <div class="r-row header-row">
+              <strong>{{ 'payment.result.brandName' | translate }}</strong>
+              <span class="r-code">{{ 'payment.result.receiptCodeLabel' | translate }} {{ selectedReceipt()?.receiptCode }}</span>
+            </div>
+            <div class="r-row">
+              <span class="lbl">{{ 'payment.result.studentLabel' | translate }}</span>
+              <span class="val">{{ selectedReceipt()?.studentName }}</span>
+            </div>
+            <div class="r-row">
+              <span class="lbl">{{ 'payment.result.courseLabel' | translate }}</span>
+              <strong class="val">{{ selectedReceipt()?.courseName }}</strong>
+            </div>
+            <div class="r-row">
+              <span class="lbl">{{ 'payment.result.classLabel' | translate }}</span>
+              <span class="val">{{ selectedReceipt()?.className }}</span>
+            </div>
+            <div class="r-row">
+              <span class="lbl">{{ 'payment.result.paidAtLabel' | translate }}</span>
+              <span class="val">{{ selectedReceipt()?.issuedAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+            </div>
+            <div class="r-row total-box">
+              <span class="lbl">{{ 'payment.result.totalPaidLabel' | translate }}</span>
+              <strong class="total-val">{{ formatCurrency(selectedReceipt()?.amountPaid) }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-print" (click)="printReceipt()">
+            <span class="material-symbols-outlined">print</span>
+            <span>{{ 'payment.result.printBtn' | translate }}</span>
+          </button>
+          <button type="button" class="btn-close-modal" (click)="closeReceiptModal()">{{ 'payment.history.modalClose' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

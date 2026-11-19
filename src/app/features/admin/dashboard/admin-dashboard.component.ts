@@ -8,15 +8,15 @@ import { EnrollmentService } from '../../../core/services/enrollment.service';
 import {
   AdminClassCapacity,
   AdminDashboardStats,
-  AdminRecentEnrollment,
-  TargetScoreStat
+  AdminRecentEnrollment
 } from '../../../core/models/admin-dashboard.model';
 import {
   CourseCategory,
   CourseSummary,
   CreateClassRequest,
   CreateCourseRequest,
-  LearningFormat
+  LearningFormat,
+  TeacherSummary
 } from '../../../core/models/course.model';
 import {
   AdminVoucher,
@@ -74,14 +74,15 @@ export class AdminDashboardComponent implements OnInit {
   readonly isSubmittingCourseClass = signal<boolean>(false);
   readonly courseClassError = signal<string | null>(null);
   readonly courseClassSuccess = signal<string | null>(null);
+  readonly newClassCreatedInfo = signal<{ classCode: string; firstDate: string } | null>(null);
 
   // Form fields for New Course
   newCourseCode = '';
   newCourseName = '';
   newCourseCategoryId: number | null = null;
-  newCourseTargetScore: number = 650;
-  newCourseDurationWeeks: number = 8;
-  newCourseTotalSessions: number = 24;
+  newCourseTargetScore = 650;
+  newCourseDurationWeeks = 8;
+  newCourseTotalSessions = 24;
   newCourseOriginalFee: number | null = null;
   newCourseDiscountedFee: number | null = null;
   newCourseBannerUrl = '';
@@ -96,7 +97,9 @@ export class AdminDashboardComponent implements OnInit {
   newClassRoomOrLink = '';
   newClassStartDate = '';
   newClassEndDate = '';
-  newClassMaxStudents: number = 25;
+  newClassMaxStudents = 25;
+  newClassTeacherId: number | null = null;
+  readonly availableTeachers = signal<TeacherSummary[]>([]);
 
   // Modal states for Voucher Management
   readonly isVoucherModalOpen = signal<boolean>(false);
@@ -116,7 +119,7 @@ export class AdminDashboardComponent implements OnInit {
   newVoucherMinOrder: number | null = null;
   newVoucherStartDate = '';
   newVoucherEndDate = '';
-  newVoucherUsageLimit: number = 100;
+  newVoucherUsageLimit = 100;
 
   // Modal states for Logout Confirmation
   readonly isLogoutConfirmOpen = signal<boolean>(false);
@@ -357,12 +360,24 @@ export class AdminDashboardComponent implements OnInit {
         }
       }
     });
+
+    // Load active teachers for class assignment
+    if (this.availableTeachers().length === 0) {
+      this.courseService.getActiveTeachers().subscribe({
+        next: res => {
+          if (res.data) {
+            this.availableTeachers.set(res.data);
+          }
+        }
+      });
+    }
   }
 
   closeCreateCourseClassModal(): void {
     this.isCreateCourseClassModalOpen.set(false);
     this.courseClassError.set(null);
     this.courseClassSuccess.set(null);
+    this.newClassCreatedInfo.set(null);
   }
 
   setCreateTab(tab: 'class' | 'course'): void {
@@ -432,7 +447,8 @@ export class AdminDashboardComponent implements OnInit {
       roomOrLink: this.newClassRoomOrLink ? this.newClassRoomOrLink.trim() : undefined,
       startDate: this.newClassStartDate,
       endDate: this.newClassEndDate ? this.newClassEndDate : undefined as any,
-      maxStudents: this.newClassMaxStudents
+      maxStudents: this.newClassMaxStudents,
+      teacherId: this.newClassTeacherId ? Number(this.newClassTeacherId) : undefined
     };
 
     this.isSubmittingCourseClass.set(true);
@@ -441,12 +457,19 @@ export class AdminDashboardComponent implements OnInit {
     this.courseService.createClass(this.newClassCourseId, payload).subscribe({
       next: res => {
         this.isSubmittingCourseClass.set(false);
-        this.courseClassSuccess.set(`Mở lớp "${res.data?.className}" thành công!`);
+        const firstDate = res.data?.firstSessionDate || res.data?.startDate || this.newClassStartDate;
+        this.newClassCreatedInfo.set({
+          classCode: res.data?.classCode || this.newClassCode,
+          firstDate
+        });
+        const formattedDate = this.formatDate(firstDate);
+        this.courseClassSuccess.set(`Mở lớp "${res.data?.className}" thành công! Buổi 1 bắt đầu ngày ${formattedDate}.`);
         // Reset class form
         this.newClassCode = '';
         this.newClassName = '';
         this.newClassScheduleText = '';
         this.newClassRoomOrLink = '';
+        this.newClassTeacherId = null;
         this.loadDashboardData();
       },
       error: err => {
@@ -541,7 +564,7 @@ export class AdminDashboardComponent implements OnInit {
   onToggleVoucher(voucher: AdminVoucher): void {
     if (!voucher?.id) return;
     this.enrollmentService.toggleVoucherStatus(voucher.id).subscribe({
-      next: res => {
+      next: () => {
         this.loadAdminVouchers();
         this.loadDashboardData();
       },

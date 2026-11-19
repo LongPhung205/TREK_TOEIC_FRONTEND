@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ClassroomService } from '../../../core/services/classroom.service';
 import {
-  Campus,
   CampusItem,
   Classroom,
   ClassroomFilter,
@@ -137,10 +136,10 @@ export class AdminClassroomsComponent implements OnInit {
   readonly modalError = signal<string | null>(null);
 
   // Form Fields for Classroom
-  formCode: string = '';
-  formCampus: string = 'CAU_GIAY';
+  formCode = '';
+  formCampus = 'CAU_GIAY';
   formRoomType: RoomType = 'OFFLINE';
-  formCapacity: number = 30;
+  formCapacity = 30;
   formStatus: ClassroomStatus = 'AVAILABLE';
   selectedEquipment: Set<string> = new Set<string>();
 
@@ -165,10 +164,10 @@ export class AdminClassroomsComponent implements OnInit {
   readonly campusModalError = signal<string | null>(null);
 
   // Form Fields for Campus
-  formCampusCode: string = '';
-  formCampusName: string = '';
-  formCampusAddress: string = '';
-  formCampusPhone: string = '';
+  formCampusCode = '';
+  formCampusName = '';
+  formCampusAddress = '';
+  formCampusPhone = '';
   formCampusStatus: 'ACTIVE' | 'INACTIVE' = 'ACTIVE';
 
   // Modal Delete Campus
@@ -415,7 +414,7 @@ export class AdminClassroomsComponent implements OnInit {
         }
         this.isLoading.set(false);
       },
-      error: err => {
+      error: () => {
         this.errorMessage.set('Không thể tải danh sách phòng học');
         this.isLoading.set(false);
       }

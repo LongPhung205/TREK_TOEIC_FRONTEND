@@ -17,6 +17,9 @@ import { ExamAttemptService } from '../../core/services/exam-attempt.service';
 import { CourseSummary } from '../../core/models/course.model';
 import { TestSeries } from '../../core/models/exam.model';
 
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
+import { TranslationService } from '../../core/services/translation.service';
+
 export interface HeroSlide {
   id: number;
   title: string;
@@ -41,13 +44,14 @@ export interface ConsultationForm {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent, FooterComponent],
+  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent, FooterComponent, TranslatePipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HomeComponent implements OnInit, OnDestroy {
   readonly userState = inject(UserStateService);
+  readonly translationService = inject(TranslationService);
   private readonly courseService = inject(CourseService);
   private readonly examAttemptService = inject(ExamAttemptService);
   private readonly router = inject(Router);
@@ -62,15 +66,15 @@ export class HomeComponent implements OnInit, OnDestroy {
       title: 'TREK TOEIC Master',
       subtitle: '',
       badge: '',
-      image: '/images/banners/banner1.jpg',
+      image: '/images/banners/banner1.webp',
       link: '/exam'
     },
     {
       id: 2,
-      title: 'TREK TOEIC Chinh Phục 990',
+      title: 'TREK TOEIC Master 990',
       subtitle: '',
       badge: '',
-      image: '/images/banners/banner2.jpg',
+      image: '/images/banners/banner2.webp',
       link: '/courses'
     },
     {
@@ -78,7 +82,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       title: 'TREK TOEIC Your Gateway to Fluency and Success',
       subtitle: '',
       badge: '',
-      image: '/images/banners/banner3.jpg',
+      image: '/images/banners/banner3.webp',
       link: '/exam'
     }
   ];
@@ -98,7 +102,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 48,
       originalFee: 1200000,
       discountedFee: 699000,
-      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBe6R9UzuYjg9-oOzh5HoqtXSH1h5wsL7UG5VwiGTcKw-o3eaj_055bWlUrg5iCF11a1bKGdsFPuDBSV-6SjQkrtaA4rnrmGYl7FKrOuW7Jw1V9gGwyNby6zxoAgDNwkF_OfQwy5pkrbF2PXRWbPJKXUpXoCmA87Irpw45InSeYJDU745bUxRY5Ka73QzrzmwvoRE-deubxzr5kagLNRwtn2XC97QQGMN9NpS4Qug8',
+      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-foundation-450.webp',
       desc: 'Xây dựng ngữ pháp căn bản, quy tắc nghe Part 1 tranh ảnh và mẹo loại trừ Part 2 hỏi đáp nhanh.'
     },
     {
@@ -110,7 +114,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 65,
       originalFee: 1600000,
       discountedFee: 899000,
-      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA',
+      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp',
       desc: 'Kỹ thuật Skimming & Scanning bài đọc Part 7, bẫy đồng âm Part 3-4 và 1.200 từ vựng doanh nghiệp.'
     },
     {
@@ -122,7 +126,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 80,
       originalFee: 2100000,
       discountedFee: 1190000,
-      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g',
+      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-master-800.webp',
       desc: 'Chuyên sâu giải 30 đề thi chuẩn IIG, giải mã 100% câu hỏi phân loại điểm 850-990 cùng giảng viên cao cấp.'
     },
     {
@@ -134,7 +138,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 30,
       originalFee: 1500000,
       discountedFee: 790000,
-      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDCfj0hJHZwY5r7W6CFOD5XauzYirUHqm35Ma6wM4ksGZwvuKXJK27xKJXaGKb6n2CirmjQSr9cWIaGWFEj2zUS-wJWalh84hWQnv-ohWv09GXFMo9MLXGa_Ce4zdbUFSXtiJQwCrqGJeyyHNmiOIad4cs5Rd7J3ZjguNdg3m8ygiJDAVIQYK7t-tVxMUvfHmhFJVzQFJ8hSGrbZir-bq3hVaB2ef8xg9iS4jhIQjk',
+      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-speed-30days.webp',
       desc: 'Chiến thuật làm bài nhanh 200 câu trong 120 phút, phân bổ thời gian tối ưu cho từng phần thi.'
     },
     {
@@ -146,7 +150,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 90,
       originalFee: 2500000,
       discountedFee: 1390000,
-      bannerUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD6DMuOJZMJSyA0OeI_khSbqJrHG67jxvOH_5oL4qsvYSNDuDA3NnzHjLX_Ji-8nOIqM_9dwyPTn7x4JVvEJ_tM2gk61wicAe-DUWHyuWXL4HLi9ZiAUxDMSOHRJ5ST_VWInUT-bIB5k9B7GyL6gn7UFPYYBKkY_yD1CCNqOFZfWE8DwfiWBpCAClbFFDmZHzg3-MLcldanC-AHhNwA-Q5lNC8lydDsXhdaBwtpyEA',
+      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-master-900.webp',
       desc: 'Chinh phục điểm số tuyệt đối với bộ đề khó nhất, tinh chỉnh phản xạ nghe tốc độ 1.2x và phân tích ngữ pháp nâng cao.'
     }
   ];
@@ -167,7 +171,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g'
+      imageUrl: 'http://localhost:9000/trek-toeic/courses/course-master-800.webp'
     },
     {
       id: 2,
@@ -179,7 +183,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF'
+      imageUrl: 'http://localhost:9000/trek-toeic/series/series-ets-2024.webp'
     },
     {
       id: 3,
@@ -191,7 +195,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA'
+      imageUrl: 'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp'
     },
     {
       id: 4,
@@ -203,7 +207,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF'
+      imageUrl: 'http://localhost:9000/trek-toeic/series/series-ets-2024.webp'
     },
     {
       id: 5,
@@ -215,7 +219,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g'
+      imageUrl: 'http://localhost:9000/trek-toeic/courses/course-master-800.webp'
     }
   ];
 
@@ -310,8 +314,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // --- HELPERS ---
   formatVnd(amount?: number): string {
-    if (amount == null || isNaN(amount)) return 'Liên hệ';
-    return amount.toLocaleString('vi-VN') + 'đ';
+    return this.translationService.formatCurrency(amount);
   }
 
   getCourseThumbnail(course: CourseSummary, index: number): string {
@@ -319,9 +322,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       return course.bannerUrl;
     }
     const fallbacks = [
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBe6R9UzuYjg9-oOzh5HoqtXSH1h5wsL7UG5VwiGTcKw-o3eaj_055bWlUrg5iCF11a1bKGdsFPuDBSV-6SjQkrtaA4rnrmGYl7FKrOuW7Jw1V9gGwyNby6zxoAgDNwkF_OfQwy5pkrbF2PXRWbPJKXUpXoCmA87Irpw45InSeYJDU745bUxRY5Ka73QzrzmwvoRE-deubxzr5kagLNRwtn2XC97QQGMN9NpS4Qug8',
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA',
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g'
+      'http://localhost:9000/trek-toeic/courses/course-foundation-450.webp',
+      'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp',
+      'http://localhost:9000/trek-toeic/courses/course-master-800.webp'
     ];
     return fallbacks[index % fallbacks.length];
   }
@@ -332,18 +335,18 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
     const sName = (series.seriesName || series.seriesCode || '').toUpperCase();
     if (sName.includes('HACKER') || sName.includes('HACKERS')) {
-      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g';
+      return 'http://localhost:9000/trek-toeic/courses/course-master-800.webp';
     }
     if (sName.includes('2024') || sName.includes('2026') || sName.includes('2025')) {
-      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF';
+      return 'http://localhost:9000/trek-toeic/series/series-ets-2024.webp';
     }
     if (sName.includes('2023') || sName.includes('2022')) {
-      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDbv7u_AJCwAe3B1fbJbcKEfUO2PBWDb7TMAhntu0gdYVmIQfK_fgdrbchGykLmeQ2fqvFFY09oEmYb-Lq-QsZnpZdHUb7-vR-oM2lcEsxY5ns_IiFg56PqauIgtAYItHeTONOrx0smGJO5OIuetsU48gDQgYnZX5sniURDReHzZbfFR6svB2VAOFJJVSXAwwkylKYAXAn6OKv1ngBKoqx7I_HhjdpsTclG-_z4MBA';
+      return 'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp';
     }
     const fallbacks = [
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDIsQfFFBXPlIK1bxvBYb6IyXI7s2BsNFZ_eg2FzuDFWwlnRmZZfTTP1GQ-w-Rgjpju5XWH-V35-zy1GZVtb8Qx_NPGf71r5sPL9dDc6utyLCDpVVY5noyicGv386tHNF6jtA6-Gw7FS1Ut6tDqqIcNd-V6SB88wKxl_PFERRRC5A6HRyDX-JoBMUcUrMP_xsfpny4rJDxBSl-hgKymJ1rn5diIklJ4ddEWyXsqsLdLdCndeH2bnDbF',
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAYa28Sd9cIFJR3cAyROughDG5gwQtaeDaE0VELec9lK1cjD6Fhw0_TI6NnElgehRKPuOtMY8hY1oqoxNlA1LTPFM3L7SXFx8pDTr1Q11w59TlDYfUTt8roBGjSTlpQy20aH0QFATboIFa2BzSbdX0LB4ZsL6Novih1v1N4_7cvbnQtmUQd-9RXOYk30Oc4mBhpN9Rk9jX92rcxpqM4WnFqTNMSnRKRYG8IubKWk7g',
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBe6R9UzuYjg9-oOzh5HoqtXSH1h5wsL7UG5VwiGTcKw-o3eaj_055bWlUrg5iCF11a1bKGdsFPuDBSV-6SjQkrtaA4rnrmGYl7FKrOuW7Jw1V9gGwyNby6zxoAgDNwkF_OfQwy5pkrbF2PXRWbPJKXUpXoCmA87Irpw45InSeYJDU745bUxRY5Ka73QzrzmwvoRE-deubxzr5kagLNRwtn2XC97QQGMN9NpS4Qug8'
+      'http://localhost:9000/trek-toeic/series/series-ets-2024.webp',
+      'http://localhost:9000/trek-toeic/courses/course-master-800.webp',
+      'http://localhost:9000/trek-toeic/courses/course-foundation-450.webp'
     ];
     return fallbacks[index % fallbacks.length];
   }
@@ -356,6 +359,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isConsultationSubmitted.set(true);
   }
 
+  formatCurrency(value?: number): string {
+    return this.translationService.formatCurrency(value);
+  }
+
   cleanText(text?: string): string {
     if (!text) return '';
     // Normalize any Mojibake character sequences if present
@@ -366,7 +373,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         .replace(/chuáº©n/g, 'chuẩn')
         .replace(/cáº­p\s*nháº­t\s*má»›i\s*nháº¥t\s*nÄƒm/g, 'cập nhật mới nhất năm')
         .replace(/cáºp\s*nháºt\s*má»›i\s*nháº¥t\s*nÄƒm/g, 'cập nhật mới nhất năm')
-        .replace(/phÃ¡t\s*hÃ nh\s*nÄƒm/g, 'phát hành năm')
+        .replace(/phÃ¡t\s*hÃ\u00a0nh\s*nÄƒm/g, 'phát hành năm')
         .replace(/nÃ¢ng\s*cao\s*táº­p/g, 'nâng cao tập')
         .replace(/nÃ¢ng\s*cao\s*táºp/g, 'nâng cao tập');
     }

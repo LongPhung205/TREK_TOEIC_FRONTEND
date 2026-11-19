@@ -251,10 +251,10 @@ export class LiveToeicQuizComponent implements OnInit, OnDestroy {
     if (!current) return;
 
     const opt = chosen.toUpperCase();
-    let countA = current.countA + (opt === 'A' ? 1 : 0);
-    let countB = current.countB + (opt === 'B' ? 1 : 0);
-    let countC = current.countC + (opt === 'C' ? 1 : 0);
-    let countD = current.countD + (opt === 'D' ? 1 : 0);
+    const countA = current.countA + (opt === 'A' ? 1 : 0);
+    const countB = current.countB + (opt === 'B' ? 1 : 0);
+    const countC = current.countC + (opt === 'C' ? 1 : 0);
+    const countD = current.countD + (opt === 'D' ? 1 : 0);
     const total = countA + countB + countC + countD;
 
     this.pollResults.set({

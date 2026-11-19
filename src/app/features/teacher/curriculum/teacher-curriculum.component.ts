@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CurriculumService } from '../../../core/services/curriculum.service';
 import { TeacherService } from '../../../core/services/teacher.service';
 import { UserStateService } from '../../../core/services/user-state.service';
-import { CurriculumLesson, CreateLessonRequest, UpdateLessonRequest, LessonStatus } from '../../../core/models/curriculum.model';
+import { CurriculumLesson, CreateLessonRequest, UpdateLessonRequest } from '../../../core/models/curriculum.model';
 import { TeacherClassSummary } from '../../../core/models/teacher.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
@@ -106,7 +106,7 @@ export class TeacherCurriculumComponent implements OnInit {
     return this.lessonForm.get('documentUrls') as FormArray;
   }
 
-  addDocumentUrl(url: string = ''): void {
+  addDocumentUrl(url = ''): void {
     this.documentUrlsArray.push(this.fb.control(url));
   }
 
@@ -210,7 +210,7 @@ export class TeacherCurriculumComponent implements OnInit {
       };
 
       this.curriculumService.updateLesson(classId, editingId, updateReq).subscribe({
-        next: (res) => {
+        next: () => {
           this.isSaving.set(false);
           this.closeModal();
           this.showToast('Cập nhật bài học thành công');
@@ -236,7 +236,7 @@ export class TeacherCurriculumComponent implements OnInit {
       };
 
       this.curriculumService.createLesson(classId, createReq).subscribe({
-        next: (res) => {
+        next: () => {
           this.isSaving.set(false);
           this.closeModal();
           this.showToast('Thêm bài học mới thành công');

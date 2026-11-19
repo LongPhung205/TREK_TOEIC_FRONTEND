@@ -116,6 +116,16 @@ export class TranslationService {
     return text;
   }
 
+  formatCurrency(amount?: number | null): string {
+    if (amount === undefined || amount === null) {
+      return this.currentLang() === 'vi' ? '0 đ' : '0 VND';
+    }
+    if (this.currentLang() === 'vi') {
+      return amount.toLocaleString('vi-VN') + ' đ';
+    }
+    return amount.toLocaleString('en-US') + ' VND';
+  }
+
   private resolveNestedKey(obj: Record<string, any>, path: string): any {
     if (!obj || !path) return undefined;
     const parts = path.split('.');

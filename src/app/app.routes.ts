@@ -28,6 +28,35 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'payment/checkout/:enrollmentCode',
+    loadComponent: () =>
+      import('./features/payment/payment-checkout/payment-checkout.component').then(
+        m => m.PaymentCheckoutComponent
+      )
+  },
+  {
+    path: 'payment/result',
+    loadComponent: () =>
+      import('./features/payment/payment-result/payment-result.component').then(
+        m => m.PaymentResultComponent
+      )
+  },
+  {
+    path: 'payment/cancel',
+    loadComponent: () =>
+      import('./features/payment/payment-cancel/payment-cancel.component').then(
+        m => m.PaymentCancelComponent
+      )
+  },
+  {
+    path: 'payment/history',
+    loadComponent: () =>
+      import('./features/payment/payment-history/payment-history.component').then(
+        m => m.PaymentHistoryComponent
+      ),
+    canActivate: [authGuard]
+  },
+  {
     path: 'my-courses',
     loadComponent: () =>
       import('./features/enrollment/my-enrollments/my-enrollments.component').then(
@@ -167,6 +196,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/vouchers/admin-vouchers.component').then(
             m => m.AdminVouchersComponent
+          )
+      },
+      {
+        path: 'payments',
+        loadComponent: () =>
+          import('./features/admin/payments/admin-payments.component').then(
+            m => m.AdminPaymentsComponent
           )
       },
       {

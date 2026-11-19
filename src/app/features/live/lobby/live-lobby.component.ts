@@ -145,8 +145,8 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
 
         this.analyser.getByteFrequencyData(dataArray);
         let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) {
-          sum += dataArray[i];
+        for (const val of dataArray) {
+          sum += val;
         }
         const avg = sum / dataArray.length;
         const normalized = Math.min(100, Math.round((avg / 128) * 100));

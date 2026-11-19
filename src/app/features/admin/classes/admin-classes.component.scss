@@ -141,6 +141,31 @@
     background: #ecfdf5;
     color: #065f46;
     border: 1px solid #a7f3d0;
+
+    .alert-content-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1;
+
+      .btn-timetable-jump {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        background: #059669;
+        color: #ffffff;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.15s ease;
+
+        &:hover {
+          background: #047857;
+        }
+      }
+    }
   }
 
   &.alert-error {
@@ -623,6 +648,12 @@
       background: #eff6ff;
       color: #2563eb;
       border-color: #bfdbfe;
+    }
+
+    &.timetable:hover {
+      background: #f0fdf4;
+      color: #16a34a;
+      border-color: #bbf7d0;
     }
 
     &.edit:hover {

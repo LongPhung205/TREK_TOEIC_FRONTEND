@@ -22,6 +22,12 @@ export interface TeachingShiftItem {
   allowedWifiSsid?: string;
   isNetworkEnforced?: boolean;
   attendanceRecord?: AttendanceRecordDetail;
+  classSessionId?: number;
+  classId?: number;
+  classCode?: string;
+  className?: string;
+  sessionNumber?: number;
+  livekitRoomName?: string;
 }
 
 export interface AttendanceRecordDetail {

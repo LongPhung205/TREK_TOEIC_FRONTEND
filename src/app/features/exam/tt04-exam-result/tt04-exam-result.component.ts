@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
-import { AttemptResultResponse, PartStatDto } from '../../../core/models/exam-attempt.model';
+import { AttemptResultResponse } from '../../../core/models/exam-attempt.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
@@ -347,7 +347,7 @@ export class Tt04ExamResultComponent implements OnInit {
 
   cleanPartName(name: string | undefined | null): string {
     if (!name) return '';
-    return name.replace(/^(Part\s*\d+\s*[:\-]\s*)+/i, '').trim();
+    return name.replace(/^(Part\s*\d+\s*[:-]\s*)+/i, '').trim();
   }
 
   getPartEvaluation(acc: number): PartEvaluation {

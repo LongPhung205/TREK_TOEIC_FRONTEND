@@ -1,0 +1,111 @@
+<div class="result-page-container">
+  @if (isLoading() || isPolling()) {
+    <div class="state-container loading-state">
+      <div class="spinner"></div>
+      <h2>{{ 'payment.result.verifyingTitle' | translate }}</h2>
+      <p>{{ 'payment.result.verifyingDesc' | translate }}</p>
+    </div>
+  } @else if (transaction()?.status === 'SUCCESS' || receipt()) {
+    <div class="result-content-wrapper">
+      <!-- Success Icon & Heading -->
+      <div class="success-banner">
+        <div class="icon-circle">
+          <span class="material-symbols-outlined">check_circle</span>
+        </div>
+        <h1 class="success-title">{{ 'payment.result.successTitle' | translate }}</h1>
+        <p class="success-subtitle">
+          {{ 'payment.result.successSubtitle' | translate }}
+        </p>
+      </div>
+
+      <!-- Electronic Receipt Card -->
+      <div class="receipt-card" id="printable-receipt">
+        <div class="receipt-header">
+          <div class="brand">
+            <span class="brand-title">{{ 'payment.result.brandName' | translate }}</span>
+            <span class="receipt-tag">{{ 'payment.result.officialTag' | translate }}</span>
+          </div>
+          <div class="receipt-code-block">
+            <span class="label">{{ 'payment.result.receiptCodeLabel' | translate }}</span>
+            <strong class="code">{{ receipt()?.receiptCode || ('BL' + transaction()?.id) }}</strong>
+          </div>
+        </div>
+
+        <div class="receipt-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.studentLabel' | translate }}</span>
+              <strong class="value">{{ receipt()?.studentName || transaction()?.studentName }}</strong>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.enrollmentCodeLabel' | translate }}</span>
+              <span class="value monospace">{{ receipt()?.enrollmentCode || transaction()?.enrollmentCode }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.courseLabel' | translate }}</span>
+              <strong class="value">{{ receipt()?.courseName || transaction()?.courseName }}</strong>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.classLabel' | translate }}</span>
+              <span class="value">{{ receipt()?.className || transaction()?.className }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.methodLabel' | translate }}</span>
+              <span class="value">{{ 'payment.result.sepayMethodValue' | translate }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.gatewayTxnLabel' | translate }}</span>
+              <span class="value monospace">{{ transaction()?.gatewayTransactionId || transaction()?.transactionCode }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.paidAtLabel' | translate }}</span>
+              <span class="value">{{ transaction()?.paidAt ? (transaction()?.paidAt | date:'dd/MM/yyyy HH:mm:ss') : ('now' | date:'dd/MM/yyyy HH:mm:ss') }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">{{ 'payment.result.statusLabel' | translate }}</span>
+              <span class="badge-success">{{ 'payment.result.fullyPaidBadge' | translate }}</span>
+            </div>
+          </div>
+
+          <div class="receipt-amount-row">
+            <span class="amount-label">{{ 'payment.result.totalPaidLabel' | translate }}</span>
+            <span class="amount-val">{{ formatCurrency(receipt()?.amountPaid || transaction()?.amount) }}</span>
+          </div>
+        </div>
+
+        <div class="receipt-footer">
+          <p class="receipt-note">
+            {{ 'payment.result.officialNotice' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons-row">
+        <a routerLink="/my-courses" class="btn-action btn-primary">
+          <span class="material-symbols-outlined">school</span>
+          <span>{{ 'payment.result.myCoursesBtn' | translate }}</span>
+        </a>
+        <button type="button" class="btn-action btn-secondary" (click)="printReceipt()">
+          <span class="material-symbols-outlined">print</span>
+          <span>{{ 'payment.result.printBtn' | translate }}</span>
+        </button>
+        <a routerLink="/payment/history" class="btn-action btn-outline">
+          <span class="material-symbols-outlined">history</span>
+          <span>{{ 'payment.result.historyBtn' | translate }}</span>
+        </a>
+      </div>
+    </div>
+  } @else {
+    <!-- Fallback or Manual Review state -->
+    <div class="state-container warning-state">
+      <span class="material-symbols-outlined icon-warning">pending</span>
+      <h2>{{ 'payment.result.pendingTitle' | translate }}</h2>
+      <p>{{ 'payment.result.pendingDesc' | translate }}</p>
+      <div class="actions">
+        <a routerLink="/my-courses" class="btn-action btn-primary">{{ 'payment.result.backCoursesBtn' | translate }}</a>
+        <a routerLink="/payment/history" class="btn-action btn-outline">{{ 'payment.result.checkHistoryBtn' | translate }}</a>
+      </div>
+    </div>
+  }
+</div>

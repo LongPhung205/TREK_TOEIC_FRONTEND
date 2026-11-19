@@ -218,6 +218,9 @@
                   [alt]="test.title"
                   class="test-card-banner-img"
                   loading="lazy"
+                  decoding="async"
+                  width="280"
+                  height="140"
                 />
                 <div *ngIf="!test.imageUrl" class="test-header-graphic" [ngClass]="getSeriesThemeClass(sg.seriesCode)">
                   <div class="graphic-decor-left">

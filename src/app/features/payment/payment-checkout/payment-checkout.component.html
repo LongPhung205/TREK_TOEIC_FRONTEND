@@ -1,0 +1,147 @@
+<div class="checkout-page-container">
+  @if (isLoading()) {
+    <div class="state-container loading-state">
+      <div class="spinner"></div>
+      <p>{{ 'payment.checkout.loading' | translate }}</p>
+    </div>
+  } @else if (errorMsg() && !enrollment()) {
+    <div class="state-container error-state">
+      <span class="material-symbols-outlined icon-alert">error</span>
+      <h2>{{ 'payment.checkout.errorTitle' | translate }}</h2>
+      <p>{{ errorMsg() }}</p>
+      <a routerLink="/my-courses" class="btn-primary">{{ 'payment.checkout.backMyCourses' | translate }}</a>
+    </div>
+  } @else if (enrollment()) {
+    <div class="checkout-content-wrapper">
+      <!-- Breadcrumb / Header Navigation -->
+      <div class="checkout-header">
+        <a routerLink="/my-courses" class="btn-back">
+          <span class="material-symbols-outlined">arrow_back</span>
+          <span>{{ 'payment.checkout.backBtn' | translate }}</span>
+        </a>
+        <h1 class="page-title">{{ 'payment.checkout.pageTitle' | translate }}</h1>
+        <span class="badge-status" [class.pending]="enrollment()?.status === 'PENDING_PAYMENT'">
+          {{ enrollment()?.status === 'PENDING_PAYMENT' ? ('payment.checkout.pendingPayment' | translate) : enrollment()?.status }}
+        </span>
+      </div>
+
+      @if (errorMsg()) {
+        <div class="alert-box alert-danger">
+          <span class="material-symbols-outlined">warning</span>
+          <span>{{ errorMsg() }}</span>
+        </div>
+      }
+
+      <div class="checkout-grid">
+        <!-- Cột trái: Thông tin đơn hàng & Khóa học -->
+        <div class="card-box order-summary-card">
+          <div class="card-header">
+            <span class="material-symbols-outlined icon-title">receipt_long</span>
+            <h3>{{ 'payment.checkout.orderSummaryTitle' | translate }}</h3>
+          </div>
+
+          <div class="summary-list">
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.orderCode' | translate }}</span>
+              <strong class="value-highlight">{{ enrollment()?.enrollmentCode }}</strong>
+            </div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.student' | translate }}</span>
+              <span class="value">{{ enrollment()?.studentName }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.phone' | translate }}</span>
+              <span class="value">{{ enrollment()?.studentPhone }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.email' | translate }}</span>
+              <span class="value">{{ enrollment()?.studentEmail }}</span>
+            </div>
+            <div class="divider"></div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.course' | translate }}</span>
+              <strong class="value">{{ enrollment()?.courseName }}</strong>
+            </div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.class' | translate }}</span>
+              <span class="value">{{ enrollment()?.className }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.schedule' | translate }}</span>
+              <span class="value">{{ enrollment()?.scheduleText || ('payment.checkout.defaultSchedule' | translate) }}</span>
+            </div>
+            <div class="divider"></div>
+            <div class="summary-row">
+              <span class="label">{{ 'payment.checkout.originalFee' | translate }}</span>
+              <span class="value">{{ formatCurrency(enrollment()?.originalFee) }}</span>
+            </div>
+            @if (enrollment()?.discountAmount && enrollment()!.discountAmount > 0) {
+              <div class="summary-row discount-row">
+                <span class="label">{{ 'payment.checkout.discountVoucher' | translate }}</span>
+                <span class="value-discount">-{{ formatCurrency(enrollment()?.discountAmount) }}</span>
+              </div>
+            }
+            <div class="summary-row total-row">
+              <span class="label">{{ 'payment.checkout.totalFee' | translate }}</span>
+              <span class="value-total">{{ formatCurrency(enrollment()?.finalFee) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Phương thức SePay Sandbox & Tiến hành -->
+        <div class="card-box gateway-card">
+          <div class="card-header">
+            <span class="material-symbols-outlined icon-title">credit_card</span>
+            <h3>{{ 'payment.checkout.gatewayTitle' | translate }}</h3>
+          </div>
+
+          <!-- Method Card: SePay Sandbox -->
+          <div class="gateway-option selected">
+            <div class="option-radio">
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-details">
+              <div class="option-title-row">
+                <strong>{{ 'payment.checkout.sepayGatewayTitle' | translate }}</strong>
+                <span class="badge-sandbox">{{ 'payment.checkout.sandboxBadge' | translate }}</span>
+              </div>
+              <p class="option-desc">
+                {{ 'payment.checkout.sandboxDesc' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Info banner -->
+          <div class="sandbox-notice">
+            <span class="material-symbols-outlined icon-info">info</span>
+            <div class="notice-text">
+              <strong>{{ 'payment.checkout.sandboxNoticeTitle' | translate }}</strong>
+              <p>{{ 'payment.checkout.sandboxNoticeDesc' | translate }}</p>
+            </div>
+          </div>
+
+          <!-- Action CTA -->
+          <div class="action-footer">
+            <button
+              type="button"
+              class="btn-checkout-primary"
+              [disabled]="isProcessing()"
+              (click)="proceedToSepay()"
+            >
+              @if (isProcessing()) {
+                <span class="spinner-small"></span>
+                <span>{{ 'payment.checkout.connectingSepay' | translate }}</span>
+              } @else {
+                <span class="material-symbols-outlined">lock</span>
+                <span>{{ 'payment.checkout.payAction' | translate: { amount: formatCurrency(enrollment()?.finalFee) } }}</span>
+              }
+            </button>
+            <p class="security-caption">
+              {{ 'payment.checkout.securityCaption' | translate }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

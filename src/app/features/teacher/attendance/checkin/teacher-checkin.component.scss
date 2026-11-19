@@ -323,6 +323,23 @@
             border-radius: 4px;
           }
 
+          .top-status-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+
+            .badge-notice {
+              font-size: 0.75rem;
+              font-weight: 600;
+              padding: 0.2rem 0.5rem;
+              border-radius: 999px;
+              background: #fef3c7;
+              color: #92400e;
+              border: 1px solid #fde68a;
+            }
+          }
+
           .status-pill {
             font-size: 0.75rem;
             font-weight: 700;
@@ -344,6 +361,33 @@
             font-weight: 700;
             color: #0f172a;
             margin: 0 0 0.9rem 0;
+          }
+
+          .class-row {
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px dashed #e2e8f0;
+
+            .class-text {
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+              flex-wrap: wrap;
+
+              strong {
+                color: #1e293b;
+                font-size: 0.9rem;
+              }
+
+              .session-badge {
+                font-size: 0.75rem;
+                background: #eff6ff;
+                color: #2563eb;
+                font-weight: 700;
+                padding: 0.15rem 0.45rem;
+                border-radius: 4px;
+              }
+            }
           }
 
           .info-row {
@@ -408,6 +452,12 @@
           border-top: 1px solid #f1f5f9;
           background: #ffffff;
 
+          .action-buttons-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+          }
+
           .btn-primary-action {
             width: 100%;
             display: flex;
@@ -442,6 +492,39 @@
             &:disabled {
               opacity: 0.6;
               cursor: not-allowed;
+            }
+          }
+
+          .btn-secondary-action {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            transition: all 0.2s ease;
+
+            svg {
+              width: 16px;
+              height: 16px;
+              color: #64748b;
+            }
+
+            &:hover {
+              background: #eff6ff;
+              border-color: #93c5fd;
+              color: #1d4ed8;
+
+              svg {
+                color: #2563eb;
+              }
             }
           }
 

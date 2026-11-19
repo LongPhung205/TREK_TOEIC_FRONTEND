@@ -1,0 +1,203 @@
+<div class="admin-payments-container">
+  <div class="admin-header">
+    <div>
+      <h1 class="page-title">Quản Lý & Đối Soát Thanh Toán SePay</h1>
+      <p class="page-subtitle">Theo dõi doanh thu học phí, kiểm tra log biến động số dư SePay Sandbox và duyệt giao dịch thủ công</p>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card revenue-card">
+      <div class="kpi-icon">
+        <span class="material-symbols-outlined">payments</span>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Tổng doanh thu thực thu</span>
+        <strong class="kpi-val">{{ formatCurrency(stats()?.totalRevenue) }}</strong>
+      </div>
+    </div>
+
+    <div class="kpi-card success-card">
+      <div class="kpi-icon">
+        <span class="material-symbols-outlined">check_circle</span>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Giao dịch thành công</span>
+        <strong class="kpi-val">{{ stats()?.successCount || 0 }}</strong>
+      </div>
+    </div>
+
+    <div class="kpi-card review-card">
+      <div class="kpi-icon">
+        <span class="material-symbols-outlined">rule</span>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Cần đối soát thủ công</span>
+        <strong class="kpi-val">{{ stats()?.reviewCount || 0 }}</strong>
+      </div>
+    </div>
+
+    <div class="kpi-card pending-card">
+      <div class="kpi-icon">
+        <span class="material-symbols-outlined">pending</span>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Đang chờ thanh toán</span>
+        <strong class="kpi-val">{{ stats()?.pendingCount || 0 }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-filters">
+      <div class="filter-tabs">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="selectedStatus() === 'ALL'"
+          (click)="setStatusFilter('ALL')"
+        >
+          Tất cả
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="selectedStatus() === 'SUCCESS'"
+          (click)="setStatusFilter('SUCCESS')"
+        >
+          Thành công
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="selectedStatus() === 'MANUAL_REVIEW'"
+          (click)="setStatusFilter('MANUAL_REVIEW')"
+        >
+          Cần duyệt tay ({{ stats()?.reviewCount || 0 }})
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="selectedStatus() === 'PENDING'"
+          (click)="setStatusFilter('PENDING')"
+        >
+          Đang chờ
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Đang tải danh sách giao dịch...</p>
+      </div>
+    } @else if (transactions().length === 0) {
+      <div class="empty-state">
+        <span class="material-symbols-outlined icon-empty">inbox</span>
+        <p>Không có giao dịch nào thỏa điều kiện lọc</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>MÃ GIAO DỊCH</th>
+              <th>HỌC VIÊN / ĐƠN</th>
+              <th>KHÓA HỌC / LỚP</th>
+              <th>SỐ TIỀN</th>
+              <th>NGÀY GIAO DỊCH</th>
+              <th>MÃ ĐỐI TÁC SEPAY</th>
+              <th>TRẠNG THÁI</th>
+              <th>THAO TÁC</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of transactions(); track t.id) {
+              <tr>
+                <td>
+                  <strong class="code-text monospace">{{ t.transactionCode }}</strong>
+                  <span class="ref-sub">Ref: {{ t.referenceCode }}</span>
+                </td>
+                <td>
+                  <div class="student-name">{{ t.studentName }}</div>
+                  <div class="enrollment-sub monospace">{{ t.enrollmentCode }}</div>
+                  <div class="contact-sub">{{ t.studentPhone }}</div>
+                </td>
+                <td>
+                  <div class="course-name">{{ t.courseName }}</div>
+                  <div class="class-name">Lớp: {{ t.className }}</div>
+                </td>
+                <td>
+                  <strong class="amount-val">{{ formatCurrency(t.amount) }}</strong>
+                </td>
+                <td>
+                  <span class="date-val">
+                    {{ t.paidAt ? (t.paidAt | date:'dd/MM/yyyy HH:mm') : (t.createdAt | date:'dd/MM/yyyy HH:mm') }}
+                  </span>
+                </td>
+                <td>
+                  <span class="monospace text-sm">{{ t.gatewayTransactionId || '-' }}</span>
+                </td>
+                <td>
+                  <span class="badge" [class.success]="t.status === 'SUCCESS'" [class.review]="t.status === 'MANUAL_REVIEW'" [class.pending]="t.status === 'PENDING'" [class.failed]="t.status === 'FAILED'">
+                    @switch (t.status) {
+                      @case ('SUCCESS') { Thành công }
+                      @case ('MANUAL_REVIEW') { Cần duyệt tay }
+                      @case ('PENDING') { Chờ thanh toán }
+                      @case ('FAILED') { Thất bại }
+                      @default { {{ t.status }} }
+                    }
+                  </span>
+                </td>
+                <td>
+                  @if (t.status === 'MANUAL_REVIEW' || t.status === 'PENDING') {
+                    <button
+                      type="button"
+                      class="btn-confirm"
+                      [disabled]="isConfirming() === t.id"
+                      (click)="manualConfirm(t)"
+                    >
+                      @if (isConfirming() === t.id) {
+                        <span>Đang duyệt...</span>
+                      } @else {
+                        <span class="material-symbols-outlined">done_all</span>
+                        <span>Duyệt thủ công</span>
+                      }
+                    </button>
+                  } @else {
+                    <span class="text-muted">Đã chốt</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <div class="pagination-bar">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage() === 0"
+            (click)="loadTransactions(currentPage() - 1)"
+          >
+            Trang trước
+          </button>
+          <span class="page-info">Trang {{ currentPage() + 1 }} / {{ totalPages() }} ({{ totalElements() }} giao dịch)</span>
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage() >= totalPages() - 1"
+            (click)="loadTransactions(currentPage() + 1)"
+          >
+            Trang sau
+          </button>
+        </div>
+      }
+    }
+  </div>
+</div>

@@ -62,6 +62,7 @@
             class="color-dot"
             [style.background-color]="color"
             [class.active]="selectedColor() === color && activeTool() !== 'eraser'"
+            [attr.aria-label]="color"
             (click)="setColor(color)"
           ></button>
         }

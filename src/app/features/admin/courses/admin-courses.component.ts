@@ -46,9 +46,9 @@ export class AdminCoursesComponent implements OnInit {
   newCourseCode = '';
   newCourseName = '';
   newCourseNameEn = '';
-  newCourseTargetScore: number = 650;
-  newCourseDurationWeeks: number = 10;
-  newCourseTotalSessions: number = 30;
+  newCourseTargetScore = 650;
+  newCourseDurationWeeks = 10;
+  newCourseTotalSessions = 30;
   newCourseOriginalFee: number | null = null;
   newCourseDiscountedFee: number | null = null;
   newCourseBannerUrl = '';
@@ -68,9 +68,9 @@ export class AdminCoursesComponent implements OnInit {
   editCourseName = '';
   editCourseNameEn = '';
   editCourseCategoryId: number | null = null;
-  editCourseTargetScore: number = 650;
-  editCourseDurationWeeks: number = 10;
-  editCourseTotalSessions: number = 30;
+  editCourseTargetScore = 650;
+  editCourseDurationWeeks = 10;
+  editCourseTotalSessions = 30;
   editCourseOriginalFee: number | null = null;
   editCourseDiscountedFee: number | null = null;
   editCourseBannerUrl = '';

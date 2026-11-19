@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TimetableService } from '../../../core/services/timetable.service';
 import { Campus } from '../../../core/models/classroom.model';
 import {
-  TimetableDailyCell,
   TimetableGridResponse,
-  TimetableRoomRow,
   TimetableSession
 } from '../../../core/models/timetable.model';
 import { TranslationService } from '../../../core/services/translation.service';
@@ -25,10 +23,13 @@ import { ScheduledSession } from '../../../core/models/class-management.model';
 })
 export class AdminTimetableComponent implements OnInit {
   private readonly timetableService = inject(TimetableService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly translationService = inject(TranslationService);
 
   readonly selectedCampus = signal<Campus | 'ALL'>('ALL');
   readonly currentDate = signal<string>(new Date().toISOString().substring(0, 10));
+  readonly filterKeyword = signal<string>('');
   readonly gridData = signal<TimetableGridResponse | null>(null);
   readonly isLoading = signal<boolean>(true);
   readonly isExporting = signal<boolean>(false);
@@ -45,7 +46,24 @@ export class AdminTimetableComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.loadTimetable();
+    this.route.queryParams.subscribe(params => {
+      let needsReload = false;
+      if (params['date'] && params['date'] !== this.currentDate()) {
+        this.currentDate.set(params['date']);
+        needsReload = true;
+      }
+      if (params['campus']) {
+        const c = params['campus'];
+        if ((c === 'ALL' || c === 'CAU_GIAY' || c === 'BACH_KHOA') && c !== this.selectedCampus()) {
+          this.selectedCampus.set(c);
+          needsReload = true;
+        }
+      }
+      if (params['classCode']) {
+        this.filterKeyword.set(params['classCode']);
+      }
+      this.loadTimetable();
+    });
   }
 
   loadTimetable(): void {
@@ -67,8 +85,21 @@ export class AdminTimetableComponent implements OnInit {
     });
   }
 
+  private updateQueryParams(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        date: this.currentDate(),
+        campus: this.selectedCampus(),
+        classCode: this.filterKeyword() ? this.filterKeyword() : null
+      },
+      queryParamsHandling: 'merge'
+    });
+  }
+
   onCampusChange(campus: Campus | 'ALL'): void {
     this.selectedCampus.set(campus);
+    this.updateQueryParams();
     this.loadTimetable();
   }
 
@@ -76,14 +107,34 @@ export class AdminTimetableComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     if (input.value) {
       this.currentDate.set(input.value);
+      this.updateQueryParams();
       this.loadTimetable();
     }
+  }
+
+  onFilterKeywordChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.filterKeyword.set(input.value || '');
+    this.updateQueryParams();
+  }
+
+  clearFilter(): void {
+    this.filterKeyword.set('');
+    this.updateQueryParams();
+  }
+
+  isHighlighted(session: TimetableSession): boolean {
+    const kw = this.filterKeyword().trim().toLowerCase();
+    if (!kw) return false;
+    return (!!session.classCode && session.classCode.toLowerCase().includes(kw)) ||
+           (!!session.teacherName && session.teacherName.toLowerCase().includes(kw));
   }
 
   prevWeek(): void {
     const d = new Date(this.currentDate());
     d.setDate(d.getDate() - 7);
     this.currentDate.set(d.toISOString().substring(0, 10));
+    this.updateQueryParams();
     this.loadTimetable();
   }
 
@@ -91,11 +142,13 @@ export class AdminTimetableComponent implements OnInit {
     const d = new Date(this.currentDate());
     d.setDate(d.getDate() + 7);
     this.currentDate.set(d.toISOString().substring(0, 10));
+    this.updateQueryParams();
     this.loadTimetable();
   }
 
   resetToToday(): void {
     this.currentDate.set(new Date().toISOString().substring(0, 10));
+    this.updateQueryParams();
     this.loadTimetable();
   }
 
@@ -144,7 +197,7 @@ export class AdminTimetableComponent implements OnInit {
     this.selectedSessionForCoordination.set(null);
   }
 
-  onSessionCoordinated(updated: ScheduledSession): void {
+  onSessionCoordinated(_updated: ScheduledSession): void {
     this.loadTimetable();
   }
 

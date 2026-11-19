@@ -54,6 +54,7 @@ export interface ClassSummary {
   roomOrLink?: string;
   bannerUrl?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   currentStudents: number;

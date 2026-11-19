@@ -37,6 +37,7 @@ export interface CourseClass {
   scheduleText: string;
   roomOrLink?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   currentStudents: number;
@@ -130,6 +131,7 @@ export interface CreateClassRequest {
   scheduleText: string;
   roomOrLink?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   teacherId?: number;
@@ -142,6 +144,7 @@ export interface UpdateClassRequest {
   scheduleText: string;
   roomOrLink?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   status: ClassStatus;

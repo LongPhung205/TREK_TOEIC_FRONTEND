@@ -51,19 +51,19 @@ export class SessionCoordinationModalComponent implements OnChanges {
 
   // Substitute form
   substituteTeacherId: number | null = null;
-  substituteReason: string = '';
+  substituteReason = '';
 
   // Reschedule form
-  newDate: string = '';
-  newStartTime: string = '';
-  newEndTime: string = '';
+  newDate = '';
+  newStartTime = '';
+  newEndTime = '';
   newClassroomId: number | null = null;
   newTeacherId: number | null = null;
-  rescheduleReason: string = '';
+  rescheduleReason = '';
   campusFilter: Campus | 'ALL' = 'ALL';
 
   // Cancel form
-  cancelReason: string = '';
+  cancelReason = '';
 
   ngOnChanges(changes: SimpleChanges): void {
     if ((changes['isOpen'] && this.isOpen) || (changes['session'] && this.session && this.isOpen)) {

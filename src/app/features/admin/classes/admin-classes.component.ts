@@ -63,6 +63,7 @@ export class AdminClassesComponent implements OnInit {
 
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
+  readonly createdClassInfo = signal<{ classCode: string; firstDate: string; campus?: string } | null>(null);
 
   // Main Tab Navigation ('CLASSES' | 'REQUESTS')
   readonly activeTab = signal<'CLASSES' | 'REQUESTS'>('CLASSES');
@@ -122,17 +123,17 @@ export class AdminClassesComponent implements OnInit {
   readonly modalError = signal<string | null>(null);
 
   // Modal Form
-  formCourseId: number = 0;
-  formClassCode: string = '';
-  formClassName: string = '';
+  formCourseId = 0;
+  formClassCode = '';
+  formClassName = '';
   formTeacherId: number | null = null;
-  formStartDate: string = '';
-  formMaxStudents: number = 25;
+  formStartDate = '';
+  formMaxStudents = 25;
   formLearningFormat: RoomType = 'OFFLINE';
   formStatus: ClassStatus = 'OPEN';
-  formScheduleText: string = '';
+  formScheduleText = '';
   formCalculatedEndDate?: string;
-  formBannerUrl: string = '';
+  formBannerUrl = '';
   readonly isUploadingBanner = signal<boolean>(false);
   formSchedules: ScheduleFormItem[] = [];
 
@@ -612,7 +613,15 @@ export class AdminClassesComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.closeModal();
-          this.successMessage.set(`Mở lớp học ${res.data?.classCode} thành công với lịch học tự động né ngày lễ`);
+          const firstDate = res.data?.firstSessionDate || res.data?.startDate || this.formStartDate;
+          const campus = res.data?.schedules?.[0]?.classroomCampus || 'ALL';
+          this.createdClassInfo.set({
+            classCode: res.data?.classCode || this.formClassCode,
+            firstDate,
+            campus
+          });
+          const formattedFirstDate = this.formatDate(firstDate);
+          this.successMessage.set(`Mở lớp học ${res.data?.classCode} thành công! Buổi 1 bắt đầu ngày ${formattedFirstDate} (đã dãn cách né lễ).`);
           this.loadStats();
           this.loadClasses();
         },
@@ -622,6 +631,15 @@ export class AdminClassesComponent implements OnInit {
         }
       });
     }
+  }
+
+  formatDate(dateStr?: string): string {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
   }
 
   // Banner upload for class

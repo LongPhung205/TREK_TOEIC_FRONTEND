@@ -18,7 +18,15 @@
               [class.active]="currentSlide() === idx"
             >
               <a [routerLink]="slide.link" class="slide-link">
-                <img [src]="slide.image" [alt]="slide.title" class="slide-img" />
+                <img
+                  [src]="slide.image"
+                  [alt]="slide.title"
+                  class="slide-img"
+                  loading="eager"
+                  fetchpriority="high"
+                  width="1280"
+                  height="480"
+                />
               </a>
             </div>
           }
@@ -57,11 +65,11 @@
             <div class="level-icon-wrap">
               <span class="material-symbols-outlined">flag</span>
             </div>
-            <span class="level-tag">MỤC TIÊU</span>
+            <span class="level-tag">{{ 'home.level.targetLabel' | translate }}</span>
             <span class="level-score">350+</span>
           </div>
           <div class="level-card-footer">
-            <span>Lộ trình chi tiết</span>
+            <span>{{ 'home.level.detailRoute' | translate }}</span>
             <span class="material-symbols-outlined icon-16 arrow-icon">arrow_forward</span>
           </div>
         </a>
@@ -76,11 +84,11 @@
             <div class="level-icon-wrap">
               <span class="material-symbols-outlined">school</span>
             </div>
-            <span class="level-tag">MỤC TIÊU</span>
+            <span class="level-tag">{{ 'home.level.targetLabel' | translate }}</span>
             <span class="level-score">500+</span>
           </div>
           <div class="level-card-footer">
-            <span>Lộ trình chi tiết</span>
+            <span>{{ 'home.level.detailRoute' | translate }}</span>
             <span class="material-symbols-outlined icon-16 arrow-icon">arrow_forward</span>
           </div>
         </a>
@@ -95,11 +103,11 @@
             <div class="level-icon-wrap">
               <span class="material-symbols-outlined">trending_up</span>
             </div>
-            <span class="level-tag">MỤC TIÊU</span>
+            <span class="level-tag">{{ 'home.level.targetLabel' | translate }}</span>
             <span class="level-score">650+</span>
           </div>
           <div class="level-card-footer">
-            <span>Lộ trình chi tiết</span>
+            <span>{{ 'home.level.detailRoute' | translate }}</span>
             <span class="material-symbols-outlined icon-16 arrow-icon">arrow_forward</span>
           </div>
         </a>
@@ -114,11 +122,11 @@
             <div class="level-icon-wrap">
               <span class="material-symbols-outlined">military_tech</span>
             </div>
-            <span class="level-tag">MỤC TIÊU</span>
+            <span class="level-tag">{{ 'home.level.targetLabel' | translate }}</span>
             <span class="level-score">800+</span>
           </div>
           <div class="level-card-footer">
-            <span>Lộ trình chi tiết</span>
+            <span>{{ 'home.level.detailRoute' | translate }}</span>
             <span class="material-symbols-outlined icon-16 arrow-icon">arrow_forward</span>
           </div>
         </a>
@@ -133,11 +141,11 @@
             <div class="level-icon-wrap">
               <span class="material-symbols-outlined">workspace_premium</span>
             </div>
-            <span class="level-tag">THỦ KHOA</span>
+            <span class="level-tag">{{ 'home.level.valedictorianLabel' | translate }}</span>
             <span class="level-score">990+</span>
           </div>
           <div class="level-card-footer">
-            <span>Lộ trình chi tiết</span>
+            <span>{{ 'home.level.detailRoute' | translate }}</span>
             <span class="material-symbols-outlined icon-16 arrow-icon">arrow_forward</span>
           </div>
         </a>
@@ -149,11 +157,11 @@
       <div class="section-header-row">
         <div class="section-title-wrap">
           <div class="title-accent-pill accent-orange"></div>
-          <h2 class="section-heading">KHÓA HỌC TOEIC LISTENING &amp; READING NỔI BẬT</h2>
+          <h2 class="section-heading">{{ 'home.coursesSection.heading' | translate }}</h2>
         </div>
         <div class="section-actions-wrap">
           <a routerLink="/courses" class="link-view-all">
-            <span>Xem tất cả khóa học</span>
+            <span>{{ 'home.coursesSection.viewAll' | translate }}</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
           </a>
         </div>
@@ -164,13 +172,17 @@
         <div class="poster-card poster-orange">
           <a routerLink="/courses" class="poster-inner">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9X6u2Igx4f09oMxo6o5I9N6GXhwCvFuV3mX6mq7kKh2Hp9nNxj8m1YQgh9r7sT0lQPr4T1JuNbX0bUf0YekQgmN_dfYwziPys5ijfNyiSlHuPFiIRzT8m-NSZ5wbxG8ywZAS2x68pOq8IHnpOCR-c24rzkW4W6im7Mpmm3p-C7SXmlzpAOAyE5zhSOJo258G_5WJapb1m7IgTnS3uXdowV-MIyuUb-YJxbHzkTVvlMt2kxW5yzKwU"
+              src="http://localhost:9000/trek-toeic/home/poster-showcase-900.webp"
               alt="TREK TOEIC 900+ Master"
               class="poster-img"
+              loading="lazy"
+              decoding="async"
+              width="280"
+              height="380"
             />
             <div class="poster-gradient"></div>
             <div class="poster-bottom-btn">
-              <span>Xem toàn bộ khóa học</span>
+              <span>{{ 'home.coursesSection.posterBtn' | translate }}</span>
               <span class="material-symbols-outlined icon-16">arrow_forward</span>
             </div>
           </a>
@@ -198,22 +210,26 @@
                       [src]="getCourseThumbnail(c, idx)"
                       [alt]="c.courseName"
                       class="card-thumb-img"
+                      loading="lazy"
+                      decoding="async"
+                      width="280"
+                      height="170"
                     />
                     <span class="badge-tag tag-blue">
                       {{ c.targetScore ? ('TOEIC ' + c.targetScore + '+') : 'TOEIC' }}
                     </span>
                     <span class="badge-sessions">
                       <span class="material-symbols-outlined icon-14">videocam</span>
-                      {{ c.totalSessions ? (c.totalSessions + ' bài giảng') : (c.durationWeeks ? (c.durationWeeks + ' tuần') : 'Toàn diện') }}
+                      {{ c.totalSessions ? ('home.coursesSection.lectureCount' | translate:{ count: c.totalSessions }) : (c.durationWeeks ? ('home.coursesSection.weeksCount' | translate:{ count: c.durationWeeks }) : ('home.coursesSection.comprehensiveBadge' | translate)) }}
                     </span>
                   </div>
 
                   <div class="card-body">
-                    <h4 class="card-title" [title]="c.courseName">
+                    <h3 class="card-title" [title]="c.courseName">
                       {{ c.courseName }}
-                    </h4>
+                    </h3>
                     <p class="card-desc">
-                      {{ c.categoryName || 'Khóa học thiết kế chuyên sâu theo chuẩn cấu trúc đề thi ETS thực chiến.' }}
+                      {{ c.categoryName || ('home.coursesSection.defaultDesc' | translate) }}
                     </p>
                   </div>
 
@@ -229,7 +245,7 @@
                       }
                     </div>
                     <a [routerLink]="['/courses', c.id]" class="btn-card-action">
-                      Xem chi tiết
+                      {{ 'home.coursesSection.viewDetails' | translate }}
                     </a>
                   </div>
                 </div>
@@ -239,18 +255,26 @@
               @for (fc of fallbackCourses; track fc.id) {
                 <div class="item-card course-card">
                   <div class="card-thumb-wrap">
-                    <img [src]="fc.bannerUrl" [alt]="fc.courseName" class="card-thumb-img" />
+                    <img
+                      [src]="fc.bannerUrl"
+                      [alt]="fc.courseName"
+                      class="card-thumb-img"
+                      loading="lazy"
+                      decoding="async"
+                      width="280"
+                      height="170"
+                    />
                     <span class="badge-tag tag-blue">
                       {{ 'TOEIC ' + fc.targetScore + '+' }}
                     </span>
                     <span class="badge-sessions">
                       <span class="material-symbols-outlined icon-14">videocam</span>
-                      {{ fc.totalSessions + ' bài giảng' }}
+                      {{ 'home.coursesSection.lectureCount' | translate:{ count: fc.totalSessions } }}
                     </span>
                   </div>
 
                   <div class="card-body">
-                    <h4 class="card-title">{{ fc.courseName }}</h4>
+                    <h3 class="card-title">{{ fc.courseName }}</h3>
                     <p class="card-desc">{{ fc.desc }}</p>
                   </div>
 
@@ -260,7 +284,7 @@
                       <span class="price-original">{{ formatVnd(fc.originalFee) }}</span>
                     </div>
                     <a routerLink="/courses" class="btn-card-action">
-                      Đăng ký
+                      {{ 'home.coursesSection.enrollBtn' | translate }}
                     </a>
                   </div>
                 </div>
@@ -276,12 +300,12 @@
       <div class="section-header-row">
         <div class="section-title-wrap">
           <div class="title-accent-pill accent-blue"></div>
-          <h2 class="section-heading">CÁC BỘ ĐỀ THI TOEIC CHUẨN ETS &amp; HACKER HIỆN CÓ</h2>
+          <h2 class="section-heading">{{ 'home.testsSection.heading' | translate }}</h2>
         </div>
         <div class="section-actions-wrap">
-          <span class="badge-tag tag-blue hidden-mobile">Cập nhật bộ đề mới nhất 2026</span>
+          <span class="badge-tag tag-blue hidden-mobile">{{ 'home.testsSection.newBadge' | translate }}</span>
           <a routerLink="/exam" class="link-view-all">
-            <span>Xem tất cả bộ đề</span>
+            <span>{{ 'home.testsSection.viewAll' | translate }}</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
           </a>
         </div>
@@ -292,13 +316,17 @@
         <div class="poster-card poster-blue">
           <a routerLink="/exam" class="poster-inner">
             <img
-              src="/images/poster-ets-hacker.jpg"
-              alt="Bộ đề thi TOEIC chuẩn ETS &amp; Hacker"
+              src="/images/poster-ets-hacker.webp"
+              [alt]="'home.testsSection.posterAlt' | translate"
               class="poster-img"
+              loading="lazy"
+              decoding="async"
+              width="280"
+              height="380"
             />
             <div class="poster-gradient"></div>
             <div class="poster-bottom-btn">
-              <span>Khám phá kho bộ đề ETS</span>
+              <span>{{ 'home.testsSection.posterBtn' | translate }}</span>
               <span class="material-symbols-outlined icon-16">arrow_forward</span>
             </div>
           </a>
@@ -326,32 +354,36 @@
                       [src]="getSeriesThumbnail(s, idx)"
                       [alt]="s.seriesName"
                       class="card-thumb-img"
+                      loading="lazy"
+                      decoding="async"
+                      width="280"
+                      height="170"
                     />
                     <span class="badge-tag" [ngClass]="s.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
                       {{ s.category ? (s.category + ' Official') : 'ETS Official' }}
                     </span>
                     <span class="badge-sessions">
                       <span class="material-symbols-outlined icon-14">menu_book</span>
-                      {{ (s.publishedTests || s.totalTests || 10) + ' Đề thi' }}
+                      {{ 'home.testsSection.testSetCount' | translate:{ count: (s.publishedTests || s.totalTests || 10) } }}
                     </span>
                   </div>
 
                   <div class="card-body">
-                    <h4 class="card-title" [title]="s.seriesName">
-                      Bộ đề {{ s.seriesName }}
-                    </h4>
+                    <h3 class="card-title" [title]="s.seriesName">
+                      {{ 'home.testsSection.seriesTitlePrefix' | translate:{ name: s.seriesName } }}
+                    </h3>
                     <p class="card-desc">
-                      {{ cleanText(s.description) || ('Trọn bộ đề thi TOEIC chuẩn ' + s.seriesName + ' có đầy đủ đáp án và lời giải chi tiết.') }}
+                      {{ cleanText(s.description) || ('home.testsSection.defaultDesc' | translate:{ name: s.seriesName }) }}
                     </p>
                     <div class="attempts-count">
                       <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
-                      <span>Format chuẩn ETS 200 câu</span>
+                      <span>{{ 'home.testsSection.etsFormatDesc' | translate }}</span>
                     </div>
                   </div>
 
                   <div class="card-footer">
                     <a [routerLink]="['/exam']" [queryParams]="{ series: s.seriesCode }" class="btn-card-action btn-blue-full">
-                      <span>Xem danh sách đề</span>
+                      <span>{{ 'home.testsSection.viewSeriesBtn' | translate }}</span>
                       <span class="material-symbols-outlined icon-16">arrow_forward</span>
                     </a>
                   </div>
@@ -366,28 +398,32 @@
                       [src]="fs.imageUrl || getSeriesThumbnail(fs, idx)"
                       [alt]="fs.seriesName"
                       class="card-thumb-img"
+                      loading="lazy"
+                      decoding="async"
+                      width="280"
+                      height="170"
                     />
                     <span class="badge-tag" [ngClass]="fs.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
                       {{ fs.category + ' Official' }}
                     </span>
                     <span class="badge-sessions">
                       <span class="material-symbols-outlined icon-14">menu_book</span>
-                      {{ fs.totalTests + ' Đề thi' }}
+                      {{ 'home.testsSection.testSetCount' | translate:{ count: fs.totalTests } }}
                     </span>
                   </div>
 
                   <div class="card-body">
-                    <h4 class="card-title">Bộ đề {{ fs.seriesName }}</h4>
+                    <h3 class="card-title">{{ 'home.testsSection.seriesTitlePrefix' | translate:{ name: fs.seriesName } }}</h3>
                     <p class="card-desc">{{ fs.description }}</p>
                     <div class="attempts-count">
                       <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
-                      <span>Format chuẩn ETS 200 câu</span>
+                      <span>{{ 'home.testsSection.etsFormatDesc' | translate }}</span>
                     </div>
                   </div>
 
                   <div class="card-footer">
                     <a [routerLink]="['/exam']" [queryParams]="{ series: fs.seriesCode }" class="btn-card-action btn-blue-full">
-                      <span>Xem danh sách đề</span>
+                      <span>{{ 'home.testsSection.viewSeriesBtn' | translate }}</span>
                       <span class="material-symbols-outlined icon-16">arrow_forward</span>
                     </a>
                   </div>
@@ -408,27 +444,27 @@
           <div class="consult-head">
             <span class="badge-tag tag-orange">
               <span class="material-symbols-outlined icon-16">bolt</span>
-              KHỞI ĐẦU THÔNG MINH NGAY HÔM NAY
+              {{ 'home.consultSection.badge' | translate }}
             </span>
             <h2 class="consult-title">
-              ĐĂNG KÝ NHẬN TƯ VẤN LỘ TRÌNH &amp; KIỂM TRA ĐẦU VÀO MIỄN PHÍ
+              {{ 'home.consultSection.title' | translate }}
             </h2>
             <p class="consult-desc">
-              Đội ngũ chuyên gia TREK TOEIC sẽ liên hệ hỗ trợ phân tích trình độ và xây dựng lộ trình học riêng biệt cho bạn trong vòng 15 phút.
+              {{ 'home.consultSection.subtitle' | translate }}
             </p>
           </div>
 
           <form class="consult-form" (ngSubmit)="onSubmitConsultation($event)">
             <div class="form-row two-cols">
               <div class="form-group">
-                <label class="form-label">Họ và tên <span class="required">*</span></label>
+                <label class="form-label">{{ 'home.consultSection.fullName' | translate }} <span class="required">*</span></label>
                 <div class="input-wrap">
                   <span class="material-symbols-outlined input-icon">person</span>
                   <input
                     type="text"
                     name="fullName"
                     [(ngModel)]="consultationForm.fullName"
-                    placeholder="Nguyễn Văn A"
+                    [placeholder]="'home.consultSection.fullNamePlaceholder' | translate"
                     class="form-input"
                     required
                   />
@@ -436,7 +472,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Số điện thoại <span class="required">*</span></label>
+                <label class="form-label">{{ 'home.consultSection.phone' | translate }} <span class="required">*</span></label>
                 <div class="input-wrap">
                   <span class="material-symbols-outlined input-icon">call</span>
                   <input
@@ -467,14 +503,14 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Trường học / Doanh nghiệp</label>
+                <label class="form-label">{{ 'home.consultSection.school' | translate }}</label>
                 <div class="input-wrap">
                   <span class="material-symbols-outlined input-icon">school</span>
                   <input
                     type="text"
                     name="school"
                     [(ngModel)]="consultationForm.school"
-                    placeholder="VD: ĐH Bách Khoa, Kinh Tế Quốc Dân..."
+                    [placeholder]="'home.consultSection.schoolPlaceholder' | translate"
                     class="form-input"
                   />
                 </div>
@@ -483,7 +519,7 @@
 
             <!-- Purpose Radio Group -->
             <div class="form-group">
-              <label class="form-label">Bạn cần bằng TOEIC để làm gì? <span class="required">*</span></label>
+              <label class="form-label">{{ 'home.consultSection.purposeQuestion' | translate }} <span class="required">*</span></label>
               <div class="radio-options-grid">
                 <label class="radio-box" [class.selected]="consultationForm.purpose === 'graduate'">
                   <input
@@ -492,7 +528,7 @@
                     value="graduate"
                     [(ngModel)]="consultationForm.purpose"
                   />
-                  <span>Ra trường / tốt nghiệp</span>
+                  <span>{{ 'home.consultSection.purposeGrad' | translate }}</span>
                 </label>
                 <label class="radio-box" [class.selected]="consultationForm.purpose === 'career'">
                   <input
@@ -501,7 +537,7 @@
                     value="career"
                     [(ngModel)]="consultationForm.purpose"
                   />
-                  <span>Đi làm / thăng tiến</span>
+                  <span>{{ 'home.consultSection.purposeCareer' | translate }}</span>
                 </label>
                 <label class="radio-box" [class.selected]="consultationForm.purpose === 'abroad'">
                   <input
@@ -510,7 +546,7 @@
                     value="abroad"
                     [(ngModel)]="consultationForm.purpose"
                   />
-                  <span>Du học</span>
+                  <span>{{ 'home.consultSection.purposeAbroad' | translate }}</span>
                 </label>
                 <label class="radio-box" [class.selected]="consultationForm.purpose === 'skill'">
                   <input
@@ -519,7 +555,7 @@
                     value="skill"
                     [(ngModel)]="consultationForm.purpose"
                   />
-                  <span>Nâng cao năng lực</span>
+                  <span>{{ 'home.consultSection.purposeSkill' | translate }}</span>
                 </label>
               </div>
             </div>
@@ -527,53 +563,59 @@
             <!-- 3 Select Dropdowns -->
             <div class="form-row three-cols">
               <div class="form-group">
-                <label class="form-label">Trình độ hiện tại <span class="required">*</span></label>
+                <label class="form-label" for="currentLevel">{{ 'home.consultSection.levelLabel' | translate }} <span class="required">*</span></label>
                 <select
+                  id="currentLevel"
                   name="currentLevel"
                   [(ngModel)]="consultationForm.currentLevel"
                   class="form-select"
+                  [attr.aria-label]="'home.consultSection.levelLabel' | translate"
                 >
-                  <option value="lost_base">Mất gốc / Người mới bắt đầu</option>
-                  <option value="basic">Đã có nền tảng (350 - 450)</option>
-                  <option value="intermediate">Trung cấp (500 - 650)</option>
-                  <option value="advanced">Nâng cao (700+)</option>
-                  <option value="not_tested">Chưa từng thi thử</option>
+                  <option value="lost_base">{{ 'home.consultSection.levelLostBase' | translate }}</option>
+                  <option value="basic">{{ 'home.consultSection.levelBasic' | translate }}</option>
+                  <option value="intermediate">{{ 'home.consultSection.levelIntermediate' | translate }}</option>
+                  <option value="advanced">{{ 'home.consultSection.levelAdvanced' | translate }}</option>
+                  <option value="not_tested">{{ 'home.consultSection.levelNotTested' | translate }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Mục tiêu bạn muốn đạt <span class="required">*</span></label>
+                <label class="form-label" for="targetScore">{{ 'home.consultSection.targetLabel' | translate }} <span class="required">*</span></label>
                 <select
+                  id="targetScore"
                   name="targetScore"
                   [(ngModel)]="consultationForm.targetScore"
                   class="form-select"
+                  [attr.aria-label]="'home.consultSection.targetLabel' | translate"
                 >
-                  <option value="aim_500">Mục tiêu 450 - 550+</option>
-                  <option value="aim_650">Mục tiêu 650 - 750+</option>
-                  <option value="aim_800">Mục tiêu 800 - 900+</option>
-                  <option value="aim_990">Thủ khoa 990 TOEIC</option>
-                  <option value="aim_4skills">TOEIC 4 kỹ năng</option>
+                  <option value="aim_500">{{ 'home.consultSection.target500' | translate }}</option>
+                  <option value="aim_650">{{ 'home.consultSection.target650' | translate }}</option>
+                  <option value="aim_800">{{ 'home.consultSection.target800' | translate }}</option>
+                  <option value="aim_990">{{ 'home.consultSection.target990' | translate }}</option>
+                  <option value="aim_4skills">{{ 'home.consultSection.target4Skills' | translate }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label">Lộ trình quan tâm <span class="required">*</span></label>
+                <label class="form-label" for="trackType">{{ 'home.consultSection.trackLabel' | translate }} <span class="required">*</span></label>
                 <select
+                  id="trackType"
                   name="trackType"
                   [(ngModel)]="consultationForm.trackType"
                   class="form-select"
+                  [attr.aria-label]="'home.consultSection.trackLabel' | translate"
                 >
-                  <option value="fast_track">Lộ trình cấp tốc 30 ngày</option>
-                  <option value="comprehensive">Lộ trình toàn diện 3 - 6 tháng</option>
-                  <option value="ets_hacker">Luyện đề ETS &amp; Hacker chuyên sâu</option>
-                  <option value="one_on_one">Khóa kèm 1:1 VIP</option>
+                  <option value="fast_track">{{ 'home.consultSection.trackFastTrack' | translate }}</option>
+                  <option value="comprehensive">{{ 'home.consultSection.trackComprehensive' | translate }}</option>
+                  <option value="ets_hacker">{{ 'home.consultSection.trackEtsHacker' | translate }}</option>
+                  <option value="one_on_one">{{ 'home.consultSection.trackOneOnOne' | translate }}</option>
                 </select>
               </div>
             </div>
 
             <!-- Consultation Time Radio -->
             <div class="form-group">
-              <label class="form-label">Thời gian có thể nhận tư vấn <span class="required">*</span></label>
+              <label class="form-label">{{ 'home.consultSection.timeLabel' | translate }} <span class="required">*</span></label>
               <div class="radio-options-grid">
                 <label class="radio-box" [class.selected]="consultationForm.contactTime === 'morning'">
                   <input
@@ -582,7 +624,7 @@
                     value="morning"
                     [(ngModel)]="consultationForm.contactTime"
                   />
-                  <span>Sáng 8h - 12h</span>
+                  <span>{{ 'home.consultSection.timeMorning' | translate }}</span>
                 </label>
                 <label class="radio-box" [class.selected]="consultationForm.contactTime === 'afternoon'">
                   <input
@@ -591,7 +633,7 @@
                     value="afternoon"
                     [(ngModel)]="consultationForm.contactTime"
                   />
-                  <span>Chiều 13h - 17h</span>
+                  <span>{{ 'home.consultSection.timeAfternoon' | translate }}</span>
                 </label>
                 <label class="radio-box" [class.selected]="consultationForm.contactTime === 'evening'">
                   <input
@@ -600,7 +642,7 @@
                     value="evening"
                     [(ngModel)]="consultationForm.contactTime"
                   />
-                  <span>Tối 18h - 21h</span>
+                  <span>{{ 'home.consultSection.timeEvening' | translate }}</span>
                 </label>
                 <label class="radio-box" [class.selected]="consultationForm.contactTime === 'anytime'">
                   <input
@@ -609,7 +651,7 @@
                     value="anytime"
                     [(ngModel)]="consultationForm.contactTime"
                   />
-                  <span>Bất kỳ lúc nào</span>
+                  <span>{{ 'home.consultSection.timeAnytime' | translate }}</span>
                 </label>
               </div>
             </div>
@@ -617,12 +659,12 @@
             <div class="form-submit-row">
               <button type="submit" class="btn-submit-consult">
                 <span class="material-symbols-outlined icon-20">send</span>
-                <span>GỬI ĐĂNG KÝ TƯ VẤN NGAY</span>
+                <span>{{ 'home.consultSection.submitBtn' | translate }}</span>
                 <span class="material-symbols-outlined icon-20">arrow_forward</span>
               </button>
               <span class="security-note">
                 <span class="material-symbols-outlined icon-16 text-emerald">verified_user</span>
-                Thông tin của bạn được cam kết bảo mật 100%
+                {{ 'home.consultSection.securityNote' | translate }}
               </span>
             </div>
           </form>
@@ -632,16 +674,14 @@
             <div class="success-icon-wrap">
               <span class="material-symbols-outlined">check_circle</span>
             </div>
-            <h3 class="success-title">Đăng Ký Tư Vấn Thành Công!</h3>
-            <p class="success-desc">
-              Cảm ơn <strong>{{ consultationForm.fullName }}</strong> đã tin tưởng TREK TOEIC. Chuyên viên học thuật sẽ liên hệ qua số điện thoại <strong>{{ consultationForm.phone }}</strong> trong vòng 15 phút tới.
-            </p>
+            <h3 class="success-title">{{ 'home.consultSection.successTitle' | translate }}</h3>
+            <p class="success-desc" [innerHTML]="'home.consultSection.successDesc' | translate:{ name: consultationForm.fullName, phone: consultationForm.phone }"></p>
             <div class="success-actions">
               <a routerLink="/exam" class="btn-card-action btn-blue-full">
-                Làm bài kiểm tra đầu vào ngay
+                {{ 'home.consultSection.takeTestBtn' | translate }}
               </a>
               <button type="button" class="btn-link" (click)="resetConsultation()">
-                Gửi thêm yêu cầu tư vấn khác
+                {{ 'home.consultSection.resetBtn' | translate }}
               </button>
             </div>
           </div>
@@ -652,9 +692,9 @@
     <!-- SECTION 9: INSTRUCTOR EXPERTS -->
     <section class="section-container instructors-section">
       <div class="section-header-center">
-        <h2 class="section-heading-lg">ĐỘI NGŨ GIẢNG VIÊN HÀNG ĐẦU TẠI TREK TOEIC</h2>
+        <h2 class="section-heading-lg">{{ 'home.instructorsSection.heading' | translate }}</h2>
         <p class="section-subtext">
-          100% giảng viên sở hữu chứng chỉ TOEIC 980 - 990, có chứng chỉ giảng dạy quốc tế TESOL và phong cách giảng dạy truyền cảm hứng
+          {{ 'home.instructorsSection.bannerSub' | translate }}
         </p>
       </div>
 
@@ -663,16 +703,20 @@
         <div class="instructor-card">
           <div class="avatar-ring ring-orange">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ3TzzsKq-ur4usnmwQfVB2F1z2rEscF5pDt8c2LVGOzpp9z6w3evk2QszRa_i7Sl5PLTp0slvOfnhnh8GjjbfZ3iOBPKeQivG5-DIdhfDn_IdyiNYV09daC13IybNMG2UXzfa9cSAQDTatjzOW9ceak6XFsnGb9_qBwSi4wtOy5PkJPbEp8M3qyyfWK67yj3mgrAzXJ_gGRfYRCBSuYUcpiJkhn58EUtLpAdmrNY"
-              alt="ThS. Mai Hương"
+              src="http://localhost:9000/trek-toeic/instructors/instructor-mai-huong.webp"
+              [alt]="'home.instructorsSection.teacher1Name' | translate"
               class="avatar-img"
+              loading="lazy"
+              decoding="async"
+              width="96"
+              height="96"
             />
           </div>
           <span class="badge-tag tag-orange">TOEIC 990/990</span>
-          <h3 class="instructor-name">ThS. Mai Hương</h3>
-          <p class="instructor-role">Trưởng bộ môn TOEIC tại TREK TOEIC</p>
+          <h3 class="instructor-name">{{ 'home.instructorsSection.teacher1Name' | translate }}</h3>
+          <p class="instructor-role">{{ 'home.instructorsSection.teacher1Role' | translate }}</p>
           <p class="instructor-bio">
-            Thạc sĩ Ngôn ngữ Anh ĐH Ngoại ngữ ĐHQGHN, 8 năm kinh nghiệm đào tạo hơn 45.000 học viên đạt mục tiêu 650-800+ tại TREK TOEIC.
+            {{ 'home.instructorsSection.teacher1Bio' | translate }}
           </p>
         </div>
 
@@ -680,16 +724,20 @@
         <div class="instructor-card">
           <div class="avatar-ring ring-blue">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZnoDncr0t7DH095QEQPJqt6_o7ExSbsh7XUD19QKvmrQPRQ0LMqKrnBefgceRlO6vk4npzRcYXUS1wD0hKLGV1B7SEGglr9bszG6px0bGju8q5KQj_Kimpj_Tzoiw3OJRX4pFH6ad3Yi6bkqX3UL9IDcqkBGhw4o8Lia0zOYOR8Vgr8CVAGcnOORJiTxxLUcEStB_WEYdsMBYi1CIGv0fDK6wDhyXpObEX7pQYcg"
-              alt="Thầy David Miller"
+              src="http://localhost:9000/trek-toeic/instructors/instructor-david-miller.webp"
+              [alt]="'home.instructorsSection.teacher2Name' | translate"
               class="avatar-img"
+              loading="lazy"
+              decoding="async"
+              width="96"
+              height="96"
             />
           </div>
           <span class="badge-tag tag-blue">Senior TESOL Trainer</span>
-          <h3 class="instructor-name">Thầy David Miller</h3>
-          <p class="instructor-role">Chuyên gia Luyện Âm &amp; Phản Xạ Nghe</p>
+          <h3 class="instructor-name">{{ 'home.instructorsSection.teacher2Name' | translate }}</h3>
+          <p class="instructor-role">{{ 'home.instructorsSection.teacher2Role' | translate }}</p>
           <p class="instructor-bio">
-            Cựu giám khảo khảo thí tiếng Anh quốc tế, phụ trách phần phân tích ngữ âm, nối âm và bẫy phát âm Part 1 đến Part 4 trong đề ETS.
+            {{ 'home.instructorsSection.teacher2Bio' | translate }}
           </p>
         </div>
 
@@ -697,16 +745,20 @@
         <div class="instructor-card">
           <div class="avatar-ring ring-emerald">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwTz0-3AvHdAieKNPxDAo7ifUtZbEoj6n_kTN_Yfh8aXoRlZoSQ4_BdmoEMz05EX4v7x0wDFrMctDgA1k7aqHiJgL-BCAZsf58u7qPRUg6kkv6QM7cHXjUkN7FWrCPCyyjPDVljZ5w1KWopsJNFihWjQr9EAyK_3x_B5KX3ntBqJSB-kHy5Q1UOkWURyKM3iHeskvC8yHTZWTPNw3sJ50KMw5lNg_1zF-G0YBPnEQ"
-              alt="Thầy Hoàng Tuấn"
+              src="http://localhost:9000/trek-toeic/instructors/instructor-hoang-tuan.webp"
+              [alt]="'home.instructorsSection.teacher3Name' | translate"
               class="avatar-img"
+              loading="lazy"
+              decoding="async"
+              width="96"
+              height="96"
             />
           </div>
           <span class="badge-tag tag-emerald">TOEIC 985/990</span>
-          <h3 class="instructor-name">Thầy Hoàng Tuấn</h3>
-          <p class="instructor-role">Chuyên gia Chiến Lược Giải Đề Part 5-7</p>
+          <h3 class="instructor-name">{{ 'home.instructorsSection.teacher3Name' | translate }}</h3>
+          <p class="instructor-role">{{ 'home.instructorsSection.teacher3Role' | translate }}</p>
           <p class="instructor-bio">
-            Tác giả bộ bí kíp "30 giây giải gọn Part 5", cựu thủ khoa ĐH Ngoại Thương với phương pháp học từ vựng qua sơ đồ tư duy Mindmap.
+            {{ 'home.instructorsSection.teacher3Bio' | translate }}
           </p>
         </div>
       </div>
@@ -715,9 +767,9 @@
     <!-- SECTION 10: REAL STUDENT SCORECARDS & FEEDBACK -->
     <section class="section-container testimonials-section">
       <div class="section-header-center">
-        <h2 class="section-heading-lg">BẢNG ĐIỂM &amp; ĐÁNH GIÁ TỪ HỌC VIÊN THỰC TẾ</h2>
+        <h2 class="section-heading-lg">{{ 'home.testimonialsSection.heading' | translate }}</h2>
         <p class="section-subtext">
-          Hàng ngàn bảng điểm TOEIC 700 - 850 - 900+ được học viên gửi về cộng đồng TREK TOEIC mỗi tuần
+          {{ 'home.testimonialsSection.subtext' | translate }}
         </p>
       </div>
 
@@ -729,10 +781,10 @@
               <div class="chat-head-user">
                 <div class="chat-avatar-text">TT</div>
                 <div class="chat-user-info">
-                  <span class="user-name">Thầy Tuấn TREK TOEIC</span>
+                  <span class="user-name">{{ 'home.instructorsSection.teacherTuanName' | translate }}</span>
                   <span class="user-status">
                     <span class="status-dot"></span>
-                    Đang hoạt động
+                    {{ 'home.testimonialsSection.onlineStatus' | translate }}
                   </span>
                 </div>
               </div>
@@ -741,11 +793,11 @@
 
             <div class="chat-body">
               <div class="chat-msg msg-in">
-                Chào Tuấn Anh! Em thi hôm thứ 7 bên IIG thế nào rồi, đã có kết quả chưa em?
+                {{ 'home.testimonialsSection.chatMsg1' | translate }}
               </div>
 
               <div class="chat-msg msg-out">
-                <p>Thầy ơi! Em vừa tra điểm xong này, mừng phát khóc luôn thầy ạ!! 🎉</p>
+                <p>{{ 'home.testimonialsSection.chatMsg2' | translate }}</p>
                 <div class="official-score-card">
                   <div class="score-card-head">
                     <span>IIG OFFICIAL SCORE</span>
@@ -763,12 +815,12 @@
                   </div>
                 </div>
                 <p class="text-sub">
-                  Xuất phát điểm 430 mà sau 2 tháng theo khóa 650+ của TREK TOEIC em nhảy vọt lên 865 luôn ạ!
+                  {{ 'home.testimonialsSection.chatMsg3' | translate }}
                 </p>
               </div>
 
               <div class="chat-msg msg-in">
-                Tuyệt vời quá chúc mừng em! Giờ nộp hồ sơ xin việc ngân hàng tự tin 100% rồi nhé! 🔥
+                {{ 'home.testimonialsSection.chatMsg4' | translate }}
               </div>
             </div>
           </div>
@@ -786,25 +838,29 @@
               <span class="material-symbols-outlined star-icon filled">star</span>
             </div>
             <p class="testimonial-quote">
-              "Trước đây mình rất sợ phần Nghe Part 3-4 vì các đoạn hội thoại nói quá nhanh. Học trên TREK TOEIC có tính năng nghe từng câu và tua chậm 0.8x kèm script chi tiết giúp tai mình làm quen rất nhanh. Bài thi thật ngày 18/01 vừa rồi mình đạt 865 TOEIC, vượt xa chỉ tiêu 650 để tốt nghiệp đại học!"
+              {{ 'home.testimonialsSection.fullQuote' | translate }}
             </p>
             <div class="testimonial-author">
               <div class="author-avatar">
                 <img
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2ZfUd4JMRnkoHq6ZK_jjYMxPAVj_OTkeSKgg8W2eMEGFBT_OjJDyw4b782wkhRoo7XFzuflRr7z59MQI7hIqpNWIPUFzFIHLYu8QDsaNVrQlaJjDLkl0ZG6p2vVig1jAuPktSV-OFblMaydYgtqsCZeXDAiU8AlARnClo8AOjAjHkpdHIlL4SAkk_b02SHmeEhEuoGd3h9disVHq7YaD0-JZXHiYOubiR73keBGY"
-                  alt="Nguyễn Tuấn Anh"
+                  src="http://localhost:9000/trek-toeic/testimonials/student-tuan-anh.webp"
+                  [alt]="'home.testimonialsSection.authorName' | translate"
                   class="author-img"
+                  loading="lazy"
+                  decoding="async"
+                  width="48"
+                  height="48"
                 />
               </div>
               <div class="author-info">
-                <h4 class="author-name">Nguyễn Tuấn Anh</h4>
-                <p class="author-desc">Sinh viên năm cuối ĐH Bách Khoa Hà Nội</p>
+                <h3 class="author-name">{{ 'home.testimonialsSection.authorName' | translate }}</h3>
+                <p class="author-desc">{{ 'home.testimonialsSection.authorDesc' | translate }}</p>
               </div>
             </div>
           </div>
 
           <div class="proof-count-row">
-            <span class="proof-text">Hơn 12.000 học viên đã gửi bảng điểm xuất sắc</span>
+            <span class="proof-text">{{ 'home.testimonialsSection.proofText' | translate }}</span>
           </div>
         </div>
       </div>
@@ -813,7 +869,7 @@
     <!-- SECTION 11: PRESS & MEDIA RECOGNITION -->
     <section class="section-container press-section">
       <div class="section-header-center">
-        <h2 class="section-heading-lg">BÁO CHÍ NÓI VỀ TREK TOEIC</h2>
+        <h2 class="section-heading-lg">{{ 'home.pressSection.heading' | translate }}</h2>
         <div class="heading-line-decor"></div>
       </div>
 
@@ -822,18 +878,22 @@
         <div class="press-card">
           <div class="press-thumb-wrap">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9bZvnVYdbJHPpJjvd-o4GJls8RR6ku7C-Sav5D6b1USafY6y061QymbAYpWV2ctSuaeXeJH7cwTdPr-YKwrC8764Ekj_Y7OwMZMx6z3wRXn0Srjo-qETEBBLgH2HWwXC04YreXc5Mu4KdCVZhlv61oRe4Ugn2mr1jv61Af8-P_TLzQRCHLILkIhC7cYHHxjEye55jOrHSgxYjFsg-XRNBCPSmo7gr23MqXDHGClc"
-              alt="VnExpress đưa tin về TREK TOEIC"
+              src="http://localhost:9000/trek-toeic/press/press-vnexpress.webp"
+              [alt]="'home.pressSection.item1Title' | translate"
               class="press-img"
+              loading="lazy"
+              decoding="async"
+              width="280"
+              height="160"
             />
             <span class="press-brand-tag">VnExpress</span>
           </div>
           <div class="press-body">
-            <h4 class="press-title">
-              TREK TOEIC: Nền tảng EdTech tiên phong ứng dụng Adaptive Learning tại Việt Nam
-            </h4>
+            <h3 class="press-title">
+              {{ 'home.pressSection.item1Title' | translate }}
+            </h3>
             <p class="press-desc">
-              Học viên không cần cày cuốc hàng trăm đề lan man, hệ thống giúp định vị chính xác vùng điểm yếu để bứt phá.
+              {{ 'home.pressSection.item1DescFull' | translate }}
             </p>
           </div>
         </div>
@@ -842,18 +902,22 @@
         <div class="press-card">
           <div class="press-thumb-wrap">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO10pXXaO7C5uYoQaC1FFBjVhRf1DG7ALfnZjAQnReSLQVzqwLRB6KfRGI8fSxy1D4959nWZQkC60zhNpiLhSSAwAObxtnSGtA3fsDqE3CJ8t4E7qbEs4-PUzK53uVFVqyliT5XtLQkIwyvW8CMB9ZziyOFHVGppfC5Jqy36YdSvsldbiQ-MGIzbHJLPVzmyen5GxdWGxilv7zQuQIk9iR-Jv10T8MkMNJdE158NM"
-              alt="Dân Trí đưa tin về TREK TOEIC"
+              src="http://localhost:9000/trek-toeic/press/press-dantri.webp"
+              [alt]="'home.pressSection.item2Title' | translate"
               class="press-img"
+              loading="lazy"
+              decoding="async"
+              width="280"
+              height="160"
             />
-            <span class="press-brand-tag">Dân Trí</span>
+            <span class="press-brand-tag">{{ 'home.pressSection.item2Tag' | translate }}</span>
           </div>
           <div class="press-body">
-            <h4 class="press-title">
-              TREK TOEIC lọt Top 3 Start-up Giáo dục tiêu biểu được vinh danh tại Diễn đàn Chuyển đổi số
-            </h4>
+            <h3 class="press-title">
+              {{ 'home.pressSection.item2Title' | translate }}
+            </h3>
             <p class="press-desc">
-              Mô hình kết hợp video bài giảng hoạt họa ngắn cùng trợ lý AI sửa bài viết giúp người đi làm tự tin đạt chuẩn ngoại ngữ.
+              {{ 'home.pressSection.item2DescFull' | translate }}
             </p>
           </div>
         </div>
@@ -862,18 +926,22 @@
         <div class="press-card">
           <div class="press-thumb-wrap">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMgmRZ45ybxeU3HPJE-iimXRjUZhc4tyDnhSoKfxBMeLVMNQWHFwMNQcKhkgeDzUR7jXsQJpyX3_346VTMAMMiwAvyc8bOLELs6x6ijwAO_YjJlEG3Ug4qwtTdKCg4ISxykLLCfooYL3H5iSyfV076y4Pr7YkWsTBDCXC7SJBH9ioo1luTpJRiSulOtlCW7H9XUlB9dTk_gPRg7GcuTPzhmGQ-Yl3oeRZ49ifH9Lk"
-              alt="Tuổi Trẻ đưa tin về TREK TOEIC"
+              src="http://localhost:9000/trek-toeic/press/press-tuoitre.webp"
+              [alt]="'home.pressSection.item3Title' | translate"
               class="press-img"
+              loading="lazy"
+              decoding="async"
+              width="280"
+              height="160"
             />
-            <span class="press-brand-tag">Tuổi Trẻ</span>
+            <span class="press-brand-tag">{{ 'home.pressSection.item3Tag' | translate }}</span>
           </div>
           <div class="press-body">
-            <h4 class="press-title">
-              Công nghệ AI chấm phát âm tiếng Anh chuẩn xác 96% của TREK TOEIC gây sốt
-            </h4>
+            <h3 class="press-title">
+              {{ 'home.pressSection.item3Title' | translate }}
+            </h3>
             <p class="press-desc">
-              Học viên được sửa từng âm cuối, trọng âm câu và ngữ điệu giúp tăng điểm thi TOEIC Speaking vượt bậc.
+              {{ 'home.pressSection.item3Desc' | translate }}
             </p>
           </div>
         </div>
@@ -882,18 +950,22 @@
         <div class="press-card">
           <div class="press-thumb-wrap">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBy2dJRCf-8_eD5ON214YZUNgow1YqCvOB6O8X7v5ysDMS4tQWSWLfX8bchl-9IRUgOMYQ5axOd2GVwVxHzH23q-8PhPhw2CSFB6YRHS1ldIHoh2nb6IdAs_VtiIpsNi-7q01Zt_yP4oxM8SIGFLbzKLgF39oD4vR4WC7pxgOxHaKaQFlLAu4mKtp23xfRNrpQsYEu9e5ZLAn_Ky_oP-Vk65FXQY7m1pOuVZDbN2M"
-              alt="TechInAsia đưa tin về TREK TOEIC"
+              src="http://localhost:9000/trek-toeic/press/press-techinasia.webp"
+              [alt]="'home.pressSection.item4Title' | translate"
               class="press-img"
+              loading="lazy"
+              decoding="async"
+              width="280"
+              height="160"
             />
             <span class="press-brand-tag">TechInAsia</span>
           </div>
           <div class="press-body">
-            <h4 class="press-title">
-              TREK TOEIC huy động vốn thành công để nâng tầm hệ sinh thái luyện thi chứng chỉ Anh ngữ
-            </h4>
+            <h3 class="press-title">
+              {{ 'home.pressSection.item4Title' | translate }}
+            </h3>
             <p class="press-desc">
-              Khoản đầu tư tiếp tục được rót mạnh vào thuật toán chẩn đoán kiến thức và kho ngân hàng đề thi mô phỏng.
+              {{ 'home.pressSection.item4Desc' | translate }}
             </p>
           </div>
         </div>
@@ -905,11 +977,11 @@
       <div class="section-header-row">
         <div class="section-title-wrap">
           <span class="material-symbols-outlined icon-24 text-orange">menu_book</span>
-          <h2 class="section-heading">GÓC HỌC TẬP &amp; BÍ KÍP TOEIC</h2>
+          <h2 class="section-heading">{{ 'home.blogSection.heading' | translate }}</h2>
         </div>
         <div class="section-actions-wrap">
           <a routerLink="/courses" class="link-view-all">
-            <span>Xem tất cả tài liệu</span>
+            <span>{{ 'home.blogSection.viewAll' | translate }}</span>
             <span class="material-symbols-outlined icon-16">arrow_forward</span>
           </a>
         </div>
@@ -920,29 +992,33 @@
         <div class="blog-featured-card">
           <div class="featured-thumb-wrap">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJsB_0WekFGf4_JyuBWOVxooVoHbI2rCFtt_Jf07V5YjdhVvVlOySPFEafDGoauRUC7RIjEUQbN6jdAbLwp0plUOvQovB_EOSvrxXfAZCUf0GVEguYliMGj8NHYEvgfghfBnIWxAXEpETOdkQ_b2Yshs4n-gOgHRs3u4gntKnnsPJ3h17wgq0n1g6ldxRb_8q-Bnwi-iTA91MgTY1VWmin8CyKqnxAxl73SSvfLuQ"
-              alt="Trọn bộ 600 Từ vựng TOEIC"
+              src="http://localhost:9000/trek-toeic/blog/blog-600-vocabulary.webp"
+              [alt]="'home.blogSection.post1Title' | translate"
               class="featured-img"
+              loading="lazy"
+              decoding="async"
+              width="413"
+              height="232"
             />
-            <span class="badge-tag tag-orange featured-tag">Tài liệu Hot</span>
+            <span class="badge-tag tag-orange featured-tag">{{ 'home.blogSection.hotBadge' | translate }}</span>
           </div>
           <div class="featured-body">
             <span class="post-meta">
               <span class="material-symbols-outlined icon-14">calendar_today</span>
-              12/02/2025 • Bởi Thầy Hoàng Tuấn
+              {{ 'home.blogSection.post1Date' | translate }}
             </span>
             <h3 class="featured-title">
-              Trọn bộ 600 Từ vựng TREK TOEIC hay gặp nhất năm 2025 (Có audio phát âm &amp; ví dụ song ngữ PDF)
+              {{ 'home.blogSection.post1Title' | translate }}
             </h3>
             <p class="featured-desc">
-              Tổng hợp đầy đủ 50 chủ đề từ vựng cốt lõi thường xuất hiện trong đề thi ETS mới nhất như: Hợp đồng thương mại, Marketing, Đặt vé máy bay, Bảo hiểm...
+              {{ 'home.blogSection.post1DescFull' | translate }}
             </p>
             <div class="featured-footer">
               <span class="download-count">
                 <span class="material-symbols-outlined icon-16 text-emerald">download</span>
-                18.240 lượt tải
+                {{ 'home.blogSection.post1Downloads' | translate }}
               </span>
-              <a routerLink="/courses" class="link-download">Tải miễn phí →</a>
+              <a routerLink="/courses" class="link-download">{{ 'home.blogSection.downloadFree' | translate }}</a>
             </div>
           </div>
         </div>
@@ -953,18 +1029,22 @@
           <div class="article-horizontal-card">
             <div class="article-thumb">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-dR01vKnjftIv8Hf_Tv8F3Z0Eci1PRU9eQErHNul4ZVUyohYSX-EVGPE14ISVEPKXMLswlgDEC8Qsmr2fkuMTnnRH5a0tziTXqX_lD1iCPM3r4JiMa2FjHaMfbks7SKWzbEo8CnYICddJ_WESs3GhmvN8256sg5b_QCf7EoPwyrGKskO-BWXgprRrP8cdolhxyHHWMDDTJ3MiaavcsRgCdEt9nDsl5m3ohJ2GpTE"
-                alt="Mẹo Part 5"
+                src="http://localhost:9000/trek-toeic/blog/blog-tip-part-5.webp"
+                [alt]="'home.blogSection.post2Title' | translate"
                 class="thumb-img"
+                loading="lazy"
+                decoding="async"
+                width="120"
+                height="80"
               />
             </div>
             <div class="article-info">
-              <span class="article-tag tag-blue-text">Mẹo Làm Bài</span>
-              <h4 class="article-title">
-                Mẹo 5 giây giải nhanh câu hỏi Từ loại trong Part 5 không cần dịch nghĩa
-              </h4>
+              <span class="article-tag tag-blue-text">{{ 'home.blogSection.tagTips' | translate }}</span>
+              <h3 class="article-title">
+                {{ 'home.blogSection.post2Title' | translate }}
+              </h3>
               <p class="article-desc">
-                Quy tắc nhìn trước - nhìn sau khoảng trống để xác định Danh từ, Động từ hay Trạng từ chuẩn 100%.
+                {{ 'home.blogSection.post2Desc' | translate }}
               </p>
             </div>
           </div>
@@ -973,18 +1053,22 @@
           <div class="article-horizontal-card">
             <div class="article-thumb">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAA3GTVO5nPxJVyTXiAX0ELGxPYrFDE-qNh5mljkMTMsinK26FFvNIA3rC8i0-xzHhqjasMAPk8Nbu5VTZAXhxtHbFzQu0kcLsqsy3wPwBwtPFuZvzkkILbVHSDI0DgQsFBS2IqMzI0VvN_Nzhn6T-eEEcbdcYD6Fh6fu-X7iUlKRLb_Dc6CxmOatKApAL0RBCC2zskAEZqQU20pXb3nTUwHEFEajbPno6pET4MrmM"
+                src="http://localhost:9000/trek-toeic/blog/blog-shadowing-method.webp"
                 alt="Shadowing Part 3-4"
                 class="thumb-img"
+                loading="lazy"
+                decoding="async"
+                width="120"
+                height="80"
               />
             </div>
             <div class="article-info">
               <span class="article-tag tag-emerald-text">Listening Hack</span>
-              <h4 class="article-title">
-                Phương pháp Shadowing 15 phút mỗi ngày: Khắc phục triệt để chứng "ù tai" khi nghe TOEIC Part 3
-              </h4>
+              <h3 class="article-title">
+                {{ 'home.blogSection.post3Title' | translate }}
+              </h3>
               <p class="article-desc">
-                Cách nhại lại phát âm người bản ngữ giúp não bộ bắt nhịp từ khóa và ngữ điệu tự nhiên.
+                {{ 'home.blogSection.post3Desc' | translate }}
               </p>
             </div>
           </div>
@@ -993,25 +1077,28 @@
           <div class="article-horizontal-card">
             <div class="article-thumb">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuACrgIuAgxxdMvNq8tT0AERJ2e3MwgMQH4Zg-upRkwuMtXLVaEVk7m8shF_OgwA_2Ho9tqJGbBSt98YoxvnK55qHm08WYmsZONgYByXzd5mtaEjoe7Ka9SCMPJBrIgOEsFYNZI26nNMGiqbolq6r9nm0AvFDwn-VEAz1fyBJy43bpUzSob2p0XtKw7IXyP9JQS-YJCyZBKnT7kIykoGjeG_To-pUGDGRIAOVrWSBXk"
-                alt="Lịch thi TOEIC"
+                src="http://localhost:9000/trek-toeic/blog/blog-toeic-schedule-2025.webp"
+                [alt]="'home.blogSection.post4Title' | translate"
                 class="thumb-img"
+                loading="lazy"
+                decoding="async"
+                width="120"
+                height="80"
               />
             </div>
             <div class="article-info">
-              <span class="article-tag tag-orange-text">Thông Tin Kỳ Thi</span>
-              <h4 class="article-title">
-                Lịch thi TOEIC IIG Việt Nam mới nhất năm 2025: Lệ phí thi, thủ tục đăng ký và lưu ý
-              </h4>
+              <span class="article-tag tag-orange-text">{{ 'home.blogSection.tagExamInfo' | translate }}</span>
+              <h3 class="article-title">
+                {{ 'home.blogSection.post4Title' | translate }}
+              </h3>
               <p class="article-desc">
-                Chi tiết các điểm thi tại Hà Nội, Đà Nẵng, TP.HCM và hướng dẫn đặt lịch thi online nhanh nhất.
+                {{ 'home.blogSection.post4Desc' | translate }}
               </p>
             </div>
           </div>
         </div>
       </div>
     </section>
-
 
   </main>
 

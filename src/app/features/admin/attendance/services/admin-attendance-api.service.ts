@@ -95,8 +95,8 @@ export class AdminAttendanceApiService {
 
   getAdjustments(
     status?: string | null,
-    page: number = 0,
-    size: number = 20
+    page = 0,
+    size = 20
   ): Observable<ApiResponse<PageResponse<AttendanceAdjustmentItem>>> {
     let params = new HttpParams()
       .set('page', page.toString())

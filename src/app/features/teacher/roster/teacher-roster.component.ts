@@ -294,7 +294,7 @@ export class TeacherRosterComponent implements OnInit {
     };
 
     this.attendanceService.recordAttendance(classId, request).subscribe({
-      next: (res) => {
+      next: () => {
         this.isSaving.set(false);
         this.showToast(`Đã lưu điểm danh Buổi ${sessionNumber} thành công`);
         this.loadAtRiskStudents(classId);

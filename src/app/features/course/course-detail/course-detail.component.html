@@ -149,7 +149,7 @@
           @if (activeSyllabusTab() === 'overview') {
             <div class="overview-box">
               <p class="syllabus-desc">
-                {{ course()?.syllabus || 'Khóa học được thiết kế đặc biệt dành riêng cho học viên hướng tới mục tiêu TOEIC ' + course()?.targetScore + '+. Nội dung bao quát toàn diện các dạng bẫy phổ biến trong đề thi thật, củng cố ngữ pháp nền tảng vững chắc và luyện phản xạ nghe tự nhiên.' }}
+                {{ course()?.syllabus || ('course.defaultSyllabus' | translate:{ target: course()?.targetScore }) }}
               </p>
               <div class="highlight-grid">
                 <div class="highlight-card">
@@ -237,14 +237,14 @@
               <span class="score-pill">TOEIC 990/990</span>
             </div>
             <div class="teacher-body">
-              <h3 class="teacher-name">Thầy Hoàng Long</h3>
-              <p class="teacher-role">Trưởng ban Chuyên môn Luyện thi TOEIC</p>
+              <h3 class="teacher-name">{{ 'course.teacherLongName' | translate }}</h3>
+              <p class="teacher-role">{{ 'course.teacherLongRole' | translate }}</p>
               <div class="teacher-badges">
                 <span class="t-badge">ETS Certified Master</span>
-                <span class="t-badge">8+ Năm Kinh Nghiệm</span>
+                <span class="t-badge">{{ 'course.teacherExp8Years' | translate }}</span>
               </div>
               <p class="teacher-bio">
-                Chuyên gia bẫy đề thi ETS mới nhất. Đã đào tạo thành công hơn 3,500 học viên đạt mục tiêu 650 - 850+ qua phương pháp giải đề thực chiến.
+                {{ 'course.teacherLongBio' | translate }}
               </p>
             </div>
           </div>
@@ -255,14 +255,14 @@
               <span class="score-pill">IELTS 8.5 / TOEIC 985</span>
             </div>
             <div class="teacher-body">
-              <h3 class="teacher-name">Cô Minh Thư</h3>
-              <p class="teacher-role">Giảng viên Chuyên sâu Listening & Reading</p>
+              <h3 class="teacher-name">{{ 'course.teacherThuName' | translate }}</h3>
+              <p class="teacher-role">{{ 'course.teacherThuRole' | translate }}</p>
               <div class="teacher-badges">
-                <span class="t-badge">Cựu Du Học Sinh Anh</span>
-                <span class="t-badge">Phản Xạ Bắt Âm 3S</span>
+                <span class="t-badge">{{ 'course.teacherAlumniUk' | translate }}</span>
+                <span class="t-badge">{{ 'course.teacherReflex3s' | translate }}</span>
               </div>
               <p class="teacher-bio">
-                Sở hữu phương pháp luyện nghe "Bắt keyword 3 giây" độc quyền, giúp học viên mất gốc lấy lại căn bản thần tốc và tối ưu điểm số phần Listening.
+                {{ 'course.teacherThuBio' | translate }}
               </p>
             </div>
           </div>

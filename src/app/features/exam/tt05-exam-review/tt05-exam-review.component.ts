@@ -7,7 +7,7 @@ import { AttemptReviewResponse, QuestionReviewItem } from '../../../core/models/
 
 type FilterMode = 'ALL' | 'WRONG' | 'FLAGGED';
 
-export interface ExamReviewQuestion extends QuestionReviewItem {}
+export type ExamReviewQuestion = QuestionReviewItem;
 
 export interface ReviewQuestionCluster {
   clusterId: string;
@@ -244,9 +244,7 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
       currentGroup = [];
     };
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
-
+    for (const q of questions) {
       if (currentGroup.length === 0) {
         currentGroup.push(q);
         continue;

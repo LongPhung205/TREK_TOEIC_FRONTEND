@@ -37,7 +37,10 @@
     <!-- Brand Logo -->
     <div class="brand">
       <a routerLink="/" (click)="closeMobileMenu()" class="brand-link" title="TREK TOEIC">
-        <img src="logo.png" alt="TREK TOEIC Logo" class="brand-logo-img" />
+        <picture>
+          <source srcset="logo.webp" type="image/webp" />
+          <img src="logo.png" alt="TREK TOEIC Logo" class="brand-logo-img" width="160" height="48" decoding="async" />
+        </picture>
       </a>
     </div>
 

@@ -69,7 +69,7 @@ export class TeacherCheckinComponent implements OnInit {
         this.currentLng.set(pos.coords.longitude);
         this.currentAccuracy.set(Math.round(pos.coords.accuracy));
       },
-      err => {
+      () => {
         this.gpsError.set('Vui lòng bật quyền truy cập vị trí trên trình duyệt để điểm danh');
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
@@ -174,6 +174,34 @@ export class TeacherCheckinComponent implements OnInit {
       Math.cos(this.currentLat()! * Math.PI / 180) * Math.cos(campusLat * Math.PI / 180) *
       Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return Math.round(R * 2 * Math.asin(Math.sqrt(a)));
+  }
+
+  isCheckInAllowed(shift: TeachingShiftItem): boolean {
+    if (!shift.scheduledStartTime) return false;
+    const start = new Date(shift.scheduledStartTime).getTime();
+    const now = Date.now();
+    const windowOpen = start - 30 * 60 * 1000;
+    const windowClose = start + 45 * 60 * 1000;
+    return now >= windowOpen && now <= windowClose;
+  }
+
+  getCheckInWindowNotice(shift: TeachingShiftItem): string | null {
+    if (!shift.scheduledStartTime) return null;
+    const start = new Date(shift.scheduledStartTime).getTime();
+    const now = Date.now();
+    const windowOpen = start - 30 * 60 * 1000;
+    const windowClose = start + 45 * 60 * 1000;
+
+    if (now < windowOpen) {
+      const openDate = new Date(windowOpen);
+      const hh = String(openDate.getHours()).padStart(2, '0');
+      const mm = String(openDate.getMinutes()).padStart(2, '0');
+      return `Chưa mở điểm danh (Mở từ ${hh}:${mm})`;
+    }
+    if (now > windowClose && (!shift.attendanceRecord || !shift.attendanceRecord.checkInTime)) {
+      return 'Đã quá hạn điểm danh (Cần gửi giải trình)';
+    }
+    return null;
   }
 
   clearAlerts(): void {
