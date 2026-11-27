@@ -35,6 +35,7 @@ export class AdminRagDocumentsComponent implements OnInit {
   readonly editCategory = signal('OTHER');
   readonly actionId = signal<number | null>(null);
   readonly selected = signal<File | null>(null);
+  readonly reindex = signal(false);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly documentId = signal<number | null>(null);
@@ -117,12 +118,14 @@ export class AdminRagDocumentsComponent implements OnInit {
     this.documentId.set(null);
     const form = new FormData();
     form.append('file', file);
+    form.append('reindex', String(this.reindex()));
     this.http.post<{ documentId: number }>(this.url, form)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false)))
       .subscribe({
         next: result => {
           this.documentId.set(result.documentId);
           this.selected.set(null);
+          this.reindex.set(false);
           input.value = '';
           this.load(0);
         },

@@ -26,6 +26,10 @@
                  aria-describedby="rag-document-hint" [disabled]="busy()" (change)="select(fileInput)">
         </label>
         <p id="rag-document-hint" class="sr-only">{{ 'ragDocuments.hint' | translate }}</p>
+        <label class="reindex-toggle">
+          <input type="checkbox" [checked]="reindex()" [disabled]="busy()" (change)="reindex.set($any($event.target).checked)">
+          <span>{{ 'ragDocuments.reindex' | translate }}</span>
+        </label>
         <button tuiButton type="submit" class="upload-button" [disabled]="!selected() || busy()">
           <span class="material-symbols-outlined" aria-hidden="true">add</span>{{ 'ragDocuments.submit' | translate }}
         </button>

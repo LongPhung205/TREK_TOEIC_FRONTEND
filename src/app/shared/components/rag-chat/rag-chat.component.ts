@@ -8,8 +8,26 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 
 interface RagSource { chunkId: number; document: string; page: number | null; }
-interface RagAnswer { answer: string; sources: RagSource[]; }
-interface RagMessage { question?: string; answer?: string; sources?: RagSource[]; error?: string; }
+interface RagEvidence { chunkId: number; quote: string; }
+interface RagExplanationDetail { text: string; translation: string; evidence: RagEvidence[]; }
+interface RagOptionAnalysis {
+  option: string;
+  optionText: string;
+  isCorrect: boolean;
+  errorType: string | null;
+  explanation: string;
+  translation: string;
+  evidence: RagEvidence[];
+}
+interface RagExplanation {
+  questionNumber: number | null;
+  correctAnswer: string;
+  correctExplanation: RagExplanationDetail;
+  optionAnalysis: RagOptionAnalysis[];
+  sourceLimitations: string;
+}
+interface RagAnswer { answer: string; sources: RagSource[]; conversationId: string | null; explanation?: RagExplanation | null; }
+interface RagMessage { question?: string; answer?: string; sources?: RagSource[]; explanation?: RagExplanation | null; error?: string; }
 
 @Component({
   selector: 'app-rag-chat',
@@ -29,6 +47,7 @@ export class RagChatComponent {
   readonly question = signal('');
   readonly busy = signal(false);
   readonly messages = signal<RagMessage[]>([]);
+  private readonly conversationId = signal<string | null>(null);
   readonly canAsk = computed(() => this.token.hasToken());
 
   open(): void {
@@ -44,12 +63,21 @@ export class RagChatComponent {
     this.messages.update(messages => [...messages, { question }]);
     this.question.set('');
     this.busy.set(true);
-    this.http.post<RagAnswer>(environment.apiUrl + '/rag/query', { question })
+    this.http.post<RagAnswer>(environment.apiUrl + '/rag/query', {
+      question,
+      conversationId: this.conversationId()
+    })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false)))
       .subscribe({
         next: result => this.messages.update(messages => {
           const updated = [...messages];
-          updated[updated.length - 1] = { ...updated[updated.length - 1], answer: result.answer, sources: result.sources ?? [] };
+          this.conversationId.set(result.conversationId ?? this.conversationId());
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            answer: result.answer,
+            sources: result.sources ?? [],
+            explanation: result.explanation ?? null
+          };
           return updated;
         }),
         error: (error: HttpErrorResponse) => {

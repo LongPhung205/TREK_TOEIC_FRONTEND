@@ -22,6 +22,39 @@
             <p class="user-message">{{ message.question }}</p>
             @if (message.answer) {
               <div class="assistant-message"><p>{{ message.answer }}</p>
+                @if (message.explanation; as explanation) {
+                  <section class="answer-explanation" [attr.aria-label]="'ragChat.explanation' | translate">
+                    <h3>{{ 'ragChat.explanation' | translate }}@if (explanation.questionNumber) { - {{ 'ragChat.question' | translate }} {{ explanation.questionNumber }} }</h3>
+                    <p class="correct-answer"><strong>{{ 'ragChat.correctAnswer' | translate }}: {{ explanation.correctAnswer }}</strong></p>
+                    <p>{{ explanation.correctExplanation.text }}</p>
+                    @if (explanation.correctExplanation.translation) {
+                      <p class="translation"><strong>{{ 'ragChat.translation' | translate }}:</strong> {{ explanation.correctExplanation.translation }}</p>
+                    }
+                    @for (evidence of explanation.correctExplanation.evidence; track evidence.chunkId + evidence.quote) {
+                      <blockquote><strong>{{ 'ragChat.evidence' | translate }}:</strong> “{{ evidence.quote }}” <small>#{{ evidence.chunkId }}</small></blockquote>
+                    }
+                    <h4>{{ 'ragChat.optionAnalysis' | translate }}</h4>
+                    <ul class="option-analysis">
+                      @for (option of explanation.optionAnalysis; track option.option) {
+                        <li [class.correct-option]="option.isCorrect" [class.wrong-option]="!option.isCorrect">
+                          <strong>{{ option.option }}. {{ option.optionText }}</strong>
+                          <span class="option-status">{{ (option.isCorrect ? 'ragChat.correct' : 'ragChat.incorrect') | translate }}</span>
+                          @if (option.errorType) {
+                            <span class="error-type">{{ ('ragChat.errorTypes.' + option.errorType) | translate }}</span>
+                          }
+                          <p>{{ option.explanation }}</p>
+                          @if (option.translation) { <p class="translation"><strong>{{ 'ragChat.translation' | translate }}:</strong> {{ option.translation }}</p> }
+                          @for (evidence of option.evidence; track evidence.chunkId + evidence.quote) {
+                            <blockquote><strong>{{ 'ragChat.evidence' | translate }}:</strong> “{{ evidence.quote }}” <small>#{{ evidence.chunkId }}</small></blockquote>
+                          }
+                        </li>
+                      }
+                    </ul>
+                    @if (explanation.sourceLimitations) {
+                      <p class="source-limitations"><strong>{{ 'ragChat.sourceLimitations' | translate }}:</strong> {{ explanation.sourceLimitations }}</p>
+                    }
+                  </section>
+                }
                 @if (message.sources?.length) {
                   <div class="sources"><strong>{{ 'ragChat.sources' | translate }}</strong>
                     @for (source of message.sources; track source.chunkId) {
