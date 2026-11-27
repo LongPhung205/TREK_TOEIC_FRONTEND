@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -74,6 +74,7 @@ export class AdminClassesComponent implements OnInit {
   // Transfers (Chuyển Lớp)
   readonly transfers = signal<ClassTransfer[]>([]);
   readonly transferStatusFilter = signal<TransferStatus | 'ALL'>('ALL');
+  readonly transferSearchTerm = signal<string>('');
   readonly isTransfersLoading = signal<boolean>(false);
 
   // Reject Transfer Modal
@@ -85,7 +86,63 @@ export class AdminClassesComponent implements OnInit {
   // Suspensions (Bảo Lưu)
   readonly suspensions = signal<StudentSuspension[]>([]);
   readonly suspensionStatusFilter = signal<SuspensionStatus | 'ALL'>('ALL');
+  readonly suspensionSearchTerm = signal<string>('');
   readonly isSuspensionsLoading = signal<boolean>(false);
+
+  // Academic KPIs
+  readonly transferKpis = computed(() => {
+    const list = this.transfers();
+    return {
+      total: list.length,
+      pending: list.filter(t => t.status === 'PENDING').length,
+      approved: list.filter(t => t.status === 'APPROVED').length,
+      rejected: list.filter(t => t.status === 'REJECTED').length
+    };
+  });
+
+  readonly suspensionKpis = computed(() => {
+    const list = this.suspensions();
+    return {
+      total: list.length,
+      suspended: list.filter(s => s.status === 'SUSPENDED').length,
+      resumed: list.filter(s => s.status === 'RESUMED').length,
+      expired: list.filter(s => s.status === 'EXPIRED').length
+    };
+  });
+
+  readonly pendingTransfersCount = computed(() => this.transferKpis().pending);
+  readonly activeSuspensionsCount = computed(() => this.suspensionKpis().suspended);
+
+  // Filtered lists with local search
+  readonly filteredTransfers = computed(() => {
+    const term = this.transferSearchTerm().trim().toLowerCase();
+    const list = this.transfers();
+    if (!term) return list;
+    return list.filter(t =>
+      (t.studentName && t.studentName.toLowerCase().includes(term)) ||
+      (t.studentEmail && t.studentEmail.toLowerCase().includes(term)) ||
+      (t.fromClassCode && t.fromClassCode.toLowerCase().includes(term)) ||
+      (t.fromClassName && t.fromClassName.toLowerCase().includes(term)) ||
+      (t.toClassCode && t.toClassCode.toLowerCase().includes(term)) ||
+      (t.toClassName && t.toClassName.toLowerCase().includes(term)) ||
+      (t.requestReason && t.requestReason.toLowerCase().includes(term))
+    );
+  });
+
+  readonly filteredSuspensions = computed(() => {
+    const term = this.suspensionSearchTerm().trim().toLowerCase();
+    const list = this.suspensions();
+    if (!term) return list;
+    return list.filter(s =>
+      (s.studentName && s.studentName.toLowerCase().includes(term)) ||
+      (s.studentEmail && s.studentEmail.toLowerCase().includes(term)) ||
+      (s.classCode && s.classCode.toLowerCase().includes(term)) ||
+      (s.className && s.className.toLowerCase().includes(term)) ||
+      (s.courseName && s.courseName.toLowerCase().includes(term)) ||
+      (s.reason && s.reason.toLowerCase().includes(term)) ||
+      (s.resumedClassCode && s.resumedClassCode.toLowerCase().includes(term))
+    );
+  });
 
   // Resume Study Modal (LH05)
   readonly isResumeModalOpen = signal<boolean>(false);
@@ -753,6 +810,54 @@ export class AdminClassesComponent implements OnInit {
     const val = (event.target as HTMLSelectElement).value as TransferStatus | 'ALL';
     this.transferStatusFilter.set(val);
     this.loadTransfers();
+  }
+
+  setTransferStatus(status: TransferStatus | 'ALL'): void {
+    this.transferStatusFilter.set(status);
+    this.loadTransfers();
+  }
+
+  setSuspensionStatus(status: SuspensionStatus | 'ALL'): void {
+    this.suspensionStatusFilter.set(status);
+    this.loadSuspensions();
+  }
+
+  clearTransferSearch(): void {
+    this.transferSearchTerm.set('');
+  }
+
+  clearSuspensionSearch(): void {
+    this.suspensionSearchTerm.set('');
+  }
+
+  setQuickRejectReason(reason: string): void {
+    this.rejectionReason.set(reason);
+  }
+
+  getStudentInitials(name?: string): string {
+    if (!name) return 'HV';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  getProgressPercentage(completed: number, total: number): number {
+    if (!total || total <= 0) return 0;
+    return Math.min(100, Math.round((completed / total) * 100));
+  }
+
+  getDaysRemaining(expiredDateStr: string): { days: number; isExpired: boolean; isUrgent: boolean; label: string } {
+    if (!expiredDateStr) return { days: 0, isExpired: false, isUrgent: false, label: 'N/A' };
+    const exp = new Date(expiredDateStr).getTime();
+    const now = new Date().getTime();
+    const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      return { days: Math.abs(diffDays), isExpired: true, isUrgent: true, label: `Quá hạn ${Math.abs(diffDays)} ngày` };
+    } else if (diffDays === 0) {
+      return { days: 0, isExpired: false, isUrgent: true, label: 'Hết hạn hôm nay' };
+    } else {
+      return { days: diffDays, isExpired: false, isUrgent: diffDays <= 15, label: `Còn ${diffDays} ngày` };
+    }
   }
 
   approveTransfer(t: ClassTransfer): void {

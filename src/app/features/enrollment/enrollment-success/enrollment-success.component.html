@@ -339,7 +339,7 @@
   }
 
   <!-- MODAL: CẢNH BÁO HẾT HẠN GIỮ CHỖ 24H -->
-  @if ((isExpired() || enrollment()?.status === 'EXPIRED') && !isExpiredDismissed()) {
+  @if ((enrollment()?.status === 'EXPIRED' || (enrollment()?.status === 'PENDING_PAYMENT' && isExpired())) && !isExpiredDismissed()) {
     <div class="expired-dialog-backdrop">
       <div class="expired-dialog-card">
         <div class="dialog-icon-box">

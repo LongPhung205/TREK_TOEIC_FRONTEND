@@ -88,58 +88,161 @@
           </div>
         </div>
 
-        <!-- Cột phải: Phương thức SePay Sandbox & Tiến hành -->
+        <!-- Cột phải: Chọn phương thức thanh toán -->
         <div class="card-box gateway-card">
           <div class="card-header">
-            <span class="material-symbols-outlined icon-title">credit_card</span>
-            <h3>{{ 'payment.checkout.gatewayTitle' | translate }}</h3>
+            <span class="material-symbols-outlined icon-title">account_balance_wallet</span>
+            <h3>Phương thức thanh toán</h3>
           </div>
 
-          <!-- Method Card: SePay Sandbox -->
-          <div class="gateway-option selected">
-            <div class="option-radio">
-              <div class="radio-dot"></div>
-            </div>
-            <div class="option-details">
-              <div class="option-title-row">
-                <strong>{{ 'payment.checkout.sepayGatewayTitle' | translate }}</strong>
-                <span class="badge-sandbox">{{ 'payment.checkout.sandboxBadge' | translate }}</span>
+          @if (cashSuccess()) {
+            <!-- Cash Registration Success State -->
+            <div class="cash-success-panel">
+              <div class="success-icon-badge">
+                <span class="material-symbols-outlined">receipt_long</span>
               </div>
-              <p class="option-desc">
-                {{ 'payment.checkout.sandboxDesc' | translate }}
+              <h3 class="success-title">Đã ghi nhận yêu cầu đóng tiền mặt</h3>
+              <p class="success-desc">
+                Phiếu nộp tiền của bạn đã được khởi tạo thành công trên hệ thống. TREK TOEIC sẽ giữ chỗ cho bạn trong vòng <strong>7 ngày</strong>.
+              </p>
+
+              <div class="cash-info-box">
+                <div class="cash-info-row">
+                  <span class="lbl">Mã giao dịch:</span>
+                  <strong class="val monospace">{{ cashTransactionCode() }}</strong>
+                </div>
+                <div class="cash-info-row">
+                  <span class="lbl">Mã đơn ghi danh:</span>
+                  <strong class="val monospace">{{ enrollment()?.enrollmentCode }}</strong>
+                </div>
+                <div class="cash-info-row">
+                  <span class="lbl">Số tiền cần nộp:</span>
+                  <strong class="val val-amount">{{ formatCurrency(enrollment()?.finalFee) }}</strong>
+                </div>
+                <div class="cash-info-row">
+                  <span class="lbl">Hình thức đối soát:</span>
+                  <span class="badge-reconcile-pending">
+                    <span class="material-symbols-outlined icon-xs">pending_actions</span>
+                    Đối soát tay tại quầy
+                  </span>
+                </div>
+              </div>
+
+              <div class="cash-guide-note">
+                <span class="material-symbols-outlined icon-note">location_on</span>
+                <div class="guide-text">
+                  <strong>Địa điểm nộp học phí:</strong>
+                  <p>Quầy Thu ngân TREK TOEIC: Tầng 3, Tòa nhà TREK, 123 Cầu Giấy, Hà Nội.</p>
+                  <p>Giờ làm việc: 8:00 - 21:30 (Thứ 2 đến Chủ nhật). Hotline: 1900 6886.</p>
+                </div>
+              </div>
+
+              <div class="cash-action-buttons">
+                <a routerLink="/my-courses" class="btn-cash-primary">
+                  <span class="material-symbols-outlined">school</span>
+                  <span>Về khóa học của tôi</span>
+                </a>
+                <a routerLink="/payment/history" class="btn-cash-secondary">
+                  <span class="material-symbols-outlined">history</span>
+                  <span>Xem lịch sử đóng phí</span>
+                </a>
+              </div>
+            </div>
+          } @else {
+            <p class="method-subheading">Vui lòng chọn 1 trong 2 hình thức thanh toán dưới đây:</p>
+
+            <div class="methods-selection-list">
+              <!-- Method 1: SePay Bank Transfer -->
+              <div
+                class="method-item"
+                [class.selected]="selectedMethod() === 'SEPAY_SANDBOX'"
+                (click)="selectMethod('SEPAY_SANDBOX')"
+              >
+                <div class="option-radio">
+                  @if (selectedMethod() === 'SEPAY_SANDBOX') {
+                    <div class="radio-dot"></div>
+                  }
+                </div>
+                <div class="option-details">
+                  <div class="option-title-row">
+                    <span class="material-symbols-outlined method-icon">account_balance</span>
+                    <strong>Chuyển khoản SePay (VietQR / Ngân hàng)</strong>
+                    <span class="badge-auto">Tự động đối soát</span>
+                  </div>
+                  <p class="option-desc">
+                    Quét mã QR qua ứng dụng ngân hàng bất kỳ. Hệ thống tự động nhận tiền, kích hoạt khóa học ngay sau 5-10 giây không cần chờ nhân viên duyệt.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Method 2: Cash at Counter -->
+              <div
+                class="method-item"
+                [class.selected]="selectedMethod() === 'CASH'"
+                (click)="selectMethod('CASH')"
+              >
+                <div class="option-radio">
+                  @if (selectedMethod() === 'CASH') {
+                    <div class="radio-dot"></div>
+                  }
+                </div>
+                <div class="option-details">
+                  <div class="option-title-row">
+                    <span class="material-symbols-outlined method-icon icon-cash">payments</span>
+                    <strong>Nộp tiền mặt tại quầy trung tâm</strong>
+                    <span class="badge-manual">Đối soát tay</span>
+                  </div>
+                  <p class="option-desc">
+                    Nộp trực tiếp tại quầy thu ngân cơ sở TREK TOEIC. Thu ngân sẽ kiểm đếm tiền mặt, đối soát và kích hoạt đơn học cho bạn.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic notice according to selection -->
+            @if (selectedMethod() === 'SEPAY_SANDBOX') {
+              <div class="method-notice notice-sepay">
+                <span class="material-symbols-outlined icon-info">verified</span>
+                <div class="notice-text">
+                  <strong>Khuyên dùng - Kích hoạt khóa học tức thì</strong>
+                  <p>Sau khi bấm tiến hành, bạn sẽ được chuyển đến trang cổng thanh toán SePay để quét mã QR chuyển khoản chính xác tới từng đồng.</p>
+                </div>
+              </div>
+            } @else {
+              <div class="method-notice notice-cash">
+                <span class="material-symbols-outlined icon-info">store</span>
+                <div class="notice-text">
+                  <strong>Giữ chỗ tại quầy thu ngân trung tâm</strong>
+                  <p>Yêu cầu nộp tiền mặt sẽ được lưu vào hệ thống ở trạng thái Chờ đối soát tay. Bạn có 7 ngày để đến trung tâm đóng học phí.</p>
+                </div>
+              </div>
+            }
+
+            <!-- Action CTA -->
+            <div class="action-footer">
+              <button
+                type="button"
+                class="btn-checkout-primary"
+                [class.btn-cash]="selectedMethod() === 'CASH'"
+                [disabled]="isProcessing()"
+                (click)="proceedPayment()"
+              >
+                @if (isProcessing()) {
+                  <span class="spinner-small"></span>
+                  <span>Đang xử lý yêu cầu...</span>
+                } @else if (selectedMethod() === 'SEPAY_SANDBOX') {
+                  <span class="material-symbols-outlined">qr_code_scanner</span>
+                  <span>Chuyển khoản QR SePay ({{ formatCurrency(enrollment()?.finalFee) }})</span>
+                } @else {
+                  <span class="material-symbols-outlined">check_circle</span>
+                  <span>Xác nhận đăng ký nộp tiền mặt ({{ formatCurrency(enrollment()?.finalFee) }})</span>
+                }
+              </button>
+              <p class="security-caption">
+                Giao dịch được bảo mật và đối soát minh bạch theo quy định của TREK TOEIC
               </p>
             </div>
-          </div>
-
-          <!-- Info banner -->
-          <div class="sandbox-notice">
-            <span class="material-symbols-outlined icon-info">info</span>
-            <div class="notice-text">
-              <strong>{{ 'payment.checkout.sandboxNoticeTitle' | translate }}</strong>
-              <p>{{ 'payment.checkout.sandboxNoticeDesc' | translate }}</p>
-            </div>
-          </div>
-
-          <!-- Action CTA -->
-          <div class="action-footer">
-            <button
-              type="button"
-              class="btn-checkout-primary"
-              [disabled]="isProcessing()"
-              (click)="proceedToSepay()"
-            >
-              @if (isProcessing()) {
-                <span class="spinner-small"></span>
-                <span>{{ 'payment.checkout.connectingSepay' | translate }}</span>
-              } @else {
-                <span class="material-symbols-outlined">lock</span>
-                <span>{{ 'payment.checkout.payAction' | translate: { amount: formatCurrency(enrollment()?.finalFee) } }}</span>
-              }
-            </button>
-            <p class="security-caption">
-              {{ 'payment.checkout.securityCaption' | translate }}
-            </p>
-          </div>
+          }
         </div>
       </div>
     </div>

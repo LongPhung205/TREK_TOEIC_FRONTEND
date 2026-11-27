@@ -62,7 +62,12 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         if (res.data) {
           this.enrollment.set(res.data);
-          this.startCountdown(res.data.holdExpiresAt);
+          if (res.data.status === 'PENDING_PAYMENT') {
+            this.startCountdown(res.data.holdExpiresAt);
+          } else {
+            clearInterval(this.timerInterval);
+            this.isExpired.set(res.data.status === 'EXPIRED');
+          }
         } else {
           this.errorMsg.set(this.translationService.translate('enrollment.errNotFound'));
         }
@@ -76,13 +81,17 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   }
 
   private startCountdown(expiresAtStr: string): void {
-    const expiresAt = new Date(expiresAtStr).getTime();
+    clearInterval(this.timerInterval);
+    this.isExpired.set(false);
+    const timestamp = /(?:Z|[+-][0-9]{2}:[0-9]{2})$/i.test(expiresAtStr)
+      ? expiresAtStr : expiresAtStr + '+07:00';
+    const expiresAt = Date.parse(timestamp);
 
     const updateTimer = () => {
       const now = new Date().getTime();
       const distance = expiresAt - now;
 
-      if (distance <= 0) {
+      if (!Number.isFinite(distance) || distance <= 0) {
         this.isExpired.set(true);
         this.hoursLeft.set(0);
         this.minutesLeft.set(0);
@@ -97,7 +106,7 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     };
 
     updateTimer();
-    this.timerInterval = setInterval(updateTimer, 1000);
+    if (!this.isExpired()) this.timerInterval = setInterval(updateTimer, 1000);
   }
 
   copyCode(): void {

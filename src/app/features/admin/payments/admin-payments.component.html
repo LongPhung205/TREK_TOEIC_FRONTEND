@@ -1,13 +1,16 @@
 <div class="admin-payments-container">
   <div class="admin-header">
     <div>
-      <h1 class="page-title">Quản Lý & Đối Soát Thanh Toán SePay</h1>
-      <p class="page-subtitle">Theo dõi doanh thu học phí, kiểm tra log biến động số dư SePay Sandbox và duyệt giao dịch thủ công</p>
+      <h1 class="page-title">Quản Lý & Đối Soát Giao Dịch Thanh Toán</h1>
+      <p class="page-subtitle">
+        Phân luồng đối soát tự động (Ngân hàng SePay) và đối soát thủ công (Tiền mặt tại quầy trung tâm)
+      </p>
     </div>
   </div>
 
   <!-- KPI Cards -->
   <div class="kpi-grid">
+    <!-- Card 1: Doanh thu thực thu -->
     <div class="kpi-card revenue-card">
       <div class="kpi-icon">
         <span class="material-symbols-outlined">payments</span>
@@ -15,39 +18,57 @@
       <div class="kpi-info">
         <span class="kpi-label">Tổng doanh thu thực thu</span>
         <strong class="kpi-val">{{ formatCurrency(stats()?.totalRevenue) }}</strong>
+        <span class="kpi-sub">{{ stats()?.successCount || 0 }} giao dịch hoàn tất</span>
       </div>
     </div>
 
-    <div class="kpi-card success-card">
+    <!-- Card 2: Ngân hàng tự đối soát -->
+    <div class="kpi-card auto-card">
       <div class="kpi-icon">
-        <span class="material-symbols-outlined">check_circle</span>
+        <span class="material-symbols-outlined">auto_mode</span>
       </div>
       <div class="kpi-info">
-        <span class="kpi-label">Giao dịch thành công</span>
-        <strong class="kpi-val">{{ stats()?.successCount || 0 }}</strong>
+        <span class="kpi-label">Ngân hàng tự đối soát</span>
+        <strong class="kpi-val">{{ formatCurrency(stats()?.autoReconciledRevenue) }}</strong>
+        <span class="kpi-sub text-success">{{ stats()?.autoReconciledCount || 0 }} giao dịch chốt tự động</span>
       </div>
     </div>
 
-    <div class="kpi-card review-card">
+    <!-- Card 3: Tiền mặt chờ đối soát -->
+    <div class="kpi-card pending-cash-card">
       <div class="kpi-icon">
-        <span class="material-symbols-outlined">rule</span>
+        <span class="material-symbols-outlined">pending_actions</span>
       </div>
       <div class="kpi-info">
-        <span class="kpi-label">Cần đối soát thủ công</span>
-        <strong class="kpi-val">{{ stats()?.reviewCount || 0 }}</strong>
+        <span class="kpi-label">Tiền mặt chờ đối soát</span>
+        <strong class="kpi-val">{{ formatCurrency(stats()?.pendingCashAmount) }}</strong>
+        <span class="kpi-sub text-warning">{{ stats()?.pendingCashCount || 0 }} phiếu cần thu tại quầy</span>
       </div>
     </div>
 
-    <div class="kpi-card pending-card">
+    <!-- Card 4: Tiền mặt đã đối soát -->
+    <div class="kpi-card manual-card">
       <div class="kpi-icon">
-        <span class="material-symbols-outlined">pending</span>
+        <span class="material-symbols-outlined">receipt_long</span>
       </div>
       <div class="kpi-info">
-        <span class="kpi-label">Đang chờ thanh toán</span>
-        <strong class="kpi-val">{{ stats()?.pendingCount || 0 }}</strong>
+        <span class="kpi-label">Tiền mặt đã đối soát</span>
+        <strong class="kpi-val">{{ formatCurrency(stats()?.manualReconciledRevenue) }}</strong>
+        <span class="kpi-sub text-primary">{{ stats()?.manualReconciledCount || 0 }} giao dịch đã thu đủ</span>
       </div>
     </div>
   </div>
+
+  @if (stats()?.reviewCount && stats()!.reviewCount > 0) {
+    <div class="warning-banner" (click)="setTabFilter('REVIEW')">
+      <span class="material-symbols-outlined icon-warn">warning</span>
+      <div class="banner-text">
+        <strong>Có {{ stats()?.reviewCount }} giao dịch cần kiểm tra lại!</strong>
+        <span>(Học viên chuyển khoản thiếu tiền hoặc sai lệch sĩ số lớp. Bấm vào đây để đối soát ngay)</span>
+      </div>
+      <span class="material-symbols-outlined icon-arrow">arrow_forward</span>
+    </div>
+  }
 
   <!-- Table Card -->
   <div class="table-card">
@@ -56,34 +77,56 @@
         <button
           type="button"
           class="tab-btn"
-          [class.active]="selectedStatus() === 'ALL'"
-          (click)="setStatusFilter('ALL')"
+          [class.active]="selectedTab() === 'ALL'"
+          (click)="setTabFilter('ALL')"
         >
-          Tất cả
+          <span class="material-symbols-outlined tab-icon">view_list</span>
+          <span>Tất cả</span>
+          <span class="tab-badge">{{ totalElements() }}</span>
         </button>
+
         <button
           type="button"
-          class="tab-btn"
-          [class.active]="selectedStatus() === 'SUCCESS'"
-          (click)="setStatusFilter('SUCCESS')"
+          class="tab-btn tab-auto"
+          [class.active]="selectedTab() === 'AUTO_RECONCILED'"
+          (click)="setTabFilter('AUTO_RECONCILED')"
         >
-          Thành công
+          <span class="material-symbols-outlined tab-icon">check_circle</span>
+          <span>Tự đối soát (Ngân hàng)</span>
+          <span class="tab-badge badge-green">{{ stats()?.autoReconciledCount || 0 }}</span>
         </button>
+
         <button
           type="button"
-          class="tab-btn"
-          [class.active]="selectedStatus() === 'MANUAL_REVIEW'"
-          (click)="setStatusFilter('MANUAL_REVIEW')"
+          class="tab-btn tab-pending"
+          [class.active]="selectedTab() === 'PENDING_CASH'"
+          (click)="setTabFilter('PENDING_CASH')"
         >
-          Cần duyệt tay ({{ stats()?.reviewCount || 0 }})
+          <span class="material-symbols-outlined tab-icon">pending_actions</span>
+          <span>Chờ đối soát tay (Tiền mặt)</span>
+          <span class="tab-badge badge-amber">{{ stats()?.pendingCashCount || 0 }}</span>
         </button>
+
         <button
           type="button"
-          class="tab-btn"
-          [class.active]="selectedStatus() === 'PENDING'"
-          (click)="setStatusFilter('PENDING')"
+          class="tab-btn tab-manual"
+          [class.active]="selectedTab() === 'MANUAL_CONFIRMED'"
+          (click)="setTabFilter('MANUAL_CONFIRMED')"
         >
-          Đang chờ
+          <span class="material-symbols-outlined tab-icon">verified_user</span>
+          <span>Đã đối soát tay (Tiền mặt)</span>
+          <span class="tab-badge badge-purple">{{ stats()?.manualReconciledCount || 0 }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn tab-review"
+          [class.active]="selectedTab() === 'REVIEW'"
+          (click)="setTabFilter('REVIEW')"
+        >
+          <span class="material-symbols-outlined tab-icon">rule</span>
+          <span>Cần kiểm tra lại</span>
+          <span class="tab-badge badge-red">{{ stats()?.reviewCount || 0 }}</span>
         </button>
       </div>
     </div>
@@ -91,7 +134,7 @@
     @if (isLoading()) {
       <div class="loading-state">
         <div class="spinner"></div>
-        <p>Đang tải danh sách giao dịch...</p>
+        <p>Đang tải danh sách giao dịch đối soát...</p>
       </div>
     } @else if (transactions().length === 0) {
       <div class="empty-state">
@@ -107,18 +150,21 @@
               <th>HỌC VIÊN / ĐƠN</th>
               <th>KHÓA HỌC / LỚP</th>
               <th>SỐ TIỀN</th>
-              <th>NGÀY GIAO DỊCH</th>
-              <th>MÃ ĐỐI TÁC SEPAY</th>
+              <th>PHƯƠNG THỨC</th>
+              <th>HÌNH THỨC ĐỐI SOÁT</th>
               <th>TRẠNG THÁI</th>
               <th>THAO TÁC</th>
             </tr>
           </thead>
           <tbody>
             @for (t of transactions(); track t.id) {
-              <tr>
+              <tr [class.highlight-pending]="t.reconciliationType === 'PENDING_MANUAL'" [class.highlight-review]="t.reconciliationType === 'NEEDS_REVIEW'">
                 <td>
                   <strong class="code-text monospace">{{ t.transactionCode }}</strong>
-                  <span class="ref-sub">Ref: {{ t.referenceCode }}</span>
+                  <div class="ref-sub">Ref: {{ t.referenceCode }}</div>
+                  <div class="date-sub">
+                    {{ t.paidAt ? (t.paidAt | date:'dd/MM/yyyy HH:mm') : (t.createdAt | date:'dd/MM/yyyy HH:mm') }}
+                  </div>
                 </td>
                 <td>
                   <div class="student-name">{{ t.studentName }}</div>
@@ -133,18 +179,63 @@
                   <strong class="amount-val">{{ formatCurrency(t.amount) }}</strong>
                 </td>
                 <td>
-                  <span class="date-val">
-                    {{ t.paidAt ? (t.paidAt | date:'dd/MM/yyyy HH:mm') : (t.createdAt | date:'dd/MM/yyyy HH:mm') }}
-                  </span>
+                  @if (t.methodCode === 'CASH') {
+                    <span class="method-tag tag-cash">
+                      <span class="material-symbols-outlined icon-xs">payments</span>
+                      Tiền mặt tại quầy
+                    </span>
+                  } @else {
+                    <span class="method-tag tag-bank">
+                      <span class="material-symbols-outlined icon-xs">account_balance</span>
+                      Ngân hàng SePay
+                    </span>
+                  }
                 </td>
                 <td>
-                  <span class="monospace text-sm">{{ t.gatewayTransactionId || '-' }}</span>
+                  @switch (t.reconciliationType) {
+                    @case ('AUTO') {
+                      <div class="reconcile-pill pill-auto">
+                        <span class="material-symbols-outlined icon-sm">check_circle</span>
+                        <span>Tự động đối soát</span>
+                      </div>
+                      <div class="reconcile-sub text-muted">Qua Webhook SePay</div>
+                    }
+                    @case ('PENDING_MANUAL') {
+                      <div class="reconcile-pill pill-pending">
+                        <span class="material-symbols-outlined icon-sm">pending_actions</span>
+                        <span>Chờ đối soát tay</span>
+                      </div>
+                      <div class="reconcile-sub text-warning">Thu tiền mặt tại quầy</div>
+                    }
+                    @case ('MANUAL') {
+                      <div class="reconcile-pill pill-manual">
+                        <span class="material-symbols-outlined icon-sm">verified_user</span>
+                        <span>Đã đối soát tay</span>
+                      </div>
+                      <div class="reconcile-sub text-muted">
+                        Bởi: <strong>{{ t.reconciledByName || 'Admin' }}</strong>
+                        @if (t.reconciledAt) {
+                          ({{ t.reconciledAt | date:'dd/MM HH:mm' }})
+                        }
+                      </div>
+                    }
+                    @case ('NEEDS_REVIEW') {
+                      <div class="reconcile-pill pill-review">
+                        <span class="material-symbols-outlined icon-sm">error</span>
+                        <span>Cần kiểm tra lại</span>
+                      </div>
+                      <div class="reconcile-sub text-danger">{{ t.note || 'Sai lệch số tiền' }}</div>
+                    }
+                    @default {
+                      <span class="text-muted">-</span>
+                    }
+                  }
                 </td>
                 <td>
                   <span class="badge" [class.success]="t.status === 'SUCCESS'" [class.review]="t.status === 'MANUAL_REVIEW'" [class.pending]="t.status === 'PENDING'" [class.failed]="t.status === 'FAILED'">
                     @switch (t.status) {
-                      @case ('SUCCESS') { Thành công }
-                      @case ('MANUAL_REVIEW') { Cần duyệt tay }
+                      @case ('SUCCESS') { Hoàn tất }
+                      @case ('MANUAL_REVIEW') { Chờ xử lý }
                       @case ('PENDING') { Chờ thanh toán }
                       @case ('FAILED') { Thất bại }
                       @default { {{ t.status }} }
@@ -152,22 +243,34 @@
                   </span>
                 </td>
                 <td>
-                  @if (t.status === 'MANUAL_REVIEW' || t.status === 'PENDING') {
+                  @if (t.reconciliationType === 'AUTO') {
+                    <div class="auto-confirmed-label">
+                      <span class="material-symbols-outlined icon-xs text-success">verified</span>
+                      <span>Đã chốt tự động</span>
+                    </div>
+                  } @else if (t.reconciliationType === 'PENDING_MANUAL') {
                     <button
                       type="button"
-                      class="btn-confirm"
-                      [disabled]="isConfirming() === t.id"
-                      (click)="manualConfirm(t)"
+                      class="btn-action-cash"
+                      (click)="openConfirmModal(t)"
                     >
-                      @if (isConfirming() === t.id) {
-                        <span>Đang duyệt...</span>
-                      } @else {
-                        <span class="material-symbols-outlined">done_all</span>
-                        <span>Duyệt thủ công</span>
-                      }
+                      <span class="material-symbols-outlined icon-xs">point_of_sale</span>
+                      <span>Xác nhận đã thu</span>
+                    </button>
+                  } @else if (t.status === 'MANUAL_REVIEW' || t.reconciliationType === 'NEEDS_REVIEW') {
+                    <button
+                      type="button"
+                      class="btn-action-review"
+                      (click)="openConfirmModal(t)"
+                    >
+                      <span class="material-symbols-outlined icon-xs">done_all</span>
+                      <span>Duyệt xử lý</span>
                     </button>
                   } @else {
-                    <span class="text-muted">Đã chốt</span>
+                    <div class="manual-confirmed-label">
+                      <span class="material-symbols-outlined icon-xs text-purple">task_alt</span>
+                      <span>Đã đối soát</span>
+                    </div>
                   }
                 </td>
               </tr>
@@ -200,4 +303,100 @@
       }
     }
   </div>
+
+  <!-- Manual Confirm Modal -->
+  @if (selectedTxForConfirm()) {
+    <div class="modal-backdrop" (click)="closeConfirmModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="material-symbols-outlined modal-icon">
+              {{ selectedTxForConfirm()?.methodCode === 'CASH' ? 'point_of_sale' : 'verified_user' }}
+            </span>
+            <div>
+              <h3>
+                {{ selectedTxForConfirm()?.methodCode === 'CASH' ? 'Xác nhận thu tiền mặt tại quầy' : 'Duyệt đối soát giao dịch' }}
+              </h3>
+              <p class="modal-sub">
+                Hành động này sẽ đánh dấu giao dịch ĐÃ THU ĐỦ và kích hoạt khóa học cho học viên.
+              </p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" (click)="closeConfirmModal()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          @if (modalErrorMsg()) {
+            <div class="alert-modal-error">
+              <span class="material-symbols-outlined">error</span>
+              <span>{{ modalErrorMsg() }}</span>
+            </div>
+          }
+
+          <div class="detail-summary-card">
+            <div class="detail-row">
+              <span class="label">Mã giao dịch:</span>
+              <strong class="val monospace">{{ selectedTxForConfirm()?.transactionCode }}</strong>
+            </div>
+            <div class="detail-row">
+              <span class="label">Mã ghi danh:</span>
+              <strong class="val monospace">{{ selectedTxForConfirm()?.enrollmentCode }}</strong>
+            </div>
+            <div class="detail-row">
+              <span class="label">Học viên:</span>
+              <span class="val">{{ selectedTxForConfirm()?.studentName }} ({{ selectedTxForConfirm()?.studentPhone }})</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Khóa học:</span>
+              <span class="val">{{ selectedTxForConfirm()?.courseName }} (Lớp: {{ selectedTxForConfirm()?.className }})</span>
+            </div>
+            <div class="detail-row highlight-amount">
+              <span class="label">Số tiền cần đối soát:</span>
+              <span class="val-price">{{ formatCurrency(selectedTxForConfirm()?.amount) }}</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmNote" class="form-label">Ghi chú đối soát (tùy chọn):</label>
+            <textarea
+              id="confirmNote"
+              class="form-control"
+              rows="3"
+              [ngModel]="confirmNote()"
+              (ngModelChange)="confirmNote.set($event)"
+              placeholder="Nhập ghi chú hoặc mã phiếu thu tiền mặt..."
+            ></textarea>
+            <span class="form-hint">Ghi chú này sẽ được lưu vào lịch sử đối soát và hiển thị trên biên lai điện tử.</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn-modal-cancel"
+            [disabled]="isSubmittingConfirm()"
+            (click)="closeConfirmModal()"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="button"
+            class="btn-modal-submit"
+            [disabled]="isSubmittingConfirm()"
+            (click)="submitManualConfirm()"
+          >
+            @if (isSubmittingConfirm()) {
+              <span class="spinner-inline"></span>
+              <span>Đang xử lý...</span>
+            } @else {
+              <span class="material-symbols-outlined">check</span>
+              <span>Xác nhận thu đủ & Kích hoạt</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

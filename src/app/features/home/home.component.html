@@ -359,13 +359,6 @@
                       width="280"
                       height="170"
                     />
-                    <span class="badge-tag" [ngClass]="s.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
-                      {{ s.category ? (s.category + ' Official') : 'ETS Official' }}
-                    </span>
-                    <span class="badge-sessions">
-                      <span class="material-symbols-outlined icon-14">menu_book</span>
-                      {{ 'home.testsSection.testSetCount' | translate:{ count: (s.publishedTests || s.totalTests || 10) } }}
-                    </span>
                   </div>
 
                   <div class="card-body">
@@ -403,13 +396,6 @@
                       width="280"
                       height="170"
                     />
-                    <span class="badge-tag" [ngClass]="fs.category === 'HACKER' ? 'tag-orange' : 'tag-blue'">
-                      {{ fs.category + ' Official' }}
-                    </span>
-                    <span class="badge-sessions">
-                      <span class="material-symbols-outlined icon-14">menu_book</span>
-                      {{ 'home.testsSection.testSetCount' | translate:{ count: fs.totalTests } }}
-                    </span>
                   </div>
 
                   <div class="card-body">

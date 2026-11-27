@@ -42,16 +42,42 @@
 }
 
 // Utility Icons
-.icon-14 { font-size: 14px; }
-.icon-16 { font-size: 16px; }
-.icon-18 { font-size: 18px; }
-.icon-20 { font-size: 20px; }
-.icon-24 { font-size: 24px; }
+.icon-14 {
+  font-size: 14px;
+}
 
-.text-orange { color: #ff5e1a; }
-.text-blue { color: #2563eb; }
-.text-emerald { color: #10b981; }
-.text-muted { color: #94a3b8; }
+.icon-16 {
+  font-size: 16px;
+}
+
+.icon-18 {
+  font-size: 18px;
+}
+
+.icon-20 {
+  font-size: 20px;
+}
+
+.icon-24 {
+  font-size: 24px;
+}
+
+.text-orange {
+  color: #ff5e1a;
+}
+
+.text-blue {
+  color: #2563eb;
+}
+
+.text-emerald {
+  color: #10b981;
+}
+
+.text-muted {
+  color: #94a3b8;
+}
+
 .hidden-mobile {
   @media (max-width: 639px) {
     display: none !important;
@@ -79,9 +105,17 @@
     height: 24px;
     border-radius: 9999px;
 
-    &.accent-orange { background: #ff5e1a; }
-    &.accent-blue { background: #2563eb; }
-    &.accent-emerald { background: #10b981; }
+    &.accent-orange {
+      background: #ff5e1a;
+    }
+
+    &.accent-blue {
+      background: #2563eb;
+    }
+
+    &.accent-emerald {
+      background: #10b981;
+    }
   }
 
   .section-heading {
@@ -251,7 +285,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: top center;
       display: block;
     }
   }
@@ -282,14 +316,25 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
     }
 
-    &.prev { left: 1.5rem; }
-    &.next { right: 1.5rem; }
+    &.prev {
+      left: 1.5rem;
+    }
+
+    &.next {
+      right: 1.5rem;
+    }
 
     @media (max-width: 640px) {
       width: 36px;
       height: 36px;
-      &.prev { left: 0.75rem; }
-      &.next { right: 0.75rem; }
+
+      &.prev {
+        left: 0.75rem;
+      }
+
+      &.next {
+        right: 0.75rem;
+      }
     }
   }
 }
@@ -344,27 +389,42 @@
 
     &.level-350 {
       background-color: #fe8797;
-      .level-card-footer { background-color: #e56d7d; }
+
+      .level-card-footer {
+        background-color: #e56d7d;
+      }
     }
 
     &.level-500 {
       background-color: #ffba00;
-      .level-card-footer { background-color: #e6a700; }
+
+      .level-card-footer {
+        background-color: #e6a700;
+      }
     }
 
     &.level-650 {
       background-color: #3079d5;
-      .level-card-footer { background-color: #2566b7; }
+
+      .level-card-footer {
+        background-color: #2566b7;
+      }
     }
 
     &.level-800 {
       background-color: #1dc2da;
-      .level-card-footer { background-color: #17a9be; }
+
+      .level-card-footer {
+        background-color: #17a9be;
+      }
     }
 
     &.level-990 {
       background-color: #0fc35c;
-      .level-card-footer { background-color: #0da94f; }
+
+      .level-card-footer {
+        background-color: #0da94f;
+      }
 
       @media (max-width: 639px) {
         grid-column: span 2;
@@ -532,6 +592,7 @@
     // HIDE SCROLLBAR IN ALL BROWSERS
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
+
     &::-webkit-scrollbar {
       display: none !important;
       width: 0 !important;
@@ -584,7 +645,7 @@
     .card-thumb-img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       transition: transform 0.4s ease;
     }
 
@@ -699,14 +760,20 @@
 
     &.btn-orange {
       background: #ff5e1a;
-      &:hover { background: #d84505; }
+
+      &:hover {
+        background: #d84505;
+      }
     }
 
     &.btn-blue-full {
       width: 100%;
       background: #2563eb;
       padding: 0.55rem 1rem;
-      &:hover { background: #1d4ed8; }
+
+      &:hover {
+        background: #1d4ed8;
+      }
     }
   }
 
@@ -756,15 +823,35 @@
     margin-bottom: 0.5rem;
     animation: pulse 1.5s infinite;
 
-    &.line-title { width: 85%; height: 16px; }
-    &.line-sub { width: 60%; height: 12px; }
-    &.line-btn { width: 100%; height: 32px; margin-top: 1rem; border-radius: 9999px; }
+    &.line-title {
+      width: 85%;
+      height: 16px;
+    }
+
+    &.line-sub {
+      width: 60%;
+      height: 12px;
+    }
+
+    &.line-btn {
+      width: 100%;
+      height: 32px;
+      margin-top: 1rem;
+      border-radius: 9999px;
+    }
   }
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
 }
 
 
@@ -827,12 +914,18 @@
 
     &.two-cols {
       grid-template-columns: 1fr;
-      @media (min-width: 640px) { grid-template-columns: 1fr 1fr; }
+
+      @media (min-width: 640px) {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     &.three-cols {
       grid-template-columns: 1fr;
-      @media (min-width: 768px) { grid-template-columns: repeat(3, 1fr); }
+
+      @media (min-width: 768px) {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
   }
 
@@ -994,7 +1087,9 @@
       justify-content: center;
       margin: 0 auto 1rem;
 
-      span { font-size: 40px; }
+      span {
+        font-size: 40px;
+      }
     }
 
     .success-title {
@@ -1069,9 +1164,17 @@
       padding: 3px;
       margin-bottom: 0.75rem;
 
-      &.ring-orange { background: #ff5e1a; }
-      &.ring-blue { background: #2563eb; }
-      &.ring-emerald { background: #10b981; }
+      &.ring-orange {
+        background: #ff5e1a;
+      }
+
+      &.ring-blue {
+        background: #2563eb;
+      }
+
+      &.ring-emerald {
+        background: #10b981;
+      }
     }
 
     .avatar-img {
@@ -1511,7 +1614,9 @@
       margin: 0 0 0.5rem;
       transition: color 0.2s;
 
-      &:hover { color: #ff5e1a; }
+      &:hover {
+        color: #ff5e1a;
+      }
     }
 
     .featured-desc {
@@ -1549,7 +1654,9 @@
       color: #ff5e1a;
       text-decoration: none;
 
-      &:hover { text-decoration: underline; }
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 
@@ -1610,9 +1717,17 @@
       display: inline-block;
       margin-bottom: 0.25rem;
 
-      &.tag-blue-text { color: #2563eb; }
-      &.tag-emerald-text { color: #10b981; }
-      &.tag-orange-text { color: #ea580c; }
+      &.tag-blue-text {
+        color: #2563eb;
+      }
+
+      &.tag-emerald-text {
+        color: #10b981;
+      }
+
+      &.tag-orange-text {
+        color: #ea580c;
+      }
     }
 
     .article-title {
@@ -1640,5 +1755,3 @@
     }
   }
 }
-
-

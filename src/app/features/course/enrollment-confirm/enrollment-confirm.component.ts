@@ -1,3 +1,4 @@
+import { canReserveClass, isRegistrationClosed, registrationCutoff } from '../../../core/utils/registration-window';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -35,6 +36,13 @@ export class EnrollmentConfirmComponent implements OnInit {
   readonly voucherError = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
   readonly showPolicyModal = signal<boolean>(false);
+
+  readonly registrationCutoff = registrationCutoff;
+
+  canReserve(): boolean {
+    const cls = this.courseClass();
+    return !!cls && canReserveClass(cls);
+  }
 
   form!: FormGroup;
 
@@ -75,8 +83,8 @@ export class EnrollmentConfirmComponent implements OnInit {
         this.isLoading.set(false);
         if (res.data) {
           this.courseClass.set(res.data);
-          if (res.data.status !== 'OPEN' || res.data.remainingSeats <= 0) {
-            this.submitError.set(this.translationService.translate('enrollment.errClassFull'));
+          if (!canReserveClass(res.data)) {
+            this.showUnavailable(res.data);
           }
         }
       },
@@ -122,7 +130,19 @@ export class EnrollmentConfirmComponent implements OnInit {
     this.form.patchValue({ voucherCodeInput: '' });
   }
 
+  private showUnavailable(cls: CourseClass): void {
+    this.submitError.set(this.translationService.translate(
+      isRegistrationClosed(cls) ? 'course.registrationClosed' : 'enrollment.errClassFull'
+    ));
+  }
+
   onSubmit(): void {
+    const selectedClass = this.courseClass();
+    if (!selectedClass || this.isSubmitting() || this.isLoading()) return;
+    if (!canReserveClass(selectedClass)) {
+      this.showUnavailable(selectedClass);
+      return;
+    }
     this.submitError.set(null);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -154,6 +174,12 @@ export class EnrollmentConfirmComponent implements OnInit {
       },
       error: err => {
         this.isSubmitting.set(false);
+        if (Number(err.error?.code) === 1034) {
+          this.courseClass.set({ ...cls, status: 'REGISTRATION_CLOSED' });
+          this.showUnavailable(this.courseClass()!);
+          this.loadClass(cls.id);
+          return;
+        }
         this.submitError.set(
           err.error?.message || this.translationService.translate('enrollment.errSubmitFailed')
         );

@@ -26,6 +26,13 @@ export class PaymentService {
     });
   }
 
+  initCashCheckout(enrollmentCode: string, note?: string): Observable<ApiResponse<SepayInitResponse>> {
+    return this.http.post<ApiResponse<SepayInitResponse>>(`${this.baseUrl}/cash/init`, {
+      enrollmentCode,
+      note
+    });
+  }
+
   getTransactionStatus(transactionCode: string): Observable<ApiResponse<PaymentTransactionResponse>> {
     return this.http.get<ApiResponse<PaymentTransactionResponse>>(`${this.baseUrl}/transactions/${encodeURIComponent(transactionCode)}/status`);
   }
@@ -45,12 +52,24 @@ export class PaymentService {
     return this.http.get<ApiResponse<PageResponse<PaymentTransactionResponse>>>(`${this.baseUrl}/history`, { params });
   }
 
-  getAllTransactionsForAdmin(status?: string, page = 0, size = 15): Observable<ApiResponse<PageResponse<PaymentTransactionResponse>>> {
+  getAllTransactionsForAdmin(
+    status?: string,
+    methodCode?: string,
+    reconciliationType?: string,
+    page = 0,
+    size = 15
+  ): Observable<ApiResponse<PageResponse<PaymentTransactionResponse>>> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
     if (status && status !== 'ALL') {
       params = params.set('status', status);
+    }
+    if (methodCode && methodCode !== 'ALL') {
+      params = params.set('methodCode', methodCode);
+    }
+    if (reconciliationType && reconciliationType !== 'ALL') {
+      params = params.set('reconciliationType', reconciliationType);
     }
     return this.http.get<ApiResponse<PageResponse<PaymentTransactionResponse>>>(this.adminUrl, { params });
   }

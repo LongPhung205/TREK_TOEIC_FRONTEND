@@ -51,7 +51,7 @@
             </div>
             <div class="info-item">
               <span class="label">{{ 'payment.result.methodLabel' | translate }}</span>
-              <span class="value">{{ 'payment.result.sepayMethodValue' | translate }}</span>
+              <span class="value">{{ transaction()?.methodName || ('payment.result.sepayMethodValue' | translate) }}</span>
             </div>
             <div class="info-item">
               <span class="label">{{ 'payment.result.gatewayTxnLabel' | translate }}</span>

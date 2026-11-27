@@ -27,6 +27,10 @@ export class PaymentCheckoutComponent implements OnInit {
   readonly isProcessing = signal<boolean>(false);
   readonly errorMsg = signal<string | null>(null);
 
+  readonly selectedMethod = signal<'SEPAY_SANDBOX' | 'CASH'>('SEPAY_SANDBOX');
+  readonly cashSuccess = signal<boolean>(false);
+  readonly cashTransactionCode = signal<string | null>(null);
+
   ngOnInit(): void {
     const code = this.route.snapshot.paramMap.get('enrollmentCode');
     if (code) {
@@ -58,6 +62,19 @@ export class PaymentCheckoutComponent implements OnInit {
     });
   }
 
+  selectMethod(method: 'SEPAY_SANDBOX' | 'CASH'): void {
+    this.selectedMethod.set(method);
+    this.errorMsg.set(null);
+  }
+
+  proceedPayment(): void {
+    if (this.selectedMethod() === 'SEPAY_SANDBOX') {
+      this.proceedToSepay();
+    } else {
+      this.proceedCashPayment();
+    }
+  }
+
   proceedToSepay(): void {
     const enr = this.enrollment();
     if (!enr || this.isProcessing()) return;
@@ -77,6 +94,28 @@ export class PaymentCheckoutComponent implements OnInit {
       },
       error: (err) => {
         this.errorMsg.set(err.error?.message || this.translationService.translate('payment.checkout.errInitFailed'));
+        this.isProcessing.set(false);
+      }
+    });
+  }
+
+  proceedCashPayment(): void {
+    const enr = this.enrollment();
+    if (!enr || this.isProcessing()) return;
+
+    this.isProcessing.set(true);
+    this.errorMsg.set(null);
+
+    this.paymentService.initCashCheckout(enr.enrollmentCode, 'Học viên chọn nộp tiền mặt tại quầy').subscribe({
+      next: (res) => {
+        this.isProcessing.set(false);
+        if (res.data) {
+          this.cashSuccess.set(true);
+          this.cashTransactionCode.set(res.data.transactionCode);
+        }
+      },
+      error: (err) => {
+        this.errorMsg.set(err.error?.message || 'Có lỗi khi tạo yêu cầu nộp tiền mặt. Vui lòng thử lại.');
         this.isProcessing.set(false);
       }
     });

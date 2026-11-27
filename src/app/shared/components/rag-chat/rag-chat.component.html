@@ -1,0 +1,45 @@
+<button type="button" class="chat-launcher" (click)="open()" [attr.aria-label]="'ragChat.open' | translate" [attr.aria-expanded]="isOpen()">
+  <span class="launcher-label">{{ 'ragChat.open' | translate }}</span>
+  <img src="/images/Cute%20Coding%20Robot%20Mascot.png" alt="" width="72" height="72">
+</button>
+
+@if (isOpen()) {
+  <div class="chat-backdrop" (click)="close()" (keydown.escape)="close()">
+    <section class="chat-modal" role="dialog" aria-modal="true" aria-labelledby="rag-chat-title" (click)="$event.stopPropagation()">
+      <header class="chat-header">
+        <img src="/images/Cute%20Coding%20Robot%20Mascot.png" alt="" width="48" height="48">
+        <div><h2 id="rag-chat-title">{{ 'ragChat.title' | translate }}</h2><p>{{ 'ragChat.subtitle' | translate }}</p></div>
+        <button type="button" class="close-button" (click)="close()" [attr.aria-label]="'ragChat.close' | translate">×</button>
+      </header>
+      <div class="chat-messages" aria-live="polite">
+        @if (!canAsk()) {
+          <div class="chat-empty"><span class="material-symbols-outlined" aria-hidden="true">lock</span><p>{{ 'ragChat.loginRequired' | translate }}</p></div>
+        } @else if (messages().length === 0) {
+          <div class="chat-empty"><img src="/images/Cute%20Coding%20Robot%20Mascot.png" alt="" width="100" height="100"><p>{{ 'ragChat.welcome' | translate }}</p></div>
+        }
+        @for (message of messages(); track $index) {
+          <article class="message-pair">
+            <p class="user-message">{{ message.question }}</p>
+            @if (message.answer) {
+              <div class="assistant-message"><p>{{ message.answer }}</p>
+                @if (message.sources?.length) {
+                  <div class="sources"><strong>{{ 'ragChat.sources' | translate }}</strong>
+                    @for (source of message.sources; track source.chunkId) {
+                      <span>{{ source.document }}@if (source.page) { · {{ 'ragChat.page' | translate }} {{ source.page }}}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+            @if (message.error) { <p class="message-error" role="alert">{{ message.error }}</p> }
+          </article>
+        }
+        @if (busy()) { <p class="typing" role="status"><span></span><span></span><span></span>{{ 'ragChat.thinking' | translate }}</p> }
+      </div>
+      <form class="chat-composer" (submit)="$event.preventDefault(); ask()">
+        <textarea #questionInput [value]="question()" (input)="question.set($any($event.target).value)" (keydown)="onKeydown($event)" [disabled]="!canAsk() || busy()" maxlength="2000" rows="2" [placeholder]="'ragChat.placeholder' | translate" [attr.aria-label]="'ragChat.placeholder' | translate"></textarea>
+        <button type="submit" [disabled]="!canAsk() || !question().trim() || busy()" [attr.aria-label]="'ragChat.send' | translate"><span class="material-symbols-outlined" aria-hidden="true">send</span></button>
+      </form>
+    </section>
+  </div>
+}

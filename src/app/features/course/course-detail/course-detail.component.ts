@@ -1,3 +1,4 @@
+import { canReserveClass, isRegistrationClosed } from '../../../core/utils/registration-window';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,6 +19,8 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CourseDetailComponent implements OnInit {
+  readonly isRegistrationClosed = isRegistrationClosed;
+  readonly canReserveClass = canReserveClass;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
@@ -96,7 +99,7 @@ export class CourseDetailComponent implements OnInit {
   }
 
   onSelectClass(cls: CourseClass): void {
-    if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+    if (canReserveClass(cls)) {
       if (!this.userState.isAuthenticated()) {
         this.router.navigate(['/auth/login'], {
           queryParams: { redirectUrl: `/courses/enroll/${cls.id}` }

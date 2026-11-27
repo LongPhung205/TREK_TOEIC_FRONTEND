@@ -1,5 +1,7 @@
 export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'EXPIRED' | 'MANUAL_REVIEW';
 
+export type ReconciliationType = 'AUTO' | 'PENDING_MANUAL' | 'MANUAL' | 'NEEDS_REVIEW' | 'NONE';
+
 export interface SepayInitResponse {
   transactionCode: string;
   checkoutUrl: string;
@@ -31,6 +33,11 @@ export interface PaymentTransactionResponse {
   paidAt: string | null;
   createdAt: string;
   note: string | null;
+  methodCode?: string;
+  methodName?: string;
+  reconciliationType?: ReconciliationType;
+  reconciledByName?: string | null;
+  reconciledAt?: string | null;
 }
 
 export interface PaymentReceiptResponse {
@@ -51,4 +58,10 @@ export interface PaymentStats {
   pendingCount: number;
   reviewCount: number;
   failedCount: number;
+  autoReconciledCount?: number;
+  autoReconciledRevenue?: number;
+  pendingCashCount?: number;
+  pendingCashAmount?: number;
+  manualReconciledCount?: number;
+  manualReconciledRevenue?: number;
 }

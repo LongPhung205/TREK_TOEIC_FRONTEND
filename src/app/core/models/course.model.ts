@@ -1,5 +1,5 @@
 export type LearningFormat = 'ONLINE' | 'OFFLINE';
-export type ClassStatus = 'OPEN' | 'FULL' | 'CLOSED';
+export type ClassStatus = 'OPEN' | 'FULL' | 'REGISTRATION_CLOSED' | 'IN_PROGRESS' | 'CLOSED';
 export type CourseStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
 
 export interface CourseCategory {

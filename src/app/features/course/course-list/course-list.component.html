@@ -288,7 +288,9 @@
                           <span class="badge-format" [class.online]="cls.learningFormat === 'ONLINE'" [class.offline]="cls.learningFormat === 'OFFLINE'">
                             {{ cls.learningFormat === 'ONLINE' ? ('course.formatOnlineShort' | translate) : ('course.formatOfflineShort' | translate) }}
                           </span>
-                          @if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
+                          @if (isRegistrationClosed(cls)) {
+                            <span class="badge-full">{{ 'course.registrationClosed' | translate }}</span>
+                          } @else if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
                             <span class="badge-urgent">{{ 'course.seatsLeftBadge' | translate:{ count: cls.remainingSeats } }}</span>
                           } @else if (cls.remainingSeats <= 0) {
                             <span class="badge-full">{{ 'course.seatsFullBadge' | translate }}</span>

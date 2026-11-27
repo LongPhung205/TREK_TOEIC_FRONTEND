@@ -55,7 +55,7 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
           this.transaction.set(res.data);
           if (res.data.status === 'SUCCESS') {
             this.loadReceipt(res.data.transactionCode);
-          } else if (res.data.status === 'PENDING') {
+          } else if (res.data.status === 'PENDING' && res.data.methodCode !== 'CASH') {
             this.startPolling(code, true);
           } else {
             this.isLoading.set(false);
@@ -79,7 +79,7 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
           this.transaction.set(res.data);
           if (res.data.status === 'SUCCESS') {
             this.loadReceipt(res.data.transactionCode);
-          } else if (res.data.status === 'PENDING') {
+          } else if (res.data.status === 'PENDING' && res.data.methodCode !== 'CASH') {
             this.startPolling(res.data.transactionCode, true);
           } else {
             this.isLoading.set(false);

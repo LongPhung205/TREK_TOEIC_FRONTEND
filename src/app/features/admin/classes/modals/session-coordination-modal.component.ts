@@ -238,6 +238,31 @@ export class SessionCoordinationModalComponent implements OnChanges {
     });
   }
 
+  setCampusFilter(campus: Campus | 'ALL'): void {
+    this.campusFilter = campus;
+    this.loadAvailableRooms();
+  }
+
+  setQuickSubstituteReason(reason: string): void {
+    this.substituteReason = reason;
+  }
+
+  setQuickRescheduleReason(reason: string): void {
+    this.rescheduleReason = reason;
+  }
+
+  setQuickCancelReason(reason: string): void {
+    this.cancelReason = reason;
+  }
+
+  getSelectedSubstituteTeacher(): AvailableTeacher | undefined {
+    return this.availableTeachers().find(t => t.id === Number(this.substituteTeacherId));
+  }
+
+  getSelectedRoom(): AvailableClassroom | undefined {
+    return this.availableRooms().find(r => r.id === Number(this.newClassroomId));
+  }
+
   close(): void {
     this.closed.emit();
   }

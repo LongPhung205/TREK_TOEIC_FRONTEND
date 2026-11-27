@@ -321,7 +321,9 @@
 
                 <div class="class-actions">
                   <div class="seat-status-box">
-                    @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
+                    @if (isRegistrationClosed(cls)) {
+                      <span>{{ 'course.registrationClosed' | translate }}</span>
+                    } @else if (cls.status === 'FULL' || cls.remainingSeats === 0) {
                       <span class="badge-seats full">{{ 'course.seatsFull' | translate : { current: cls.currentStudents, max: cls.maxStudents } }}</span>
                     } @else if (cls.remainingSeats <= 5) {
                       <span class="badge-seats urgent">{{ 'course.seatsUrgent' | translate : { count: cls.remainingSeats } }}</span>
@@ -333,7 +335,7 @@
                     </div>
                   </div>
 
-                  @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+                  @if (canReserveClass(cls)) {
                     <button type="button" class="btn-select-class" (click)="onSelectClass(cls)">
                       {{ 'course.btnReserve' | translate }}
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -342,7 +344,7 @@
                     </button>
                   } @else {
                     <button type="button" class="btn-select-class disabled" disabled>
-                      {{ 'course.btnFull' | translate }}
+                      {{ (isRegistrationClosed(cls) ? 'course.registrationClosed' : 'course.btnFull') | translate }}
                     </button>
                   }
                 </div>
@@ -397,7 +399,9 @@
                     </span>
                     <span class="class-code-tag">{{ cls.classCode }}</span>
                     <span class="seat-badge" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
-                      @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
+                      @if (isRegistrationClosed(cls)) {
+                      <span>{{ 'course.registrationClosed' | translate }}</span>
+                    } @else if (cls.status === 'FULL' || cls.remainingSeats === 0) {
                         {{ 'course.seatsEmpty' | translate }}
                       } @else if (cls.remainingSeats <= 5) {
                         {{ 'course.seatsUrgent' | translate : { count: cls.remainingSeats } }}
@@ -431,7 +435,7 @@
                   </div>
 
                   <div class="card-action">
-                    @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+                    @if (canReserveClass(cls)) {
                       <button type="button" class="btn-modal-choose" (click)="onSelectClass(cls)">
                         {{ 'course.btnReserve24h' | translate }}
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -440,7 +444,7 @@
                       </button>
                     } @else {
                       <button type="button" class="btn-modal-choose disabled" disabled>
-                        {{ 'course.btnFull' | translate }}
+                        {{ (isRegistrationClosed(cls) ? 'course.registrationClosed' : 'course.btnFull') | translate }}
                       </button>
                     }
                   </div>

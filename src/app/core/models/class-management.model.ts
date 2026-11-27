@@ -1,6 +1,6 @@
 import { Campus, RoomType } from './classroom.model';
 
-export type ClassStatus = 'OPEN' | 'FULL' | 'IN_PROGRESS' | 'CLOSED';
+export type ClassStatus = 'OPEN' | 'FULL' | 'REGISTRATION_CLOSED' | 'IN_PROGRESS' | 'CLOSED';
 export type SessionType = 'REGULAR' | 'MAKEUP';
 export type SessionStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 

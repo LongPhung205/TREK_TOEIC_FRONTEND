@@ -198,6 +198,11 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'rag-documents',
+        loadComponent: () =>
+          import('./features/admin/rag-documents/admin-rag-documents.component').then(m => m.AdminRagDocumentsComponent)
+      },
+      {
         path: 'payments',
         loadComponent: () =>
           import('./features/admin/payments/admin-payments.component').then(
