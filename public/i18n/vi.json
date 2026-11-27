@@ -10,6 +10,8 @@
     "send": "Gửi câu hỏi",
     "thinking": "Đang tìm câu trả lời…",
     "sources": "Nguồn tham khảo",
+    "retrievedChunks": "Các đoạn tài liệu được truy xuất",
+    "askAboutQuestion": "Hỏi AI",
       "explanation": "Giải thích đáp án",
       "question": "Câu",
       "correctAnswer": "Đáp án đúng",

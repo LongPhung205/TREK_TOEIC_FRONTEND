@@ -10,6 +10,8 @@
     "send": "Send question",
     "thinking": "Finding an answer…",
     "sources": "Sources",
+    "retrievedChunks": "Retrieved text chunks",
+    "askAboutQuestion": "Ask AI",
       "explanation": "Answer explanation",
       "question": "Question",
       "correctAnswer": "Correct answer",

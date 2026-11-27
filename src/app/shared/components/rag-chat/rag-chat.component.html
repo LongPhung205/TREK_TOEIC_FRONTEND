@@ -62,6 +62,19 @@
                     }
                   </div>
                 }
+                @if (message.retrievedChunks; as chunks) {
+                  @if (chunks.length) {
+                    <details class="retrieved-chunks">
+                      <summary>{{ 'ragChat.retrievedChunks' | translate }} ({{ chunks.length }})</summary>
+                      @for (chunk of chunks; track chunk.chunkId) {
+                        <article class="retrieved-chunk">
+                          <small>{{ chunk.document }} · #{{ chunk.chunkId }}@if (chunk.page) { · {{ 'ragChat.page' | translate }} {{ chunk.page }}}</small>
+                          <pre>{{ chunk.content }}</pre>
+                        </article>
+                      }
+                    </details>
+                  }
+                }
               </div>
             }
             @if (message.error) { <p class="message-error" role="alert">{{ message.error }}</p> }

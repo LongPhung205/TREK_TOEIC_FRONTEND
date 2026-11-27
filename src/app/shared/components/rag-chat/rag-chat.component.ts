@@ -6,8 +6,10 @@ import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../core/services/token.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { RagChatLauncherService } from '../../services/rag-chat-launcher.service';
 
 interface RagSource { chunkId: number; document: string; page: number | null; }
+interface RagChunk extends RagSource { content: string; }
 interface RagEvidence { chunkId: number; quote: string; }
 interface RagExplanationDetail { text: string; translation: string; evidence: RagEvidence[]; }
 interface RagOptionAnalysis {
@@ -26,8 +28,8 @@ interface RagExplanation {
   optionAnalysis: RagOptionAnalysis[];
   sourceLimitations: string;
 }
-interface RagAnswer { answer: string; sources: RagSource[]; conversationId: string | null; explanation?: RagExplanation | null; }
-interface RagMessage { question?: string; answer?: string; sources?: RagSource[]; explanation?: RagExplanation | null; error?: string; }
+interface RagAnswer { answer: string; sources: RagSource[]; retrievedChunks?: RagChunk[]; conversationId: string | null; explanation?: RagExplanation | null; }
+interface RagMessage { question?: string; answer?: string; sources?: RagSource[]; retrievedChunks?: RagChunk[]; explanation?: RagExplanation | null; error?: string; }
 
 @Component({
   selector: 'app-rag-chat',
@@ -42,6 +44,7 @@ export class RagChatComponent {
   private readonly token = inject(TokenService);
   private readonly i18n = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly launcher = inject(RagChatLauncherService);
   @ViewChild('questionInput') private questionInput?: ElementRef<HTMLTextAreaElement>;
   readonly isOpen = signal(false);
   readonly question = signal('');
@@ -50,9 +53,25 @@ export class RagChatComponent {
   private readonly conversationId = signal<string | null>(null);
   readonly canAsk = computed(() => this.token.hasToken());
 
+  constructor() {
+    this.launcher.prompts$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(prompt => this.openWithPrompt(prompt));
+  }
+
   open(): void {
     this.isOpen.set(true);
     setTimeout(() => this.questionInput?.nativeElement.focus(), 0);
+  }
+
+  openWithPrompt(prompt: string): void {
+    this.question.set(prompt);
+    this.isOpen.set(true);
+    setTimeout(() => {
+      const input = this.questionInput?.nativeElement;
+      input?.focus();
+      input?.setSelectionRange(prompt.length, prompt.length);
+    }, 0);
   }
 
   close(): void { this.isOpen.set(false); }
@@ -76,6 +95,7 @@ export class RagChatComponent {
             ...updated[updated.length - 1],
             answer: result.answer,
             sources: result.sources ?? [],
+            retrievedChunks: result.retrievedChunks ?? [],
             explanation: result.explanation ?? null
           };
           return updated;
