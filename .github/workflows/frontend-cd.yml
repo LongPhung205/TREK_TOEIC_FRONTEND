@@ -1,8 +1,10 @@
 name: TrekToeic Frontend CD
 
 on:
-  push:
-    branches: [ "main" ]
+  workflow_run:
+    workflows: [TrekToeic Frontend CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -10,36 +12,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    name: Build Production, Docker Image & Deploy
+  build-push-deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    name: Build, push and deploy tagged image
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
 
     steps:
-      - name: Checkout Source Code
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Set up Node.js 20
-        uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Install Dependencies
-        run: npm ci
+      - name: Set image tag
+        id: image-tag
+        shell: bash
+        run: |
+          TAG="$(git rev-parse --short=7 HEAD)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build Angular Production
-        run: npm run build -- --configuration production
-
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: trektoeic-frontend-dist
-          path: dist/trektoeic/browser
-          retention-days: 7
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -48,33 +43,77 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata for Docker
+      - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/longphung205/trek_toeic_frontend
           tags: |
             type=raw,value=latest
-            type=sha,format=short
+            type=raw,value=${{ steps.image-tag.outputs.tag }}
 
-      - name: Build and Push Docker Image
-        uses: docker/build-push-action@v5
+      - name: Build and push image
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: Deploy to VPS via SSH / SCP
+      - name: Deploy tagged image to EC2
         if: env.DEPLOY_SSH_HOST != ''
         env:
           DEPLOY_SSH_HOST: ${{ secrets.SSH_HOST }}
-        uses: appleboy/scp-action@v0.1.7
+          GHCR_USERNAME: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_TAG: ${{ steps.image-tag.outputs.tag }}
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATEKEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          source: "dist/trektoeic/browser/*"
-          target: "/var/www/trektoeic"
-          strip_components: 3
+          command_timeout: 5m
+          envs: GHCR_USERNAME,GHCR_TOKEN,IMAGE_TAG
+          script: |
+            set -eu
+            IMAGE="ghcr.io/longphung205/trek_toeic_frontend:${IMAGE_TAG}"
+            docker network create trektoeic-net >/dev/null 2>&1 || docker network inspect trektoeic-net >/dev/null
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+            docker pull "$IMAGE"
+            docker logout ghcr.io >/dev/null 2>&1 || true
+
+            PREVIOUS_IMAGE="$(docker inspect --format='{{.Config.Image}}' trektoeic-frontend 2>/dev/null || true)"
+            docker rm -f trektoeic-frontend >/dev/null 2>&1 || true
+            if ! docker run -d --name trektoeic-frontend --restart unless-stopped \
+              --network trektoeic-net -p 4200:80 "$IMAGE"; then
+              echo "New frontend container failed to start."
+              if [ -n "$PREVIOUS_IMAGE" ]; then
+                docker run -d --name trektoeic-frontend --restart unless-stopped \
+                  --network trektoeic-net -p 4200:80 "$PREVIOUS_IMAGE" || true
+              fi
+              exit 1
+            fi
+
+            ATTEMPT=0
+            HEALTH=starting
+            while [ "$ATTEMPT" -lt 30 ]; do
+              HEALTH="$(docker inspect --format='{{.State.Health.Status}}' trektoeic-frontend 2>/dev/null || true)"
+              [ "$HEALTH" = healthy ] && break
+              [ "$HEALTH" = unhealthy ] && break
+              ATTEMPT=$((ATTEMPT + 1))
+              sleep 2
+            done
+            if [ "$HEALTH" != healthy ]; then
+              docker logs --tail 100 trektoeic-frontend || true
+              docker rm -f trektoeic-frontend >/dev/null 2>&1 || true
+              if [ -n "$PREVIOUS_IMAGE" ]; then
+                docker run -d --name trektoeic-frontend --restart unless-stopped \
+                  --network trektoeic-net -p 4200:80 "$PREVIOUS_IMAGE" || true
+              fi
+              echo "Frontend health check failed; attempted rollback to ${PREVIOUS_IMAGE:-none}."
+              exit 1
+            fi
+            echo "Deployed frontend image $IMAGE"
