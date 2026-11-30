@@ -1,0 +1,177 @@
+<div class="passkey-page">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <div class="badge-role">FIDO2 / WEBAUTHN</div>
+      <h1 class="page-title">Quản lý Thiết bị Xác thực Passkey</h1>
+      <p class="page-sub">Khóa phần cứng mã PIN / Sinh trắc học theo chuẩn Yubico WebAuthn Server for Java</p>
+    </div>
+    <a routerLink="/teacher/attendance" class="btn-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>Quay lại Chấm công</span>
+    </a>
+  </div>
+
+  <!-- ALERTS -->
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+      <button class="btn-close" (click)="clearAlerts()">&times;</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+      <button class="btn-close" (click)="clearAlerts()">&times;</button>
+    </div>
+  }
+
+  <!-- SECURITY INFO BANNER -->
+  <div class="security-banner">
+    <div class="banner-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+    </div>
+    <div class="banner-body">
+      <h3>Cơ chế Bảo mật Chống Điểm danh hộ</h3>
+      <p>
+        Hệ thống sử dụng tiêu chuẩn FIDO2 WebAuthn kết hợp mã PIN phần cứng hoặc sinh trắc học
+        (Windows Hello / Apple Touch ID / Security Key). Khóa riêng tư được bảo vệ an toàn trong chip bảo mật TPM
+        của thiết bị và không thể trích xuất hay chia sẻ. Mỗi giảng viên được liên kết tối đa 3 thiết bị.
+      </p>
+    </div>
+  </div>
+
+  <!-- REGISTER NEW PASSKEY CARD -->
+  <div class="register-card">
+    <div class="card-head">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+      </div>
+      <div>
+        <h3 class="card-title">Đăng ký Thiết bị Passkey mới</h3>
+        <p class="card-sub">Gắn thiết bị hiện tại (Laptop cá nhân, Điện thoại) vào tài khoản giảng viên</p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="input-group">
+        <label for="nickname">Tên thiết bị gợi nhớ *</label>
+        <input
+          id="nickname"
+          type="text"
+          class="form-control"
+          placeholder="VD: Laptop Acer GV01, MacBook Pro, Samsung Galaxy S23"
+          [value]="deviceNickname()"
+          (input)="deviceNickname.set($any($event.target).value)"
+          [disabled]="isCreating() || credentials().length >= 3" />
+        <span class="hint">Tối đa 3 thiết bị. Hiện tại bạn có {{ credentials().length }}/3 thiết bị.</span>
+      </div>
+
+      <button
+        class="btn-register"
+        [disabled]="isCreating() || !deviceNickname().trim() || credentials().length >= 3"
+        (click)="handleRegisterPasskey()">
+        @if (isCreating()) {
+          <div class="btn-spinner"></div>
+          <span>Đang tạo khóa...</span>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Tạo Passkey FIDO2 mới</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- CREDENTIALS LIST -->
+  <div class="list-section">
+    <h2 class="section-title">Danh sách Thiết bị đã liên kết</h2>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Đang tải thông tin thiết bị...</p>
+      </div>
+    } @else if (credentials().length === 0) {
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <h3>Chưa có thiết bị Passkey nào</h3>
+        <p>Vui lòng đăng ký thiết bị hiện tại ở form phía trên để bắt đầu điểm danh ca dạy.</p>
+      </div>
+    } @else {
+      <div class="credentials-table-wrap">
+        <table class="credentials-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên thiết bị</th>
+              <th>Mã định danh (Credential ID)</th>
+              <th>Ngày đăng ký</th>
+              <th>Lần sử dụng cuối</th>
+              <th>Số lần ký</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of credentials(); track item.id; let idx = $index) {
+              <tr [class.inactive]="!item.isActive">
+                <td class="col-stt">{{ idx + 1 }}</td>
+                <td class="col-name">
+                  <strong>{{ item.credentialNickname }}</strong>
+                </td>
+                <td class="col-id">
+                  <code>{{ item.credentialId | slice:0:16 }}...</code>
+                </td>
+                <td>{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ item.lastUsedAt ? (item.lastUsedAt | date:'dd/MM/yyyy HH:mm') : 'Chưa sử dụng' }}</td>
+                <td>{{ item.signatureCount }}</td>
+                <td>
+                  <span class="badge" [class.badge-active]="item.isActive" [class.badge-inactive]="!item.isActive">
+                    {{ item.isActive ? 'Hoạt động' : 'Đã khóa' }}
+                  </span>
+                </td>
+                <td>
+                  @if (item.isActive) {
+                    <button class="btn-revoke" (click)="handleRevoke(item)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                      <span>Hủy</span>
+                    </button>
+                  } @else {
+                    <span class="text-muted">Đã vô hiệu</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

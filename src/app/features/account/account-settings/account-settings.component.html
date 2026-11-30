@@ -228,7 +228,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="fullName">{{ 'account.fullName' | translate }}</label>
-              <input id="fullName" type="text" formControlName="fullName" placeholder="Nguyễn Văn A" class="form-input" />
+              <input id="fullName" type="text" formControlName="fullName" [placeholder]="'account.namePlaceholder' | translate" class="form-input" />
               @if (profileForm.get('fullName')?.touched && profileForm.get('fullName')?.errors?.['required']) {
                 <span class="field-error">{{ 'validation.requiredFullName' | translate }}</span>
               }
@@ -288,7 +288,7 @@
             @if (isTeacher()) {
               <div class="form-group">
                 <label for="specialization">{{ 'account.specialization' | translate }}</label>
-                <input id="specialization" type="text" formControlName="specialization" placeholder="TOEIC 4 Kỹ năng, Luyện đề cấp tốc" class="form-input" />
+                <input id="specialization" type="text" formControlName="specialization" [placeholder]="'account.specializationPlaceholder' | translate" class="form-input" />
               </div>
 
               <div class="form-group">
@@ -424,7 +424,7 @@
                   </div>
                   <div class="session-info">
                     <div class="session-title">
-                      <strong>{{ s.browser || 'Browser' }} trên {{ s.os || 'OS' }}</strong>
+                      <strong>{{ s.browser || 'Browser' }} {{ 'account.onDevice' | translate }} {{ s.os || 'OS' }}</strong>
                       @if (s.isCurrentSession) {
                         <span class="badge current-badge">{{ 'account.currentDeviceBadge' | translate }}</span>
                       }

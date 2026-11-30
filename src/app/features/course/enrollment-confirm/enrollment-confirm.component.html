@@ -201,7 +201,7 @@
 
           <!-- Submit Button -->
           <button type="submit" class="btn-submit-enrollment"
-            [disabled]="isSubmitting() || courseClass()?.status !== 'OPEN' || courseClass()?.remainingSeats === 0">
+            [disabled]="isSubmitting() || isLoading() || !canReserve()">
             @if (isSubmitting()) {
             <span class="btn-spinner"></span>
             {{ 'enrollment.submittingHold' | translate }}
@@ -287,6 +287,10 @@
               <strong>{{ 'enrollment.holdPolicyNoticeTitle' | translate }}</strong>
               <p>
                 {{ 'enrollment.holdPolicyNoticeDesc' | translate }}
+                @if (courseClass(); as cls) {
+                  {{ 'enrollment.registrationDeadline' | translate }}:
+                  {{ registrationCutoff(cls.startDate) | date:'dd/MM/yyyy HH:mm':'+0700' }} (UTC+7)
+                }
               </p>
             </div>
           </div>

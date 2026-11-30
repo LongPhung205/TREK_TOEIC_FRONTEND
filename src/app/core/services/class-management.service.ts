@@ -41,10 +41,10 @@ export class ClassManagementService {
 
   getClasses(
     filter: ClassFilter = {},
-    page: number = 0,
-    size: number = 10,
-    sortBy: string = 'startDate',
-    sortDir: string = 'DESC'
+    page = 0,
+    size = 10,
+    sortBy = 'startDate',
+    sortDir = 'DESC'
   ): Observable<ApiResponse<PageResponse<ClassSummary>>> {
     let params = new HttpParams()
       .set('page', page.toString())

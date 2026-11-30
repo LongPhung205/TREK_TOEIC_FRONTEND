@@ -31,8 +31,19 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
-        <span>{{ successMessage() }}</span>
-        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+        <div class="alert-content-row">
+          <span>{{ successMessage() }}</span>
+          @if (createdClassInfo()) {
+            <a
+              routerLink="/admin/timetable"
+              [queryParams]="{ date: createdClassInfo()!.firstDate, campus: createdClassInfo()!.campus, classCode: createdClassInfo()!.classCode }"
+              class="btn-timetable-jump"
+            >
+              Xem ngay trên Thời Khóa Biểu &rarr;
+            </a>
+          }
+        </div>
+        <button type="button" class="close-alert" (click)="clearAlerts(); createdClassInfo.set(null)">&times;</button>
       </div>
     }
 
@@ -328,7 +339,7 @@
                         type="button"
                         class="btn-icon drawer"
                         (click)="openDrawer(c)"
-                        title="Xem chi tiết 24 buổi học (Drawer)"
+                        title="Xem chi tiết các buổi học (Drawer)"
                       >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -337,6 +348,17 @@
                           <line x1="3" y1="10" x2="21" y2="10"></line>
                         </svg>
                       </button>
+                      <a
+                        [routerLink]="['/admin/timetable']"
+                        [queryParams]="{ date: c.firstSessionDate || c.startDate, campus: c.schedules[0].classroomCampus || 'ALL', classCode: c.classCode }"
+                        class="btn-icon timetable"
+                        title="Xem lớp trên Thời Khóa Biểu tuần"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                      </a>
                       <button
                         type="button"
                         class="btn-icon edit"
@@ -405,126 +427,363 @@
       <div class="academic-requests-workspace">
         <!-- Sub-tabs bar -->
         <div class="academic-subtabs-bar">
-          <button
-            type="button"
-            class="subtab-btn"
-            [class.active]="academicSubTab() === 'TRANSFERS'"
-            (click)="switchSubTab('TRANSFERS')"
-          >
-            Đơn Xin Chuyển Lớp
-            <span class="subtab-badge">{{ transfers().length }}</span>
-          </button>
-          <button
-            type="button"
-            class="subtab-btn"
-            [class.active]="academicSubTab() === 'SUSPENSIONS'"
-            (click)="switchSubTab('SUSPENSIONS')"
-          >
-            Hồ Sơ Bảo Lưu & Kích Hoạt Học Lại (LH05)
-            <span class="subtab-badge">{{ suspensions().length }}</span>
-          </button>
+          <div class="subtabs-group">
+            <button
+              type="button"
+              class="subtab-btn"
+              [class.active]="academicSubTab() === 'TRANSFERS'"
+              (click)="switchSubTab('TRANSFERS')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="subtab-icon">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              <span>Đơn Xin Chuyển Lớp</span>
+              @if (pendingTransfersCount() > 0) {
+                <span class="subtab-badge warning" title="Đang có {{ pendingTransfersCount() }} đơn chờ duyệt">
+                  {{ pendingTransfersCount() }} chờ duyệt
+                </span>
+              }
+              <span class="subtab-badge-total">{{ transfers().length }}</span>
+            </button>
+
+            <button
+              type="button"
+              class="subtab-btn"
+              [class.active]="academicSubTab() === 'SUSPENSIONS'"
+              (click)="switchSubTab('SUSPENSIONS')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="subtab-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="10" y1="15" x2="10" y2="9"></line>
+                <line x1="14" y1="15" x2="14" y2="9"></line>
+              </svg>
+              <span>Hồ Sơ Bảo Lưu & Kích Hoạt Học Lại (LH05)</span>
+              @if (activeSuspensionsCount() > 0) {
+                <span class="subtab-badge info" title="Có {{ activeSuspensionsCount() }} hồ sơ đang bảo lưu">
+                  {{ activeSuspensionsCount() }} đang bảo lưu
+                </span>
+              }
+              <span class="subtab-badge-total">{{ suspensions().length }}</span>
+            </button>
+          </div>
+
+          <div class="subtabs-actions">
+            <button
+              type="button"
+              class="btn-refresh-subtab"
+              (click)="academicSubTab() === 'TRANSFERS' ? loadTransfers() : loadSuspensions()"
+              [disabled]="isTransfersLoading() || isSuspensionsLoading()"
+              title="Làm mới danh sách dữ liệu"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [class.spinning]="isTransfersLoading() || isSuspensionsLoading()">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Làm Mới</span>
+            </button>
+          </div>
         </div>
 
         <!-- SUB-TAB 1: TRANSFERS -->
         @if (academicSubTab() === 'TRANSFERS') {
-          <section class="toolbar-card">
-            <div class="select-wrapper">
-              <select [value]="transferStatusFilter()" (change)="onTransferFilterChange($event)">
-                <option value="ALL">-- Tất Cả Trạng Thái Đơn Chuyển Lớp --</option>
-                <option value="PENDING">Chờ Duyệt (Pending)</option>
-                <option value="APPROVED">Đã Duyệt (Approved)</option>
-                <option value="REJECTED">Đã Từ Chối (Rejected)</option>
-              </select>
+          <!-- Mini KPI Summary Cards for Transfers -->
+          <div class="academic-kpi-grid">
+            <div class="kpi-mini-card pending" [class.active-kpi]="transferStatusFilter() === 'PENDING'" (click)="setTransferStatus('PENDING')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ transferKpis().pending }}</div>
+                <div class="kpi-label">Chờ Duyệt (Pending)</div>
+              </div>
+            </div>
+
+            <div class="kpi-mini-card approved" [class.active-kpi]="transferStatusFilter() === 'APPROVED'" (click)="setTransferStatus('APPROVED')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ transferKpis().approved }}</div>
+                <div class="kpi-label">Đã Duyệt (Approved)</div>
+              </div>
+            </div>
+
+            <div class="kpi-mini-card rejected" [class.active-kpi]="transferStatusFilter() === 'REJECTED'" (click)="setTransferStatus('REJECTED')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="15" y1="9" x2="9" y2="15"></line>
+                  <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ transferKpis().rejected }}</div>
+                <div class="kpi-label">Đã Từ Chối (Rejected)</div>
+              </div>
+            </div>
+
+            <div class="kpi-mini-card total" [class.active-kpi]="transferStatusFilter() === 'ALL'" (click)="setTransferStatus('ALL')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ transferKpis().total }}</div>
+                <div class="kpi-label">Tổng Đơn Đăng Ký</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toolbar with Search & Filter Pills -->
+          <section class="academic-toolbar-card">
+            <div class="search-input-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                placeholder="Tìm kiếm theo tên học viên, email, mã lớp..."
+                [value]="transferSearchTerm()"
+                (input)="transferSearchTerm.set($any($event.target).value)"
+                class="academic-search-input"
+              />
+              @if (transferSearchTerm()) {
+                <button type="button" class="btn-clear-search" (click)="clearTransferSearch()" title="Xóa tìm kiếm">&times;</button>
+              }
+            </div>
+
+            <div class="filter-pills-group">
+              <button
+                type="button"
+                class="filter-pill"
+                [class.active]="transferStatusFilter() === 'ALL'"
+                (click)="setTransferStatus('ALL')"
+              >
+                Tất Cả ({{ transferKpis().total }})
+              </button>
+              <button
+                type="button"
+                class="filter-pill pending"
+                [class.active]="transferStatusFilter() === 'PENDING'"
+                (click)="setTransferStatus('PENDING')"
+              >
+                Chờ Duyệt ({{ transferKpis().pending }})
+              </button>
+              <button
+                type="button"
+                class="filter-pill approved"
+                [class.active]="transferStatusFilter() === 'APPROVED'"
+                (click)="setTransferStatus('APPROVED')"
+              >
+                Đã Duyệt ({{ transferKpis().approved }})
+              </button>
+              <button
+                type="button"
+                class="filter-pill rejected"
+                [class.active]="transferStatusFilter() === 'REJECTED'"
+                (click)="setTransferStatus('REJECTED')"
+              >
+                Đã Từ Chối ({{ transferKpis().rejected }})
+              </button>
             </div>
           </section>
 
-          <section class="table-card">
+          <!-- Table of Transfers -->
+          <section class="academic-table-card">
             <div class="table-responsive">
-              <table class="data-table">
+              <table class="academic-data-table">
                 <thead>
                   <tr>
-                    <th>Học Viên</th>
-                    <th>Lớp Hiện Tại</th>
-                    <th>Lớp Chuyển Đến</th>
-                    <th>Lý Do Chuyển Lớp</th>
-                    <th>Trạng Thái</th>
-                    <th>Người Duyệt / Ghi Chú</th>
-                    <th class="text-right">Thao Tác</th>
+                    <th style="width: 220px;">Học Viên</th>
+                    <th style="min-width: 280px;">Lộ Trình Chuyển Lớp (Từ &rarr; Đến)</th>
+                    <th style="min-width: 220px;">Lý Do Chuyển & Thời Gian</th>
+                    <th style="width: 140px;">Trạng Thái</th>
+                    <th style="min-width: 180px;">Người Duyệt / Ghi Chú</th>
+                    <th class="text-right" style="width: 160px;">Thao Tác</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (isTransfersLoading()) {
                     <tr>
-                      <td colspan="7" class="loading-cell">
+                      <td colspan="6" class="academic-loading-cell">
                         <div class="spinner"></div>
                         <span>Đang tải danh sách đơn chuyển lớp...</span>
                       </td>
                     </tr>
-                  } @else if (transfers().length === 0) {
+                  } @else if (filteredTransfers().length === 0) {
                     <tr>
-                      <td colspan="7" class="empty-cell">Không có đơn chuyển lớp nào</td>
+                      <td colspan="6" class="academic-empty-cell">
+                        <div class="empty-state-card">
+                          <div class="empty-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <polyline points="16 3 21 3 21 8"></polyline>
+                              <line x1="4" y1="20" x2="21" y2="3"></line>
+                              <polyline points="21 16 21 21 16 21"></polyline>
+                              <line x1="15" y1="15" x2="21" y2="21"></line>
+                              <line x1="4" y1="4" x2="9" y2="9"></line>
+                            </svg>
+                          </div>
+                          <h4>Không có đơn chuyển lớp nào</h4>
+                          <p>
+                            @if (transferSearchTerm() || transferStatusFilter() !== 'ALL') {
+                              Không tìm thấy đơn chuyển lớp phù hợp với bộ lọc hoặc từ khóa "{{ transferSearchTerm() }}".
+                            } @else {
+                              Hiện tại hệ thống chưa ghi nhận đơn xin chuyển lớp nào từ học viên.
+                            }
+                          </p>
+                          @if (transferSearchTerm() || transferStatusFilter() !== 'ALL') {
+                            <button type="button" class="btn-reset-filter" (click)="clearTransferSearch(); setTransferStatus('ALL')">
+                              Xóa Bộ Lọc & Tìm Kiếm
+                            </button>
+                          }
+                        </div>
+                      </td>
                     </tr>
                   } @else {
-                    @for (t of transfers(); track t.id) {
-                      <tr>
+                    @for (t of filteredTransfers(); track t.id) {
+                      <tr class="academic-row" [class.highlight-pending]="t.status === 'PENDING'">
+                        <!-- Học viên -->
                         <td>
-                          <div class="student-name"><strong>{{ t.studentName }}</strong></div>
-                          <div class="student-email text-muted">{{ t.studentEmail }}</div>
+                          <div class="student-profile-wrap">
+                            <div class="student-avatar-circle" [title]="t.studentName">
+                              {{ getStudentInitials(t.studentName) }}
+                            </div>
+                            <div class="student-details">
+                              <div class="student-fullname">{{ t.studentName }}</div>
+                              <div class="student-email" [title]="t.studentEmail">{{ t.studentEmail }}</div>
+                            </div>
+                          </div>
                         </td>
+
+                        <!-- Lộ trình chuyển lớp -->
                         <td>
-                          <span class="class-chip from">{{ t.fromClassCode }}</span>
-                          <div class="class-title">{{ t.fromClassName }}</div>
+                          <div class="transfer-route-box">
+                            <div class="route-step from">
+                              <span class="route-label">Lớp cũ:</span>
+                              <span class="class-chip from-code">{{ t.fromClassCode }}</span>
+                              <div class="class-subname" [title]="t.fromClassName">{{ t.fromClassName }}</div>
+                            </div>
+                            <div class="route-arrow">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                              </svg>
+                            </div>
+                            <div class="route-step to">
+                              <span class="route-label">Chuyển sang:</span>
+                              <span class="class-chip to-code">{{ t.toClassCode }}</span>
+                              <div class="class-subname" [title]="t.toClassName">{{ t.toClassName }}</div>
+                            </div>
+                          </div>
                         </td>
+
+                        <!-- Lý do & Thời gian -->
                         <td>
-                          <span class="class-chip to">{{ t.toClassCode }}</span>
-                          <div class="class-title">{{ t.toClassName }}</div>
+                          <div class="reason-bubble-box">
+                            <div class="reason-content" [title]="t.requestReason">
+                              &ldquo;{{ t.requestReason }}&rdquo;
+                            </div>
+                            <div class="meta-time">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                              </svg>
+                              <span>{{ t.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                            </div>
+                          </div>
                         </td>
-                        <td class="reason-cell">
-                          <p class="reason-text">{{ t.requestReason }}</p>
-                          <div class="created-at text-muted">{{ t.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
-                        </td>
+
+                        <!-- Trạng thái -->
                         <td>
                           @if (t.status === 'PENDING') {
-                            <span class="status-badge full"><span class="dot"></span> Chờ Duyệt</span>
+                            <span class="academic-badge badge-pending">
+                              <span class="badge-dot pulse"></span> Chờ Duyệt
+                            </span>
                           } @else if (t.status === 'APPROVED') {
-                            <span class="status-badge open"><span class="dot"></span> Đã Duyệt</span>
+                            <span class="academic-badge badge-approved">
+                              <span class="badge-dot"></span> Đã Duyệt
+                            </span>
                           } @else {
-                            <span class="status-badge closed"><span class="dot"></span> Đã Từ Chối</span>
+                            <span class="academic-badge badge-rejected">
+                              <span class="badge-dot"></span> Đã Từ Chối
+                            </span>
                           }
                         </td>
+
+                        <!-- Người duyệt / Ghi chú -->
                         <td>
-                          @if (t.approvedByName) {
-                            <div><strong>{{ t.approvedByName }}</strong></div>
-                          }
-                          @if (t.approvalNote) {
-                            <small class="note-text">{{ t.approvalNote }}</small>
-                          }
-                          @if (!t.approvedByName && !t.approvalNote) {
-                            <span class="text-muted">-</span>
+                          @if (t.approvedByName || t.approvalNote) {
+                            <div class="approval-info-box">
+                              @if (t.approvedByName) {
+                                <div class="approver-name">
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                  </svg>
+                                  <strong>{{ t.approvedByName }}</strong>
+                                </div>
+                              }
+                              @if (t.approvalNote) {
+                                <div class="approver-note">{{ t.approvalNote }}</div>
+                              }
+                            </div>
+                          } @else {
+                            <span class="text-placeholder">Đang chờ xử lý</span>
                           }
                         </td>
+
+                        <!-- Thao tác -->
                         <td class="text-right">
                           @if (t.status === 'PENDING') {
-                            <div class="action-buttons">
+                            <div class="table-action-btns">
                               <button
                                 type="button"
-                                class="btn-action-small success"
+                                class="btn-action-pill approve"
                                 (click)="approveTransfer(t)"
-                                title="Phê duyệt chuyển lớp & cân bằng sĩ số hai lớp"
+                                title="Phê duyệt chuyển lớp & tự động cân bằng sĩ số hai lớp"
                               >
-                                Duyệt
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                <span>Duyệt</span>
                               </button>
                               <button
                                 type="button"
-                                class="btn-action-small danger"
+                                class="btn-action-pill reject"
                                 (click)="openRejectModal(t)"
-                                title="Từ chối đơn chuyển lớp"
+                                title="Từ chối yêu cầu chuyển lớp"
                               >
-                                Từ Chối
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                <span>Từ Chối</span>
                               </button>
                             </div>
                           } @else {
-                            <span class="text-muted">Đã xử lý</span>
+                            <span class="text-processed">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 14 14"></polyline>
+                              </svg>
+                              Đã xử lý
+                            </span>
                           }
                         </td>
                       </tr>
@@ -538,94 +797,288 @@
 
         <!-- SUB-TAB 2: SUSPENSIONS & RESUME STUDY (LH05) -->
         @if (academicSubTab() === 'SUSPENSIONS') {
-          <section class="toolbar-card">
-            <div class="select-wrapper">
-              <select [value]="suspensionStatusFilter()" (change)="onSuspensionFilterChange($event)">
-                <option value="ALL">-- Tất Cả Trạng Thái Hồ Sơ Bảo Lưu --</option>
-                <option value="SUSPENDED">Đang Bảo Lưu</option>
-                <option value="RESUMED">Đã Học Lại</option>
-                <option value="EXPIRED">Đã Hết Hạn</option>
-              </select>
+          <!-- Mini KPI Summary Cards for Suspensions -->
+          <div class="academic-kpi-grid">
+            <div class="kpi-mini-card suspended" [class.active-kpi]="suspensionStatusFilter() === 'SUSPENDED'" (click)="setSuspensionStatus('SUSPENDED')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="10" y1="15" x2="10" y2="9"></line>
+                  <line x1="14" y1="15" x2="14" y2="9"></line>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ suspensionKpis().suspended }}</div>
+                <div class="kpi-label">Đang Bảo Lưu (Active)</div>
+              </div>
+            </div>
+
+            <div class="kpi-mini-card resumed" [class.active-kpi]="suspensionStatusFilter() === 'RESUMED'" (click)="setSuspensionStatus('RESUMED')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ suspensionKpis().resumed }}</div>
+                <div class="kpi-label">Đã Học Lại (Resumed)</div>
+              </div>
+            </div>
+
+            <div class="kpi-mini-card expired" [class.active-kpi]="suspensionStatusFilter() === 'EXPIRED'" (click)="setSuspensionStatus('EXPIRED')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ suspensionKpis().expired }}</div>
+                <div class="kpi-label">Đã Hết Hạn (Expired)</div>
+              </div>
+            </div>
+
+            <div class="kpi-mini-card total" [class.active-kpi]="suspensionStatusFilter() === 'ALL'" (click)="setSuspensionStatus('ALL')">
+              <div class="kpi-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </div>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ suspensionKpis().total }}</div>
+                <div class="kpi-label">Tổng Hồ Sơ Bảo Lưu</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toolbar with Search & Filter Pills -->
+          <section class="academic-toolbar-card">
+            <div class="search-input-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                placeholder="Tìm kiếm theo tên học viên, email, mã lớp, tên khóa..."
+                [value]="suspensionSearchTerm()"
+                (input)="suspensionSearchTerm.set($any($event.target).value)"
+                class="academic-search-input"
+              />
+              @if (suspensionSearchTerm()) {
+                <button type="button" class="btn-clear-search" (click)="clearSuspensionSearch()" title="Xóa tìm kiếm">&times;</button>
+              }
+            </div>
+
+            <div class="filter-pills-group">
+              <button
+                type="button"
+                class="filter-pill"
+                [class.active]="suspensionStatusFilter() === 'ALL'"
+                (click)="setSuspensionStatus('ALL')"
+              >
+                Tất Cả ({{ suspensionKpis().total }})
+              </button>
+              <button
+                type="button"
+                class="filter-pill suspended"
+                [class.active]="suspensionStatusFilter() === 'SUSPENDED'"
+                (click)="setSuspensionStatus('SUSPENDED')"
+              >
+                Đang Bảo Lưu ({{ suspensionKpis().suspended }})
+              </button>
+              <button
+                type="button"
+                class="filter-pill resumed"
+                [class.active]="suspensionStatusFilter() === 'RESUMED'"
+                (click)="setSuspensionStatus('RESUMED')"
+              >
+                Đã Học Lại ({{ suspensionKpis().resumed }})
+              </button>
+              <button
+                type="button"
+                class="filter-pill expired"
+                [class.active]="suspensionStatusFilter() === 'EXPIRED'"
+                (click)="setSuspensionStatus('EXPIRED')"
+              >
+                Đã Hết Hạn ({{ suspensionKpis().expired }})
+              </button>
             </div>
           </section>
 
-          <section class="table-card">
+          <!-- Table of Suspensions -->
+          <section class="academic-table-card">
             <div class="table-responsive">
-              <table class="data-table">
+              <table class="academic-data-table">
                 <thead>
                   <tr>
-                    <th>Học Viên</th>
-                    <th>Khóa & Lớp Đã Học</th>
-                    <th>Tiến Độ Lúc Bảo Lưu</th>
-                    <th>Ngày Bảo Lưu / Hết Hạn</th>
-                    <th>Lý Do</th>
-                    <th>Trạng Thái</th>
-                    <th>Lớp Tiếp Nhận</th>
-                    <th class="text-right">Thao Tác</th>
+                    <th style="width: 220px;">Học Viên</th>
+                    <th style="min-width: 220px;">Khóa & Lớp Đã Học</th>
+                    <th style="width: 170px;">Tiến Độ Lúc Bảo Lưu</th>
+                    <th style="width: 180px;">Thời Hạn Bảo Lưu</th>
+                    <th style="min-width: 180px;">Lý Do Bảo Lưu</th>
+                    <th style="width: 130px;">Trạng Thái</th>
+                    <th style="min-width: 170px;">Lớp Tiếp Nhận</th>
+                    <th class="text-right" style="width: 170px;">Thao Tác</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (isSuspensionsLoading()) {
                     <tr>
-                      <td colspan="8" class="loading-cell">
+                      <td colspan="8" class="academic-loading-cell">
                         <div class="spinner"></div>
                         <span>Đang tải danh sách hồ sơ bảo lưu...</span>
                       </td>
                     </tr>
-                  } @else if (suspensions().length === 0) {
+                  } @else if (filteredSuspensions().length === 0) {
                     <tr>
-                      <td colspan="8" class="empty-cell">Không có hồ sơ bảo lưu nào</td>
+                      <td colspan="8" class="academic-empty-cell">
+                        <div class="empty-state-card">
+                          <div class="empty-icon-circle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <line x1="10" y1="15" x2="10" y2="9"></line>
+                              <line x1="14" y1="15" x2="14" y2="9"></line>
+                            </svg>
+                          </div>
+                          <h4>Không có hồ sơ bảo lưu nào</h4>
+                          <p>
+                            @if (suspensionSearchTerm() || suspensionStatusFilter() !== 'ALL') {
+                              Không tìm thấy hồ sơ phù hợp với bộ lọc hoặc từ khóa "{{ suspensionSearchTerm() }}".
+                            } @else {
+                              Hiện tại không có học viên nào trong trạng thái bảo lưu khóa học.
+                            }
+                          </p>
+                          @if (suspensionSearchTerm() || suspensionStatusFilter() !== 'ALL') {
+                            <button type="button" class="btn-reset-filter" (click)="clearSuspensionSearch(); setSuspensionStatus('ALL')">
+                              Xóa Bộ Lọc & Tìm Kiếm
+                            </button>
+                          }
+                        </div>
+                      </td>
                     </tr>
                   } @else {
-                    @for (s of suspensions(); track s.id) {
-                      <tr>
+                    @for (s of filteredSuspensions(); track s.id) {
+                      <tr class="academic-row" [class.highlight-active]="s.status === 'SUSPENDED'">
+                        <!-- Học viên -->
                         <td>
-                          <div class="student-name"><strong>{{ s.studentName }}</strong></div>
-                          <div class="student-email text-muted">{{ s.studentEmail }}</div>
+                          <div class="student-profile-wrap">
+                            <div class="student-avatar-circle" [title]="s.studentName">
+                              {{ getStudentInitials(s.studentName) }}
+                            </div>
+                            <div class="student-details">
+                              <div class="student-fullname">{{ s.studentName }}</div>
+                              <div class="student-email" [title]="s.studentEmail">{{ s.studentEmail }}</div>
+                            </div>
+                          </div>
                         </td>
+
+                        <!-- Khóa & Lớp đã học -->
                         <td>
-                          <span class="class-chip from">{{ s.classCode }}</span>
-                          <div class="class-title">{{ s.courseName }}</div>
+                          <div class="class-origin-box">
+                            <span class="class-chip from-code">{{ s.classCode }}</span>
+                            <div class="course-fullname" [title]="s.courseName">{{ s.courseName }}</div>
+                          </div>
                         </td>
+
+                        <!-- Tiến độ lúc bảo lưu -->
                         <td>
-                          <span class="progress-badge">
-                            Buổi {{ s.completedSessionsCount }} / {{ s.totalSessions }}
-                          </span>
+                          <div class="progress-visual-cell">
+                            <div class="progress-bar-container">
+                              <div class="progress-bar-fill" [style.width.%]="getProgressPercentage(s.completedSessionsCount, s.totalSessions)"></div>
+                            </div>
+                            <div class="progress-stat-line">
+                              <strong>Buổi {{ s.completedSessionsCount }}/{{ s.totalSessions }}</strong>
+                              <span class="percent-label">({{ getProgressPercentage(s.completedSessionsCount, s.totalSessions) }}%)</span>
+                            </div>
+                          </div>
                         </td>
+
+                        <!-- Thời hạn bảo lưu -->
                         <td>
-                          <div>Bắt đầu: <strong>{{ s.suspendedAt | date:'dd/MM/yyyy' }}</strong></div>
-                          <div>Hết hạn: <strong class="text-danger">{{ s.expiredDate | date:'dd/MM/yyyy' }}</strong></div>
+                          <div class="expiry-date-cell">
+                            <div class="date-row">
+                              <span class="date-title">Bắt đầu:</span>
+                              <strong>{{ s.suspendedAt | date:'dd/MM/yyyy' }}</strong>
+                            </div>
+                            <div class="date-row">
+                              <span class="date-title">Hết hạn:</span>
+                              <strong>{{ s.expiredDate | date:'dd/MM/yyyy' }}</strong>
+                            </div>
+                            @if (s.status === 'SUSPENDED') {
+                              @let expiry = getDaysRemaining(s.expiredDate);
+                              <span
+                                class="days-remaining-badge"
+                                [class.urgent]="expiry.isUrgent"
+                                [class.expired]="expiry.isExpired"
+                              >
+                                {{ expiry.label }}
+                              </span>
+                            }
+                          </div>
                         </td>
-                        <td class="reason-cell">{{ s.reason }}</td>
+
+                        <!-- Lý do bảo lưu -->
+                        <td>
+                          <div class="reason-bubble-box">
+                            <div class="reason-content" [title]="s.reason">
+                              &ldquo;{{ s.reason }}&rdquo;
+                            </div>
+                          </div>
+                        </td>
+
+                        <!-- Trạng thái -->
                         <td>
                           @if (s.status === 'SUSPENDED') {
-                            <span class="status-badge full"><span class="dot"></span> Đang Bảo Lưu</span>
+                            <span class="academic-badge badge-suspended">
+                              <span class="badge-dot pulse"></span> Đang Bảo Lưu
+                            </span>
                           } @else if (s.status === 'RESUMED') {
-                            <span class="status-badge open"><span class="dot"></span> Đã Học Lại</span>
+                            <span class="academic-badge badge-approved">
+                              <span class="badge-dot"></span> Đã Học Lại
+                            </span>
                           } @else {
-                            <span class="status-badge closed"><span class="dot"></span> Hết Hạn</span>
+                            <span class="academic-badge badge-expired">
+                              <span class="badge-dot"></span> Hết Hạn
+                            </span>
                           }
                         </td>
+
+                        <!-- Lớp tiếp nhận -->
                         <td>
                           @if (s.resumedClassCode) {
-                            <span class="class-chip to">{{ s.resumedClassCode }}</span>
-                            <div class="class-title">{{ s.resumedClassName }}</div>
+                            <div class="resumed-target-box">
+                              <span class="class-chip to-code">{{ s.resumedClassCode }}</span>
+                              <div class="class-subname" [title]="s.resumedClassName">{{ s.resumedClassName }}</div>
+                            </div>
                           } @else {
-                            <span class="text-muted">-</span>
+                            <span class="text-placeholder">Chưa xếp lớp</span>
                           }
                         </td>
+
+                        <!-- Thao tác -->
                         <td class="text-right">
                           @if (s.status === 'SUSPENDED') {
                             <button
                               type="button"
-                              class="btn-action-small primary"
+                              class="btn-action-pill resume"
                               (click)="openResumeModal(s)"
-                              title="Gợi ý lớp học có tiến độ tương đồng & kích hoạt học lại"
+                              title="Gợi ý lớp học có tiến độ tương đồng & kích hoạt học lại (LH05)"
                             >
-                              Kích Hoạt Học Lại
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                              </svg>
+                              <span>Kích Hoạt Học Lại</span>
                             </button>
                           } @else {
-                            <span class="text-muted">-</span>
+                            <span class="text-processed">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                              </svg>
+                              Đã hoàn tất
+                            </span>
                           }
                         </td>
                       </tr>
@@ -839,7 +1292,7 @@
               </div>
             </div>
 
-            <div class="form-row">
+            <div class="form-row full-width">
               <div class="form-group full-width banner-upload-group">
                 <label class="form-label">Ảnh Đại Diện / Banner Riêng Cho Lớp Học (Lưu trên MinIO S3)</label>
                 <input
@@ -1145,30 +1598,116 @@
   <!-- ================================================================= -->
   @if (isRejectModalOpen() && selectedTransferToReject()) {
     <div class="modal-backdrop" (click)="closeRejectModal()">
-      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-container modal-md" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Từ Chối Đơn Chuyển Lớp</h3>
+          <div class="modal-title-with-icon">
+            <div class="header-icon-circle danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <div>
+              <h3>Từ Chối Đơn Chuyển Lớp</h3>
+              <p class="modal-subtitle">Xác nhận từ chối chuyển lớp học viên và lưu lý do vào hệ thống</p>
+            </div>
+          </div>
           <button type="button" class="modal-close-btn" (click)="closeRejectModal()">&times;</button>
         </div>
+
         <div class="modal-body">
-          <p style="margin-bottom: 1rem; font-size: 0.9rem; color: #475569;">
-            Từ chối chuyển lớp cho học viên <strong>{{ selectedTransferToReject()?.studentName }}</strong>
-            từ lớp <strong>{{ selectedTransferToReject()?.fromClassCode }}</strong> sang <strong>{{ selectedTransferToReject()?.toClassCode }}</strong>.
-          </p>
-          <div class="form-group">
-            <label class="form-label required">Lý do từ chối</label>
+          <!-- Context card of the transfer -->
+          <div class="reject-context-card">
+            <div class="context-student-line">
+              <div class="student-avatar-mini">{{ getStudentInitials(selectedTransferToReject()?.studentName) }}</div>
+              <div>
+                <strong class="student-name">{{ selectedTransferToReject()?.studentName }}</strong>
+                <span class="student-email">({{ selectedTransferToReject()?.studentEmail }})</span>
+              </div>
+            </div>
+            <div class="context-classes-line">
+              <div class="class-block">
+                <span class="tag-title">Lớp Hiện Tại</span>
+                <span class="class-chip from-code">{{ selectedTransferToReject()?.fromClassCode }}</span>
+              </div>
+              <div class="route-arrow-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </div>
+              <div class="class-block">
+                <span class="tag-title">Lớp Muốn Chuyển Đến</span>
+                <span class="class-chip to-code">{{ selectedTransferToReject()?.toClassCode }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick chips -->
+          <div class="quick-chips-wrapper">
+            <label class="form-label">Chọn nhanh lý do từ chối thường gặp:</label>
+            <div class="quick-chips-list">
+              <button
+                type="button"
+                class="quick-chip-btn"
+                (click)="setQuickRejectReason('Lớp chuyển đến đã đủ sĩ số tối đa (không thể nhận thêm)')"
+              >
+                Lớp đích đã đầy sĩ số
+              </button>
+              <button
+                type="button"
+                class="quick-chip-btn"
+                (click)="setQuickRejectReason('Trùng lịch ca học hiện tại của học viên')"
+              >
+                Trùng lịch ca học
+              </button>
+              <button
+                type="button"
+                class="quick-chip-btn"
+                (click)="setQuickRejectReason('Học viên chủ động xin rút lại đơn chuyển lớp')"
+              >
+                Học viên xin rút đơn
+              </button>
+              <button
+                type="button"
+                class="quick-chip-btn"
+                (click)="setQuickRejectReason('Chưa hoàn thành thủ tục học phí hoặc học phần đầu vào')"
+              >
+                Chưa đủ điều kiện học vụ
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 1.25rem;">
+            <label class="form-label required">Lý do từ chối chi tiết</label>
             <textarea
               class="form-control"
               rows="3"
-              placeholder="VD: Lớp chuyển đến đã đủ sĩ số tối đa, không xếp được lịch..."
+              placeholder="Nhập lý do chi tiết giải thích cho học viên (lý do này sẽ được lưu và hiển thị cho học viên)..."
               [value]="rejectionReason()"
               (input)="rejectionReason.set($any($event.target).value)"
             ></textarea>
           </div>
+
+          <div class="warning-callout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Hệ thống sẽ cập nhật trạng thái đơn thành <strong>REJECTED</strong>. Học viên sẽ nhận được thông báo về lý do từ chối. Thao tác này không thể hoàn tác.</span>
+          </div>
         </div>
+
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="closeRejectModal()" [disabled]="isRejecting()">Hủy</button>
-          <button type="button" class="btn-danger" (click)="confirmRejectTransfer()" [disabled]="isRejecting()">
+          <button
+            type="button"
+            class="btn-danger-action"
+            (click)="confirmRejectTransfer()"
+            [disabled]="isRejecting() || !rejectionReason().trim()"
+          >
             @if (isRejecting()) {
               <span class="btn-spinner"></span> Đang xử lý...
             } @else {
@@ -1187,74 +1726,123 @@
     <div class="modal-backdrop" (click)="closeResumeModal()">
       <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <div>
-            <h3>Kích Hoạt Học Lại & Gợi Ý Lớp Học Tương Đồng</h3>
-            <p class="modal-subtitle">
-              Học viên: <strong>{{ selectedSuspensionToResume()?.studentName }}</strong> ({{ selectedSuspensionToResume()?.studentEmail }})
-              &bull; Đã dừng tại: <strong style="color: #2563eb;">Buổi {{ selectedSuspensionToResume()?.completedSessionsCount }} / {{ selectedSuspensionToResume()?.totalSessions }}</strong>
-            </p>
+          <div class="modal-title-with-icon">
+            <div class="header-icon-circle primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </div>
+            <div>
+              <h3>Kích Hoạt Học Lại & Gợi Ý Lớp Học Tương Đồng</h3>
+              <p class="modal-subtitle">
+                Học viên: <strong>{{ selectedSuspensionToResume()?.studentName }}</strong> ({{ selectedSuspensionToResume()?.studentEmail }})
+                &bull; Tích lũy trước bảo lưu: <strong class="text-primary-strong">Buổi {{ selectedSuspensionToResume()?.completedSessionsCount }} / {{ selectedSuspensionToResume()?.totalSessions }}</strong>
+              </p>
+            </div>
           </div>
           <button type="button" class="modal-close-btn" (click)="closeResumeModal()">&times;</button>
         </div>
 
         <div class="modal-body">
           <div class="resume-algorithm-banner">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            <div>
+            <div class="banner-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <div class="banner-text">
               <strong>Thuật toán Gợi ý Lớp theo Tiến độ thực tế (Lean Resume Engine):</strong>
-              Hệ thống lọc các lớp cùng khóa đang chạy và xếp theo mức chênh lệch buổi ít nhất (|Buổi lớp - Buổi học viên|). Chọn lớp tối ưu để học viên tiếp tục chương trình liền mạch.
+              Hệ thống lọc các lớp cùng khóa đang mở và xếp hạng theo độ lệch số buổi ít nhất (|Tiến độ lớp - Buổi học viên|). Chọn lớp phù hợp nhất để học viên tiếp tục chương trình liền mạch.
             </div>
           </div>
 
           @if (isSuggestionsLoading()) {
-            <div class="loading-state" style="padding: 2rem; text-align: center;">
+            <div class="loading-state" style="padding: 2.5rem 1rem; text-align: center;">
               <div class="spinner"></div>
-              <span>Đang tính toán các lớp học có tiến độ tương đồng...</span>
+              <span style="margin-top: 0.75rem; display: block; color: #64748b; font-size: 0.9rem;">
+                Đang đối chiếu dữ liệu và tính toán các lớp học có tiến độ tương đồng...
+              </span>
             </div>
           } @else if (suggestedClasses().length === 0) {
-            <div class="empty-state" style="padding: 2rem; text-align: center; color: #64748b;">
-              <p>Hiện không tìm thấy lớp học nào cùng khóa đang mở hoặc có chỗ trống để tiếp nhận học viên.</p>
+            <div class="empty-state-card" style="margin: 1.5rem 0; padding: 2rem;">
+              <div class="empty-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <h4>Không tìm thấy lớp học phù hợp</h4>
+              <p>Hiện không có lớp học nào cùng khóa đang diễn ra còn chỗ trống hoặc có tiến độ tương thích để tiếp nhận học viên.</p>
             </div>
           } @else {
-            <div class="suggested-classes-list">
-              @for (c of suggestedClasses(); track c.classId) {
-                <label
-                  class="candidate-class-card"
-                  [class.selected]="selectedTargetClassId() === c.classId"
-                >
-                  <input
-                    type="radio"
-                    name="candidateClass"
-                    [value]="c.classId"
-                    [checked]="selectedTargetClassId() === c.classId"
-                    (change)="selectedTargetClassId.set(c.classId)"
-                  />
-                  <div class="candidate-info">
-                    <div class="candidate-header">
-                      <span class="candidate-code">{{ c.classCode }}</span>
-                      <span class="candidate-name">{{ c.className }}</span>
-                      @if (c.matchDelta === 0) {
-                        <span class="match-badge exact">Khớp Tuyệt Đối (0 buổi)</span>
-                      } @else if (c.matchDelta <= 2) {
-                        <span class="match-badge good">Lệch {{ c.matchDelta }} buổi</span>
-                      } @else {
-                        <span class="match-badge fair">Lệch {{ c.matchDelta }} buổi</span>
-                      }
-                    </div>
+            <div class="suggested-classes-list-box">
+              <div class="list-hint-bar">
+                <span>Chọn 1 lớp học tiếp nhận tốt nhất từ danh sách gợi ý dưới đây:</span>
+                <span class="count-badge">{{ suggestedClasses().length }} lớp khả dụng</span>
+              </div>
 
-                    <div class="candidate-details">
-                      <span>Lịch: <strong>{{ c.scheduleText || 'Đang cập nhật' }}</strong></span>
-                      <span>Khai giảng: <strong>{{ c.startDate | date:'dd/MM/yyyy' }}</strong></span>
-                      <span>Tiến độ lớp: <strong>Buổi {{ c.completedSessions }} / {{ c.totalSessions }}</strong></span>
-                      <span>Sĩ số: <strong>{{ c.currentStudents }} / {{ c.maxStudents }}</strong></span>
+              <div class="suggested-classes-grid">
+                @for (c of suggestedClasses(); track c.classId) {
+                  <label
+                    class="candidate-class-card"
+                    [class.selected]="selectedTargetClassId() === c.classId"
+                  >
+                    <input
+                      type="radio"
+                      name="candidateClass"
+                      [value]="c.classId"
+                      [checked]="selectedTargetClassId() === c.classId"
+                      (change)="selectedTargetClassId.set(c.classId)"
+                    />
+                    <div class="candidate-info-wrap">
+                      <div class="candidate-header">
+                        <div class="class-titles">
+                          <span class="candidate-code">{{ c.classCode }}</span>
+                          <span class="candidate-name">{{ c.className }}</span>
+                        </div>
+                        <div class="badges-row">
+                          @if (c.matchDelta === 0) {
+                            <span class="match-badge exact">Khớp Tuyệt Đối (0 buổi)</span>
+                          } @else if (c.matchDelta <= 2) {
+                            <span class="match-badge good">Lệch {{ c.matchDelta }} buổi</span>
+                          } @else {
+                            <span class="match-badge fair">Lệch {{ c.matchDelta }} buổi</span>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="candidate-details-grid">
+                        <div class="detail-item">
+                          <span class="detail-label">Lịch học:</span>
+                          <strong class="detail-val">{{ c.scheduleText || 'Đang cập nhật' }}</strong>
+                        </div>
+                        <div class="detail-item">
+                          <span class="detail-label">Khai giảng:</span>
+                          <strong class="detail-val">{{ c.startDate | date:'dd/MM/yyyy' }}</strong>
+                        </div>
+                        <div class="detail-item">
+                          <span class="detail-label">Tiến độ lớp:</span>
+                          <strong class="detail-val highlight">Buổi {{ c.completedSessions }} / {{ c.totalSessions }}</strong>
+                        </div>
+                        <div class="detail-item">
+                          <span class="detail-label">Sĩ số hiện tại:</span>
+                          <strong class="detail-val" [class.text-danger]="c.currentStudents >= c.maxStudents">
+                            {{ c.currentStudents }} / {{ c.maxStudents }} học viên
+                            @if (c.maxStudents - c.currentStudents > 0) {
+                              <span class="slots-left">(Còn {{ c.maxStudents - c.currentStudents }} chỗ)</span>
+                            } @else {
+                              <span class="slots-full">(Đã đầy)</span>
+                            }
+                          </strong>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </label>
-              }
+                  </label>
+                }
+              </div>
             </div>
 
             <div class="form-group" style="margin-top: 1.25rem;">
@@ -1262,7 +1850,7 @@
               <input
                 type="text"
                 class="form-control"
-                placeholder="VD: Học viên đồng ý bù 1 buổi ngữ pháp trước khi vào học chính thức..."
+                placeholder="VD: Học viên đồng ý tự ôn tập 1 buổi ngữ pháp trước khi vào học chính thức..."
                 [value]="resumeNote()"
                 (input)="resumeNote.set($any($event.target).value)"
               />
@@ -1274,7 +1862,7 @@
           <button type="button" class="btn-cancel" (click)="closeResumeModal()" [disabled]="isResuming()">Hủy</button>
           <button
             type="button"
-            class="btn-submit"
+            class="btn-submit-action"
             (click)="confirmResumeStudy()"
             [disabled]="isResuming() || !selectedTargetClassId() || suggestedClasses().length === 0"
           >

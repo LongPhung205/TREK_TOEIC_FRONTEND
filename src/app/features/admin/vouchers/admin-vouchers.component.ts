@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminVoucherService } from '../../../core/services/admin-voucher.service';
-import { AdminVoucher, CreateVoucherRequest, DiscountType, UpdateVoucherRequest, VoucherStatus } from '../../../core/models/voucher.model';
+import { AdminVoucher, CreateVoucherRequest, DiscountType, UpdateVoucherRequest } from '../../../core/models/voucher.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
@@ -43,16 +43,16 @@ export class AdminVouchersComponent implements OnInit {
   readonly modalError = signal<string | null>(null);
 
   // Form Fields
-  formCode: string = '';
-  formName: string = '';
+  formCode = '';
+  formName = '';
   formDiscountType: DiscountType = 'PERCENT';
-  formDiscountValue: number = 10;
+  formDiscountValue = 10;
   formMaxDiscountAmount: number | null = 500000;
   formMinOrderValue: number | null = 1000000;
-  formStartDate: string = '';
-  formEndDate: string = '';
-  formUsageLimit: number = 100;
-  currentUsedCount: number = 0;
+  formStartDate = '';
+  formEndDate = '';
+  formUsageLimit = 100;
+  currentUsedCount = 0;
 
   // Delete Modal
   readonly isDeleteModalOpen = signal<boolean>(false);

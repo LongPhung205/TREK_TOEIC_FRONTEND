@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
 import { TranslationService } from '../../../core/services/translation.service';
@@ -16,6 +16,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 })
 export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly enrollmentService = inject(EnrollmentService);
   readonly translationService = inject(TranslationService);
 
@@ -43,7 +44,7 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     if (code) {
       this.loadEnrollment(code);
     } else {
-      this.errorMsg.set('Không tìm thấy mã đơn đăng ký');
+      this.errorMsg.set(this.translationService.translate('enrollment.errNotFound'));
       this.isLoading.set(false);
     }
   }
@@ -61,27 +62,36 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         if (res.data) {
           this.enrollment.set(res.data);
-          this.startCountdown(res.data.holdExpiresAt);
+          if (res.data.status === 'PENDING_PAYMENT') {
+            this.startCountdown(res.data.holdExpiresAt);
+          } else {
+            clearInterval(this.timerInterval);
+            this.isExpired.set(res.data.status === 'EXPIRED');
+          }
         } else {
-          this.errorMsg.set('Đơn đăng ký không tồn tại');
+          this.errorMsg.set(this.translationService.translate('enrollment.errNotFound'));
         }
       },
       error: err => {
         this.isLoading.set(false);
-        this.errorMsg.set('Không thể tải thông tin đơn đăng ký. Vui lòng thử lại sau.');
+        this.errorMsg.set(this.translationService.translate('enrollment.errLoadFailed'));
         console.error(err);
       }
     });
   }
 
   private startCountdown(expiresAtStr: string): void {
-    const expiresAt = new Date(expiresAtStr).getTime();
+    clearInterval(this.timerInterval);
+    this.isExpired.set(false);
+    const timestamp = /(?:Z|[+-][0-9]{2}:[0-9]{2})$/i.test(expiresAtStr)
+      ? expiresAtStr : expiresAtStr + '+07:00';
+    const expiresAt = Date.parse(timestamp);
 
     const updateTimer = () => {
       const now = new Date().getTime();
       const distance = expiresAt - now;
 
-      if (distance <= 0) {
+      if (!Number.isFinite(distance) || distance <= 0) {
         this.isExpired.set(true);
         this.hoursLeft.set(0);
         this.minutesLeft.set(0);
@@ -96,7 +106,7 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     };
 
     updateTimer();
-    this.timerInterval = setInterval(updateTimer, 1000);
+    if (!this.isExpired()) this.timerInterval = setInterval(updateTimer, 1000);
   }
 
   copyCode(): void {
@@ -118,7 +128,12 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   }
 
   openOnlinePayment(): void {
-    this.showOnlinePaymentModal.set(true);
+    const code = this.enrollment()?.enrollmentCode;
+    if (code) {
+      this.router.navigate(['/payment/checkout', code]);
+    } else {
+      this.showOnlinePaymentModal.set(true);
+    }
   }
 
   closeOnlinePayment(): void {
@@ -141,7 +156,7 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.isConfirmingPayment.set(false);
-        alert(err.error?.message || 'Không thể xác nhận thanh toán trực tuyến.');
+        alert(err.error?.message || this.translationService.translate('enrollment.errConfirmPayment'));
       }
     });
   }
@@ -159,7 +174,7 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
     if (!code) return;
 
     this.isCancelling.set(true);
-    this.enrollmentService.cancelEnrollment(code, 'Học viên chủ động hủy giữ chỗ trên giao diện DK04').subscribe({
+    this.enrollmentService.cancelEnrollment(code, this.translationService.translate('enrollment.cancelReasonUser')).subscribe({
       next: res => {
         this.isCancelling.set(false);
         this.showCancelDialog.set(false);
@@ -170,15 +185,13 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.isCancelling.set(false);
-        alert(err.error?.message || 'Không thể hủy đơn giữ chỗ.');
+        alert(err.error?.message || this.translationService.translate('enrollment.errCancelHold'));
       }
     });
   }
 
   formatCurrency(value?: number): string {
-    if (value == null) return '0 đ';
-    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
+    return this.translationService.formatCurrency(value);
   }
 
   formatDate(dateStr?: string): string {

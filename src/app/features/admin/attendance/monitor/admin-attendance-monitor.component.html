@@ -1,0 +1,403 @@
+<div class="monitor-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Giám sát Chấm công & Thẩm định Đơn</h1>
+      <p class="page-subtitle">Giám sát điểm danh 5 lớp bảo mật toàn hệ thống, thẩm định khiếu nại và xuất báo cáo bảng công</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn btn-export"
+        (click)="exportExcel()"
+        [disabled]="isExporting()"
+      >
+        @if (isExporting()) {
+          <span class="spinner-sm"></span> Đang xuất Excel...
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Xuất báo cáo Excel
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-box alert-success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-box alert-danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Tab Buttons -->
+  <div class="tabs-header">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'records'"
+      (click)="activeTab.set('records')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+      </svg>
+      Nhật ký điểm danh ({{ totalElements() }})
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'adjustments'"
+      (click)="activeTab.set('adjustments')"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      Hàng đợi duyệt giải trình ({{ adjTotalElements() }})
+    </button>
+  </div>
+
+  <!-- TAB 1: ATTENDANCE RECORDS -->
+  @if (activeTab() === 'records') {
+    <!-- Filter Toolbar -->
+    <div class="filter-card">
+      <div class="filter-grid">
+        <!-- Campus Filter -->
+        <div class="filter-group">
+          <label class="filter-label">Cơ sở:</label>
+          <select [(ngModel)]="selectedCampusId" class="filter-control">
+            <option [ngValue]="null">Tất cả cơ sở</option>
+            @for (c of campuses(); track c.id) {
+              <option [ngValue]="c.id">{{ c.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="filter-group">
+          <label class="filter-label">Trạng thái công:</label>
+          <select [(ngModel)]="selectedStatus" class="filter-control">
+            <option value="">Tất cả trạng thái</option>
+            <option value="VALID">Đúng giờ</option>
+            <option value="LATE">Đi muộn</option>
+            <option value="EARLY_DEPARTURE">Về sớm</option>
+            <option value="MISSED_CHECKOUT">Thiếu Check-out</option>
+            <option value="INVALID">Không hợp lệ</option>
+          </select>
+        </div>
+
+        <!-- From Date -->
+        <div class="filter-group">
+          <label class="filter-label">Từ ngày:</label>
+          <input type="date" [(ngModel)]="fromDate" class="filter-control" />
+        </div>
+
+        <!-- To Date -->
+        <div class="filter-group">
+          <label class="filter-label">Đến ngày:</label>
+          <input type="date" [(ngModel)]="toDate" class="filter-control" />
+        </div>
+
+        <!-- Actions -->
+        <div class="filter-buttons">
+          <button type="button" class="btn btn-primary" (click)="onFilterSubmit()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Lọc kết quả
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="onResetFilter()">
+            Đặt lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <span class="spinner"></span>
+          <p>Đang tải dữ liệu điểm danh...</p>
+        </div>
+      } @else if (records().length === 0) {
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <p>Không tìm thấy bản ghi chấm công nào phù hợp điều kiện lọc</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Giảng viên</th>
+                <th>Ca / Cơ sở</th>
+                <th>Check-in (Giờ / Khoảng cách)</th>
+                <th>Check-out (Giờ / Khoảng cách)</th>
+                <th>Xác thực 5 lớp</th>
+                <th>Giờ dạy</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of records(); track r.id) {
+                <tr>
+                  <td>
+                    <div class="teacher-cell">
+                      <span class="teacher-name">{{ r.teacherName }}</span>
+                      <span class="teacher-meta">ID: #{{ r.teacherId }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="shift-cell">
+                      <span class="shift-code">{{ r.shiftCode }}</span>
+                      <span class="campus-name">{{ r.campusName }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    @if (r.checkInTime) {
+                      <div class="stamp-cell">
+                        <span class="stamp-time">{{ r.checkInTime | date:'HH:mm:ss dd/MM' }}</span>
+                        <div class="stamp-meta">
+                          <span class="ip-text">{{ r.checkInIp || 'IP N/A' }}</span>
+                          @if (r.checkInDistanceMeters !== undefined && r.checkInDistanceMeters !== null) {
+                            <span class="dist-text">· {{ r.checkInDistanceMeters }}m</span>
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <span class="text-muted">Chưa check-in</span>
+                    }
+                  </td>
+                  <td>
+                    @if (r.checkOutTime) {
+                      <div class="stamp-cell">
+                        <span class="stamp-time">{{ r.checkOutTime | date:'HH:mm:ss dd/MM' }}</span>
+                        <div class="stamp-meta">
+                          <span class="ip-text">{{ r.checkOutIp || 'IP N/A' }}</span>
+                          @if (r.checkOutDistanceMeters !== undefined && r.checkOutDistanceMeters !== null) {
+                            <span class="dist-text">· {{ r.checkOutDistanceMeters }}m</span>
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <span class="text-muted">Chưa check-out</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="auth-pill-group">
+                      <span
+                        class="auth-pill"
+                        [class.active]="r.checkInUserVerified"
+                        title="Passkey PIN/Sinh trắc học"
+                      >
+                        Passkey
+                      </span>
+                      <span
+                        class="auth-pill"
+                        [class.active]="r.gpsStatus === 'IN_RANGE'"
+                        [class.warning]="r.gpsStatus === 'OUT_OF_RANGE'"
+                        title="Vị trí GPS trong bán kính cơ sở"
+                      >
+                        GPS
+                      </span>
+                      <span
+                        class="auth-pill"
+                        [class.active]="r.networkStatus === 'MATCHED'"
+                        title="Mạng Wi-Fi / IP nội bộ trung tâm"
+                      >
+                        Network
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="hours-badge">{{ r.actualTeachingHours | number:'1.1-2' }}h</span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="'status-' + r.attendanceStatus.toLowerCase()">
+                      {{ getAttendanceStatusLabel(r.attendanceStatus) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar">
+          <span class="page-info">
+            Hiển thị trang {{ currentPage() + 1 }} / {{ totalPages() || 1 }} (Tổng số {{ totalElements() }} ca)
+          </span>
+          <div class="page-buttons">
+            <button
+              type="button"
+              class="btn-page"
+              [disabled]="currentPage() === 0"
+              (click)="changePage(-1)"
+            >
+              Trang trước
+            </button>
+            <button
+              type="button"
+              class="btn-page"
+              [disabled]="currentPage() >= totalPages() - 1"
+              (click)="changePage(1)"
+            >
+              Trang tiếp
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TAB 2: ADJUSTMENT QUEUE -->
+  @if (activeTab() === 'adjustments') {
+    <!-- Sub Filters -->
+    <div class="sub-filter-row">
+      <div class="pill-buttons">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="adjStatusFilter() === 'PENDING'"
+          (click)="onAdjFilterChange('PENDING')"
+        >
+          Chờ duyệt (Pending)
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="adjStatusFilter() === 'APPROVED'"
+          (click)="onAdjFilterChange('APPROVED')"
+        >
+          Đã phê duyệt
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="adjStatusFilter() === 'REJECTED'"
+          (click)="onAdjFilterChange('REJECTED')"
+        >
+          Đã từ chối
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="adjStatusFilter() === 'ALL'"
+          (click)="onAdjFilterChange('ALL')"
+        >
+          Tất cả
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+      @if (adjustments().length === 0) {
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <p>Không có đơn giải trình nào trong hàng đợi này</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Giảng viên</th>
+                <th>Ca dạy</th>
+                <th>Loại giải trình</th>
+                <th>Đề xuất Check-in/out</th>
+                <th>Lý do</th>
+                <th>Ngày gửi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (adj of adjustments(); track adj.id) {
+                <tr>
+                  <td><span class="cell-id">#{{ adj.id }}</span></td>
+                  <td><span class="font-semibold">{{ adj.teacherName }}</span></td>
+                  <td><span class="shift-code">{{ adj.shiftCode }}</span></td>
+                  <td>
+                    <span class="adj-badge">{{ adj.adjustmentType }}</span>
+                  </td>
+                  <td>
+                    <div class="stamp-cell">
+                      @if (adj.requestedCheckIn) {
+                        <span class="text-xs">In: {{ adj.requestedCheckIn | date:'HH:mm dd/MM' }}</span>
+                      }
+                      @if (adj.requestedCheckOut) {
+                        <span class="text-xs">Out: {{ adj.requestedCheckOut | date:'HH:mm dd/MM' }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <span class="reason-preview" [title]="adj.reason">{{ adj.reason }}</span>
+                  </td>
+                  <td>
+                    <span class="text-muted text-xs">{{ adj.createdAt | date:'HH:mm dd/MM' }}</span>
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="'status-' + adj.approvalStatus.toLowerCase()">
+                      {{ adj.approvalStatus }}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="openReviewModal(adj)"
+                    >
+                      Thẩm định
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Review Modal -->
+  @if (selectedAdjustmentForReview(); as selAdj) {
+    <app-review-adjustment-modal
+      [adjustment]="selAdj"
+      (closed)="closeReviewModal()"
+      (resolved)="onAdjustmentResolved()"
+    />
+  }
+</div>

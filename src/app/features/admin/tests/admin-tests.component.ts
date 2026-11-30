@@ -10,8 +10,7 @@ import {
   TestSeries,
   TestStatus,
   TestType,
-  ToeicTest,
-  UpdateTestSeriesRequest
+  ToeicTest
 } from '../../../core/models/exam.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';

@@ -175,7 +175,7 @@
                     {{ 'enrollment.paidReadyBadge' | translate }}
                   </span>
                   @if (item.learningFormat === 'ONLINE') {
-                    <button type="button" class="btn-join-room" (click)="joinLiveClass(item)" [disabled]="isJoiningLive() === item.id" title="Vào phòng học ảo LiveKit khi đến giờ học">
+                    <button type="button" class="btn-join-room" (click)="joinLiveClass(item)" [disabled]="isJoiningLive() === item.id" [title]="'enrollment.joinLiveRoomTitle' | translate">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="live-icon">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                       </svg>

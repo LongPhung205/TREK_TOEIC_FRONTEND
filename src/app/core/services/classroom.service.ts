@@ -61,10 +61,10 @@ export class ClassroomService {
 
   getClassrooms(
     filter: ClassroomFilter = {},
-    page: number = 0,
-    size: number = 10,
-    sortBy: string = 'code',
-    sortDir: string = 'ASC'
+    page = 0,
+    size = 10,
+    sortBy = 'code',
+    sortDir = 'ASC'
   ): Observable<ApiResponse<PageResponse<Classroom>>> {
     let params = new HttpParams()
       .set('page', page.toString())

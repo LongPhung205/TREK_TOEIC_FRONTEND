@@ -1,3 +1,4 @@
+import { canReserveClass, isRegistrationClosed } from '../../../core/utils/registration-window';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -6,7 +7,6 @@ import { CourseClass, CourseDetail } from '../../../core/models/course.model';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
-import { LanguageSwitcherComponent } from '../../../shared/components/language-switcher/language-switcher.component';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
@@ -19,6 +19,8 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CourseDetailComponent implements OnInit {
+  readonly isRegistrationClosed = isRegistrationClosed;
+  readonly canReserveClass = canReserveClass;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
@@ -97,7 +99,7 @@ export class CourseDetailComponent implements OnInit {
   }
 
   onSelectClass(cls: CourseClass): void {
-    if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+    if (canReserveClass(cls)) {
       if (!this.userState.isAuthenticated()) {
         this.router.navigate(['/auth/login'], {
           queryParams: { redirectUrl: `/courses/enroll/${cls.id}` }
@@ -131,9 +133,7 @@ export class CourseDetailComponent implements OnInit {
   }
 
   formatCurrency(value?: number): string {
-    if (value == null) return '0 đ';
-    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
+    return this.translationService.formatCurrency(value);
   }
 
   formatDate(dateStr?: string): string {

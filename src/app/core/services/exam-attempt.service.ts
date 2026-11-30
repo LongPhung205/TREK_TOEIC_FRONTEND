@@ -39,10 +39,10 @@ export class ExamAttemptService {
    */
   getAvailableTests(
     series?: string,
-    statusFilter: string = 'ALL',
+    statusFilter = 'ALL',
     keyword?: string,
-    page: number = 0,
-    size: number = 20
+    page = 0,
+    size = 20
   ): Observable<ApiResponse<SpringPageResponse<StudentExamTestItem>>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -124,7 +124,7 @@ export class ExamAttemptService {
   /**
    * Lấy lịch sử các lượt thi đã nộp của học viên.
    */
-  getMyAttempts(page: number = 0, size: number = 10): Observable<ApiResponse<SpringPageResponse<MyAttemptItem>>> {
+  getMyAttempts(page = 0, size = 10): Observable<ApiResponse<SpringPageResponse<MyAttemptItem>>> {
     const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
     return this.http.get<ApiResponse<SpringPageResponse<MyAttemptItem>>>(`${this.baseUrl}/my-attempts`, { params });
   }

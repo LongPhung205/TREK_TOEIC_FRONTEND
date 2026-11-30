@@ -1,9 +1,11 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { ExamService } from '../../../core/services/exam.service';
+import { TokenService } from '../../../core/services/token.service';
+import { UserStateService } from '../../../core/services/user-state.service';
 import { StudentExamTestItem } from '../../../core/models/exam-attempt.model';
 import { TestSeries } from '../../../core/models/exam.model';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
@@ -27,7 +29,10 @@ export interface ExamSeriesGroup {
 export class Tt01ExamListComponent implements OnInit {
   private readonly examAttemptService = inject(ExamAttemptService);
   private readonly examService = inject(ExamService);
+  private readonly tokenService = inject(TokenService);
+  private readonly userStateService = inject(UserStateService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   // Raw data signals
   readonly allTests = signal<StudentExamTestItem[]>([]);
@@ -179,6 +184,12 @@ export class Tt01ExamListComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      const seriesParam = params['series'];
+      if (seriesParam) {
+        this.selectedSeries.set(seriesParam);
+      }
+    });
     this.loadSeriesList();
     this.loadTests();
   }
@@ -196,7 +207,7 @@ export class Tt01ExamListComponent implements OnInit {
           next: res => {
             if (res.data) this.seriesList.set(res.data);
           },
-          error: () => {}
+          error: () => { }
         });
       }
     });
@@ -292,7 +303,18 @@ export class Tt01ExamListComponent implements OnInit {
     return 'ETS';
   }
 
+  private isAuthenticated(): boolean {
+    return this.tokenService.hasToken() && this.userStateService.isAuthenticated();
+  }
+
   onStartTest(test: StudentExamTestItem): void {
+    if (!this.isAuthenticated()) {
+      this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: `/exam/start/${test.id}` }
+      });
+      return;
+    }
+
     if (test.hasInProgressByMe && test.inProgressAttemptId) {
       this.pendingTest.set(test);
       this.showResumeModal.set(true);
@@ -304,6 +326,13 @@ export class Tt01ExamListComponent implements OnInit {
 
   continueInProgress(): void {
     const test = this.pendingTest();
+    if (!this.isAuthenticated()) {
+      this.showResumeModal.set(false);
+      this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: test?.inProgressAttemptId ? `/exam/take/${test.inProgressAttemptId}` : '/exam' }
+      });
+      return;
+    }
     if (test && test.inProgressAttemptId) {
       this.showResumeModal.set(false);
       this.router.navigate(['/exam/take', test.inProgressAttemptId]);
@@ -312,6 +341,13 @@ export class Tt01ExamListComponent implements OnInit {
 
   startNewAttempt(): void {
     const test = this.pendingTest();
+    if (!this.isAuthenticated()) {
+      this.showResumeModal.set(false);
+      this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: test ? `/exam/start/${test.id}` : '/exam' }
+      });
+      return;
+    }
     if (test) {
       this.showResumeModal.set(false);
       this.router.navigate(['/exam/start', test.id]);

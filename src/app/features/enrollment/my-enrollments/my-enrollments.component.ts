@@ -55,7 +55,7 @@ export class MyEnrollmentsComponent implements OnInit {
       },
       error: err => {
         this.isLoading.set(false);
-        this.errorMsg.set('Không thể tải danh sách khóa học của bạn.');
+        this.errorMsg.set(this.translationService.translate('enrollment.errLoadMyEnrollments'));
         console.error(err);
       }
     });
@@ -99,22 +99,26 @@ export class MyEnrollmentsComponent implements OnInit {
     if (!item) return;
 
     this.isCancelling.set(true);
-    this.enrollmentService.cancelEnrollment(item.enrollmentCode, 'Học viên chủ động hủy tại trang Khóa học của tôi').subscribe({
-      next: res => {
+    this.enrollmentService.cancelEnrollment(item.enrollmentCode, this.translationService.translate('enrollment.cancelReasonMyCourses')).subscribe({
+      next: () => {
         this.isCancelling.set(false);
         this.selectedCancelEnrollment.set(null);
         this.loadMyEnrollments();
       },
       error: err => {
         this.isCancelling.set(false);
-        alert(err.error?.message || 'Không thể hủy đơn giữ chỗ.');
+        alert(err.error?.message || this.translationService.translate('enrollment.errCancelHold'));
       }
     });
   }
 
   // Online Payment Dialog
   openPayDialog(item: EnrollmentResponse): void {
-    this.selectedPayEnrollment.set(item);
+    if (item && item.enrollmentCode) {
+      this.router.navigate(['/payment/checkout', item.enrollmentCode]);
+    } else {
+      this.selectedPayEnrollment.set(item);
+    }
   }
 
   closePayDialog(): void {
@@ -127,22 +131,20 @@ export class MyEnrollmentsComponent implements OnInit {
 
     this.isPaying.set(true);
     this.enrollmentService.confirmPayment(item.enrollmentCode).subscribe({
-      next: res => {
+      next: () => {
         this.isPaying.set(false);
         this.selectedPayEnrollment.set(null);
         this.loadMyEnrollments();
       },
       error: err => {
         this.isPaying.set(false);
-        alert(err.error?.message || 'Không thể xác nhận thanh toán trực tuyến.');
+        alert(err.error?.message || this.translationService.translate('enrollment.errConfirmPayment'));
       }
     });
   }
 
   formatCurrency(value?: number): string {
-    if (value == null) return '0 đ';
-    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
+    return this.translationService.formatCurrency(value);
   }
 
   formatDate(dateStr?: string): string {
@@ -180,12 +182,12 @@ export class MyEnrollmentsComponent implements OnInit {
         if (res.data?.id) {
           this.router.navigate(['/live/sessions', res.data.id, 'lobby']);
         } else {
-          alert('Chưa có ca học trực tuyến nào được lên lịch cho lớp này.');
+          alert(this.translationService.translate('enrollment.noLiveScheduled'));
         }
       },
       error: err => {
         this.isJoiningLive.set(null);
-        const msg = err.error?.message || 'Hiện chưa đến giờ học hoặc chưa có buổi học trực tuyến mở cho lớp này.';
+        const msg = err.error?.message || this.translationService.translate('enrollment.noLiveActive');
         alert(msg);
       }
     });

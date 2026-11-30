@@ -6,7 +6,6 @@ import { HomeworkService } from '../../../core/services/homework.service';
 import { TeacherService } from '../../../core/services/teacher.service';
 import {
   StudentAnalytics,
-  StudentEvaluation,
   CreateEvaluationRequest,
   EvaluationPeriod
 } from '../../../core/models/homework.model';

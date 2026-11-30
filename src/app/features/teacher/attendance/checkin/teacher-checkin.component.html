@@ -1,0 +1,298 @@
+<div class="checkin-page">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="badge-role">GIẢNG VIÊN</div>
+      <h1 class="page-title">Chấm công & Điểm danh Ca dạy</h1>
+      <p class="page-sub">Hệ thống xác thực 5 tầng bảo mật: JWT, WebAuthn Passkey (PIN/Sinh trắc), GPS Geofencing, Network IP</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/teacher/attendance/passkey" class="btn-action btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Quản lý Passkey ({{ credentials().length }})</span>
+      </a>
+      <a routerLink="/teacher/attendance/history" class="btn-action btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Lịch sử & Giải trình</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- TOAST / ALERTS -->
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+      <button class="btn-close" (click)="clearAlerts()">&times;</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+      <button class="btn-close" (click)="clearAlerts()">&times;</button>
+    </div>
+  }
+
+  <!-- SECURITY AUDIT STATUS ROW (4 CARDS) -->
+  <div class="audit-row">
+    <!-- Card 1: JWT -->
+    <div class="audit-card">
+      <div class="card-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      <div class="card-content">
+        <span class="card-label">1. Phiên làm việc JWT</span>
+        <strong class="card-value">{{ userState.userFullName() || 'Giảng viên' }}</strong>
+        <span class="badge badge-success">Đã xác thực</span>
+      </div>
+    </div>
+
+    <!-- Card 2: WebAuthn -->
+    <div class="audit-card">
+      <div class="card-icon" [ngClass]="credentials().length > 0 ? 'green' : 'amber'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div class="card-content">
+        <span class="card-label">2. Khóa bảo mật Passkey</span>
+        <strong class="card-value">{{ credentials().length }} thiết bị đã gắn</strong>
+        @if (credentials().length > 0) {
+          <span class="badge badge-success">Sẵn sàng (Yubico FIDO2)</span>
+        } @else {
+          <a routerLink="/teacher/attendance/passkey" class="badge badge-warning">Tạo Passkey ngay</a>
+        }
+      </div>
+    </div>
+
+    <!-- Card 3: GPS Geofencing -->
+    <div class="audit-card">
+      <div class="card-icon" [ngClass]="currentLat() ? 'green' : 'red'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+      </div>
+      <div class="card-content">
+        <div class="card-header-line">
+          <span class="card-label">3. Định vị GPS Geofence</span>
+          <button class="btn-refresh" (click)="requestGpsLocation()" title="Lấy lại vị trí">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6"></path>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+        @if (currentLat()) {
+          <strong class="card-value coords">{{ currentLat() | number:'1.4-4' }}, {{ currentLng() | number:'1.4-4' }}</strong>
+          <span class="badge badge-success">Sai số ±{{ currentAccuracy() }}m</span>
+        } @else {
+          <strong class="card-value text-muted">Chưa có vị trí</strong>
+          <span class="badge badge-danger">{{ gpsError() || 'Đang lấy vị trí...' }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Card 4: Network Validation -->
+    <div class="audit-card">
+      <div class="card-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <div class="card-content">
+        <span class="card-label">4. Kết nối Mạng</span>
+        <strong class="card-value">Hạ tầng trung tâm</strong>
+        <span class="badge badge-info">Kiểm tra Client IP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHIFTS SECTION -->
+  <div class="shifts-section">
+    <div class="section-header">
+      <h2 class="section-title">Danh sách ca dạy hôm nay</h2>
+      <button class="btn-refresh-text" (click)="loadData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 4v6h-6"></path>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Làm mới ca dạy</span>
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Đang tải thông tin ca dạy...</p>
+      </div>
+    } @else if (shifts().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <h3>Hôm nay bạn không có ca dạy nào</h3>
+        <p>Lịch giảng dạy phân công theo thời khóa biểu sẽ xuất hiện tự động tại đây.</p>
+      </div>
+    } @else {
+      <div class="shifts-grid">
+        @for (shift of shifts(); track shift.id) {
+          <div class="shift-card" [class.in-progress]="shift.shiftStatus === 'IN_PROGRESS'" [class.completed]="shift.shiftStatus === 'COMPLETED'">
+            <div class="card-top">
+              <div class="shift-code-tag">{{ shift.shiftCode }}</div>
+              <div class="top-status-group">
+                @if (getCheckInWindowNotice(shift)) {
+                  <span class="badge-notice">{{ getCheckInWindowNotice(shift) }}</span>
+                }
+                <span class="status-pill" [ngClass]="shift.shiftStatus.toLowerCase()">
+                  {{ shift.shiftStatus === 'SCHEDULED' ? 'Chưa bắt đầu' : (shift.shiftStatus === 'IN_PROGRESS' ? 'Đang diễn ra' : 'Đã kết thúc') }}
+                </span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h3 class="shift-title">{{ shift.roomName }} — {{ shift.campusName }}</h3>
+
+              @if (shift.className || shift.classCode) {
+                <div class="info-row class-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  </svg>
+                  <span class="class-text">
+                    <strong>{{ shift.className || shift.classCode }}</strong>
+                    @if (shift.sessionNumber) {
+                      <span class="session-badge">Buổi {{ shift.sessionNumber }}</span>
+                    }
+                  </span>
+                </div>
+              }
+              
+              <div class="info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>{{ shift.scheduledStartTime | date:'HH:mm' }} – {{ shift.scheduledEndTime | date:'HH:mm' }} ({{ shift.scheduledStartTime | date:'dd/MM/yyyy' }})</span>
+              </div>
+
+              <div class="info-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>
+                  {{ shift.campusName }}
+                  @if (calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude) !== null) {
+                    <strong [class.text-danger]="calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude)! > (shift.geofenceRadiusMeters || 50)">
+                      — Cách {{ calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude) }}m
+                      (Tối đa {{ shift.geofenceRadiusMeters || 50 }}m)
+                    </strong>
+                  }
+                </span>
+              </div>
+
+              <!-- ATTENDANCE AUDIT LOG PREVIEW -->
+              @if (shift.attendanceRecord) {
+                <div class="attendance-summary-box">
+                  <div class="summary-line">
+                    <span class="label">Check-in:</span>
+                    <strong>{{ shift.attendanceRecord.checkInTime | date:'HH:mm:ss' }}</strong>
+                    <span class="status-tag" [ngClass]="shift.attendanceRecord.attendanceStatus.toLowerCase()">
+                      {{ shift.attendanceRecord.attendanceStatus === 'VALID' ? 'Đúng giờ' : shift.attendanceRecord.attendanceStatus }}
+                    </span>
+                  </div>
+                  @if (shift.attendanceRecord.checkOutTime) {
+                    <div class="summary-line">
+                      <span class="label">Check-out:</span>
+                      <strong>{{ shift.attendanceRecord.checkOutTime | date:'HH:mm:ss' }}</strong>
+                      <span class="hours">({{ shift.attendanceRecord.actualTeachingHours }} giờ)</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="card-footer">
+              <div class="action-buttons-stack">
+                @if (!shift.attendanceRecord || !shift.attendanceRecord.checkInTime) {
+                  <button
+                    class="btn-primary-action checkin"
+                    [disabled]="isActionInProgress()"
+                    (click)="handleCheckIn(shift)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>Xác thực Passkey & Check-in</span>
+                  </button>
+                } @else if (!shift.attendanceRecord.checkOutTime) {
+                  <button
+                    class="btn-primary-action checkout"
+                    [disabled]="isActionInProgress()"
+                    (click)="handleCheckOut(shift)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                      <polyline points="16 17 21 12 16 7"></polyline>
+                      <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Xác thực Passkey & Check-out</span>
+                  </button>
+                } @else {
+                  <div class="completed-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span>Ca dạy đã hoàn tất chấm công</span>
+                  </div>
+                }
+
+                @if (shift.classId) {
+                  <a [routerLink]="['/teacher/classes', shift.classId, 'roster']"
+                     [queryParams]="{ session: shift.sessionNumber }"
+                     class="btn-secondary-action roster-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Điểm danh học viên lớp</span>
+                  </a>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

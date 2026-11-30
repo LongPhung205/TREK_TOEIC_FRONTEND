@@ -1,3 +1,4 @@
+import { isRegistrationClosed } from '../../../core/utils/registration-window';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +20,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CourseListComponent implements OnInit {
+  readonly isRegistrationClosed = isRegistrationClosed;
   private readonly courseService = inject(CourseService);
   readonly translationService = inject(TranslationService);
   readonly userState = inject(UserStateService);

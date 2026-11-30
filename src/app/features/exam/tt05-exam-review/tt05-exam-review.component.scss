@@ -830,6 +830,39 @@
           display: flex;
           align-items: center;
           gap: 0.5rem;
+          flex-wrap: wrap;
+
+          .btn-ask-ai {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            min-height: 32px;
+            padding: 0.35rem 0.7rem;
+            border: 1px solid #bfdbfe;
+            border-radius: 9999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 160ms ease, border-color 160ms ease;
+
+            &:hover {
+              background: #dbeafe;
+              border-color: #93c5fd;
+            }
+
+            &:focus-visible {
+              outline: 3px solid #93c5fd;
+              outline-offset: 2px;
+            }
+
+            .material-symbols-rounded {
+              font-size: 17px;
+            }
+          }
 
           .badge-status-correct {
             display: inline-flex;

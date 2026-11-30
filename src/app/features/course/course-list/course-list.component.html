@@ -144,7 +144,7 @@
                   type="button"
                   class="btn-nav-arrow"
                   (click)="scrollRow(course.id, 'left')"
-                  [title]="'Trượt sang trái'"
+                  [title]="'course.scrollLeft' | translate"
                   aria-label="Previous classes"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -155,7 +155,7 @@
                   type="button"
                   class="btn-nav-arrow"
                   (click)="scrollRow(course.id, 'right')"
-                  [title]="'Trượt sang phải'"
+                  [title]="'course.scrollRight' | translate"
                   aria-label="Next classes"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -172,11 +172,11 @@
                 <a
                   [routerLink]="['/courses', course.id]"
                   class="course-poster-card"
-                  [title]="'Xem chi tiết lộ trình khóa ' + getCourseName(course)"
+                  [title]="'course.viewCourseDetails' | translate:{ name: getCourseName(course) }"
                 >
                   @if (course.bannerUrl) {
                     <div class="poster-image-box">
-                      <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="poster-img" />
+                      <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="poster-img" loading="lazy" decoding="async" width="280" height="380" />
                     </div>
                   } @else {
                     <div class="poster-graphic-box" [ngClass]="'target-' + course.targetScore">
@@ -191,7 +191,7 @@
                       <div class="poster-center-badge">
                         <span class="brand-sub">TREK TOEIC</span>
                         <h2 class="brand-main">TOEIC</h2>
-                        <span class="target-sub">MỤC TIÊU {{ course.targetScore }}+</span>
+                        <span class="target-sub">{{ 'course.targetScoreHeading' | translate:{ score: course.targetScore } }}</span>
                       </div>
 
                       <div class="poster-mascot-row">
@@ -214,7 +214,7 @@
                       </div>
 
                       <div class="poster-footer-cta">
-                        <span>Khám Phá Khóa Học</span>
+                        <span>{{ 'course.exploreCourse' | translate }}</span>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                           <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
@@ -230,7 +230,7 @@
                       <!-- Top Visual Banner Header -->
                       <div class="class-card-header">
                         @if (getClassBanner(course, cls)) {
-                          <img [src]="getClassBanner(course, cls)" [alt]="getClassName(cls)" class="class-card-banner-img" />
+                          <img [src]="getClassBanner(course, cls)" [alt]="getClassName(cls)" class="class-card-banner-img" loading="lazy" decoding="async" width="280" height="140" />
                         } @else {
                           <div class="class-header-graphic" [ngClass]="'target-' + course.targetScore">
                             <div class="graphic-decor-left">
@@ -265,7 +265,7 @@
                         <div class="class-teacher-row">
                           <div class="teacher-avatar-box">
                             @if (cls.teacherAvatarUrl) {
-                              <img [src]="cls.teacherAvatarUrl" [alt]="cls.teacherName" class="teacher-mini-img" />
+                              <img [src]="cls.teacherAvatarUrl" [alt]="cls.teacherName" class="teacher-mini-img" loading="lazy" decoding="async" width="28" height="28" />
                             } @else {
                               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="teacher-icon-svg">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -274,24 +274,26 @@
                             }
                           </div>
                           <div class="teacher-name-col">
-                            <span class="teacher-name-text">{{ cls.teacherName || 'Giảng viên TREK TOEIC' }}</span>
+                            <span class="teacher-name-text">{{ cls.teacherName || ('course.defaultTeacher' | translate) }}</span>
                           </div>
                         </div>
 
                         <!-- Class Description / Details -->
                         <p class="class-card-desc">
-                          Lịch học: {{ cls.scheduleText }} • Khai giảng: {{ formatDate(cls.startDate) }}. Lộ trình {{ course.durationWeeks }} tuần cam kết đầu ra TOEIC {{ course.targetScore }}+.
+                          {{ 'course.scheduleAndCommitment' | translate:{ schedule: cls.scheduleText, startDate: formatDate(cls.startDate), weeks: course.durationWeeks, target: course.targetScore } }}
                         </p>
 
                         <!-- Badges below description so class banner image is 100% visible -->
                         <div class="class-card-badges">
                           <span class="badge-format" [class.online]="cls.learningFormat === 'ONLINE'" [class.offline]="cls.learningFormat === 'OFFLINE'">
-                            {{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại lớp' }}
+                            {{ cls.learningFormat === 'ONLINE' ? ('course.formatOnlineShort' | translate) : ('course.formatOfflineShort' | translate) }}
                           </span>
-                          @if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
-                            <span class="badge-urgent">Còn {{ cls.remainingSeats }} chỗ</span>
+                          @if (isRegistrationClosed(cls)) {
+                            <span class="badge-full">{{ 'course.registrationClosed' | translate }}</span>
+                          } @else if (cls.remainingSeats <= 5 && cls.remainingSeats > 0) {
+                            <span class="badge-urgent">{{ 'course.seatsLeftBadge' | translate:{ count: cls.remainingSeats } }}</span>
                           } @else if (cls.remainingSeats <= 0) {
-                            <span class="badge-full">Đã đủ sĩ số</span>
+                            <span class="badge-full">{{ 'course.seatsFullBadge' | translate }}</span>
                           }
                         </div>
 
@@ -310,13 +312,13 @@
                             [routerLink]="['/courses', course.id]"
                             [queryParams]="{ selectClass: cls.id }"
                             class="btn-vuihoc-green"
-                            title="Xem thêm chi tiết lớp học"
+                            [title]="'course.viewMoreClass' | translate"
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="arrow-svg">
                               <line x1="5" y1="12" x2="19" y2="12"></line>
                               <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
-                            <span>Xem thêm</span>
+                            <span>{{ 'course.viewMoreBtn' | translate }}</span>
                           </a>
                         </div>
                       </div>
@@ -333,10 +335,10 @@
                         <line x1="3" y1="10" x2="21" y2="10"></line>
                       </svg>
                     </div>
-                    <h5>Lớp học sắp khai giảng</h5>
-                    <p>Các lớp học mới của khóa đang được sắp xếp lịch học tối ưu. Bạn có thể xem trước lộ trình và đề cương.</p>
+                    <h5>{{ 'course.upcomingClassesTitle' | translate }}</h5>
+                    <p>{{ 'course.upcomingClassesDesc' | translate }}</p>
                     <a [routerLink]="['/courses', course.id]" class="btn-empty-outline">
-                      Xem Đề Cương Khóa Học
+                      {{ 'course.viewSyllabusBtn' | translate }}
                     </a>
                   </div>
                 }
@@ -351,7 +353,7 @@
                       class="dot-btn"
                       [class.active]="(scrollIndexMap()[course.id] || 0) === dotIdx"
                       (click)="scrollToDot(course.id, dotIdx)"
-                      [attr.aria-label]="'Chuyển đến card ' + (dotIdx + 1)"
+                      [attr.aria-label]="'course.navCardAria' | translate:{ index: dotIdx + 1 }"
                     ></button>
                   }
                 </div>

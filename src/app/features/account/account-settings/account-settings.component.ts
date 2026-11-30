@@ -8,7 +8,6 @@ import {
   AccountSessionItem,
   AuditActionType,
   GenderType,
-  NotificationSetting,
   RoleType
 } from '../../../core/models/account.model';
 import { AccountService } from '../../../core/services/account.service';
@@ -145,8 +144,7 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   formatCurrency(value?: number): string {
-    if (value == null) return '0 đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    return this.translationService.formatCurrency(value);
   }
 
   private initForms(): void {
@@ -222,7 +220,7 @@ export class AccountSettingsComponent implements OnInit {
       },
       error: err => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || 'Không thể tải thông tin hồ sơ.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errLoadProfile'));
       }
     });
   }
@@ -230,7 +228,7 @@ export class AccountSettingsComponent implements OnInit {
   onSaveProfile(): void {
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
-      this.errorMessage.set('Vui lòng kiểm tra lại các trường thông tin không hợp lệ.');
+      this.errorMessage.set(this.translationService.translate('account.errFormInvalid'));
       return;
     }
 
@@ -269,7 +267,7 @@ export class AccountSettingsComponent implements OnInit {
       },
       error: err => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.message || 'Cập nhật hồ sơ thất bại. Vui lòng thử lại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errUpdateProfile'));
       }
     });
   }
@@ -282,7 +280,7 @@ export class AccountSettingsComponent implements OnInit {
 
     const file = input.files[0];
     if (file.size > 5 * 1024 * 1024) {
-      this.errorMessage.set('Dung lượng ảnh vượt quá 5MB. Vui lòng chọn ảnh nhỏ hơn.');
+      this.errorMessage.set(this.translationService.translate('account.errAvatarSize'));
       return;
     }
 
@@ -329,7 +327,7 @@ export class AccountSettingsComponent implements OnInit {
       },
       error: err => {
         this.isUploadingAvatar.set(false);
-        this.errorMessage.set(err.error?.message || 'Tải ảnh lên thất bại. Vui lòng thử lại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errAvatarUpload'));
       }
     });
   }
@@ -339,14 +337,14 @@ export class AccountSettingsComponent implements OnInit {
   onChangePassword(): void {
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
-      this.errorMessage.set('Vui lòng nhập mật khẩu mới đúng yêu cầu bảo mật.');
+      this.errorMessage.set(this.translationService.translate('account.errPasswordInvalid'));
       return;
     }
 
     const { currentPassword, newPassword, confirmPassword } = this.passwordForm.value;
 
     if (newPassword !== confirmPassword) {
-      this.errorMessage.set('Mật khẩu xác nhận không trùng khớp.');
+      this.errorMessage.set(this.translationService.translate('account.errPasswordMismatch'));
       return;
     }
 
@@ -361,7 +359,7 @@ export class AccountSettingsComponent implements OnInit {
       },
       error: err => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.message || 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errChangePassword'));
       }
     });
   }
@@ -388,7 +386,7 @@ export class AccountSettingsComponent implements OnInit {
         this.loadSessions();
       },
       error: err => {
-        this.errorMessage.set(err.error?.message || 'Không thể thu hồi phiên làm việc.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errRevokeSession'));
       }
     });
   }
@@ -402,7 +400,7 @@ export class AccountSettingsComponent implements OnInit {
         this.loadSessions();
       },
       error: err => {
-        this.errorMessage.set(err.error?.message || 'Thu hồi phiên thất bại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errRevokeOther'));
       }
     });
   }
@@ -434,7 +432,7 @@ export class AccountSettingsComponent implements OnInit {
       },
       error: err => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.message || 'Lưu cấu hình thông báo thất bại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('account.errSaveNotifications'));
       }
     });
   }

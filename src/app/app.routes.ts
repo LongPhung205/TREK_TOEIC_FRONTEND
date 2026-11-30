@@ -28,6 +28,35 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'payment/checkout/:enrollmentCode',
+    loadComponent: () =>
+      import('./features/payment/payment-checkout/payment-checkout.component').then(
+        m => m.PaymentCheckoutComponent
+      )
+  },
+  {
+    path: 'payment/result',
+    loadComponent: () =>
+      import('./features/payment/payment-result/payment-result.component').then(
+        m => m.PaymentResultComponent
+      )
+  },
+  {
+    path: 'payment/cancel',
+    loadComponent: () =>
+      import('./features/payment/payment-cancel/payment-cancel.component').then(
+        m => m.PaymentCancelComponent
+      )
+  },
+  {
+    path: 'payment/history',
+    loadComponent: () =>
+      import('./features/payment/payment-history/payment-history.component').then(
+        m => m.PaymentHistoryComponent
+      ),
+    canActivate: [authGuard]
+  },
+  {
     path: 'my-courses',
     loadComponent: () =>
       import('./features/enrollment/my-enrollments/my-enrollments.component').then(
@@ -55,8 +84,7 @@ export const routes: Routes = [
   },
   {
     path: 'exam',
-    loadChildren: () => import('./features/exam/exam.routes').then(m => m.EXAM_ROUTES),
-    canActivate: [authGuard]
+    loadChildren: () => import('./features/exam/exam.routes').then(m => m.EXAM_ROUTES)
   },
   {
     path: 'exams',
@@ -102,8 +130,22 @@ export const routes: Routes = [
       {
         path: 'attendance',
         loadComponent: () =>
-          import('./features/teacher/classes/teacher-classes.component').then(
-            m => m.TeacherClassesComponent
+          import('./features/admin/attendance/monitor/admin-attendance-monitor.component').then(
+            m => m.AdminAttendanceMonitorComponent
+          )
+      },
+      {
+        path: 'attendance/geofence',
+        loadComponent: () =>
+          import('./features/admin/attendance/geofence/admin-geofence-config.component').then(
+            m => m.AdminGeofenceConfigComponent
+          )
+      },
+      {
+        path: 'attendance/passkeys',
+        loadComponent: () =>
+          import('./features/admin/attendance/passkey-mgmt/admin-passkey-mgmt.component').then(
+            m => m.AdminPasskeyMgmtComponent
           )
       },
       {
@@ -153,6 +195,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/vouchers/admin-vouchers.component').then(
             m => m.AdminVouchersComponent
+          )
+      },
+      {
+        path: 'rag-documents',
+        loadComponent: () =>
+          import('./features/admin/rag-documents/admin-rag-documents.component').then(m => m.AdminRagDocumentsComponent)
+      },
+      {
+        path: 'payments',
+        loadComponent: () =>
+          import('./features/admin/payments/admin-payments.component').then(
+            m => m.AdminPaymentsComponent
           )
       },
       {
@@ -247,6 +301,27 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/teacher/schedule/teacher-schedule.component').then(
             m => m.TeacherScheduleComponent
+          )
+      },
+      {
+        path: 'attendance',
+        loadComponent: () =>
+          import('./features/teacher/attendance/checkin/teacher-checkin.component').then(
+            m => m.TeacherCheckinComponent
+          )
+      },
+      {
+        path: 'attendance/passkey',
+        loadComponent: () =>
+          import('./features/teacher/attendance/passkey/teacher-passkey.component').then(
+            m => m.TeacherPasskeyComponent
+          )
+      },
+      {
+        path: 'attendance/history',
+        loadComponent: () =>
+          import('./features/teacher/attendance/history/teacher-history.component').then(
+            m => m.TeacherHistoryComponent
           )
       }
     ]
