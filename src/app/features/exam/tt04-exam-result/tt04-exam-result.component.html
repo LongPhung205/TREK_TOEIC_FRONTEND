@@ -76,6 +76,69 @@
       </div>
     </section>
 
+    <section class="diagnostic-card" aria-labelledby="diagnostic-title">
+      <div class="diagnostic-heading">
+        <div>
+          <p class="diagnostic-eyebrow">{{ 'learningPlan.diagnosticEyebrow' | translate }}</p>
+          <h2 id="diagnostic-title">{{ 'learningPlan.diagnosticTitle' | translate }}</h2>
+          <p>{{ 'learningPlan.diagnosticSubtitle' | translate }}</p>
+        </div>
+        <button *ngIf="planId" type="button" class="btn-action-primary" (click)="continuePlan()">
+          {{ 'learningPlan.continuePlan' | translate }}
+        </button>
+      </div>
+
+      <div *ngIf="diagnosticLoading()" class="diagnostic-message" role="status">{{ 'learningPlan.loadingDiagnostic' | translate }}</div>
+      <div *ngIf="diagnosticError()" class="diagnostic-message diagnostic-error" role="alert">
+        <span>{{ 'learningPlan.diagnosticError' | translate }}</span>
+        <button type="button" class="text-button" (click)="loadDiagnostic()">{{ 'learningPlan.retry' | translate }}</button>
+      </div>
+      <ng-container *ngIf="!diagnosticLoading() && !diagnosticError() && diagnostic() as report">
+        <div class="diagnostic-part-grid">
+          <article class="diagnostic-part" *ngFor="let part of report.parts">
+            <div class="part-line"><strong>{{ part.partName }}</strong><span>{{ part.wrongRate }}% {{ 'learningPlan.wrongRate' | translate }}</span></div>
+            <div class="part-counts">
+              <span>{{ 'learningPlan.answered' | translate }}: {{ part.answeredCount }}/{{ part.totalQuestions }}</span>
+              <span class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ part.wrongCount }}</span>
+              <span>{{ 'learningPlan.unanswered' | translate }}: {{ part.unattemptedCount }}</span>
+            </div>
+            <div class="diagnostic-bar" role="img" [attr.aria-label]="part.wrongRate + '% ' + ('learningPlan.wrongRate' | translate)">
+              <span [style.width.%]="part.wrongRate"></span>
+            </div>
+          </article>
+        </div>
+
+        <div class="diagnostic-groups">
+          <h3>{{ 'learningPlan.wrongTypes' | translate }}</h3>
+          <div *ngIf="!report.wrongGroups.length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
+          <div class="wrong-group" *ngFor="let group of report.wrongGroups">
+            <div><strong>{{ group.label }}</strong><span>Part {{ group.partNumber }}<ng-container *ngIf="group.topicTag"> · {{ group.topicTag }}</ng-container></span></div>
+            <span class="wrong-count">{{ group.wrongCount }}/{{ group.answeredCount }} · {{ group.wrongRate }}%</span>
+          </div>
+        </div>
+
+        <div class="plan-cta" *ngIf="result()?.mode === 'FULL_TEST' && !planId">
+          <div *ngIf="!planFormOpen()">
+            <h3>{{ 'learningPlan.createTitle' | translate }}</h3>
+            <p>{{ 'learningPlan.createDescription' | translate }}</p>
+            <button type="button" class="btn-action-primary" (click)="planFormOpen.set(true)">{{ 'learningPlan.useAsBaseline' | translate }}</button>
+          </div>
+          <form *ngIf="planFormOpen()" (ngSubmit)="createPlan()" class="plan-form">
+            <label for="target-days">{{ 'learningPlan.targetDays' | translate }}</label>
+            <div class="plan-form-row">
+              <input id="target-days" name="targetDays" type="number" min="1" max="90" required [ngModel]="targetDays()" (ngModelChange)="targetDays.set($event)">
+              <span>{{ 'learningPlan.daysUnit' | translate }}</span>
+              <button type="submit" class="btn-action-primary" [disabled]="creatingPlan() || targetDays() < 1 || targetDays() > 90">
+                {{ (creatingPlan() ? 'learningPlan.creating' : 'learningPlan.create') | translate }}
+              </button>
+            </div>
+            <p class="form-hint">{{ 'learningPlan.planHint' | translate }}</p>
+            <p *ngIf="planError()" class="diagnostic-error" role="alert">{{ 'learningPlan.createError' | translate }}</p>
+          </form>
+        </div>
+      </ng-container>
+    </section>
+
     <!-- Part Breakdown Table -->
     <section class="breakdown-card">
       <h3 class="section-title">Thống Kê Chi Tiết Từng Phần (Part 1 - 7)</h3>

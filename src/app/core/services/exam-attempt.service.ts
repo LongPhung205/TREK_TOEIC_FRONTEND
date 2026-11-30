@@ -7,6 +7,7 @@ import { SpringPageResponse } from './exam.service';
 import { TestSeries } from '../models/exam.model';
 import {
   AttemptProgressResponse,
+  AttemptDiagnosticResponse,
   AttemptResultResponse,
   AttemptReviewResponse,
   AttemptStartResponse,
@@ -107,6 +108,10 @@ export class ExamAttemptService {
    */
   getAttemptResult(attemptId: number): Observable<ApiResponse<AttemptResultResponse>> {
     return this.http.get<ApiResponse<AttemptResultResponse>>(`${this.baseUrl}/attempts/${attemptId}/result`);
+  }
+
+  getAttemptDiagnostic(attemptId: number): Observable<ApiResponse<AttemptDiagnosticResponse>> {
+    return this.http.get<ApiResponse<AttemptDiagnosticResponse>>(`${this.baseUrl}/attempts/${attemptId}/diagnostic`);
   }
 
   /**

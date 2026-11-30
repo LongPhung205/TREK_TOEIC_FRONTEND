@@ -3,11 +3,15 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { AttemptResultResponse } from '../../../core/models/exam-attempt.model';
+import { AttemptDiagnosticResponse } from '../../../core/models/exam-attempt.model';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { RemediationPlanService } from '../../../core/services/remediation-plan.service';
 
 @Component({
   selector: 'app-tt04-exam-result',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './tt04-exam-result.component.html',
   styleUrls: ['./tt04-exam-result.component.scss']
 })
@@ -15,11 +19,21 @@ export class Tt04ExamResultComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly examAttemptService = inject(ExamAttemptService);
+  private readonly remediationPlanService = inject(RemediationPlanService);
 
   readonly attemptId = Number(this.route.snapshot.paramMap.get('attemptId'));
   readonly loading = signal<boolean>(true);
   readonly result = signal<AttemptResultResponse | null>(null);
   readonly startingPractice = signal<boolean>(false);
+  readonly diagnostic = signal<AttemptDiagnosticResponse | null>(null);
+  readonly diagnosticLoading = signal<boolean>(false);
+  readonly diagnosticError = signal<boolean>(false);
+  readonly planFormOpen = signal<boolean>(false);
+  readonly targetDays = signal<number>(30);
+  readonly creatingPlan = signal<boolean>(false);
+  readonly planError = signal<boolean>(false);
+  readonly planId = Number(this.route.snapshot.queryParamMap.get('planId')) || null;
+  readonly planDay = Number(this.route.snapshot.queryParamMap.get('day')) || null;
 
   ngOnInit(): void {
     if (!this.attemptId || isNaN(this.attemptId)) {
@@ -28,6 +42,43 @@ export class Tt04ExamResultComponent implements OnInit {
     }
 
     this.loadResult();
+    this.loadDiagnostic();
+  }
+
+  loadDiagnostic(): void {
+    this.diagnosticLoading.set(true);
+    this.diagnosticError.set(false);
+    this.examAttemptService.getAttemptDiagnostic(this.attemptId).subscribe({
+      next: response => {
+        this.diagnostic.set(response.data ?? null);
+        this.diagnosticLoading.set(false);
+      },
+      error: () => {
+        this.diagnosticLoading.set(false);
+        this.diagnosticError.set(true);
+      }
+    });
+  }
+
+  createPlan(): void {
+    if (this.creatingPlan() || !Number.isInteger(this.targetDays()) || this.targetDays() < 1 || this.targetDays() > 90) return;
+    this.creatingPlan.set(true);
+    this.planError.set(false);
+    this.remediationPlanService.createPlan(this.attemptId, this.targetDays()).subscribe({
+      next: response => {
+        this.creatingPlan.set(false);
+        if (response.data?.id) this.router.navigate(['/exam/learning-plan', response.data.id]);
+        else this.planError.set(true);
+      },
+      error: () => {
+        this.creatingPlan.set(false);
+        this.planError.set(true);
+      }
+    });
+  }
+
+  continuePlan(): void {
+    if (this.planId) this.router.navigate(['/exam/learning-plan', this.planId], { queryParams: { day: this.planDay } });
   }
 
   loadResult(): void {
