@@ -1,3 +1,258 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent),
+    pathMatch: 'full'
+  },
+  {
+    path: 'home',
+    redirectTo: '',
+    pathMatch: 'full'
+  },
+  {
+    path: 'auth',
+    loadChildren: () => import('./features/auth/auth.routes').then(m => m.AUTH_ROUTES)
+  },
+  {
+    path: 'courses',
+    loadChildren: () => import('./features/course/course.routes').then(m => m.COURSE_ROUTES)
+  },
+  {
+    path: 'enrollments/success/:enrollmentCode',
+    loadComponent: () =>
+      import('./features/enrollment/enrollment-success/enrollment-success.component').then(
+        m => m.EnrollmentSuccessComponent
+      )
+  },
+  {
+    path: 'my-courses',
+    loadComponent: () =>
+      import('./features/enrollment/my-enrollments/my-enrollments.component').then(
+        m => m.MyEnrollmentsComponent
+      ),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'enrollments/my',
+    redirectTo: 'my-courses',
+    pathMatch: 'full'
+  },
+  {
+    path: 'account/settings',
+    loadComponent: () =>
+      import('./features/account/account-settings/account-settings.component').then(
+        m => m.AccountSettingsComponent
+      ),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'live',
+    loadChildren: () => import('./features/live/live.routes').then(m => m.LIVE_ROUTES),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'exam',
+    loadChildren: () => import('./features/exam/exam.routes').then(m => m.EXAM_ROUTES),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'exams',
+    redirectTo: 'exam',
+    pathMatch: 'full'
+  },
+  {
+    path: 'admin',
+    loadComponent: () =>
+      import('./features/admin/layout/admin-layout.component').then(
+        m => m.AdminLayoutComponent
+      ),
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN'] },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/admin/dashboard/admin-dashboard.component').then(
+            m => m.AdminDashboardComponent
+          )
+      },
+      {
+        path: 'dashboard',
+        redirectTo: '',
+        pathMatch: 'full'
+      },
+      {
+        path: 'courses',
+        loadComponent: () =>
+          import('./features/admin/courses/admin-courses.component').then(
+            m => m.AdminCoursesComponent
+          )
+      },
+      {
+        path: 'classes',
+        loadComponent: () =>
+          import('./features/admin/classes/admin-classes.component').then(
+            m => m.AdminClassesComponent
+          )
+      },
+      {
+        path: 'attendance',
+        loadComponent: () =>
+          import('./features/teacher/classes/teacher-classes.component').then(
+            m => m.TeacherClassesComponent
+          )
+      },
+      {
+        path: 'classes/:id/roster',
+        loadComponent: () =>
+          import('./features/teacher/roster/teacher-roster.component').then(
+            m => m.TeacherRosterComponent
+          )
+      },
+      {
+        path: 'classes/:id/curriculum',
+        loadComponent: () =>
+          import('./features/teacher/curriculum/teacher-curriculum.component').then(
+            m => m.TeacherCurriculumComponent
+          )
+      },
+      {
+        path: 'classes/:id/homework',
+        loadComponent: () =>
+          import('./features/teacher/homework/teacher-homework.component').then(
+            m => m.TeacherHomeworkComponent
+          )
+      },
+      {
+        path: 'timetable',
+        loadComponent: () =>
+          import('./features/admin/timetable/admin-timetable.component').then(
+            m => m.AdminTimetableComponent
+          )
+      },
+      {
+        path: 'accounts',
+        loadComponent: () =>
+          import('./features/admin/accounts/admin-accounts.component').then(
+            m => m.AdminAccountsComponent
+          )
+      },
+      {
+        path: 'classrooms',
+        loadComponent: () =>
+          import('./features/admin/classrooms/admin-classrooms.component').then(
+            m => m.AdminClassroomsComponent
+          )
+      },
+      {
+        path: 'vouchers',
+        loadComponent: () =>
+          import('./features/admin/vouchers/admin-vouchers.component').then(
+            m => m.AdminVouchersComponent
+          )
+      },
+      {
+        path: 'tests',
+        loadComponent: () =>
+          import('./features/admin/tests/admin-tests.component').then(
+            m => m.AdminTestsComponent
+          )
+      },
+      {
+        path: 'tests/:id/edit',
+        loadComponent: () =>
+          import('./features/admin/tests/test-edit/admin-test-edit.component').then(
+            m => m.AdminTestEditComponent
+          )
+      },
+      {
+        path: 'tests/:id/preview',
+        loadComponent: () =>
+          import('./features/admin/tests/test-preview/admin-test-preview.component').then(
+            m => m.AdminTestPreviewComponent
+          )
+      },
+      {
+        path: 'questions',
+        loadComponent: () =>
+          import('./features/admin/questions/admin-questions.component').then(
+            m => m.AdminQuestionsComponent
+          )
+      }
+    ]
+  },
+  {
+    path: 'teacher',
+    loadComponent: () =>
+      import('./features/teacher/layout/teacher-layout.component').then(
+        m => m.TeacherLayoutComponent
+      ),
+    canActivate: [authGuard],
+    data: { roles: ['TEACHER', 'ADMIN'] },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/teacher/dashboard/teacher-dashboard.component').then(
+            m => m.TeacherDashboardComponent
+          )
+      },
+      {
+        path: 'dashboard',
+        redirectTo: '',
+        pathMatch: 'full'
+      },
+      {
+        path: 'classes',
+        loadComponent: () =>
+          import('./features/teacher/classes/teacher-classes.component').then(
+            m => m.TeacherClassesComponent
+          )
+      },
+      {
+        path: 'classes/:id/curriculum',
+        loadComponent: () =>
+          import('./features/teacher/curriculum/teacher-curriculum.component').then(
+            m => m.TeacherCurriculumComponent
+          )
+      },
+      {
+        path: 'classes/:id/roster',
+        loadComponent: () =>
+          import('./features/teacher/roster/teacher-roster.component').then(
+            m => m.TeacherRosterComponent
+          )
+      },
+      {
+        path: 'classes/:id/homework',
+        loadComponent: () =>
+          import('./features/teacher/homework/teacher-homework.component').then(
+            m => m.TeacherHomeworkComponent
+          )
+      },
+      {
+        path: 'classes/:id/analytics/:studentId',
+        loadComponent: () =>
+          import('./features/teacher/analytics/teacher-student-analytics.component').then(
+            m => m.TeacherStudentAnalyticsComponent
+          )
+      },
+      {
+        path: 'schedule',
+        loadComponent: () =>
+          import('./features/teacher/schedule/teacher-schedule.component').then(
+            m => m.TeacherScheduleComponent
+          )
+      }
+    ]
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
+];

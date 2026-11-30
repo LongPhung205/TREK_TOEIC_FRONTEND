@@ -1,0 +1,156 @@
+<div class="classroom-layout">
+  <!-- Top Navigation Header -->
+  <header class="classroom-topbar">
+    <div class="topbar-left">
+      <a routerLink="/" class="classroom-brand-link" title="TREK TOEIC">
+        <img src="logo.png" alt="TREK TOEIC Logo" class="classroom-logo-img" />
+      </a>
+      <span class="live-indicator">
+        <span class="pulse-dot"></span>
+        {{ 'live.common.liveBadge' | translate }}
+      </span>
+      <h2 class="class-room-name">{{ roomName() || ('live.common.defaultRoomName' | translate) }}</h2>
+      <span class="role-pill" [class.teacher]="isHost()">
+        {{ isHost() ? ('live.common.teacher' | translate) : ('live.common.student' | translate) }}
+      </span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="participant-count-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>{{ 'live.common.onlineCount' | translate: { count: allParticipants().length } }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Error or Loading Overlay -->
+  @if (connectionError()) {
+    <div class="classroom-error-overlay">
+      <div class="error-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <h3>{{ 'live.classroom.cannotEnterTitle' | translate }}</h3>
+        <p>{{ connectionError() }}</p>
+        <button type="button" class="btn-retry" (click)="leaveRoom()">{{ 'live.common.back' | translate }}</button>
+      </div>
+    </div>
+  } @else if (isConnecting()) {
+    <div class="classroom-loading-overlay">
+      <div class="spinner"></div>
+      <p>{{ 'live.classroom.connectingNotice' | translate }}</p>
+    </div>
+  } @else {
+    <!-- Main Center Stage & Video Grid -->
+    <div class="classroom-body">
+      <main class="stage-container">
+        <!-- Feature Workspace (when Whiteboard or Quiz is active) -->
+        @if (activeFeature() !== 'NONE') {
+          <div class="active-feature-container">
+            @if (activeFeature() === 'WHITEBOARD') {
+              <div class="feature-placeholder">
+                <h3>{{ 'live.classroom.whiteboardFeatureTitle' | translate }}</h3>
+                <p>{{ 'live.classroom.whiteboardFeatureDesc' | translate }}</p>
+              </div>
+            } @else if (activeFeature() === 'QUIZ') {
+              <div class="feature-placeholder">
+                <h3>{{ 'live.classroom.quizFeatureTitle' | translate }}</h3>
+                <p>{{ 'live.classroom.quizFeatureDesc' | translate }}</p>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Participant Video Grid -->
+        <div
+          class="video-grid"
+          [class.minimized]="activeFeature() !== 'NONE'"
+          [attr.data-count]="allParticipants().length"
+        >
+          <!-- Local Participant Tile -->
+          @if (localParticipant()) {
+            <app-participant-tile
+              [participant]="localParticipant()!"
+              [isLocal]="true"
+              [isHost]="isHost()"
+            ></app-participant-tile>
+          }
+
+          <!-- Remote Participants Tiles -->
+          @for (remoteP of remoteParticipants(); track remoteP.identity) {
+            <app-participant-tile
+              [participant]="remoteP"
+              [isLocal]="false"
+              [isHost]="remoteP.name?.includes('Teacher') || remoteP.identity.length < 4"
+            ></app-participant-tile>
+          }
+        </div>
+      </main>
+
+      <!-- Side Chat & Participants Panel -->
+      @if (isChatOpen()) {
+        <app-chat-panel
+          [roomId]="roomId()"
+          [messages]="messages()"
+          [participants]="allParticipants()"
+          [currentUserId]="+participantIdentity()"
+          [isHost]="isHost()"
+          (sendMessage)="onSendMessage($event)"
+          (closePanel)="toggleChat()"
+          (muteAll)="onMuteAll()"
+          (kickParticipant)="onKickParticipant($event)"
+        ></app-chat-panel>
+      }
+    </div>
+
+    <!-- Media Controls Toolbar Fixed Bottom -->
+    <app-media-toolbar
+      [isMicOn]="isMicOn()"
+      [isCameraOn]="isCameraOn()"
+      [isScreenSharing]="isScreenSharing()"
+      [isHandRaised]="isHandRaised()"
+      [isChatOpen]="isChatOpen()"
+      [isWhiteboardActive]="activeFeature() === 'WHITEBOARD'"
+      [isQuizActive]="activeFeature() === 'QUIZ'"
+      [isRecording]="isRecording()"
+      [isHost]="isHost()"
+      (toggleMic)="toggleMic()"
+      (toggleCamera)="toggleCamera()"
+      (toggleScreenShare)="toggleScreenShare()"
+      (toggleHandRaise)="toggleHandRaise()"
+      (toggleChat)="toggleChat()"
+      (toggleWhiteboard)="toggleWhiteboard()"
+      (toggleQuiz)="toggleQuiz()"
+      (toggleRecording)="toggleRecording()"
+      (leaveRoom)="leaveRoom()"
+    ></app-media-toolbar>
+
+    <!-- Interactive Whiteboard Modal Overlay (PH-M01) -->
+    @if (activeFeature() === 'WHITEBOARD' && getRoom()) {
+      <app-interactive-whiteboard
+        [room]="getRoom()!"
+        [roomId]="roomId()"
+        [isHost]="isHost()"
+        (close)="toggleWhiteboard()"
+      ></app-interactive-whiteboard>
+    }
+
+    <!-- Live TOEIC Quiz Modal Overlay (PH-M02) -->
+    @if (activeFeature() === 'QUIZ' && getRoom()) {
+      <app-live-toeic-quiz
+        [room]="getRoom()!"
+        [roomId]="roomId()"
+        [isHost]="isHost()"
+        [currentUserId]="+participantIdentity()"
+        (close)="toggleQuiz()"
+      ></app-live-toeic-quiz>
+    }
+  }
+</div>

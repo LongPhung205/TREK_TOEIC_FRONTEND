@@ -1,0 +1,152 @@
+<div class="whiteboard-overlay">
+  <div class="whiteboard-container">
+    <!-- Header / Toolbar -->
+    <div class="whiteboard-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-title">{{ 'live.whiteboard.title' | translate }}</span>
+        @if (isLoading()) {
+          <span class="sync-indicator">{{ 'live.whiteboard.syncing' | translate }}</span>
+        }
+      </div>
+
+      <div class="toolbar-group tools">
+        <button
+          type="button"
+          class="tool-btn"
+          [class.active]="activeTool() === 'pen'"
+          (click)="setTool('pen')"
+          [title]="'live.whiteboard.pen' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+            <path d="M2 2l7.586 7.586"></path>
+            <circle cx="11" cy="11" r="2"></circle>
+          </svg>
+          <span>{{ 'live.whiteboard.pen' | translate }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="tool-btn"
+          [class.active]="activeTool() === 'highlighter'"
+          (click)="setTool('highlighter')"
+          [title]="'live.whiteboard.highlighter' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+          <span>{{ 'live.whiteboard.highlighter' | translate }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="tool-btn"
+          [class.active]="activeTool() === 'eraser'"
+          (click)="setTool('eraser')"
+          [title]="'live.whiteboard.eraser' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 20H7L3 16C2 15 2 13 3 12L13 2L22 11L20 20Z"></path>
+            <path d="M18 11L11 4"></path>
+          </svg>
+          <span>{{ 'live.whiteboard.eraser' | translate }}</span>
+        </button>
+      </div>
+
+      <!-- Color Palette -->
+      <div class="toolbar-group colors">
+        @for (color of colorPalette; track color) {
+          <button
+            type="button"
+            class="color-dot"
+            [style.background-color]="color"
+            [class.active]="selectedColor() === color && activeTool() !== 'eraser'"
+            (click)="setColor(color)"
+          ></button>
+        }
+      </div>
+
+      <!-- Stroke Width -->
+      <div class="toolbar-group widths">
+        @for (w of strokeWidths; track w.value) {
+          <button
+            type="button"
+            class="width-btn"
+            [class.active]="strokeWidth() === w.value"
+            (click)="setWidth(w.value)"
+            [title]="w.labelKey | translate"
+          >
+            <span class="dot-preview" [style.width.px]="w.value" [style.height.px]="w.value"></span>
+          </button>
+        }
+      </div>
+
+      <!-- Actions -->
+      <div class="toolbar-group actions">
+        <button
+          type="button"
+          class="action-btn"
+          (click)="undo()"
+          [title]="'live.whiteboard.undo' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+
+        @if (isHost) {
+          <button
+            type="button"
+            class="action-btn danger"
+            (click)="clearBoard()"
+            [title]="'live.whiteboard.clear' | translate"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        }
+
+        <button
+          type="button"
+          class="action-btn"
+          (click)="exportPng()"
+          [title]="'live.whiteboard.download' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="action-btn close-btn"
+          (click)="close.emit()"
+          [title]="'live.whiteboard.close' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas drawing area -->
+    <div class="canvas-wrapper">
+      <canvas
+        #whiteboardCanvas
+        class="whiteboard-canvas"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp()"
+        (pointerleave)="onPointerUp()"
+      ></canvas>
+    </div>
+  </div>
+</div>

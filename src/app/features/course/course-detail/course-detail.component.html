@@ -1,0 +1,463 @@
+<div class="course-detail-page">
+  <!-- Shared Unified Platform Header -->
+  <app-header />
+
+  <div class="breadcrumb-bar">
+    <div class="breadcrumb-container">
+      <a routerLink="/courses" class="back-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>{{ 'course.backToList' | translate }}</span>
+      </a>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>{{ 'course.loadingDetail' | translate }}</p>
+    </div>
+  } @else if (errorMsg() || !course()) {
+    <div class="error-state">
+      <h3>{{ 'course.errorTitle' | translate }}</h3>
+      <p>{{ errorMsg() || ('course.courseNotFound' | translate) }}</p>
+      <a routerLink="/courses" class="btn-back">{{ 'course.backToCatalog' | translate }}</a>
+    </div>
+  } @else {
+    <!-- Hero Banner -->
+    <section class="course-hero">
+      <div class="hero-container">
+        <div class="hero-info">
+          <div class="badge-row">
+            <span class="category-pill">{{ getCategoryName() || ('course.defaultCategory' | translate) }}</span>
+            <span class="target-pill">{{ 'course.target' | translate }}: {{ course()?.targetScore }}+</span>
+          </div>
+
+          <h1 class="course-title">{{ getCourseName() }}</h1>
+          <p class="course-code">{{ 'course.courseCodeLabel' | translate }} <strong>{{ course()?.courseCode }}</strong></p>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-value">{{ course()?.durationWeeks }}</span>
+              <span class="stat-label">{{ 'course.trainingWeeks' | translate }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">{{ course()?.totalSessions }}</span>
+              <span class="stat-label">{{ 'course.liveSessions' | translate }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value">{{ course()?.targetScore }}+</span>
+              <span class="stat-label">{{ 'course.commitment' | translate }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Pricing & CTA Card -->
+        <div class="pricing-card">
+          <div class="price-header">
+            <span class="price-title">{{ 'course.totalTuition' | translate }}</span>
+            <div class="fee-group">
+              @if (course()?.discountedFee && course()!.discountedFee! < course()!.originalFee) {
+                <span class="original-fee">{{ formatCurrency(course()?.originalFee) }}</span>
+                <span class="final-fee">{{ formatCurrency(course()?.discountedFee) }}</span>
+                <span class="save-badge">{{ 'course.savePromo' | translate }}</span>
+              } @else {
+                <span class="final-fee">{{ formatCurrency(course()?.originalFee) }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="card-features">
+            <div class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ 'course.featureEts' | translate }}</span>
+            </div>
+            <div class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ 'course.featureExams' | translate }}</span>
+            </div>
+            <div class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ 'course.featureRetake' | translate }}</span>
+            </div>
+            <div class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ 'course.featureHold24h' | translate }}</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn-scroll-classes" (click)="openClassSelectModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            {{ 'course.btnSelectClass' | translate }}
+          </button>
+          <button type="button" class="btn-scroll-link" (click)="scrollToClasses($event)">
+            {{ 'course.orScrollDown' | translate }}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Detail Content -->
+    <main class="content-container">
+      <!-- Section 1: Syllabus & Modules -->
+      <section class="detail-section">
+        <h2 class="section-title">{{ 'course.syllabusTitle' | translate }}</h2>
+
+        <!-- Syllabus Tabs -->
+        <div class="syllabus-tabs">
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeSyllabusTab() === 'overview'"
+            (click)="setSyllabusTab('overview')"
+          >
+            {{ 'course.tabOverview' | translate }}
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeSyllabusTab() === 'listening'"
+            (click)="setSyllabusTab('listening')"
+          >
+            {{ 'course.tabListening' | translate }}
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            [class.active]="activeSyllabusTab() === 'reading'"
+            (click)="setSyllabusTab('reading')"
+          >
+            {{ 'course.tabReading' | translate }}
+          </button>
+        </div>
+
+        <div class="tab-content">
+          @if (activeSyllabusTab() === 'overview') {
+            <div class="overview-box">
+              <p class="syllabus-desc">
+                {{ course()?.syllabus || 'Khóa học được thiết kế đặc biệt dành riêng cho học viên hướng tới mục tiêu TOEIC ' + course()?.targetScore + '+. Nội dung bao quát toàn diện các dạng bẫy phổ biến trong đề thi thật, củng cố ngữ pháp nền tảng vững chắc và luyện phản xạ nghe tự nhiên.' }}
+              </p>
+              <div class="highlight-grid">
+                <div class="highlight-card">
+                  <div class="hl-number">01</div>
+                  <h4>{{ 'course.hl1Title' | translate }}</h4>
+                  <p>{{ 'course.hl1Desc' | translate }}</p>
+                </div>
+                <div class="highlight-card">
+                  <div class="hl-number">02</div>
+                  <h4>{{ 'course.hl2Title' | translate }}</h4>
+                  <p>{{ 'course.hl2Desc' | translate }}</p>
+                </div>
+                <div class="highlight-card">
+                  <div class="hl-number">03</div>
+                  <h4>{{ 'course.hl3Title' | translate }}</h4>
+                  <p>{{ 'course.hl3Desc' | translate }}</p>
+                </div>
+              </div>
+            </div>
+          } @else if (activeSyllabusTab() === 'listening') {
+            <div class="module-list">
+              <div class="module-item">
+                <span class="part-tag">Part 1</span>
+                <div class="part-info">
+                  <h4>{{ 'course.part1Title' | translate }}</h4>
+                  <p>{{ 'course.part1Desc' | translate }}</p>
+                </div>
+              </div>
+              <div class="module-item">
+                <span class="part-tag">Part 2</span>
+                <div class="part-info">
+                  <h4>{{ 'course.part2Title' | translate }}</h4>
+                  <p>{{ 'course.part2Desc' | translate }}</p>
+                </div>
+              </div>
+              <div class="module-item">
+                <span class="part-tag">Part 3 & 4</span>
+                <div class="part-info">
+                  <h4>{{ 'course.part34Title' | translate }}</h4>
+                  <p>{{ 'course.part34Desc' | translate }}</p>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="module-list">
+              <div class="module-item">
+                <span class="part-tag">Part 5</span>
+                <div class="part-info">
+                  <h4>{{ 'course.part5Title' | translate }}</h4>
+                  <p>{{ 'course.part5Desc' | translate }}</p>
+                </div>
+              </div>
+              <div class="module-item">
+                <span class="part-tag">Part 6</span>
+                <div class="part-info">
+                  <h4>{{ 'course.part6Title' | translate }}</h4>
+                  <p>{{ 'course.part6Desc' | translate }}</p>
+                </div>
+              </div>
+              <div class="module-item">
+                <span class="part-tag">Part 7</span>
+                <div class="part-info">
+                  <h4>{{ 'course.part7Title' | translate }}</h4>
+                  <p>{{ 'course.part7Desc' | translate }}</p>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Section: Instructor Profiles (DK02 Item 4) -->
+      <section class="detail-section teacher-section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">{{ 'course.teachersTitle' | translate }}</h2>
+            <p class="section-subtitle">{{ 'course.teachersSubtitle' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="teacher-grid">
+          <div class="teacher-card">
+            <div class="teacher-avatar-box">
+              <div class="teacher-avatar-fallback">HL</div>
+              <span class="score-pill">TOEIC 990/990</span>
+            </div>
+            <div class="teacher-body">
+              <h3 class="teacher-name">Thầy Hoàng Long</h3>
+              <p class="teacher-role">Trưởng ban Chuyên môn Luyện thi TOEIC</p>
+              <div class="teacher-badges">
+                <span class="t-badge">ETS Certified Master</span>
+                <span class="t-badge">8+ Năm Kinh Nghiệm</span>
+              </div>
+              <p class="teacher-bio">
+                Chuyên gia bẫy đề thi ETS mới nhất. Đã đào tạo thành công hơn 3,500 học viên đạt mục tiêu 650 - 850+ qua phương pháp giải đề thực chiến.
+              </p>
+            </div>
+          </div>
+
+          <div class="teacher-card">
+            <div class="teacher-avatar-box">
+              <div class="teacher-avatar-fallback">MT</div>
+              <span class="score-pill">IELTS 8.5 / TOEIC 985</span>
+            </div>
+            <div class="teacher-body">
+              <h3 class="teacher-name">Cô Minh Thư</h3>
+              <p class="teacher-role">Giảng viên Chuyên sâu Listening & Reading</p>
+              <div class="teacher-badges">
+                <span class="t-badge">Cựu Du Học Sinh Anh</span>
+                <span class="t-badge">Phản Xạ Bắt Âm 3S</span>
+              </div>
+              <p class="teacher-bio">
+                Sở hữu phương pháp luyện nghe "Bắt keyword 3 giây" độc quyền, giúp học viên mất gốc lấy lại căn bản thần tốc và tối ưu điểm số phần Listening.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Available Classes (DK02 Class Selection Table) -->
+      <section id="available-classes" class="detail-section classes-section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">{{ 'course.classesTitle' | translate }}</h2>
+            <p class="section-subtitle">{{ 'course.classesSubtitle' | translate }}</p>
+          </div>
+        </div>
+
+        @if (!course()?.classes || course()!.classes.length === 0) {
+          <div class="no-classes">
+            <p>{{ 'course.noClasses' | translate }}</p>
+          </div>
+        } @else {
+          <div class="class-cards-list">
+            @for (cls of course()!.classes; track cls.id) {
+              <div class="class-row-card" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
+                <div class="class-main">
+                  <div class="code-and-format">
+                    <span class="class-code">{{ cls.classCode }}</span>
+                    <span class="format-badge" [class.online]="cls.learningFormat === 'ONLINE'">
+                      {{ cls.learningFormat === 'ONLINE' ? ('course.formatOnlineLive' | translate) : ('course.formatOfflineCenter' | translate) }}
+                    </span>
+                    @if (cls.roomOrLink) {
+                      <span class="room-tag">{{ cls.roomOrLink }}</span>
+                    }
+                  </div>
+
+                  <h3 class="class-name">{{ getClassName(cls) }}</h3>
+
+                  <div class="schedule-info">
+                    <div class="info-cell">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                      <span><strong>{{ 'course.scheduleLabel' | translate }}</strong> {{ cls.scheduleText }}</span>
+                    </div>
+                    <div class="info-cell">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      <span><strong>{{ 'course.startDateLabel' | translate }}</strong> {{ formatDate(cls.startDate) }} &bull; <strong>{{ 'course.endDateLabel' | translate }}</strong> {{ formatDate(cls.endDate) }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="class-actions">
+                  <div class="seat-status-box">
+                    @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
+                      <span class="badge-seats full">{{ 'course.seatsFull' | translate : { current: cls.currentStudents, max: cls.maxStudents } }}</span>
+                    } @else if (cls.remainingSeats <= 5) {
+                      <span class="badge-seats urgent">{{ 'course.seatsUrgent' | translate : { count: cls.remainingSeats } }}</span>
+                    } @else {
+                      <span class="badge-seats available">{{ 'course.seatsAvailable' | translate : { count: cls.remainingSeats } }}</span>
+                    }
+                    <div class="seat-progress">
+                      <div class="progress-bar" [style.width.%]="(cls.currentStudents / cls.maxStudents) * 100"></div>
+                    </div>
+                  </div>
+
+                  @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+                    <button type="button" class="btn-select-class" (click)="onSelectClass(cls)">
+                      {{ 'course.btnReserve' | translate }}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </button>
+                  } @else {
+                    <button type="button" class="btn-select-class disabled" disabled>
+                      {{ 'course.btnFull' | translate }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </main>
+
+    <!-- Standardized Platform Footer -->
+    <app-footer />
+  }
+
+  <!-- MODAL: CHỌN LỚP KHAI GIẢNG & ĐĂNG KÝ (DK02 Action Chọn lớp) -->
+  @if (showClassSelectModal()) {
+    <div class="modal-backdrop" (click)="closeClassSelectModal()">
+      <div class="modal-card class-select-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <div class="header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">{{ 'course.modalSelectClassTitle' | translate }}</h3>
+              <p class="modal-subtitle">{{ getCourseName() }} ({{ 'course.target' | translate }}: {{ course()?.targetScore }}+)</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" (click)="closeClassSelectModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (!course()?.classes || course()!.classes.length === 0) {
+            <div class="empty-classes">
+              <p>{{ 'course.noClasses' | translate }}</p>
+            </div>
+          } @else {
+            <p class="modal-instruction">
+              {{ 'course.modalInstruction' | translate }}
+            </p>
+            <div class="modal-classes-list">
+              @for (cls of course()!.classes; track cls.id) {
+                <div class="class-modal-card" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
+                  <div class="card-top">
+                    <span class="format-pill" [class.online]="cls.learningFormat === 'ONLINE'">
+                      {{ cls.learningFormat === 'ONLINE' ? ('course.onlineLive' | translate) : ('course.offlineCenter' | translate) }}
+                    </span>
+                    <span class="class-code-tag">{{ cls.classCode }}</span>
+                    <span class="seat-badge" [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
+                      @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
+                        {{ 'course.seatsEmpty' | translate }}
+                      } @else if (cls.remainingSeats <= 5) {
+                        {{ 'course.seatsUrgent' | translate : { count: cls.remainingSeats } }}
+                      } @else {
+                        {{ 'course.seatsAvailable' | translate : { count: cls.remainingSeats } }}
+                      }
+                    </span>
+                  </div>
+
+                  <h4 class="card-class-name">{{ getClassName(cls) }}</h4>
+
+                  <div class="card-details-grid">
+                    <div class="detail-row">
+                      <span class="label">{{ 'course.scheduleLabel' | translate }}</span>
+                      <span class="val font-bold">{{ cls.scheduleText }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="label">{{ 'course.startDateLabel' | translate }}</span>
+                      <span class="val text-primary font-bold">{{ formatDate(cls.startDate) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="label">{{ 'course.endDateLabel' | translate }}</span>
+                      <span class="val">{{ formatDate(cls.endDate) }}</span>
+                    </div>
+                    @if (cls.roomOrLink) {
+                      <div class="detail-row">
+                        <span class="label">{{ 'course.locationOrLink' | translate }}</span>
+                        <span class="val">{{ cls.roomOrLink }}</span>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="card-action">
+                    @if (cls.status === 'OPEN' && cls.remainingSeats > 0) {
+                      <button type="button" class="btn-modal-choose" (click)="onSelectClass(cls)">
+                        {{ 'course.btnReserve24h' | translate }}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      </button>
+                    } @else {
+                      <button type="button" class="btn-modal-choose disabled" disabled>
+                        {{ 'course.btnFull' | translate }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-footer-scroll" (click)="scrollToClasses($event)">
+            {{ 'course.viewTableBelow' | translate }}
+          </button>
+          <button type="button" class="btn-footer-close" (click)="closeClassSelectModal()">{{ 'common.close' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+

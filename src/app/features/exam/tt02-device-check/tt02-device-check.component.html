@@ -1,0 +1,252 @@
+<div class="device-check-container">
+  <!-- Loading state -->
+  <div *ngIf="loading()" class="loading-box">
+    <div class="spinner"></div>
+    <p>Đang tải thông tin đề thi...</p>
+  </div>
+
+  <div *ngIf="!loading() && test()" class="content-wrapper">
+    <!-- Header -->
+    <header class="check-header">
+      <div class="badge-tag">HƯỚNG DẪN & CHUẨN BỊ VÀO PHÒNG THI</div>
+      <h1 class="test-title">{{ test()?.title }}</h1>
+      <p class="test-meta">
+        Mã đề: <strong>{{ test()?.testCode }}</strong> •
+        Bộ sách: <strong>{{ test()?.series || 'ETS' }}</strong> •
+        Số câu: <strong>{{ test()?.totalQuestions }} câu</strong> •
+        Thời gian: <strong>{{ test()?.durationMinutes }} phút</strong>
+      </p>
+    </header>
+
+    <div class="cards-grid">
+      <!-- Card 1: Kiểm Tra Âm Thanh -->
+      <section class="card audio-card">
+        <div class="card-icon-header">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title">1. Kiểm Tra Thiết Bị Âm Thanh</h2>
+            <p class="card-subtitle">Hãy đảm bảo bạn nghe rõ âm thanh qua tai nghe hoặc loa ngoài trước khi bấm vào thi.</p>
+          </div>
+        </div>
+
+        <div class="audio-tester-box">
+          <button
+            type="button"
+            class="btn-audio-toggle"
+            [class.playing]="isAudioPlaying()"
+            (click)="toggleSampleAudio()"
+          >
+            <svg *ngIf="!isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg *ngIf="isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+            <span>{{ isAudioPlaying() ? 'Dừng Nghe Thử' : 'Nghe Thử Đoạn Mẫu (10s)' }}</span>
+          </button>
+
+          <!-- Waveform indicator -->
+          <div class="waveform" [class.active]="isAudioPlaying()">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="volume-control">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              [ngModel]="audioVolume()"
+              (ngModelChange)="onVolumeChange($event)"
+              class="volume-slider"
+            />
+            <span class="volume-val">{{ audioVolume() }}%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Quy Chế Phòng Thi -->
+      <section class="card rules-card">
+        <div class="card-icon-header">
+          <div class="icon-wrap alert-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title">2. Quy Định Phòng Thi Trực Tuyến</h2>
+            <p class="card-subtitle">Vui lòng đọc kỹ các quy tắc dưới đây để bài thi đạt kết quả chính xác nhất.</p>
+          </div>
+        </div>
+
+        <ul class="rules-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Thời gian:</strong> Đồng hồ đếm ngược sẽ bắt đầu chạy ngay khi bạn vào phòng thi.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Tự động lưu (Auto-save):</strong> Hệ thống tự động lưu đáp án của bạn lên máy chủ mỗi 15 giây. Nếu lỡ tay reload trang hoặc mất mạng tạm thời, bài làm sẽ tự khôi phục lại.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Phần Listening (Part 1 - 4):</strong> Audio phát theo chuẩn thi thật. Bạn có thể dùng phím tắt Space (Phát/Dừng), mũi tên trái/phải để tua lại hoặc tiến tới.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span><strong>Tự động nộp bài:</strong> Khi đồng hồ về 00:00, hệ thống sẽ tự động khóa bài và tiến hành chấm điểm ngay lập tức.</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Card 3: Chọn Chế Độ Làm Bài (Full Test hoặc Luyện Từng Part) -->
+    <section class="card mode-selection-card">
+      <div class="card-icon-header">
+        <div class="icon-wrap mode-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title">3. Chọn Hình Thức Làm Bài</h2>
+          <p class="card-subtitle">Bạn có thể chọn làm bài thi đầy đủ 200 câu hoặc chọn riêng các Part muốn rèn luyện.</p>
+        </div>
+      </div>
+
+      <div class="mode-options-grid">
+        <!-- Option 1: Full Test -->
+        <div
+          class="mode-card"
+          [class.active]="selectedMode() === 'FULL_TEST'"
+          (click)="setMode('FULL_TEST')"
+        >
+          <div class="mode-card-radio">
+            <span class="radio-circle" [class.checked]="selectedMode() === 'FULL_TEST'"></span>
+          </div>
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h3 class="mode-name">Luyện Thi Full Test</h3>
+              <span class="mode-badge-full">Đề Chuẩn 120 Phút</span>
+            </div>
+            <p class="mode-desc">
+              Làm trọn vẹn toàn bộ 200 câu hỏi (Part 1 đến Part 7). Hệ thống tính điểm chuẩn ETS từ 10 đến 990 và phân tích năng lực toàn diện.
+            </p>
+            <div class="mode-summary-pill">
+              <strong>200 câu hỏi</strong> • <strong>120 phút</strong> • Listening & Reading
+            </div>
+          </div>
+        </div>
+
+        <!-- Option 2: Practice by Part -->
+        <div
+          class="mode-card"
+          [class.active]="selectedMode() === 'PRACTICE_PART'"
+          (click)="setMode('PRACTICE_PART')"
+        >
+          <div class="mode-card-radio">
+            <span class="radio-circle" [class.checked]="selectedMode() === 'PRACTICE_PART'"></span>
+          </div>
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h3 class="mode-name">Luyện Tập Theo Từng Part</h3>
+              <span class="mode-badge-part">Tuỳ Chọn Part</span>
+            </div>
+            <p class="mode-desc">
+              Tập trung ôn luyện chuyên sâu vào các Part bạn cần cải thiện. Hệ thống tính thời gian tương ứng với số câu đã chọn.
+            </p>
+            <div class="mode-summary-pill">
+              <strong>{{ selectedQuestionsCount() }} câu hỏi</strong> • <strong>~{{ selectedEstMinutes() }} phút</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part Checkbox List (Visible when PRACTICE_PART is active) -->
+      <div *ngIf="selectedMode() === 'PRACTICE_PART'" class="part-picker-section">
+        <div class="part-picker-header">
+          <span class="picker-label">Chọn các Part bạn muốn làm trong lượt này:</span>
+          <div class="picker-quick-actions">
+            <button type="button" class="btn-picker-action" (click)="selectAllParts()">Chọn tất cả</button>
+            <button type="button" class="btn-picker-action" (click)="deselectAllParts()">Bỏ chọn tất cả</button>
+          </div>
+        </div>
+
+        <div class="parts-checkbox-grid">
+          <label
+            *ngFor="let opt of partOptions"
+            class="part-checkbox-card"
+            [class.checked]="isPartSelected(opt.part)"
+          >
+            <input
+              type="checkbox"
+              [checked]="isPartSelected(opt.part)"
+              (change)="togglePart(opt.part)"
+            />
+            <div class="part-card-info">
+              <div class="part-top">
+                <span class="part-num-tag">{{ opt.part <= 4 ? 'Listening' : 'Reading' }} · Part {{ opt.part }}</span>
+                <span class="part-time-tag">~{{ opt.estMinutes }} phút</span>
+              </div>
+              <h4 class="part-title-text">{{ opt.name }}</h4>
+              <p class="part-desc-text">{{ opt.desc }} ({{ opt.questions }} câu)</p>
+            </div>
+          </label>
+        </div>
+
+        <div *ngIf="selectedParts().size === 0" class="part-alert-warning">
+          Vui lòng chọn ít nhất 1 Part để bắt đầu luyện tập.
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions Footer -->
+    <div class="actions-footer">
+      <a routerLink="/exam" class="btn-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Quay Lại Danh Sách Đề</span>
+      </a>
+
+      <button
+        type="button"
+        class="btn-ready"
+        [disabled]="!canStart()"
+        (click)="startExam()"
+      >
+        <span *ngIf="!starting()">
+          {{ selectedMode() === 'FULL_TEST' ? 'Vào Thi Full Test (120 phút)' : 'Bắt Đầu Luyện Tập (' + selectedQuestionsCount() + ' câu)' }}
+        </span>
+        <span *ngIf="starting()">Đang Khởi Tạo Phòng Thi...</span>
+        <svg *ngIf="!starting()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

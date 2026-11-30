@@ -1,0 +1,371 @@
+<div class="success-page">
+  <!-- Top Navigation Header -->
+  <header class="page-header">
+    <div class="header-container">
+      <div class="brand">
+        <a routerLink="/" class="brand-link" title="TREK TOEIC">
+          <img src="logo.png" alt="TREK TOEIC Logo" class="brand-logo-img" />
+        </a>
+      </div>
+      <div class="nav-links-right">
+        <a routerLink="/my-courses" class="nav-my-courses">{{ 'enrollment.navMyCourses' | translate }}</a>
+        <a routerLink="/courses" class="nav-back-link">{{ 'enrollment.navSeeMoreCourses' | translate }}</a>
+      </div>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>{{ 'enrollment.loadingDetail' | translate }}</p>
+    </div>
+  } @else if (errorMsg() || !enrollment()) {
+    <div class="error-state">
+      <h3>{{ 'enrollment.errorTitle' | translate }}</h3>
+      <p>{{ errorMsg() || ('enrollment.notFound' | translate) }}</p>
+      <a routerLink="/" class="btn-home">{{ 'enrollment.btnHome' | translate }}</a>
+    </div>
+  } @else {
+    <main class="page-container">
+      <!-- Status Banner -->
+      <div class="celebrate-banner">
+        <div class="success-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h1 class="celebrate-title">{{ 'enrollment.celebrateTitle' | translate }}</h1>
+        <p class="celebrate-desc">
+          {{ 'enrollment.celebrateDesc' | translate:{ className: enrollment()?.className } }}
+        </p>
+
+        <!-- Enrollment Code Box -->
+        <div class="code-badge-box">
+          <span class="code-label">{{ 'enrollment.codeBadgeLabel' | translate }}</span>
+          <span class="code-value">{{ enrollment()?.enrollmentCode }}</span>
+          <button type="button" class="btn-copy-code" (click)="copyCode()">
+            @if (isCopied()) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              {{ 'enrollment.copiedBtn' | translate }}
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              {{ 'enrollment.copyCodeBtn' | translate }}
+            }
+          </button>
+        </div>
+
+        <!-- 24h Countdown Timer -->
+        <div class="countdown-card" [class.expired]="isExpired()">
+          <div class="timer-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            @if (isExpired()) {
+              <span>{{ 'enrollment.timerExpiredHeader' | translate }}</span>
+            } @else {
+              <span>{{ 'enrollment.timerHeader' | translate }}</span>
+            }
+          </div>
+
+          @if (!isExpired()) {
+            <div class="timer-digits">
+              <div class="digit-box">
+                <span class="num">{{ padZero(hoursLeft()) }}</span>
+                <span class="unit">{{ 'enrollment.unitHours' | translate }}</span>
+              </div>
+              <span class="colon">:</span>
+              <div class="digit-box">
+                <span class="num">{{ padZero(minutesLeft()) }}</span>
+                <span class="unit">{{ 'enrollment.unitMinutes' | translate }}</span>
+              </div>
+              <span class="colon">:</span>
+              <div class="digit-box">
+                <span class="num">{{ padZero(secondsLeft()) }}</span>
+                <span class="unit">{{ 'enrollment.unitSeconds' | translate }}</span>
+              </div>
+            </div>
+            <p class="timer-note">
+              {{ 'enrollment.timerNote' | translate }}
+            </p>
+          } @else {
+            <p class="timer-note expired-note">
+              {{ 'enrollment.timerExpiredNote' | translate }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Two-column Layout: Details & Payment Transfer Guide -->
+      <div class="details-grid">
+        <!-- Column 1: Order Details -->
+        <div class="card-box">
+          <h2 class="card-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            {{ 'enrollment.detailsHeading' | translate }}
+          </h2>
+
+          <div class="info-table">
+            <div class="info-row">
+              <span class="info-label">{{ 'course.details' | translate }}:</span>
+              <span class="info-val font-bold">{{ enrollment()?.courseName }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.classInfoLabel' | translate:{ name: '', code: '' } }}:</span>
+              <span class="info-val">{{ enrollment()?.className }} ({{ enrollment()?.classCode }})</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.formatLabel' | translate }}</span>
+              <span class="info-val">
+                {{ enrollment()?.learningFormat === 'ONLINE' ? ('enrollment.formatOnline' | translate) : ('enrollment.formatOffline' | translate) }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.weeklyScheduleLabel' | translate }}</span>
+              <span class="info-val">{{ enrollment()?.scheduleText }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.startDateLabel' | translate }}</span>
+              <span class="info-val">{{ formatDate(enrollment()?.startDate) }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.studentNameLabel' | translate }}:</span>
+              <span class="info-val">{{ enrollment()?.studentName }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.studentPhoneLabel' | translate }}:</span>
+              <span class="info-val">{{ enrollment()?.studentPhone }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.studentEmailLabel' | translate }}:</span>
+              <span class="info-val">{{ enrollment()?.studentEmail }}</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="info-row">
+              <span class="info-label">{{ 'enrollment.originalFee' | translate }}:</span>
+              <span class="info-val">{{ formatCurrency(enrollment()?.originalFee) }}</span>
+            </div>
+            @if (enrollment()?.discountAmount && enrollment()!.discountAmount > 0) {
+              <div class="info-row discount-text">
+                <span class="info-label">{{ 'enrollment.discount' | translate }}:</span>
+                <span class="info-val">-{{ formatCurrency(enrollment()?.discountAmount) }}</span>
+              </div>
+            }
+            <div class="info-row total-row">
+              <span class="info-label">{{ 'enrollment.totalPayableLabel' | translate }}</span>
+              <span class="info-val total-amount">{{ formatCurrency(enrollment()?.finalFee) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Bank Transfer Instructions -->
+        <div class="card-box payment-guide-card">
+          <h2 class="card-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            {{ 'enrollment.paymentGuideHeading' | translate }}
+          </h2>
+
+          <div class="bank-card">
+            <div class="bank-row">
+              <span class="bank-label">{{ 'enrollment.bankReceiverLabel' | translate }}</span>
+              <span class="bank-val font-bold">MB Bank (Ngân hàng TMCP Quân Đội)</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-label">{{ 'enrollment.bankAccountLabel' | translate }}</span>
+              <span class="bank-val acc-num">0987654321</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-label">{{ 'enrollment.bankHolderLabel' | translate }}</span>
+              <span class="bank-val">TRUNG TAM TIENG ANH TREK TOEIC</span>
+            </div>
+            <div class="bank-row">
+              <span class="bank-label">{{ 'enrollment.transferAmountLabel' | translate }}</span>
+              <span class="bank-val font-bold text-primary">{{ formatCurrency(enrollment()?.finalFee) }}</span>
+            </div>
+            <div class="bank-row memo-row">
+              <div>
+                <span class="bank-label">{{ 'enrollment.transferMemoLabel' | translate }}</span>
+                <span class="bank-val memo-code">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</span>
+              </div>
+              <button type="button" class="btn-copy-transfer" (click)="copyTransferContent()">
+                @if (isCopiedTransfer()) {
+                  {{ 'enrollment.copiedMemoBtn' | translate }}
+                } @else {
+                  {{ 'enrollment.copyMemoBtn' | translate }}
+                }
+              </button>
+            </div>
+          </div>
+
+          <div class="email-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <p>
+              {{ 'enrollment.emailSentNotice' | translate:{ email: enrollment()?.studentEmail } }}
+            </p>
+          </div>
+
+          <div class="actions-row">
+            @if (enrollment()?.status === 'PENDING_PAYMENT' && !isExpired()) {
+              <button type="button" class="btn-pay-online" (click)="openOnlinePayment()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                  <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                {{ 'enrollment.btnPayOnline' | translate }}
+              </button>
+              <button type="button" class="btn-cancel-enrollment" (click)="openCancelDialog()">
+                {{ 'enrollment.btnCancelHold' | translate }}
+              </button>
+            }
+            <a routerLink="/" class="btn-home">{{ 'enrollment.btnHome' | translate }}</a>
+            <a routerLink="/courses" class="btn-view-courses">{{ 'enrollment.btnViewCourses' | translate }}</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  }
+
+  <!-- MODAL: XÁC NHẬN HỦY ĐƠN GIỮ CHỖ (DK04 Item 8) -->
+  @if (showCancelDialog()) {
+    <div class="modal-backdrop" (click)="closeCancelDialog()">
+      <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
+        <div class="dialog-icon-box danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="dialog-title">{{ 'enrollment.cancelDialogTitle' | translate }}</h2>
+        <p class="dialog-desc">
+          {{ 'enrollment.cancelDialogDesc' | translate:{ code: enrollment()?.enrollmentCode, className: enrollment()?.className } }}
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-danger-confirm" [disabled]="isCancelling()" (click)="confirmCancel()">
+            @if (isCancelling()) { {{ 'enrollment.cancellingBtn' | translate }} } @else { {{ 'enrollment.cancelConfirmBtn' | translate }} }
+          </button>
+          <button type="button" class="btn-dialog-outline" (click)="closeCancelDialog()">
+            {{ 'enrollment.cancelKeepBtn' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CỔNG THANH TOÁN ONLINE FC_THANHTOAN (DK04 Item 7) -->
+  @if (showOnlinePaymentModal()) {
+    <div class="modal-backdrop" (click)="closeOnlinePayment()">
+      <div class="modal-card payment-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <h3>{{ 'enrollment.paymentModalTitle' | translate }}</h3>
+          </div>
+          <button type="button" class="btn-close" (click)="closeOnlinePayment()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="order-summary-pill">
+            <div class="sum-row">
+              <span>{{ 'enrollment.orderCode' | translate }}:</span>
+              <strong>{{ enrollment()?.enrollmentCode }}</strong>
+            </div>
+            <div class="sum-row">
+              <span>{{ 'enrollment.classInfoLabel' | translate:{ name: '', code: '' } }}:</span>
+              <span>{{ enrollment()?.className }}</span>
+            </div>
+            <div class="sum-row fee">
+              <span>{{ 'enrollment.totalPayableLabel' | translate }}</span>
+              <strong class="total">{{ formatCurrency(enrollment()?.finalFee) }}</strong>
+            </div>
+          </div>
+
+          <div class="payment-methods">
+            <div class="method-card active">
+              <div class="method-radio"></div>
+              <div class="method-info">
+                <strong>{{ 'enrollment.paymentMethodVietQR' | translate }}</strong>
+                <p>{{ 'enrollment.paymentMethodVietQRDesc' | translate }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-preview-box">
+            <div class="qr-mock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>{{ 'enrollment.qrMockText' | translate }}</span>
+            </div>
+            <div class="qr-desc">
+              <p><strong>{{ 'enrollment.qrAccountOwner' | translate }}</strong></p>
+              <p>{{ 'enrollment.qrMemoLabel' | translate }} <strong class="text-primary">{{ enrollment()?.enrollmentCode }} {{ enrollment()?.studentPhone }}</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-dialog-outline" (click)="closeOnlinePayment()">{{ 'enrollment.paymentBtnClose' | translate }}</button>
+          <button type="button" class="btn-simulate-pay" [disabled]="isConfirmingPayment()" (click)="simulatePaymentSuccess()">
+            @if (isConfirmingPayment()) { {{ 'enrollment.paymentBtnProcessing' | translate }} } @else { {{ 'enrollment.paymentBtnSimulate' | translate }} }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: CẢNH BÁO HẾT HẠN GIỮ CHỖ 24H -->
+  @if ((isExpired() || enrollment()?.status === 'EXPIRED') && !isExpiredDismissed()) {
+    <div class="expired-dialog-backdrop">
+      <div class="expired-dialog-card">
+        <div class="dialog-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <h2 class="dialog-title">{{ 'enrollment.expiredDialogTitle' | translate }}</h2>
+        <p class="dialog-desc">
+          {{ 'enrollment.expiredDialogDesc' | translate:{ code: enrollment()?.enrollmentCode, className: enrollment()?.className } }}
+        </p>
+        <div class="dialog-actions">
+          @if (enrollment()?.classId) {
+            <a [routerLink]="['/courses/enroll', enrollment()?.classId]" class="btn-dialog-primary">
+              {{ 'enrollment.expiredReEnrollBtn' | translate }}
+            </a>
+          }
+          <a routerLink="/courses" class="btn-dialog-outline">
+            {{ 'enrollment.expiredViewOtherBtn' | translate }}
+          </a>
+          <button type="button" class="btn-dialog-text" (click)="dismissExpiredDialog()">
+            {{ 'enrollment.expiredReviewOldBtn' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

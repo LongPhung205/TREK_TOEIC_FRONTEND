@@ -1,0 +1,1043 @@
+<div class="admin-classrooms-page">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="breadcrumb">
+        <a routerLink="/admin" class="bc-link">{{ 'admin.menuDashboard' | translate }}</a>
+        <span class="bc-sep">/</span>
+        <span class="bc-current">{{ 'admin.menuClassrooms' | translate }}</span>
+      </div>
+      <h1 class="page-title">Quản Lý Cơ Sở Vật Chất & Phòng Học</h1>
+      <p class="page-subtitle">Hệ thống phân bổ phòng học Offline, Online, Hybrid và quản lý toàn diện các cơ sở đào tạo</p>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="btn-secondary" (click)="openCreateCampusModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+          <line x1="9" y1="22" x2="9" y2="22.01"></line>
+          <line x1="15" y1="22" x2="15" y2="22.01"></line>
+        </svg>
+        <span>+ Thêm Cơ Sở</span>
+      </button>
+
+      <button type="button" class="btn-primary" (click)="openCreateModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>+ Thêm Phòng Học</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ALERTS / TOASTS -->
+  @if (successMessage()) {
+    <div class="alert alert-success">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage() }}</span>
+      <button type="button" class="btn-alert-close" (click)="clearAlerts()">&times;</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-alert-close" (click)="clearAlerts()">&times;</button>
+    </div>
+  }
+
+  <!-- KPI METRICS STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon-box campus">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+          <line x1="9" y1="22" x2="9" y2="22.01"></line>
+          <line x1="15" y1="22" x2="15" y2="22.01"></line>
+        </svg>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-num">{{ campuses().length }}</span>
+        <span class="kpi-label">Tổng Cơ Sở Đào Tạo</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon-box total">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-num">{{ stats().totalRooms }}</span>
+        <span class="kpi-label">Tổng Số Phòng Học</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon-box available">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-num text-success">{{ stats().availableRooms }}</span>
+        <span class="kpi-label">Phòng Đang Khả Dụng</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon-box capacity">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div class="kpi-text">
+        <span class="kpi-num text-primary">{{ stats().totalCapacity }} <small>chỗ</small></span>
+        <span class="kpi-label">Tổng Sức Chứa Hệ Thống</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE TABS SEGMENTED CONTROL -->
+  <div class="workspace-segmented-bar">
+    <div class="segmented-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'ROOMS'"
+        (click)="activeTab.set('ROOMS')"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Phòng Học Theo Cơ Sở</span>
+        <span class="tab-count">{{ stats().totalRooms }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'CAMPUSES'"
+        (click)="activeTab.set('CAMPUSES')"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span>Danh Mục Cơ Sở Đào Tạo</span>
+        <span class="tab-count primary">{{ campuses().length }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TAB 1: PHÒNG HỌC THEO CƠ SỞ (CAMPUS ACCORDION & ROOM CARD GRID)            -->
+  <!-- ========================================================================= -->
+  @if (activeTab() === 'ROOMS') {
+    <!-- TOOLBAR: SEARCH & FILTERS -->
+    <div class="toolbar-card">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          placeholder="Tìm kiếm mã phòng (VD: CG-P201, BK-P301), thiết bị..."
+          [value]="searchKeyword()"
+          (input)="onSearchChange($event)"
+          class="search-input"
+        />
+        @if (searchKeyword()) {
+          <button type="button" class="btn-clear" (click)="searchKeyword.set(''); loadClassrooms()">&times;</button>
+        }
+      </div>
+
+      <div class="filter-actions">
+        <!-- Campus Filter -->
+        <div class="select-wrapper">
+          <select [value]="campusFilter()" (change)="onCampusChange($event)" class="form-select">
+            <option value="ALL">-- Tất Cả Cơ Sở --</option>
+            @for (c of campuses(); track c.id) {
+              <option [value]="c.code">{{ c.name }} ({{ c.code }})</option>
+            }
+          </select>
+        </div>
+
+        <!-- Room Type Filter -->
+        <div class="select-wrapper">
+          <select [value]="roomTypeFilter()" (change)="onRoomTypeChange($event)" class="form-select">
+            <option value="ALL">-- Loại Phòng --</option>
+            <option value="OFFLINE">Trực tiếp (Offline)</option>
+            <option value="ONLINE">Trực tuyến (Online)</option>
+            <option value="HYBRID">Kết hợp (Hybrid)</option>
+          </select>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="select-wrapper">
+          <select [value]="statusFilter()" (change)="onStatusChange($event)" class="form-select">
+            <option value="ALL">-- Trạng Thái --</option>
+            <option value="AVAILABLE">Khả dụng</option>
+            <option value="MAINTENANCE">Đang bảo trì</option>
+          </select>
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="view-mode-toggle" [title]="viewMode() === 'GRID' ? 'Chuyển sang dạng Bảng' : 'Chuyển sang dạng Lưới Thẻ'">
+          <button
+            type="button"
+            class="btn-toggle-view"
+            [class.active]="viewMode() === 'GRID'"
+            (click)="viewMode.set('GRID')"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="btn-toggle-view"
+            [class.active]="viewMode() === 'TABLE'"
+            (click)="viewMode.set('TABLE')"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn-refresh" (click)="loadClassrooms()" [title]="'admin.refresh' | translate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- LOADING STATE -->
+    @if (isLoading()) {
+      <div class="loading-state-card">
+        <div class="spinner"></div>
+        <p>Đang tải dữ liệu cơ sở vật chất & phòng học...</p>
+      </div>
+    } @else if (campusSections().length === 0) {
+      <div class="empty-state-card">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <h3>Chưa có dữ liệu phòng học phù hợp</h3>
+        <p>Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm để khám phá phòng học trên hệ thống.</p>
+        <button type="button" class="btn-primary" (click)="openCreateModal()">
+          + Thêm Phòng Học Mới
+        </button>
+      </div>
+    } @else {
+      <!-- CAMPUS SECTIONS LIST -->
+      <div class="campus-sections-wrapper">
+        @for (sec of campusSections(); track sec.campus.code) {
+          <section class="campus-accordion-section">
+            <!-- 1. CAMPUS BANNER HEADER -->
+            <div class="campus-header-card" (click)="toggleCampusCollapse(sec.campus.code)">
+              <div class="campus-header-left">
+                <button
+                  type="button"
+                  class="btn-collapse-toggle"
+                  [class.collapsed]="sec.isCollapsed"
+                  aria-label="Thu gọn/Mở rộng"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+
+                <div class="campus-info-col">
+                  <div class="campus-title-row">
+                    <span class="campus-code-tag">{{ sec.campus.code }}</span>
+                    <h3 class="campus-name">{{ sec.campus.name }}</h3>
+                  </div>
+
+                  <div class="campus-meta-row">
+                    @if (sec.campus.address) {
+                      <span class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                          <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span>{{ sec.campus.address }}</span>
+                      </span>
+                    }
+                    @if (sec.campus.phone) {
+                      <span class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        <span>{{ sec.campus.phone }}</span>
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Campus Header Right: Quick KPIs & Actions -->
+              <div class="campus-header-right" (click)="$event.stopPropagation()">
+                <div class="campus-kpi-chips">
+                  <span class="kpi-chip rooms">
+                    <strong>{{ sec.totalRooms }}</strong> phòng
+                  </span>
+                  <span class="kpi-chip seats">
+                    <strong>{{ sec.totalSeats }}</strong> chỗ ngồi
+                  </span>
+                  <span class="kpi-chip available">
+                    <strong>{{ sec.availableRooms }}</strong> khả dụng
+                  </span>
+                </div>
+
+                <div class="campus-actions">
+                  <button
+                    type="button"
+                    class="btn-campus-add-room"
+                    (click)="openCreateRoomForCampus(sec.campus.code, $event)"
+                    title="Thêm phòng học mới vào cơ sở này"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>+ Thêm Phòng</span>
+                  </button>
+
+                  @if (sec.campus.id > 0) {
+                    <button
+                      type="button"
+                      class="btn-campus-icon"
+                      (click)="openEditCampusModal(sec.campus); $event.stopPropagation()"
+                      title="Chỉnh sửa thông tin cơ sở"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-campus-icon delete"
+                      (click)="openDeleteCampusModal(sec.campus); $event.stopPropagation()"
+                      title="Xóa cơ sở đào tạo"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. CAMPUS BODY: ROOM CARDS GRID (OR TABLE) -->
+            @if (!sec.isCollapsed) {
+              <div class="campus-body-area">
+                @if (sec.rooms.length === 0) {
+                  <div class="campus-empty-rooms">
+                    <p>Chưa có phòng học nào thuộc cơ sở này theo bộ lọc hiện tại.</p>
+                    <button
+                      type="button"
+                      class="btn-sub-add-room"
+                      (click)="openCreateRoomForCampus(sec.campus.code)"
+                    >
+                      + Thiết lập phòng học đầu tiên
+                    </button>
+                  </div>
+                } @else if (viewMode() === 'GRID') {
+                  <!-- ROOM CARDS GRID -->
+                  <div class="room-cards-grid">
+                    @for (room of sec.rooms; track room.id) {
+                      <div class="room-card" [class.maintenance]="room.status === 'MAINTENANCE'">
+                        <!-- Card Header -->
+                        <div class="room-card-header">
+                          <div class="room-code-wrap">
+                            <span class="room-code">{{ room.code }}</span>
+                            <span class="room-type-badge" [class.offline]="room.roomType === 'OFFLINE'" [class.online]="room.roomType === 'ONLINE'" [class.hybrid]="room.roomType === 'HYBRID'">
+                              {{ getRoomTypeLabel(room.roomType) }}
+                            </span>
+                          </div>
+
+                          <div class="status-indicator-badge" [class.available]="room.status === 'AVAILABLE'" [class.maintenance]="room.status === 'MAINTENANCE'">
+                            <span class="status-dot"></span>
+                            <span>{{ room.status === 'AVAILABLE' ? 'Khả dụng' : 'Bảo trì' }}</span>
+                          </div>
+                        </div>
+
+                        <!-- Card Body: Capacity & Equipment -->
+                        <div class="room-card-body">
+                          <!-- Capacity Meter -->
+                          <div class="capacity-block">
+                            <div class="capacity-text-row">
+                              <div class="cap-left">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                  <circle cx="9" cy="7" r="4"></circle>
+                                </svg>
+                                <span>Sức chứa:</span>
+                              </div>
+                              <strong class="cap-number">{{ room.capacity }} chỗ ngồi</strong>
+                            </div>
+
+                            <div class="capacity-bar-track">
+                              <div
+                                class="capacity-bar-fill"
+                                [style.width.%]="getCapacityPercent(room.capacity)"
+                              ></div>
+                            </div>
+                          </div>
+
+                          <!-- Equipment Tags -->
+                          <div class="equipment-section">
+                            <span class="equip-label">Trang thiết bị:</span>
+                            <div class="equip-chips-wrap">
+                              @if (room.equipmentTags && room.equipmentTags.length > 0) {
+                                @for (tag of room.equipmentTags; track tag) {
+                                  <span class="equip-chip">{{ getEquipmentLabel(tag) }}</span>
+                                }
+                              } @else {
+                                <span class="equip-chip standard">Phòng tiêu chuẩn</span>
+                              }
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Card Footer: Quick Status Switch & Actions -->
+                        <div class="room-card-footer">
+                          <div class="quick-status-wrap">
+                            <label class="switch-mini" [title]="room.status === 'AVAILABLE' ? 'Chuyển sang bảo trì' : 'Chuyển sang khả dụng'">
+                              <input
+                                type="checkbox"
+                                [checked]="room.status === 'AVAILABLE'"
+                                (change)="toggleRoomStatus(room, $event)"
+                              />
+                              <span class="slider-mini"></span>
+                            </label>
+                            <span class="switch-label-text">
+                              {{ room.status === 'AVAILABLE' ? 'Sẵn sàng' : 'Bảo trì' }}
+                            </span>
+                          </div>
+
+                          <div class="card-action-btns">
+                            <button
+                              type="button"
+                              class="btn-room-action edit"
+                              (click)="openEditModal(room)"
+                              title="Chỉnh sửa thông tin phòng học"
+                            >
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                              </svg>
+                            </button>
+
+                            <button
+                              type="button"
+                              class="btn-room-action delete"
+                              (click)="openDeleteModal(room)"
+                              title="Xóa phòng học"
+                            >
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <!-- TABLE VIEW FOR THIS CAMPUS -->
+                  <div class="table-card">
+                    <div class="table-responsive">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Mã Phòng</th>
+                            <th>Loại Phòng</th>
+                            <th>Sức Chứa</th>
+                            <th>Tiện Ích & Thiết Bị</th>
+                            <th>Trạng Thái</th>
+                            <th class="text-right">Thao Tác</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (room of sec.rooms; track room.id) {
+                            <tr>
+                              <td>
+                                <strong class="room-code-tag">{{ room.code }}</strong>
+                              </td>
+                              <td>
+                                <span class="room-type-badge" [class.offline]="room.roomType === 'OFFLINE'" [class.online]="room.roomType === 'ONLINE'" [class.hybrid]="room.roomType === 'HYBRID'">
+                                  {{ getRoomTypeLabel(room.roomType) }}
+                                </span>
+                              </td>
+                              <td>
+                                <span class="cap-number-simple">{{ room.capacity }} chỗ</span>
+                              </td>
+                              <td>
+                                <div class="equip-chips-wrap">
+                                  @if (room.equipmentTags && room.equipmentTags.length > 0) {
+                                    @for (tag of room.equipmentTags; track tag) {
+                                      <span class="equip-chip">{{ getEquipmentLabel(tag) }}</span>
+                                    }
+                                  } @else {
+                                    <span class="equip-chip standard">Tiêu chuẩn</span>
+                                  }
+                                </div>
+                              </td>
+                              <td>
+                                <div class="status-indicator-badge" [class.available]="room.status === 'AVAILABLE'" [class.maintenance]="room.status === 'MAINTENANCE'">
+                                  <span class="status-dot"></span>
+                                  <span>{{ room.status === 'AVAILABLE' ? 'Khả dụng' : 'Bảo trì' }}</span>
+                                </div>
+                              </td>
+                              <td class="text-right">
+                                <div class="card-action-btns">
+                                  <button
+                                    type="button"
+                                    class="btn-room-action edit"
+                                    (click)="openEditModal(room)"
+                                    title="Chỉnh sửa thông tin phòng"
+                                  >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    class="btn-room-action delete"
+                                    (click)="openDeleteModal(room)"
+                                    title="Xóa phòng học"
+                                  >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                      <polyline points="3 6 5 6 21 6"></polyline>
+                                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    }
+  }
+
+  <!-- ========================================================================= -->
+  <!-- TAB 2: QUẢN LÝ CƠ SỞ ĐÀO TẠO (CAMPUSES WORKSPACE)                          -->
+  <!-- ========================================================================= -->
+  @if (activeTab() === 'CAMPUSES') {
+    <!-- CAMPUS TOOLBAR -->
+    <div class="toolbar-card">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          placeholder="Tìm kiếm cơ sở đào tạo (Mã, Tên, Địa chỉ)..."
+          [value]="campusSearchKeyword()"
+          (input)="onCampusSearchChange($event)"
+          class="search-input"
+        />
+        @if (campusSearchKeyword()) {
+          <button type="button" class="btn-clear" (click)="campusSearchKeyword.set(''); loadCampuses()">&times;</button>
+        }
+      </div>
+
+      <div class="filter-actions">
+        <div class="select-wrapper">
+          <select [value]="campusStatusFilter()" (change)="onCampusStatusFilterChange($event)" class="form-select">
+            <option value="ALL">-- Tất Cả Trạng Thái --</option>
+            <option value="ACTIVE">Đang hoạt động</option>
+            <option value="INACTIVE">Tạm ngưng hoạt động</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-refresh" (click)="loadCampuses()" [title]="'admin.refresh' | translate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-primary" (click)="openCreateCampusModal()">
+          + Thêm Cơ Sở Mới
+        </button>
+      </div>
+    </div>
+
+    <!-- CAMPUSES TABLE -->
+    <div class="table-card">
+      @if (isCampusLoading()) {
+        <div class="loading-state-card">
+          <div class="spinner"></div>
+          <p>Đang tải danh sách cơ sở đào tạo...</p>
+        </div>
+      } @else if (campuses().length === 0) {
+        <div class="empty-state-card">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+              <line x1="9" y1="22" x2="9" y2="22.01"></line>
+              <line x1="15" y1="22" x2="15" y2="22.01"></line>
+            </svg>
+          </div>
+          <h3>Chưa có cơ sở đào tạo nào phù hợp</h3>
+          <p>Bấm nút "+ Thêm Cơ Sở Mới" để thiết lập cơ sở đào tạo đầu tiên.</p>
+          <button type="button" class="btn-primary" (click)="openCreateCampusModal()">
+            + Thêm Cơ Sở Mới
+          </button>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã Cơ Sở</th>
+                <th>Tên Cơ Sở Đào Tạo</th>
+                <th>Địa Chỉ</th>
+                <th>Hotline / Điện Thoại</th>
+                <th>Số Phòng Trực Thuộc</th>
+                <th>Trạng Thái</th>
+                <th class="text-right">Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of campuses(); track c.id) {
+                <tr>
+                  <td>
+                    <span class="campus-code-tag">{{ c.code }}</span>
+                  </td>
+                  <td>
+                    <strong class="campus-table-name">{{ c.name }}</strong>
+                  </td>
+                  <td>
+                    <div class="address-cell" [title]="c.address || ''">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                      </svg>
+                      <span>{{ c.address || 'Chưa cập nhật' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="phone-cell">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                      </svg>
+                      <span>{{ c.phone || 'Chưa cập nhật' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="campus-room-chip" [class.has-rooms]="(c.classroomCount || 0) > 0">
+                      {{ c.classroomCount || 0 }} phòng
+                    </span>
+                  </td>
+                  <td>
+                    <div class="status-indicator-badge" [class.available]="c.status === 'ACTIVE'" [class.maintenance]="c.status === 'INACTIVE'">
+                      <span class="status-dot"></span>
+                      <span>{{ c.status === 'ACTIVE' ? 'Hoạt động' : 'Tạm ngưng' }}</span>
+                    </div>
+                  </td>
+                  <td class="text-right">
+                    <div class="card-action-btns">
+                      <button
+                        type="button"
+                        class="btn-room-action edit"
+                        (click)="openEditCampusModal(c)"
+                        title="Chỉnh sửa thông tin cơ sở"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-room-action delete"
+                        (click)="openDeleteCampusModal(c)"
+                        title="Xóa cơ sở đào tạo"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"></polyline>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: THÊM / CHỈNH SỬA PHÒNG HỌC                                         -->
+  <!-- ========================================================================= -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-dialog" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            {{ isEditing() ? 'Chỉnh Sửa Thông Tin Phòng Học' : 'Thêm Mới Phòng Học' }}
+          </h3>
+          <button type="button" class="btn-close" (click)="closeModal()">&times;</button>
+        </div>
+
+        <form (ngSubmit)="submitClassroomModal()" class="modal-body">
+          @if (modalError()) {
+            <div class="alert alert-modal-error">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ modalError() }}</span>
+            </div>
+          }
+
+          <div class="form-row">
+            <!-- Mã Phòng -->
+            <div class="form-group col-code">
+              <label class="form-label required">Mã Phòng Học</label>
+              <input
+                type="text"
+                class="form-control code-input"
+                placeholder="VD: CG-P201"
+                [(ngModel)]="formCode"
+                name="formCode"
+                [disabled]="isEditing()"
+                required
+              />
+              <span class="form-hint">Mã định danh duy nhất (VD: CG-P201, BK-P301)</span>
+            </div>
+
+            <!-- Cơ Sở -->
+            <div class="form-group col-campus">
+              <label class="form-label required">Cơ Sở Trực Thuộc</label>
+              <select [(ngModel)]="formCampus" name="formCampus" class="form-control" required>
+                @for (c of campuses(); track c.id) {
+                  <option [value]="c.code">{{ c.name }} ({{ c.code }})</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Loại Phòng -->
+            <div class="form-group">
+              <label class="form-label required">Loại Hình Phòng Học</label>
+              <select [(ngModel)]="formRoomType" name="formRoomType" class="form-control">
+                <option value="OFFLINE">Trực tiếp (Offline)</option>
+                <option value="ONLINE">Trực tuyến (Online)</option>
+                <option value="HYBRID">Kết hợp (Hybrid)</option>
+              </select>
+            </div>
+
+            <!-- Sức Chứa -->
+            <div class="form-group">
+              <label class="form-label required">Sức Chứa Tối Đa (Chỗ)</label>
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="formCapacity"
+                name="formCapacity"
+                min="5"
+                max="200"
+                required
+              />
+            </div>
+
+            <!-- Trạng Thái (khi sửa) -->
+            @if (isEditing()) {
+              <div class="form-group">
+                <label class="form-label required">Trạng Thái Vận Hành</label>
+                <select [(ngModel)]="formStatus" name="formStatus" class="form-control">
+                  <option value="AVAILABLE">Khả dụng</option>
+                  <option value="MAINTENANCE">Đang bảo trì</option>
+                </select>
+              </div>
+            }
+          </div>
+
+          <!-- Trang thiết bị -->
+          <div class="form-group equip-checklist-group">
+            <label class="form-label">Trang Thiết Bị & Tiện Ích Phòng Lab</label>
+            <div class="equip-checkbox-grid">
+              @for (item of availableEquipment; track item.code) {
+                <label class="equip-checkbox-card" [class.selected]="selectedEquipment.has(item.code)">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedEquipment.has(item.code)"
+                    (change)="toggleEquipment(item.code)"
+                  />
+                  <span>{{ item.label }}</span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeModal()" [disabled]="isSubmitting()">
+              {{ 'admin.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+              @if (isSubmitting()) {
+                <span class="btn-spinner"></span>
+                <span>{{ 'admin.saving' | translate }}</span>
+              } @else {
+                <span>{{ isEditing() ? 'Lưu Thay Đổi' : 'Thêm Phòng Học' }}</span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: THÊM / CHỈNH SỬA CƠ SỞ ĐÀO TẠO                                    -->
+  <!-- ========================================================================= -->
+  @if (isCampusModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCampusModal()">
+      <div class="modal-dialog modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            {{ isCampusEditing() ? 'Chỉnh Sửa Cơ Sở Đào Tạo' : 'Thêm Cơ Sở Đào Tạo Mới' }}
+          </h3>
+          <button type="button" class="btn-close" (click)="closeCampusModal()">&times;</button>
+        </div>
+
+        <form (ngSubmit)="submitCampusModal()" class="modal-body">
+          @if (campusModalError()) {
+            <div class="alert alert-modal-error">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ campusModalError() }}</span>
+            </div>
+          }
+
+          <div class="form-row">
+            <div class="form-group col-code">
+              <label class="form-label required">Mã Cơ Sở</label>
+              <input
+                type="text"
+                class="form-control code-input"
+                placeholder="VD: CG, BK"
+                [(ngModel)]="formCampusCode"
+                name="formCampusCode"
+                [disabled]="isCampusEditing()"
+                required
+              />
+              <span class="form-hint">Mã viết tắt (VD: CG, BK, TX)</span>
+            </div>
+
+            <div class="form-group col-name">
+              <label class="form-label required">Tên Cơ Sở</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="VD: Cơ sở Cầu Giấy"
+                [(ngModel)]="formCampusName"
+                name="formCampusName"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">Địa Chỉ Chi Tiết</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="VD: Số 123 Xuân Thủy, Cầu Giấy, Hà Nội"
+              [(ngModel)]="formCampusAddress"
+              name="formCampusAddress"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Hotline / Số Điện Thoại</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="VD: 024.3754.7555"
+                [(ngModel)]="formCampusPhone"
+                name="formCampusPhone"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label required">Trạng Thái Vận Hành</label>
+              <select [(ngModel)]="formCampusStatus" name="formCampusStatus" class="form-control">
+                <option value="ACTIVE">Hoạt động bình thường</option>
+                <option value="INACTIVE">Tạm ngưng hoạt động</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeCampusModal()" [disabled]="isCampusSubmitting()">
+              {{ 'admin.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="isCampusSubmitting()">
+              @if (isCampusSubmitting()) {
+                <span class="btn-spinner"></span>
+                <span>{{ 'admin.saving' | translate }}</span>
+              } @else {
+                <span>{{ isCampusEditing() ? 'Lưu Thay Đổi' : 'Thêm Cơ Sở' }}</span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: XÁC NHẬN XÓA PHÒNG HỌC                                              -->
+  <!-- ========================================================================= -->
+  @if (isDeleteModalOpen() && classroomToDelete()) {
+    <div class="modal-backdrop" (click)="closeDeleteModal()">
+      <div class="modal-dialog modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title text-danger">Xác Nhận Xóa Phòng Học</h3>
+          <button type="button" class="btn-close" (click)="closeDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Bạn có chắc chắn muốn xóa phòng học <strong>{{ classroomToDelete()?.code }}</strong> thuộc cơ sở <strong>{{ getCampusLabel(classroomToDelete()?.campus) }}</strong> không?
+          </p>
+          <p class="delete-warning-note">
+            Lưu ý: Phòng học sẽ được chuyển sang trạng thái đã xóa. Lịch xếp phòng của các lớp học đã kết thúc vẫn được lưu trữ đối soát.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeDeleteModal()" [disabled]="isDeleting()">
+            {{ 'admin.cancel' | translate }}
+          </button>
+          <button type="button" class="btn-danger" (click)="confirmDeleteClassroom()" [disabled]="isDeleting()">
+            @if (isDeleting()) {
+              <span class="btn-spinner"></span>
+              <span>Đang xóa...</span>
+            } @else {
+              <span>Xác Nhận Xóa</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: XÁC NHẬN XÓA CƠ SỞ ĐÀO TẠO                                         -->
+  <!-- ========================================================================= -->
+  @if (isDeleteCampusModalOpen() && campusToDelete()) {
+    <div class="modal-backdrop" (click)="closeDeleteCampusModal()">
+      <div class="modal-dialog modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title text-danger">Xác Nhận Xóa Cơ Sở</h3>
+          <button type="button" class="btn-close" (click)="closeDeleteCampusModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          @if (deleteCampusError()) {
+            <div class="alert alert-modal-error">
+              <span>{{ deleteCampusError() }}</span>
+            </div>
+          }
+          <p>
+            Bạn có chắc chắn muốn xóa cơ sở <strong>{{ campusToDelete()?.name }} ({{ campusToDelete()?.code }})</strong> không?
+          </p>
+          @if ((campusToDelete()?.classroomCount || 0) > 0) {
+            <p class="delete-warning-note text-danger">
+              Cảnh báo: Cơ sở này hiện đang có <strong>{{ campusToDelete()?.classroomCount }} phòng học</strong> trực thuộc. Bạn cần chuyển hoặc xóa hết phòng học trước khi xóa cơ sở!
+            </p>
+          } @else {
+            <p class="delete-warning-note">
+              Cơ sở sẽ được xóa mềm và ngừng tiếp nhận phân bổ lịch học mới.
+            </p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeDeleteCampusModal()" [disabled]="isCampusDeleting()">
+            {{ 'admin.cancel' | translate }}
+          </button>
+          <button
+            type="button"
+            class="btn-danger"
+            (click)="confirmDeleteCampus()"
+            [disabled]="isCampusDeleting() || (campusToDelete()?.classroomCount || 0) > 0"
+          >
+            @if (isCampusDeleting()) {
+              <span class="btn-spinner"></span>
+              <span>Đang xóa...</span>
+            } @else {
+              <span>Xác Nhận Xóa</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

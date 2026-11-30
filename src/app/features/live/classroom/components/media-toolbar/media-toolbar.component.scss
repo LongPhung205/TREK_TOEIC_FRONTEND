@@ -1,0 +1,106 @@
+.toolbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 1rem;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.toolbar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 60px;
+  gap: 0.25rem;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .btn-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  &:hover {
+    background: rgba(51, 65, 85, 0.9);
+    transform: translateY(-2px);
+  }
+
+  &.btn-off {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+
+    &:hover {
+      background: rgba(239, 68, 68, 0.35);
+    }
+  }
+
+  &.btn-active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #38bdf8;
+  }
+
+  &.btn-hand {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fbbf24;
+  }
+
+  &.btn-record {
+    .rec-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      display: inline-block;
+
+      &.pulse {
+        animation: recPulse 1.2s infinite;
+      }
+    }
+
+    &.recording {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+  }
+
+  &.btn-leave {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+
+    &:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+  }
+}
+
+@keyframes recPulse {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}

@@ -1,0 +1,398 @@
+<div class="admin-page">
+  <!-- HEADER & BREADCRUMB -->
+  <header class="admin-header">
+    <div class="header-inner">
+      <div>
+        <nav class="breadcrumb">
+          <a routerLink="/admin" class="crumb-link">Admin</a>
+          <span class="crumb-sep">/</span>
+          <a routerLink="/admin/tests" class="crumb-link">Quản Lý Đề Thi</a>
+          <span class="crumb-sep">/</span>
+          <span class="current">Ngân Hàng Câu Hỏi</span>
+        </nav>
+        <h1>Ngân Hàng Câu Hỏi TOEIC</h1>
+        <p class="subtitle">
+          Quản lý toàn bộ kho câu hỏi đơn lẻ và các đoạn văn / bài nghe chùm theo 7 Part TOEIC chuẩn ETS.
+        </p>
+      </div>
+
+      <div class="header-controls">
+        <a routerLink="/admin/tests" class="btn-top-action outline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Danh Sách Đề Thi</span>
+        </a>
+        <button type="button" class="btn-top-action outline" (click)="openCreatePassage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <span>Tạo Passage Chùm</span>
+        </button>
+        <button type="button" class="btn-top-action primary" (click)="openCreateQuestion()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Thêm Câu Hỏi Đơn</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="content-body">
+    <!-- TOAST NOTIFICATIONS -->
+    @if (successMessage()) {
+      <div class="toast-success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+    @if (errorMessage()) {
+      <div class="toast-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- TABGROUP: PART SELECTOR CHIPS (Fix doc lỗi: dùng TabGroup thay vì combobox) -->
+    <div class="part-tabs-container">
+      <div class="part-tabs">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 0"
+          (click)="selectPartTab(0)"
+        >
+          <span>Tất cả Parts</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 1"
+          (click)="selectPartTab(1)"
+        >
+          <span class="tab-badge">Part 1</span>
+          <span>Mô tả tranh</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 2"
+          (click)="selectPartTab(2)"
+        >
+          <span class="tab-badge">Part 2</span>
+          <span>Hỏi - Đáp</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 3"
+          (click)="selectPartTab(3)"
+        >
+          <span class="tab-badge">Part 3</span>
+          <span>Đoạn hội thoại</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 4"
+          (click)="selectPartTab(4)"
+        >
+          <span class="tab-badge">Part 4</span>
+          <span>Bài nói ngắn</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 5"
+          (click)="selectPartTab(5)"
+        >
+          <span class="tab-badge">Part 5</span>
+          <span>Điền vào câu</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 6"
+          (click)="selectPartTab(6)"
+        >
+          <span class="tab-badge">Part 6</span>
+          <span>Điền đoạn văn</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activePartTab() === 7"
+          (click)="selectPartTab(7)"
+        >
+          <span class="tab-badge">Part 7</span>
+          <span>Đọc hiểu đoạn</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER TOOLBAR -->
+    <div class="filter-panel">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Tìm nội dung câu hỏi, mã câu, transcript, đáp án..."
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event); onFilterChange()"
+        />
+      </div>
+
+      <div class="filter-group">
+        <select
+          class="filter-select"
+          [ngModel]="difficultyFilter()"
+          (ngModelChange)="difficultyFilter.set($event); onFilterChange()"
+        >
+          <option value="ALL">Tất cả độ khó</option>
+          <option value="VERY_EASY">Rất dễ (VERY_EASY)</option>
+          <option value="EASY">Dễ (EASY)</option>
+          <option value="MEDIUM">Trung bình (MEDIUM)</option>
+          <option value="HARD">Khó (HARD)</option>
+          <option value="VERY_HARD">Rất khó (VERY_HARD)</option>
+        </select>
+
+        <input
+          type="text"
+          class="filter-input"
+          placeholder="Lọc topic tag..."
+          [ngModel]="topicTagFilter()"
+          (ngModelChange)="topicTagFilter.set($event); onFilterChange()"
+        />
+      </div>
+    </div>
+
+    <!-- QUESTIONS LIST -->
+    <div class="questions-container">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <div class="spinner-main"></div>
+          <p>Đang tải danh sách câu hỏi...</p>
+        </div>
+      } @else if (questions().length === 0) {
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <h3>Không có câu hỏi nào khớp với bộ lọc</h3>
+          <p>Hãy nhấn nút "Thêm Câu Hỏi Đơn" hoặc đổi bộ lọc Part/Độ khó.</p>
+        </div>
+      } @else {
+        <div class="questions-grid">
+          @for (q of questions(); track q.id) {
+            <div class="question-card">
+              <div class="card-header">
+                <div class="badge-group">
+                  <span class="part-pill">Part {{ q.partNumber }}</span>
+                  <span class="code-text">{{ q.questionCode }}</span>
+                  <span class="difficulty-tag" [attr.data-diff]="q.difficulty">{{ q.difficulty }}</span>
+                  @if (q.topicTag) {
+                    <span class="topic-tag">{{ q.topicTag }}</span>
+                  }
+                </div>
+                <div class="action-buttons">
+                  <button type="button" class="btn-icon edit" (click)="openEditQuestion(q)" title="Chỉnh sửa câu hỏi (QD-M01)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="btn-icon delete" (click)="confirmDelete(q)" title="Xóa câu hỏi">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <!-- MEDIA PREVIEWS -->
+                @if (q.imageUrl) {
+                  <div class="question-img-wrap">
+                    <img [src]="q.imageUrl" alt="Question Image" class="question-img" />
+                  </div>
+                }
+                @if (q.audioUrl) {
+                  <div class="question-audio-wrap">
+                    <audio [src]="q.audioUrl" controls class="question-audio"></audio>
+                  </div>
+                }
+
+                <!-- TEXT -->
+                <p class="question-text">{{ q.questionText }}</p>
+
+                <!-- OPTIONS -->
+                <div class="choices-list">
+                  <div class="choice-item" [class.correct]="q.correctOption === 'A'">
+                    <span class="choice-letter">A</span>
+                    <span class="choice-text">{{ q.optionA }}</span>
+                  </div>
+                  <div class="choice-item" [class.correct]="q.correctOption === 'B'">
+                    <span class="choice-letter">B</span>
+                    <span class="choice-text">{{ q.optionB }}</span>
+                  </div>
+                  <div class="choice-item" [class.correct]="q.correctOption === 'C'">
+                    <span class="choice-letter">C</span>
+                    <span class="choice-text">{{ q.optionC }}</span>
+                  </div>
+                  @if (q.partNumber !== 2 && q.optionD) {
+                    <div class="choice-item" [class.correct]="q.correctOption === 'D'">
+                      <span class="choice-letter">D</span>
+                      <span class="choice-text">{{ q.optionD }}</span>
+                    </div>
+                  }
+                </div>
+
+                <!-- EXPLANATION -->
+                @if (q.explanation) {
+                  <div class="explanation-box">
+                    <span class="exp-title">Lời giải thích:</span>
+                    <p class="exp-text">{{ q.explanation }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination-footer">
+          <span class="pagination-info">
+            Hiển thị {{ questions().length }} trên tổng số {{ totalElements() }} câu hỏi
+          </span>
+          <div class="pagination-controls">
+            <button
+              type="button"
+              class="btn-page"
+              [disabled]="currentPage() === 0"
+              (click)="goToPage(currentPage() - 1)"
+            >
+              Trước
+            </button>
+            <span class="current-page-text">Trang {{ currentPage() + 1 }} / {{ totalPages() || 1 }}</span>
+            <button
+              type="button"
+              class="btn-page"
+              [disabled]="currentPage() >= totalPages() - 1"
+              (click)="goToPage(currentPage() + 1)"
+            >
+              Sau
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- MODAL QD-M01: THÊM / SỬA CÂU HỎI ĐƠN -->
+  <app-question-modal
+    [isOpen]="isQuestionModalOpen()"
+    [questionToEdit]="editingQuestion()"
+    [defaultPartNumber]="defaultModalPart()"
+    (close)="isQuestionModalOpen.set(false)"
+    (saved)="onQuestionSaved($event)"
+  ></app-question-modal>
+
+  <!-- MODAL: TẠO PASSAGE CHÙM -->
+  @if (isPassageModalOpen()) {
+    <div class="modal-backdrop" (click)="isPassageModalOpen.set(false)">
+      <div class="modal-container modal-md" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Tạo Mới Đoạn Văn / Bài Nghe Chùm (Passage)</h3>
+          <button type="button" class="btn-close" (click)="isPassageModalOpen.set(false)">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Part áp dụng:</label>
+              <select class="form-control" [(ngModel)]="passagePartNumber">
+                <option [value]="3">Part 3 (Hội thoại)</option>
+                <option [value]="4">Part 4 (Bài nói ngắn)</option>
+                <option [value]="6">Part 6 (Điền đoạn văn)</option>
+                <option [value]="7">Part 7 (Đọc hiểu đoạn)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Loại Passage:</label>
+              <select class="form-control" [(ngModel)]="passageType">
+                <option value="SINGLE_PASSAGE">Đoạn đơn (Single Passage)</option>
+                <option value="DOUBLE_PASSAGE">Đoạn đôi (Double Passage)</option>
+                <option value="TRIPLE_PASSAGE">Đoạn ba (Triple Passage)</option>
+                <option value="CONVERSATION">Hội thoại (Conversation)</option>
+                <option value="TALK">Bài nói (Talk)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tiêu đề đoạn văn (Tùy chọn):</label>
+            <input type="text" class="form-control" [(ngModel)]="passageTitle" placeholder="Ví dụ: Email about new product launch" />
+          </div>
+          @if (passagePartNumber <= 4) {
+            <div class="form-group">
+              <label class="form-label">URL Tệp âm thanh MP3:</label>
+              <input type="text" class="form-control" [(ngModel)]="passageAudioUrl" placeholder="https://..." />
+            </div>
+          }
+          <div class="form-group">
+            <label class="form-label">Nội dung đoạn văn (Text / Email / Article):</label>
+            <textarea
+              class="form-control"
+              rows="6"
+              [(ngModel)]="passageContent"
+              placeholder="Nhập nội dung bài đọc..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="isPassageModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-save" (click)="submitCreatePassage()" [disabled]="isSubmittingPassage()">
+            {{ isSubmittingPassage() ? 'Đang tạo...' : 'Tạo Passage' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: XÁC NHẬN XÓA CÂU HỎI -->
+  @if (deletingQuestion()) {
+    <div class="modal-backdrop" (click)="deletingQuestion.set(null)">
+      <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Xác Nhận Xóa Câu Hỏi</h3>
+          <button type="button" class="btn-close" (click)="deletingQuestion.set(null)">×</button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Bạn có chắc chắn muốn xóa câu hỏi <strong>{{ deletingQuestion()?.questionCode }}</strong> (Part {{ deletingQuestion()?.partNumber }}) khỏi ngân hàng câu hỏi?
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="deletingQuestion.set(null)">Hủy</button>
+          <button type="button" class="btn-danger" (click)="executeDelete()">Xóa Câu Hỏi</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

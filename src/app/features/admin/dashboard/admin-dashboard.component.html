@@ -1,0 +1,1018 @@
+<div class="dashboard-viewport">
+  <!-- Top Header Bar -->
+  <header class="top-bar">
+      <div class="top-left">
+        <div class="breadcrumb">
+          <span>Quản Trị</span> &rsaquo; <span class="current">Dashboard Trung Tâm</span>
+        </div>
+        <h1 class="page-title">Bảng Điều Hành Trung Tâm TOEIC</h1>
+      </div>
+
+      <div class="top-right">
+        <button type="button" class="btn-refresh-top" (click)="loadDashboardData()" title="Làm mới toàn bộ dữ liệu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Làm mới dữ liệu</span>
+        </button>
+
+        <!-- Quick Back To Client -->
+        <a routerLink="/" class="btn-home-link" title="Xem giao diện người dùng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          Trang chủ
+        </a>
+      </div>
+    </header>
+
+    <!-- Content Body -->
+    <div class="dashboard-body">
+      <!-- 1. EXECUTIVE KPI METRIC CARDS (5 Cards) -->
+      <section class="kpi-grid">
+        <!-- Card 1: Students -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">TỔNG HỌC VIÊN</span>
+            <div class="kpi-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-val">{{ stats()?.totalStudents ?? 0 }}</span>
+            <div class="kpi-subtitle">
+              <span>Học viên đăng ký chính thức</span>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>{{ stats()?.totalTeachers ?? 0 }} giảng viên &bull; {{ stats()?.totalAccounts ?? 0 }} tài khoản</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Active Classes & Occupancy -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">LỚP HỌC ĐANG MỞ</span>
+            <div class="kpi-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-body">
+            <div class="classes-count-row">
+              <span class="kpi-val">{{ stats()?.activeClasses ?? 0 }}</span>
+              <span class="kpi-denom">/ {{ stats()?.totalClasses ?? 0 }} lớp</span>
+            </div>
+            <div class="occupancy-progress">
+              <div class="progress-info">
+                <span>Tỷ lệ lấp đầy sĩ số:</span>
+                <strong>{{ stats()?.classOccupancyRate ?? 0 }}%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="stats()?.classOccupancyRate ?? 0"></div>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            @if ((stats()?.nearlyFullClassesCount ?? 0) > 0) {
+              <span class="highlight-green">&bull; {{ stats()?.nearlyFullClassesCount }} lớp sắp đủ sĩ số (&le;5 chỗ)</span>
+            } @else {
+              <span>Tất cả các lớp còn đủ chỉ tiêu</span>
+            }
+          </div>
+        </div>
+
+        <!-- Card 3: 24H Seat Reservations -->
+        <div class="kpi-card highlight-border">
+          <div class="kpi-header">
+            <span class="kpi-label">ĐƠN GIỮ CHỖ 24H ĐANG CHỜ</span>
+            <div class="kpi-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-val text-amber">{{ stats()?.pendingEnrollments ?? 0 }}</span>
+            <div class="kpi-trend neutral">
+              <span class="badge-lock">Chờ hoàn tất thanh toán</span>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>{{ stats()?.paidEnrollments ?? 0 }} đơn đã hoàn tất &bull; {{ stats()?.expiredEnrollments ?? 0 }} đã hủy/quá hạn</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Revenue -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">DOANH THU ĐÃ THU</span>
+            <div class="kpi-icon indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-val text-indigo">{{ formatCurrency(stats()?.totalRevenue) }}</span>
+            <div class="kpi-subtitle">
+              <span class="trend-sub">Từ {{ stats()?.paidEnrollments ?? 0 }} đơn thành công</span>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>Doanh thu thực nhận từ các lớp học</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Vouchers (Interactive) -->
+        <div class="kpi-card interactive" (click)="openVoucherModal()" title="Bấm để mở danh sách và quản lý mã giảm giá">
+          <div class="kpi-header">
+            <span class="kpi-label">VOUCHER ĐÃ SỬ DỤNG</span>
+            <div class="kpi-icon purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="5" x2="5" y2="19"></line>
+                <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                <circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-val">{{ stats()?.totalVouchersUsed ?? 0 }}</span>
+            <div class="kpi-subtitle purple-sub">
+              <span>Lượt áp dụng ưu đãi học phí</span>
+            </div>
+          </div>
+          <div class="kpi-footer voucher-footer">
+            <span>Quản lý chiến dịch & mã giảm &rarr;</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. QUICK ACTIONS TOOLBAR -->
+      <section class="quick-toolbar">
+        <div class="toolbar-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>Lối Tắt Thao Tác Nhanh:</span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-action primary" (click)="openCreateCourseClassModal('class')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Tạo Khóa Học / Mở Lớp Mới
+          </button>
+          <button type="button" class="btn-action purple" (click)="openVoucherModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+              <circle cx="6.5" cy="6.5" r="2.5"></circle>
+              <circle cx="17.5" cy="17.5" r="2.5"></circle>
+            </svg>
+            Quản Lý Voucher
+          </button>
+          <a routerLink="/admin/accounts" class="btn-action">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+            </svg>
+            Thêm Tài Khoản Học Viên / Giảng Viên
+          </a>
+          <button type="button" class="btn-action outline" (click)="loadDashboardData()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            Làm Mới Dữ Liệu
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. VISUAL ANALYTICS SECTION (Two Columns) -->
+      <section class="analytics-grid">
+        <!-- Visual 1: Target Score Distribution -->
+        <div class="analytics-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Phân Phối Học Viên Theo Mục Tiêu TOEIC</h3>
+              <p class="card-desc">Cơ cấu đăng ký học viên theo các dải điểm mục tiêu ETS chuẩn hóa từ các lớp học</p>
+            </div>
+            <span class="period-pill">Dữ liệu thực tế</span>
+          </div>
+
+          @if (stats()?.targetScoreStats && (stats()?.targetScoreStats)!.length > 0) {
+            <div class="bars-container">
+              @for (item of stats()!.targetScoreStats; track item.targetScore) {
+                <div class="bar-item">
+                  <div class="bar-labels">
+                    <span class="bar-name">{{ item.label }}</span>
+                    <span class="bar-stat"><strong>{{ item.studentCount }} học viên</strong> ({{ item.percentage }}%)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div
+                      class="bar-fill"
+                      [class.purple]="item.targetScore >= 800"
+                      [class.blue]="item.targetScore >= 650 && item.targetScore < 800"
+                      [class.cyan]="item.targetScore < 650"
+                      [style.width.%]="item.percentage"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-analytics-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <p>Chưa có dữ liệu học viên theo mục tiêu điểm</p>
+              <span>Dữ liệu sẽ được tự động tổng hợp khi có lớp học và học viên đăng ký trên hệ thống.</span>
+            </div>
+          }
+        </div>
+
+        <!-- Visual 2: Class Capacity & Alerts -->
+        <div class="analytics-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Tình Trạng Sĩ Số & Sức Chứa Các Lớp Học</h3>
+              <p class="card-desc">Giám sát số lượng chỗ trống và cảnh báo lớp học sắp đóng đăng ký</p>
+            </div>
+            <span class="period-pill alert-theme">Thời gian thực</span>
+          </div>
+
+          <div class="capacity-list">
+            @if (classCapacities().length > 0) {
+              @for (cls of classCapacities(); track cls.id) {
+                <div class="class-cap-item">
+                  <div class="cap-top">
+                    <div class="code-and-title">
+                      <span class="class-code">{{ cls.classCode }}</span>
+                      <strong class="class-name">{{ cls.className }}</strong>
+                    </div>
+                    @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
+                      <span class="status-pill full">ĐÃ ĐỦ SĨ SỐ (100%)</span>
+                    } @else if (cls.remainingSeats <= 5) {
+                      <span class="status-pill urgent">GẦN ĐẦY (Còn {{ cls.remainingSeats }} chỗ)</span>
+                    } @else {
+                      <span class="status-pill normal">Còn {{ cls.remainingSeats }} chỗ</span>
+                    }
+                  </div>
+
+                  <div class="cap-meta">
+                    <span>{{ cls.scheduleText }}</span> &bull; 
+                    <span>{{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại trung tâm' }}</span> &bull;
+                    <span>Khai giảng: {{ formatDate(cls.startDate) }}</span>
+                  </div>
+
+                  <div class="cap-progress-track">
+                    <div
+                      class="cap-progress-fill"
+                      [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0"
+                      [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0"
+                      [style.width.%]="cls.occupancyRate"
+                    ></div>
+                  </div>
+                </div>
+              }
+            } @else {
+              <div class="empty-analytics-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+                <p>Chưa có lớp học nào trên hệ thống</p>
+                <span>Vui lòng tạo lớp học mới trong mục Học Vụ & Tuyển Sinh.</span>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LIVE ENROLLMENTS MANAGEMENT TABLE (DK03 - DK04 Feeds) -->
+      <section class="enrollments-section">
+        <div class="section-header">
+          <div class="header-left">
+            <h2 class="section-title">Danh Sách Đơn Đăng Ký Giữ Chỗ 24 Giờ Gần Nhất</h2>
+            <p class="section-desc">Theo dõi luồng tuyển sinh thời gian thực, quản lý hạn mức giữ chỗ và trạng thái thanh toán</p>
+          </div>
+
+          <div class="header-filters">
+            <!-- Search Input -->
+            <div class="search-mini">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                placeholder="Tìm mã đơn, tên học viên, SĐT..."
+                [ngModel]="searchKeyword()"
+                (ngModelChange)="searchKeyword.set($event)"
+              />
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="filter-pills">
+              <button
+                type="button"
+                class="pill"
+                [class.active]="enrollmentStatusFilter() === 'ALL'"
+                (click)="setStatusFilter('ALL')"
+              >
+                Tất cả
+              </button>
+              <button
+                type="button"
+                class="pill"
+                [class.active]="enrollmentStatusFilter() === 'PENDING_PAYMENT'"
+                (click)="setStatusFilter('PENDING_PAYMENT')"
+              >
+                Chờ giữ chỗ 24h
+              </button>
+              <button
+                type="button"
+                class="pill"
+                [class.active]="enrollmentStatusFilter() === 'PAID'"
+                (click)="setStatusFilter('PAID')"
+              >
+                Đã thanh toán
+              </button>
+              <button
+                type="button"
+                class="pill"
+                [class.active]="enrollmentStatusFilter() === 'EXPIRED'"
+                (click)="setStatusFilter('EXPIRED')"
+              >
+                Đã quá hạn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enrollments Table -->
+        <div class="table-card">
+          @if (filteredEnrollments().length > 0) {
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>MÃ ĐƠN</th>
+                    <th>HỌC VIÊN</th>
+                    <th>KHÓA HỌC & LỚP</th>
+                    <th>HỌC PHÍ</th>
+                    <th>TRẠNG THÁI</th>
+                    <th>THỜI HẠN GIỮ CHỖ 24H</th>
+                    <th>NGÀY TẠO</th>
+                    <th class="text-right">THAO TÁC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of filteredEnrollments(); track item.id) {
+                    <tr>
+                      <!-- Code -->
+                      <td>
+                        <div class="code-col">
+                          <span class="code-txt">{{ item.enrollmentCode }}</span>
+                          <button type="button" class="btn-copy-mini" (click)="copyCode(item.enrollmentCode)" title="Sao chép mã">
+                            @if (copiedCode() === item.enrollmentCode) {
+                              <span class="copied-tooltip">Đã copy!</span>
+                            } @else {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                              </svg>
+                            }
+                          </button>
+                        </div>
+                      </td>
+
+                      <!-- Student -->
+                      <td>
+                        <div class="student-col">
+                          <strong class="student-name">{{ item.studentName }}</strong>
+                          <span class="student-sub">{{ item.studentPhone }} &bull; {{ item.studentEmail }}</span>
+                        </div>
+                      </td>
+
+                      <!-- Course & Class -->
+                      <td>
+                        <div class="course-col">
+                          <strong class="course-title">{{ item.courseName }}</strong>
+                          <span class="class-badge-mini">{{ item.className }}</span>
+                        </div>
+                      </td>
+
+                      <!-- Fee -->
+                      <td>
+                        <strong class="fee-val">{{ formatCurrency(item.finalFee) }}</strong>
+                      </td>
+
+                      <!-- Status -->
+                      <td>
+                        @if (item.status === 'PENDING_PAYMENT') {
+                          <span class="status-badge pending">
+                            <span class="dot-pulse"></span>
+                            Chờ thanh toán 24h
+                          </span>
+                        } @else if (item.status === 'PAID') {
+                          <span class="status-badge paid">Đã thanh toán</span>
+                        } @else if (item.status === 'EXPIRED') {
+                          <span class="status-badge expired">Đã quá hạn</span>
+                        } @else {
+                          <span class="status-badge cancelled">Đã hủy</span>
+                        }
+                      </td>
+
+                      <!-- 24h Hold Timer -->
+                      <td>
+                        @if (item.status === 'PENDING_PAYMENT') {
+                          <div class="hold-timer">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                              <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <span>{{ getHoldRemainingTime(item.holdExpiresAt) }}</span>
+                          </div>
+                        } @else if (item.status === 'PAID') {
+                          <span class="hold-done">Đã kích hoạt chỗ</span>
+                        } @else {
+                          <span class="hold-expired">Đã giải phóng chỗ</span>
+                        }
+                      </td>
+
+                      <!-- Created At -->
+                      <td>
+                        <span class="created-txt">{{ formatDateTime(item.createdAt) }}</span>
+                      </td>
+
+                      <!-- Actions -->
+                      <td class="text-right">
+                        <button type="button" class="btn-table-action" (click)="openEnrollmentModal(item)" title="Xem chi tiết & thao tác đơn">
+                          Xử lý đơn
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="empty-table-state">
+              <div class="empty-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <h4 class="empty-title">Không có đơn đăng ký nào</h4>
+              <p class="empty-sub">
+                @if (searchKeyword() || enrollmentStatusFilter() !== 'ALL') {
+                  Không tìm thấy đơn đăng ký nào khớp với bộ lọc "{{ searchKeyword() }}" hoặc trạng thái đã chọn.
+                } @else {
+                  Hiện chưa có học viên nào đăng ký giữ chỗ khóa học trên hệ thống. Dữ liệu sẽ tự động xuất hiện thời gian thực khi có lượt đăng ký mới.
+                }
+              </p>
+              @if (searchKeyword() || enrollmentStatusFilter() !== 'ALL') {
+                <button type="button" class="btn-clear-filter" (click)="searchKeyword.set(''); setStatusFilter('ALL')">
+                  Đặt lại bộ lọc
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+  <!-- ENROLLMENT ACTION MODAL -->
+  @if (isActionModalOpen() && selectedEnrollment()) {
+    <div class="modal-backdrop" (click)="closeEnrollmentModal()">
+      <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-icon-title">
+            <div class="modal-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">Chi Tiết & Xử Lý Đơn Giữ Chỗ</h3>
+              <span class="modal-code">Mã đơn: {{ selectedEnrollment()!.enrollmentCode }}</span>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closeEnrollmentModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (actionError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ actionError() }}</span>
+            </div>
+          }
+
+          <div class="modal-info-grid">
+            <div class="info-group">
+              <span class="info-label">Họ tên học viên:</span>
+              <strong class="info-val">{{ selectedEnrollment()!.studentName }}</strong>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Số điện thoại:</span>
+              <span class="info-val">{{ selectedEnrollment()!.studentPhone }}</span>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Email thông báo:</span>
+              <span class="info-val">{{ selectedEnrollment()!.studentEmail }}</span>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Khóa học đăng ký:</span>
+              <strong class="info-val text-primary">{{ selectedEnrollment()!.courseName }}</strong>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Lớp học phân bổ:</span>
+              <span class="info-val">{{ selectedEnrollment()!.className }} ({{ selectedEnrollment()!.classCode }})</span>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Học phí cần thu:</span>
+              <strong class="info-val text-amount">{{ formatCurrency(selectedEnrollment()!.finalFee) }}</strong>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Trạng thái hiện tại:</span>
+              <div>
+                @if (selectedEnrollment()!.status === 'PENDING_PAYMENT') {
+                  <span class="status-badge pending">Chờ thanh toán 24h</span>
+                } @else if (selectedEnrollment()!.status === 'PAID') {
+                  <span class="status-badge paid">Đã thanh toán (Hoàn tất)</span>
+                } @else if (selectedEnrollment()!.status === 'EXPIRED') {
+                  <span class="status-badge expired">Đã quá hạn 24h</span>
+                } @else {
+                  <span class="status-badge cancelled">Đã hủy</span>
+                }
+              </div>
+            </div>
+            <div class="info-group">
+              <span class="info-label">Thời hạn giữ chỗ 24h:</span>
+              <span class="info-val text-amber">{{ getHoldRemainingTime(selectedEnrollment()!.holdExpiresAt) }}</span>
+            </div>
+          </div>
+
+          @if (selectedEnrollment()!.status === 'PENDING_PAYMENT') {
+            <div class="cancel-reason-section">
+              <label class="input-label" for="cancelReason">Ghi chú / Lý do hủy (nếu chọn Hủy đơn):</label>
+              <input
+                id="cancelReason"
+                type="text"
+                class="modal-input"
+                placeholder="Nhập lý do hủy (ví dụ: Học viên xin dời lịch, hủy giữ chỗ...)"
+                [ngModel]="cancelReasonInput()"
+                (ngModelChange)="cancelReasonInput.set($event)"
+              />
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-modal-cancel" (click)="closeEnrollmentModal()">
+            Đóng
+          </button>
+
+          @if (selectedEnrollment()!.status === 'PENDING_PAYMENT') {
+            <button
+              type="button"
+              class="btn-modal-danger"
+              [disabled]="isProcessingAction()"
+              (click)="onCancelEnrollment(selectedEnrollment()!.enrollmentCode)"
+            >
+              Hủy Giữ Chỗ (Thu Hồi Chỗ)
+            </button>
+
+            <button
+              type="button"
+              class="btn-modal-primary"
+              [disabled]="isProcessingAction()"
+              (click)="onConfirmPayment(selectedEnrollment()!.enrollmentCode)"
+            >
+              @if (isProcessingAction()) {
+                Đang xử lý...
+              } @else {
+                Xác Nhận Đã Thanh Toán
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: TẠO KHÓA HỌC / MỞ LỚP HỌC MỚI -->
+  @if (isCreateCourseClassModalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreateCourseClassModal()">
+      <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-tabs-header">
+            <button
+              type="button"
+              class="modal-tab-btn"
+              [class.active]="createModalTab() === 'class'"
+              (click)="setCreateTab('class')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              1. Mở Lớp Học Mới
+            </button>
+            <button
+              type="button"
+              class="modal-tab-btn"
+              [class.active]="createModalTab() === 'course'"
+              (click)="setCreateTab('course')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              2. Tạo Khóa Học Mới
+            </button>
+          </div>
+          <button type="button" class="btn-close-modal" (click)="closeCreateCourseClassModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (courseClassError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ courseClassError() }}</span>
+            </div>
+          }
+
+          @if (courseClassSuccess()) {
+            <div class="modal-alert-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ courseClassSuccess() }}</span>
+            </div>
+          }
+
+          <!-- TAB 1: FORM MỞ LỚP HỌC MỚI -->
+          @if (createModalTab() === 'class') {
+            <form (ngSubmit)="submitCreateClass()" class="form-grid-layout">
+              <div class="form-group col-full">
+                <label class="form-label" for="selectCourse">Khóa học đào tạo *</label>
+                <select id="selectCourse" class="form-select" [(ngModel)]="newClassCourseId" name="classCourseId">
+                  @for (c of availableCourses(); track c.id) {
+                    <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }} (Target: {{ c.targetScore }}+)</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="classCode">Mã lớp học *</label>
+                <input id="classCode" type="text" class="form-input" placeholder="VD: TOEIC650-T246-K01" [(ngModel)]="newClassCode" name="classCode" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="className">Tên lớp học *</label>
+                <input id="className" type="text" class="form-input" placeholder="VD: Lớp TOEIC 650+ Tối 2-4-6" [(ngModel)]="newClassName" name="className" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="classFormat">Hình thức đào tạo *</label>
+                <select id="classFormat" class="form-select" [(ngModel)]="newClassFormat" name="classFormat">
+                  <option value="ONLINE">Trực tuyến (Online qua Zoom / Google Meet)</option>
+                  <option value="OFFLINE">Tại trung tâm (Offline)</option>
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="classSchedule">Lịch học chi tiết *</label>
+                <input id="classSchedule" type="text" class="form-input" placeholder="VD: T2-4-6 (19:30 - 21:00)" [(ngModel)]="newClassScheduleText" name="classScheduleText" required />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="classRoom">Phòng học / Link tham gia</label>
+                <input id="classRoom" type="text" class="form-input" placeholder="VD: Phòng Lab 201 hoặc https://meet.google.com/..." [(ngModel)]="newClassRoomOrLink" name="classRoomOrLink" />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="classStartDate">Ngày khai giảng *</label>
+                <input id="classStartDate" type="date" class="form-input" [(ngModel)]="newClassStartDate" name="classStartDate" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label">Ngày bế giảng</label>
+                <div class="auto-calc-notice">
+                  <span>Tự động tính toán (Né ngày lễ)</span>
+                </div>
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="classMaxStudents">Sĩ số tối đa *</label>
+                <input id="classMaxStudents" type="number" class="form-input" min="5" max="100" [(ngModel)]="newClassMaxStudents" name="classMaxStudents" required />
+              </div>
+
+              <div class="form-actions col-full">
+                <button type="button" class="btn-modal-cancel" (click)="closeCreateCourseClassModal()">Hủy bỏ</button>
+                <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingCourseClass()">
+                  @if (isSubmittingCourseClass()) { Đang lưu... } @else { Xác Nhận Mở Lớp Học }
+                </button>
+              </div>
+            </form>
+          }
+
+          <!-- TAB 2: FORM TẠO KHÓA HỌC MỚI -->
+          @if (createModalTab() === 'course') {
+            <form (ngSubmit)="submitCreateCourse()" class="form-grid-layout">
+              <div class="form-group col-half">
+                <label class="form-label" for="courseCategory">Danh mục đào tạo *</label>
+                <select id="courseCategory" class="form-select" [(ngModel)]="newCourseCategoryId" name="courseCategoryId">
+                  @for (cat of availableCategories(); track cat.id) {
+                    <option [value]="cat.id">{{ cat.categoryName }} ({{ cat.categoryCode }})</option>
+                  }
+                </select>
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="courseCode">Mã khóa học *</label>
+                <input id="courseCode" type="text" class="form-input" placeholder="VD: TOEIC-750-INTENSIVE" [(ngModel)]="newCourseCode" name="courseCode" required />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="courseName">Tên khóa học *</label>
+                <input id="courseName" type="text" class="form-input" placeholder="VD: Khóa Luyện Thi TOEIC 750+ Cấp Tốc" [(ngModel)]="newCourseName" name="courseName" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="courseTargetScore">Target điểm TOEIC *</label>
+                <input id="courseTargetScore" type="number" class="form-input" min="200" max="990" [(ngModel)]="newCourseTargetScore" name="courseTargetScore" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="courseDuration">Thời lượng (tuần) *</label>
+                <input id="courseDuration" type="number" class="form-input" min="1" max="52" [(ngModel)]="newCourseDurationWeeks" name="courseDurationWeeks" required />
+              </div>
+
+              <div class="form-group col-third">
+                <label class="form-label" for="courseSessions">Tổng số buổi *</label>
+                <input id="courseSessions" type="number" class="form-input" min="1" max="150" [(ngModel)]="newCourseTotalSessions" name="courseTotalSessions" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="courseOriginalFee">Học phí gốc (VNĐ) *</label>
+                <input id="courseOriginalFee" type="number" class="form-input" placeholder="VD: 4500000" [(ngModel)]="newCourseOriginalFee" name="courseOriginalFee" required />
+              </div>
+
+              <div class="form-group col-half">
+                <label class="form-label" for="courseDiscountedFee">Học phí ưu đãi (nếu có)</label>
+                <input id="courseDiscountedFee" type="number" class="form-input" placeholder="VD: 3900000" [(ngModel)]="newCourseDiscountedFee" name="courseDiscountedFee" />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="courseBanner">URL Ảnh đại diện / Banner</label>
+                <input id="courseBanner" type="text" class="form-input" placeholder="https://example.com/banner.jpg" [(ngModel)]="newCourseBannerUrl" name="courseBannerUrl" />
+              </div>
+
+              <div class="form-group col-full">
+                <label class="form-label" for="courseSyllabus">Nội dung lộ trình giáo trình (JSON hoặc tóm tắt)</label>
+                <textarea id="courseSyllabus" class="form-textarea" rows="3" placeholder="Lộ trình chi tiết từng module..." [(ngModel)]="newCourseSyllabus" name="courseSyllabus"></textarea>
+              </div>
+
+              <div class="form-actions col-full">
+                <button type="button" class="btn-modal-cancel" (click)="closeCreateCourseClassModal()">Hủy bỏ</button>
+                <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingCourseClass()">
+                  @if (isSubmittingCourseClass()) { Đang lưu... } @else { Xác Nhận Tạo Khóa Học }
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: QUẢN LÝ VOUCHER & TẠO MÃ GIẢM GIÁ -->
+  @if (isVoucherModalOpen()) {
+    <div class="modal-backdrop" (click)="closeVoucherModal()">
+      <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-info">
+            <div class="modal-icon purple-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="5" x2="5" y2="19"></line>
+                <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                <circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">Quản Lý Mã Giảm Giá & Chiến Dịch Ưu Đãi</h3>
+              <span class="modal-code">Chiết khấu giữ chỗ & khuyến mãi học phí</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-toggle-create" (click)="toggleCreateVoucherForm()">
+              @if (isCreatingVoucher()) { Đóng Form Tạo } @else { + Tạo Mã Voucher Mới }
+            </button>
+            <button type="button" class="btn-close-modal" (click)="closeVoucherModal()">&times;</button>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          @if (voucherError()) {
+            <div class="modal-alert-error">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ voucherError() }}</span>
+            </div>
+          }
+
+          @if (voucherSuccess()) {
+            <div class="modal-alert-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>{{ voucherSuccess() }}</span>
+            </div>
+          }
+
+          <!-- COLLAPSIBLE FORM TẠO VOUCHER MỚI -->
+          @if (isCreatingVoucher()) {
+            <div class="voucher-create-card">
+              <h4 class="form-title">Thiết Lập Chiến Dịch Giảm Giá Mới</h4>
+              <form (ngSubmit)="submitCreateVoucher()" class="form-grid-layout">
+                <div class="form-group col-half">
+                  <label class="form-label" for="vCode">Mã voucher *</label>
+                  <input id="vCode" type="text" class="form-input" placeholder="VD: TOEICPRO20" [(ngModel)]="newVoucherCode" name="voucherCode" required />
+                </div>
+
+                <div class="form-group col-half">
+                  <label class="form-label" for="vName">Tên chiến dịch *</label>
+                  <input id="vName" type="text" class="form-input" placeholder="VD: Khuyến mại mùa tựu trường" [(ngModel)]="newVoucherName" name="voucherName" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vType">Kiểu giảm giá *</label>
+                  <select id="vType" class="form-select" [(ngModel)]="newVoucherType" name="voucherType">
+                    <option value="PERCENT">Theo phần trăm (%)</option>
+                    <option value="FIXED_AMOUNT">Số tiền cố định (VNĐ)</option>
+                  </select>
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vValue">Giá trị giảm *</label>
+                  <input id="vValue" type="number" class="form-input" placeholder="VD: 20 hoặc 500000" [(ngModel)]="newVoucherValue" name="voucherValue" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vMax">Giảm tối đa (VNĐ)</label>
+                  <input id="vMax" type="number" class="form-input" placeholder="VD: 1000000" [(ngModel)]="newVoucherMaxDiscount" name="voucherMaxDiscount" />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vMin">Giá trị đơn tối thiểu (VNĐ)</label>
+                  <input id="vMin" type="number" class="form-input" placeholder="VD: 2000000" [(ngModel)]="newVoucherMinOrder" name="voucherMinOrder" />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vStart">Thời gian bắt đầu *</label>
+                  <input id="vStart" type="datetime-local" class="form-input" [(ngModel)]="newVoucherStartDate" name="voucherStartDate" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vEnd">Thời gian kết thúc *</label>
+                  <input id="vEnd" type="datetime-local" class="form-input" [(ngModel)]="newVoucherEndDate" name="voucherEndDate" required />
+                </div>
+
+                <div class="form-group col-third">
+                  <label class="form-label" for="vLimit">Số lượt dùng tối đa *</label>
+                  <input id="vLimit" type="number" class="form-input" min="1" [(ngModel)]="newVoucherUsageLimit" name="voucherUsageLimit" required />
+                </div>
+
+                <div class="form-actions col-full">
+                  <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingVoucher()">
+                    @if (isSubmittingVoucher()) { Đang tạo... } @else { Phát Hành Mã Voucher }
+                  </button>
+                </div>
+              </form>
+            </div>
+          }
+
+          <!-- DANH SÁCH VOUCHERS HIỆN CÓ -->
+          <div class="voucher-table-wrapper">
+            @if (isLoadingVouchers()) {
+              <div class="loading-state-inline">
+                <div class="spinner-small"></div>
+                <span>Đang tải danh sách mã giảm giá...</span>
+              </div>
+            } @else if (adminVouchers().length === 0) {
+              <div class="empty-state-inline">
+                <p>Chưa có mã giảm giá nào được tạo trong hệ thống.</p>
+              </div>
+            } @else {
+              <table class="voucher-table">
+                <thead>
+                  <tr>
+                    <th>Mã Voucher</th>
+                    <th>Chiến Dịch</th>
+                    <th>Mức Giảm</th>
+                    <th>Tiến Độ Dùng</th>
+                    <th>Thời Hạn Áp Dụng</th>
+                    <th>Trạng Thái</th>
+                    <th>Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of adminVouchers(); track v.id) {
+                    <tr>
+                      <td>
+                        <span class="code-chip">{{ v.voucherCode }}</span>
+                      </td>
+                      <td>
+                        <strong class="voucher-name-text">{{ v.voucherName }}</strong>
+                      </td>
+                      <td>
+                        @if (v.discountType === 'PERCENT') {
+                          <span class="discount-tag percent">{{ v.discountValue }}%</span>
+                        } @else {
+                          <span class="discount-tag fixed">{{ formatCurrency(v.discountValue) }}</span>
+                        }
+                      </td>
+                      <td>
+                        <div class="usage-progress-box">
+                          <span class="usage-text">{{ v.usedCount }} / {{ v.usageLimit }} lượt</span>
+                          <div class="progress-bar-bg">
+                            <div
+                              class="progress-bar-fill"
+                              [style.width.%]="v.usageLimit ? (v.usedCount / v.usageLimit * 100) : 0"
+                            ></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="date-range-text">
+                          {{ formatDate(v.startDate) }} &rarr; {{ formatDate(v.endDate) }}
+                        </span>
+                      </td>
+                      <td>
+                        @if (v.status === 'ACTIVE' && v.active) {
+                          <span class="status-badge paid">Đang kích hoạt</span>
+                        } @else if (v.status === 'DISABLED') {
+                          <span class="status-badge cancelled">Tạm ngừng</span>
+                        } @else {
+                          <span class="status-badge expired">Hết hạn</span>
+                        }
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          class="btn-toggle-status"
+                          [class.active-btn]="v.status === 'ACTIVE'"
+                          (click)="onToggleVoucher(v)"
+                        >
+                          {{ v.status === 'ACTIVE' ? 'Tạm Dừng' : 'Kích Hoạt' }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,475 @@
+<div class="teacher-homework-page">
+  <!-- Toast notification -->
+  @if (toastMessage()) {
+    <div class="toast-alert">
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- 1. BREADCRUMBS & TOP NAV -->
+  <div class="homework-breadcrumbs">
+    <a [routerLink]="isAdmin() ? '/admin/classes' : '/teacher/classes'" class="crumb-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>{{ 'teacher.classes' | translate }}</span>
+    </a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }} ({{ currentClass()?.classCode }})</span>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-tag">{{ 'teacher.homework.title' | translate }}</span>
+  </div>
+
+  <!-- 2. CLASS SUMMARY HEADER -->
+  <div class="class-hero-card">
+    <div class="hero-main">
+      <div class="class-title-group">
+        <div class="badges-row">
+          <span class="badge score">TOEIC {{ currentClass()?.targetScore || 450 }}+</span>
+          <span class="badge format">{{ currentClass()?.learningFormat || 'OFFLINE' }}</span>
+          <span class="badge status" [class.open]="currentClass()?.status === 'OPEN'">
+            {{ currentClass()?.status || 'IN_PROGRESS' }}
+          </span>
+        </div>
+        <h1 class="class-name-heading">{{ currentClass()?.className || 'Quản Lý Bài Tập & Bàn Chấm Điểm' }}</h1>
+        <p class="class-code-sub">{{ currentClass()?.classCode }} • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
+      </div>
+
+      <div class="hero-actions">
+        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'curriculum'] : ['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>{{ 'teacher.curriculum.title' | translate }}</span>
+        </a>
+        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+          <span>{{ 'teacher.viewStudents' | translate }}</span>
+        </a>
+        <button type="button" class="btn btn-primary" (click)="openCreateAssignmentModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>{{ 'teacher.homework.createBtn' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ASSIGNMENTS TIMELINE CAROUSEL -->
+  <div class="assignments-section">
+    <div class="section-title-row">
+      <h2 class="section-title">{{ 'teacher.homework.assignmentsListTitle' | translate }}</h2>
+      <span class="count-tag">{{ assignments().length }} {{ 'teacher.homework.totalAssignments' | translate }}</span>
+    </div>
+
+    @if (isLoadingAssignments()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>{{ 'common.loading' | translate }}</p>
+      </div>
+    } @else if (assignments().length === 0) {
+      <div class="empty-state">
+        <p>{{ 'teacher.homework.noAssignmentsYet' | translate }}</p>
+        <button type="button" class="btn btn-primary" (click)="openCreateAssignmentModal()">
+          {{ 'teacher.homework.createFirstBtn' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="assignments-carousel">
+        @for (assign of assignments(); track assign.id) {
+          <div
+            class="assign-card"
+            [class.active]="selectedAssignment()?.id === assign.id"
+            (click)="selectAssignment(assign)"
+          >
+            <div class="card-head">
+              <span class="sn-badge">{{ 'teacher.session' | translate }} {{ assign.lessonNumber }}</span>
+              <span class="type-badge" [class]="assign.assignmentType.toLowerCase()">{{ assign.assignmentType }}</span>
+              <div class="head-actions" (click)="$event.stopPropagation()">
+                <button type="button" class="btn-micro" (click)="openEditAssignmentModal(assign)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="btn-micro danger" (click)="deleteAssignment(assign)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <h3 class="assign-title">{{ assign.title }}</h3>
+
+            <div class="assign-meta">
+              <div class="meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>{{ assign.deadline ? ('Hạn nộp: ' + (assign.deadline | date: 'dd/MM/yyyy HH:mm')) : 'Không giới hạn hạn nộp' }}</span>
+              </div>
+            </div>
+
+            <!-- Submission Stats Bar -->
+            <div class="submission-meter">
+              <div class="meter-text">
+                <span>{{ 'teacher.homework.submitted' | translate }}: {{ assign.totalSubmissions }}</span>
+                <span>{{ 'teacher.homework.graded' | translate }}: {{ assign.gradedSubmissions }}</span>
+              </div>
+              <div class="meter-bar">
+                <div
+                  class="meter-fill"
+                  [style.width.%]="assign.totalSubmissions > 0 ? (assign.gradedSubmissions / assign.totalSubmissions) * 100 : 0"
+                ></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- 4. SPLIT-SCREEN GRADING DESK (KH05) -->
+  @if (selectedAssignment(); as curAssign) {
+    <div class="grading-desk-split">
+      <!-- Left Panel: Submissions List & Submission Content Viewer -->
+      <div class="left-panel">
+        <div class="panel-header">
+          <div class="ph-top">
+            <h3 class="ph-title">{{ curAssign.title }}</h3>
+            <span class="status-pill">{{ curAssign.status }}</span>
+          </div>
+
+          <!-- Submission Filter Tabs -->
+          <div class="sub-filter-row">
+            <div class="filter-pills">
+              <button
+                type="button"
+                class="f-pill"
+                [class.active]="submissionFilter() === 'ALL'"
+                (click)="submissionFilter.set('ALL')"
+              >
+                {{ 'teacher.homework.filterAll' | translate }} ({{ submissions().length }})
+              </button>
+              <button
+                type="button"
+                class="f-pill"
+                [class.active]="submissionFilter() === 'UNGRADED'"
+                (click)="submissionFilter.set('UNGRADED')"
+              >
+                {{ 'teacher.homework.filterUngraded' | translate }}
+              </button>
+              <button
+                type="button"
+                class="f-pill"
+                [class.active]="submissionFilter() === 'GRADED'"
+                (click)="submissionFilter.set('GRADED')"
+              >
+                {{ 'teacher.homework.filterGraded' | translate }}
+              </button>
+              <button
+                type="button"
+                class="f-pill"
+                [class.active]="submissionFilter() === 'LATE'"
+                (click)="submissionFilter.set('LATE')"
+              >
+                {{ 'teacher.homework.filterLate' | translate }}
+              </button>
+            </div>
+
+            <div class="sub-search-input">
+              <input
+                type="text"
+                [placeholder]="'teacher.homework.searchStudentPlaceholder' | translate"
+                [value]="submissionSearch()"
+                (input)="submissionSearch.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-body-grid">
+          <!-- Student Submissions Column -->
+          <div class="sub-list-col">
+            @if (isLoadingSubmissions()) {
+              <div class="loading-state-mini">
+                <div class="spinner-mini"></div>
+              </div>
+            } @else if (filteredSubmissions().length === 0) {
+              <div class="empty-subs">
+                <p>{{ 'teacher.homework.noSubmissionsFound' | translate }}</p>
+              </div>
+            } @else {
+              <div class="subs-scroller">
+                @for (sub of filteredSubmissions(); track sub.id) {
+                  <div
+                    class="sub-item-card"
+                    [class.selected]="selectedSubmission()?.id === sub.id"
+                    (click)="selectSubmission(sub)"
+                  >
+                    <div class="sub-it-head">
+                      <span class="sub-st-name">{{ sub.studentName }}</span>
+                      <span
+                        class="sub-badge"
+                        [class.graded]="sub.status === 'GRADED'"
+                        [class.submitted]="sub.status === 'SUBMITTED'"
+                        [class.late]="sub.status === 'LATE'"
+                      >
+                        {{ sub.status }}
+                      </span>
+                    </div>
+                    <div class="sub-it-foot">
+                      <span class="sub-time">{{ sub.submittedAt ? (sub.submittedAt | date: 'dd/MM HH:mm') : '' }}</span>
+                      @if (sub.score !== undefined && sub.score !== null) {
+                        <span class="sub-score-badge">{{ sub.score }}/{{ curAssign.maxScore }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Active Submission Details Inspector -->
+          <div class="sub-inspector-col">
+            @if (selectedSubmission(); as activeSub) {
+              <div class="inspector-card">
+                <div class="ins-head">
+                  <div class="ins-student-meta">
+                    <span class="ins-name">{{ activeSub.studentName }}</span>
+                    <span class="ins-email">{{ activeSub.studentEmail }}</span>
+                  </div>
+                  <div class="ins-date-pill">
+                    {{ 'teacher.homework.submittedAt' | translate }}: {{ activeSub.submittedAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </div>
+                </div>
+
+                <!-- Submission Text -->
+                <div class="ins-section">
+                  <label class="ins-label">{{ 'teacher.homework.submissionContent' | translate }}:</label>
+                  <div class="ins-content-box">
+                    {{ activeSub.submissionText || ('teacher.homework.noTextProvided' | translate) }}
+                  </div>
+                </div>
+
+                <!-- Audio Recording Player (for Speaking Practice) -->
+                @if (activeSub.audioRecordingUrl) {
+                  <div class="ins-section">
+                    <label class="ins-label">{{ 'teacher.homework.audioRecording' | translate }}:</label>
+                    <div class="audio-player-box">
+                      <audio controls [src]="activeSub.audioRecordingUrl" class="w-full"></audio>
+                    </div>
+                  </div>
+                }
+
+                <!-- Attachment Links -->
+                @if (activeSub.attachmentUrls) {
+                  <div class="ins-section">
+                    <label class="ins-label">{{ 'teacher.homework.attachmentFiles' | translate }}:</label>
+                    <a [href]="activeSub.attachmentUrls" target="_blank" rel="noopener noreferrer" class="doc-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                      </svg>
+                      <span>{{ 'teacher.homework.openAttachment' | translate }}</span>
+                    </a>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="no-selection-placeholder">
+                <p>{{ 'teacher.homework.selectSubmissionHint' | translate }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Grading & Feedback Desk -->
+      <div class="right-panel">
+        <div class="grading-desk-card">
+          <div class="desk-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <h2>{{ 'teacher.homework.gradingDeskTitle' | translate }}</h2>
+          </div>
+
+          @if (selectedSubmission(); as curSub) {
+            <form [formGroup]="gradeForm" (ngSubmit)="saveGrade()" class="desk-body">
+              <div class="score-input-section">
+                <div class="score-label-row">
+                  <label class="desk-label required">{{ 'teacher.homework.score' | translate }}</label>
+                  <span class="max-score-hint">/ {{ curAssign.maxScore }} {{ 'teacher.homework.maxScore' | translate }}</span>
+                </div>
+
+                <div class="score-field-row">
+                  <input
+                    type="number"
+                    formControlName="score"
+                    min="0"
+                    [max]="curAssign.maxScore"
+                    class="score-input"
+                    placeholder="0"
+                  />
+                  <div class="quick-score-pills">
+                    <button type="button" class="btn-q-score" (click)="setQuickScore(curAssign.maxScore)">
+                      {{ curAssign.maxScore }}
+                    </button>
+                    <button type="button" class="btn-q-score" (click)="setQuickScore(Math.round(curAssign.maxScore * 0.8))">
+                      80%
+                    </button>
+                    <button type="button" class="btn-q-score" (click)="setQuickScore(Math.round(curAssign.maxScore * 0.5))">
+                      50%
+                    </button>
+                  </div>
+                </div>
+                @if (gradeForm.get('score')?.touched && gradeForm.get('score')?.invalid) {
+                  <span class="desk-error">{{ 'teacher.homework.scoreInvalid' | translate }}</span>
+                }
+              </div>
+
+              <!-- Teacher Feedback -->
+              <div class="feedback-input-section">
+                <label class="desk-label">{{ 'teacher.homework.feedbackLabel' | translate }}</label>
+                <textarea
+                  formControlName="teacherFeedback"
+                  rows="7"
+                  class="desk-textarea"
+                  [placeholder]="'teacher.homework.feedbackPlaceholder' | translate"
+                ></textarea>
+              </div>
+
+              <div class="desk-footer">
+                <button
+                  type="submit"
+                  class="btn btn-primary w-full"
+                  [disabled]="isSavingGrade() || gradeForm.invalid"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>{{ isSavingGrade() ? ('common.loading' | translate) : ('teacher.homework.saveGradeBtn' | translate) }}</span>
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="empty-desk">
+              <p>{{ 'teacher.homework.selectToGrade' | translate }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- 5. MODAL KH-M02: CREATE / EDIT HOMEWORK -->
+  @if (isAssignmentModalOpen()) {
+    <div class="modal-backdrop" (click)="closeAssignmentModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 class="modal-title">
+            {{ editingAssignmentId() ? ('teacher.homework.editAssignmentTitle' | translate) : ('teacher.homework.createAssignmentTitle' | translate) }}
+          </h2>
+          <button type="button" class="btn-close" (click)="closeAssignmentModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <form [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()" class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label required">{{ 'teacher.homework.lessonNo' | translate }} (1 - 24)</label>
+              <input type="number" formControlName="lessonNumber" min="1" max="24" class="form-input" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label required">{{ 'teacher.homework.assignmentType' | translate }}</label>
+              <select formControlName="assignmentType" class="form-select">
+                <option value="QUIZ">Trắc nghiệm (Quiz)</option>
+                <option value="ESSAY">Tự luận (Essay)</option>
+                <option value="AUDIO_RECORDING">Thu âm Speaking (Audio)</option>
+                <option value="MIXED">Hỗn hợp (Mixed)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">{{ 'teacher.homework.assignmentTitle' | translate }}</label>
+            <input
+              type="text"
+              formControlName="title"
+              class="form-input"
+              placeholder="VD: Bài tập về nhà Buổi 01: Luyện nghe Part 1 & Trắc nghiệm từ vựng"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{{ 'teacher.homework.instructions' | translate }}</label>
+            <textarea
+              formControlName="description"
+              rows="3"
+              class="form-textarea"
+              placeholder="Hướng dẫn học viên làm bài tập, lưu ý thời gian nộp bài..."
+            ></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">{{ 'teacher.homework.deadline' | translate }}</label>
+              <input type="datetime-local" formControlName="deadline" class="form-input" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label required">{{ 'teacher.homework.maxScore' | translate }}</label>
+              <input type="number" formControlName="maxScore" min="1" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label required">{{ 'teacher.homework.status' | translate }}</label>
+              <select formControlName="status" class="form-select">
+                <option value="DRAFT">Bản nháp (Draft)</option>
+                <option value="PUBLISHED">Đã xuất bản (Published)</option>
+                <option value="CLOSED">Đã đóng (Closed)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">{{ 'teacher.homework.resourceUrls' | translate }}</label>
+              <input
+                type="text"
+                formControlName="resourceUrls"
+                class="form-input"
+                placeholder="https://.../handout-hw1.pdf"
+              />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeAssignmentModal()" [disabled]="isSavingAssignment()">
+              {{ 'common.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="isSavingAssignment() || assignmentForm.invalid">
+              {{ isSavingAssignment() ? ('common.loading' | translate) : ('common.save' | translate) }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

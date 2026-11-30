@@ -1,0 +1,159 @@
+<app-header />
+
+<main class="verify-page-main">
+  <div class="verify-page-container">
+    <div class="auth-card-wrapper">
+      <div class="auth-split-card">
+        <!-- Left Hero Visual Column -->
+        <section class="auth-hero-column">
+          <img
+            src="images/auth-reset-password-mascot.png"
+            alt="TREK TOEIC Mascot Graduation Poster"
+            class="auth-mascot-image"
+          />
+          <!-- Ambient gradient & overlay badge -->
+          <div class="hero-security-badge">
+            <span class="material-symbols-outlined badge-icon">verified</span>
+            <span class="badge-text">{{ 'auth.sslShieldNotice' | translate }}</span>
+          </div>
+        </section>
+
+        <!-- Right Form Column -->
+        <section class="auth-form-column">
+          <div class="auth-form-content">
+            <!-- Security Tag & Step Counter Header -->
+            <div class="security-header-row">
+              <div class="security-pill">
+                <span class="material-symbols-outlined pill-icon">verified_user</span>
+                <span class="pill-text">{{ 'auth.securityPillLastStep' | translate }}</span>
+              </div>
+              <span class="step-counter">{{ 'auth.stepCounter2of2' | translate }}</span>
+            </div>
+
+            <!-- Headings -->
+            <div class="auth-heading-group">
+              <h1 class="auth-title">{{ 'auth.verifyOtpTitle' | translate }}</h1>
+              <p class="auth-subtitle">
+                {{ 'auth.otpSentTo' | translate }}
+                <span class="email-badge">{{ email() }}</span>.
+                {{ 'auth.otpSentInstruction' | translate }}
+              </p>
+            </div>
+
+            <!-- Success Alert -->
+            @if (successMessage()) {
+              <div class="auth-alert alert-success">
+                <span class="material-symbols-outlined alert-icon">check_circle</span>
+                <span class="alert-message">{{ successMessage() }}</span>
+              </div>
+            }
+
+            <!-- Error Alert -->
+            @if (errorMessage()) {
+              <div class="auth-alert alert-error">
+                <span class="material-symbols-outlined alert-icon">error</span>
+                <span class="alert-message">{{ errorMessage() }}</span>
+              </div>
+            }
+
+            <!-- Form with 6-digit cluster -->
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="otp-form">
+              <div class="otp-cluster-container">
+                <div class="otp-digit-matrix" (paste)="onDigitPaste($event)">
+                  @for (digit of digits(); track $index) {
+                    <input
+                      id="otp-digit-{{ $index }}"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="1"
+                      [value]="digit"
+                      (input)="onDigitInput($event, $index)"
+                      (keydown)="onDigitKeyDown($event, $index)"
+                      class="otp-digit-input"
+                      [class.digit-filled]="digit.length > 0"
+                      [class.digit-invalid]="form.get('otp')?.touched && form.get('otp')?.invalid"
+                      aria-label="OTP Digit"
+                    />
+                  }
+                </div>
+
+                <!-- Input Hint -->
+                <p class="otp-hint-text">
+                  <span class="material-symbols-outlined hint-icon">info</span>
+                  <span>{{ 'auth.otpInputHint' | translate }}</span>
+                </p>
+              </div>
+
+              <!-- Resend & Countdown Section -->
+              <div class="resend-bar">
+                <div class="countdown-group">
+                  <span class="material-symbols-outlined timer-icon">timer</span>
+                  <span class="countdown-label">{{ 'auth.resendCountdownLabel' | translate }}</span>
+                  <span
+                    class="countdown-badge"
+                    [class.badge-active]="cooldown() > 0"
+                    [class.badge-expired]="cooldown() === 0"
+                  >
+                    {{ cooldown() }}s
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="onResendOtp()"
+                  [disabled]="cooldown() > 0 || isResending()"
+                  class="resend-action-btn"
+                >
+                  <span>{{ 'auth.resendOtpPrompt' | translate }}</span>
+                  <span class="resend-link-text">
+                    @if (isResending()) {
+                      {{ 'auth.resending' | translate }}
+                    } @else {
+                      {{ 'auth.resendNowBtn' | translate }}
+                    }
+                  </span>
+                </button>
+              </div>
+
+              <!-- Submit CTA Button -->
+              <button
+                type="submit"
+                class="submit-action-btn"
+                [disabled]="isLoading() || form.get('otp')?.value?.length !== 6"
+              >
+                @if (isLoading()) {
+                  <span class="btn-spinner"></span>
+                  <span>{{ 'auth.verifying' | translate }}</span>
+                } @else {
+                  <span>{{ 'auth.verifySubmitBtn' | translate }}</span>
+                  <span class="material-symbols-outlined btn-arrow-icon">arrow_forward</span>
+                }
+              </button>
+            </form>
+
+            <!-- Bottom Auxiliary Links -->
+            <div class="auxiliary-links-row">
+              <a routerLink="/auth/register" class="aux-link">
+                <span class="material-symbols-outlined aux-icon">edit</span>
+                <span>{{ 'auth.changeContactInfo' | translate }}</span>
+              </a>
+
+              <div class="aux-right-group">
+                <a routerLink="/auth/login" class="aux-link-secondary">
+                  {{ 'auth.backToLogin' | translate }}
+                </a>
+                <span class="link-separator">•</span>
+                <span class="hotline-badge">
+                  <span class="material-symbols-outlined hotline-icon">headset_mic</span>
+                  <span>1900 6886</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<app-footer />

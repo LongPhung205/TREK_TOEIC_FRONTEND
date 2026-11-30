@@ -1,0 +1,479 @@
+<div class="quiz-overlay">
+  <div class="quiz-modal">
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="header-left">
+        <div class="quiz-icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <h3 class="modal-title">{{ 'live.quiz.title' | translate }}</h3>
+          <span class="quiz-subtitle">
+            @if (activeQuiz()) {
+              Part {{ activeQuiz()?.partNumber }} -
+              @if (activeQuiz()?.quizStatus === 'ACTIVE') {
+                <span class="status-badge active">{{ 'live.quiz.statusActive' | translate }}</span>
+              } @else {
+                <span class="status-badge closed">{{ 'live.quiz.statusClosed' | translate }}</span>
+              }
+            } @else {
+              {{ 'live.quiz.createTitle' | translate }}
+            }
+          </span>
+        </div>
+      </div>
+
+      <button type="button" class="close-btn" (click)="close.emit()" [title]="'live.quiz.close' | translate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>{{ 'common.loading' | translate }}</p>
+        </div>
+      } @else if (isHost && !activeQuiz()) {
+        <!-- Host Quiz Creation Form -->
+        <div class="creation-form">
+          <div class="form-group">
+            <label class="form-label">{{ 'live.quiz.questionTypeLabel' | translate }}</label>
+            <div class="part-selector">
+              <button
+                type="button"
+                class="part-btn"
+                [class.active]="createForm.partNumber === 1"
+                (click)="onPartChanged(1)"
+              >
+                Part 1 ({{ 'live.quiz.part1' | translate }})
+              </button>
+              <button
+                type="button"
+                class="part-btn"
+                [class.active]="createForm.partNumber === 2"
+                (click)="onPartChanged(2)"
+              >
+                Part 2 ({{ 'live.quiz.part2' | translate }})
+              </button>
+              <button
+                type="button"
+                class="part-btn"
+                [class.active]="createForm.partNumber === 3"
+                (click)="onPartChanged(3)"
+              >
+                Part 3 ({{ 'live.quiz.part3' | translate }})
+              </button>
+              <button
+                type="button"
+                class="part-btn"
+                [class.active]="createForm.partNumber === 4"
+                (click)="onPartChanged(4)"
+              >
+                Part 4 ({{ 'live.quiz.part4' | translate }})
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{{ 'live.quiz.questionTextLabel' | translate }}</label>
+            <input
+              type="text"
+              class="form-input"
+              [(ngModel)]="createForm.questionText"
+              [placeholder]="'live.quiz.questionTextPlaceholder' | translate"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{{ 'live.quiz.audioUrlLabel' | translate }}</label>
+            <div class="audio-input-row">
+              <input
+                type="text"
+                class="form-input"
+                [(ngModel)]="createForm.audioUrl"
+                [placeholder]="'live.quiz.audioUrlPlaceholder' | translate"
+              />
+              @if (createForm.audioUrl) {
+                <button
+                  type="button"
+                  class="preview-audio-btn"
+                  [class.playing]="audioPlaying()"
+                  (click)="toggleAudio()"
+                >
+                  @if (audioPlaying()) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="6" y="4" width="4" height="16"></rect>
+                      <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    <span>{{ 'live.quiz.audioStop' | translate }}</span>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>{{ 'live.quiz.audioPlay' | translate }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{{ 'live.quiz.correctOptionLabel' | translate }}</label>
+            <div class="options-setup-grid">
+              <!-- Option A -->
+              <div class="option-row" [class.correct-selected]="createForm.correctOption === 'A'">
+                <input
+                  type="radio"
+                  name="correctOpt"
+                  id="optA"
+                  value="A"
+                  [(ngModel)]="createForm.correctOption"
+                />
+                <label for="optA" class="opt-label">A</label>
+                <input
+                  type="text"
+                  class="form-input opt-input"
+                  [(ngModel)]="createForm.optionA"
+                  [placeholder]="'live.quiz.optionPlaceholder' | translate: { opt: 'A' }"
+                />
+              </div>
+
+              <!-- Option B -->
+              <div class="option-row" [class.correct-selected]="createForm.correctOption === 'B'">
+                <input
+                  type="radio"
+                  name="correctOpt"
+                  id="optB"
+                  value="B"
+                  [(ngModel)]="createForm.correctOption"
+                />
+                <label for="optB" class="opt-label">B</label>
+                <input
+                  type="text"
+                  class="form-input opt-input"
+                  [(ngModel)]="createForm.optionB"
+                  [placeholder]="'live.quiz.optionPlaceholder' | translate: { opt: 'B' }"
+                />
+              </div>
+
+              <!-- Option C -->
+              <div class="option-row" [class.correct-selected]="createForm.correctOption === 'C'">
+                <input
+                  type="radio"
+                  name="correctOpt"
+                  id="optC"
+                  value="C"
+                  [(ngModel)]="createForm.correctOption"
+                />
+                <label for="optC" class="opt-label">C</label>
+                <input
+                  type="text"
+                  class="form-input opt-input"
+                  [(ngModel)]="createForm.optionC"
+                  [placeholder]="'live.quiz.optionPlaceholder' | translate: { opt: 'C' }"
+                />
+              </div>
+
+              <!-- Option D (Optional for Part 2) -->
+              @if (createForm.partNumber !== 2) {
+                <div class="option-row" [class.correct-selected]="createForm.correctOption === 'D'">
+                  <input
+                    type="radio"
+                    name="correctOpt"
+                    id="optD"
+                    value="D"
+                    [(ngModel)]="createForm.correctOption"
+                  />
+                  <label for="optD" class="opt-label">D</label>
+                  <input
+                    type="text"
+                    class="form-input opt-input"
+                    [(ngModel)]="createForm.optionD"
+                    [placeholder]="'live.quiz.optionPlaceholder' | translate: { opt: 'D' }"
+                  />
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="launch-btn"
+              [disabled]="isSubmitting()"
+              (click)="launchQuiz()"
+            >
+              @if (isSubmitting()) {
+                <div class="spinner small"></div>
+                <span>{{ 'live.quiz.launching' | translate }}</span>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>{{ 'live.quiz.launchBtn' | translate }}</span>
+              }
+            </button>
+          </div>
+        </div>
+      } @else if (activeQuiz()) {
+        <!-- Active / Closed Quiz View -->
+        <div class="quiz-content">
+          <!-- Question prompt & audio -->
+          <div class="question-box">
+            @if (activeQuiz()?.questionText) {
+              <p class="question-text">{{ activeQuiz()?.questionText }}</p>
+            } @else {
+              <p class="question-text empty">{{ 'live.quiz.listenPrompt' | translate }}</p>
+            }
+
+            @if (activeQuiz()?.audioUrl) {
+              <div class="audio-player-bar">
+                <button
+                  type="button"
+                  class="audio-play-toggle"
+                  [class.playing]="audioPlaying()"
+                  (click)="toggleAudio()"
+                >
+                  @if (audioPlaying()) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="6" y="4" width="4" height="16"></rect>
+                      <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  }
+                </button>
+                <div class="audio-info">
+                  <span class="audio-label">{{ 'live.quiz.audioPrompt' | translate }}</span>
+                  <div class="audio-wave" [class.animated]="audioPlaying()">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Student Answer Selection Section -->
+          @if (!isHost && activeQuiz()?.quizStatus === 'ACTIVE') {
+            <div class="student-answer-grid">
+              <!-- Card A -->
+              <button
+                type="button"
+                class="answer-card"
+                [class.selected]="selectedOption() === 'A'"
+                [disabled]="isSubmitting()"
+                (click)="submitAnswer('A')"
+              >
+                <span class="opt-badge">A</span>
+                <span class="opt-text">{{ activeQuiz()?.optionA || ('live.quiz.optionDefault' | translate: { opt: 'A' }) }}</span>
+              </button>
+
+              <!-- Card B -->
+              <button
+                type="button"
+                class="answer-card"
+                [class.selected]="selectedOption() === 'B'"
+                [disabled]="isSubmitting()"
+                (click)="submitAnswer('B')"
+              >
+                <span class="opt-badge">B</span>
+                <span class="opt-text">{{ activeQuiz()?.optionB || ('live.quiz.optionDefault' | translate: { opt: 'B' }) }}</span>
+              </button>
+
+              <!-- Card C -->
+              <button
+                type="button"
+                class="answer-card"
+                [class.selected]="selectedOption() === 'C'"
+                [disabled]="isSubmitting()"
+                (click)="submitAnswer('C')"
+              >
+                <span class="opt-badge">C</span>
+                <span class="opt-text">{{ activeQuiz()?.optionC || ('live.quiz.optionDefault' | translate: { opt: 'C' }) }}</span>
+              </button>
+
+              <!-- Card D -->
+              @if (activeQuiz()?.partNumber !== 2) {
+                <button
+                  type="button"
+                  class="answer-card"
+                  [class.selected]="selectedOption() === 'D'"
+                  [disabled]="isSubmitting()"
+                  (click)="submitAnswer('D')"
+                >
+                  <span class="opt-badge">D</span>
+                  <span class="opt-text">{{ activeQuiz()?.optionD || ('live.quiz.optionDefault' | translate: { opt: 'D' }) }}</span>
+                </button>
+              }
+            </div>
+
+            @if (selectedOption()) {
+              <div class="submission-feedback">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>{{ 'live.quiz.studentSelectedFeedback' | translate: { opt: selectedOption() } }}</span>
+              </div>
+            }
+          }
+
+          <!-- Poll Chart (Visible to Host always, and to Students when Closed) -->
+          @if (isHost || activeQuiz()?.quizStatus === 'CLOSED') {
+            <div class="poll-dashboard">
+              <div class="poll-header">
+                <span class="poll-title">{{ 'live.quiz.finalResultTitle' | translate }}</span>
+                <span class="poll-count">
+                  {{ 'live.quiz.totalSubmissions' | translate: { count: pollResults()?.totalAnswers || 0 } }}
+                </span>
+              </div>
+
+              <div class="poll-bars">
+                <!-- Bar A -->
+                <div class="poll-bar-row" [class.is-correct]="activeQuiz()?.correctOption === 'A'">
+                  <div class="bar-label">
+                    <span class="badge">A</span>
+                    <span class="text">{{ activeQuiz()?.optionA || ('live.quiz.optionDefault' | translate: { opt: 'A' }) }}</span>
+                  </div>
+                  <div class="bar-progress">
+                    <div
+                      class="bar-fill a"
+                      [style.width.%]="pollResults()?.percentA || 0"
+                    ></div>
+                  </div>
+                  <div class="bar-stat">
+                    <span>{{ pollResults()?.countA || 0 }}</span>
+                    <span class="percent">({{ pollResults()?.percentA || 0 }}%)</span>
+                  </div>
+                </div>
+
+                <!-- Bar B -->
+                <div class="poll-bar-row" [class.is-correct]="activeQuiz()?.correctOption === 'B'">
+                  <div class="bar-label">
+                    <span class="badge">B</span>
+                    <span class="text">{{ activeQuiz()?.optionB || ('live.quiz.optionDefault' | translate: { opt: 'B' }) }}</span>
+                  </div>
+                  <div class="bar-progress">
+                    <div
+                      class="bar-fill b"
+                      [style.width.%]="pollResults()?.percentB || 0"
+                    ></div>
+                  </div>
+                  <div class="bar-stat">
+                    <span>{{ pollResults()?.countB || 0 }}</span>
+                    <span class="percent">({{ pollResults()?.percentB || 0 }}%)</span>
+                  </div>
+                </div>
+
+                <!-- Bar C -->
+                <div class="poll-bar-row" [class.is-correct]="activeQuiz()?.correctOption === 'C'">
+                  <div class="bar-label">
+                    <span class="badge">C</span>
+                    <span class="text">{{ activeQuiz()?.optionC || ('live.quiz.optionDefault' | translate: { opt: 'C' }) }}</span>
+                  </div>
+                  <div class="bar-progress">
+                    <div
+                      class="bar-fill c"
+                      [style.width.%]="pollResults()?.percentC || 0"
+                    ></div>
+                  </div>
+                  <div class="bar-stat">
+                    <span>{{ pollResults()?.countC || 0 }}</span>
+                    <span class="percent">({{ pollResults()?.percentC || 0 }}%)</span>
+                  </div>
+                </div>
+
+                <!-- Bar D -->
+                @if (activeQuiz()?.partNumber !== 2) {
+                  <div class="poll-bar-row" [class.is-correct]="activeQuiz()?.correctOption === 'D'">
+                    <div class="bar-label">
+                      <span class="badge">D</span>
+                      <span class="text">{{ activeQuiz()?.optionD || ('live.quiz.optionDefault' | translate: { opt: 'D' }) }}</span>
+                    </div>
+                    <div class="bar-progress">
+                      <div
+                        class="bar-fill d"
+                        [style.width.%]="pollResults()?.percentD || 0"
+                      ></div>
+                    </div>
+                    <div class="bar-stat">
+                      <span>{{ pollResults()?.countD || 0 }}</span>
+                      <span class="percent">({{ pollResults()?.percentD || 0 }}%)</span>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Answer Outcome for Students -->
+              @if (!isHost && activeQuiz()?.quizStatus === 'CLOSED') {
+                <div
+                  class="student-result-banner"
+                  [class.correct]="selectedOption() === activeQuiz()?.correctOption"
+                  [class.wrong]="selectedOption() !== activeQuiz()?.correctOption"
+                >
+                  @if (selectedOption() === activeQuiz()?.correctOption) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span>{{ 'live.quiz.resultCorrect' | translate: { option: activeQuiz()?.correctOption } }}</span>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="15" y1="9" x2="9" y2="15"></line>
+                      <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <span>{{ 'live.quiz.resultIncorrect' | translate: { option: activeQuiz()?.correctOption } }}</span>
+                  }
+                </div>
+              }
+
+              <!-- Host action buttons -->
+              @if (isHost) {
+                <div class="host-controls">
+                  @if (activeQuiz()?.quizStatus === 'ACTIVE') {
+                    <button
+                      type="button"
+                      class="close-quiz-btn"
+                      [disabled]="isSubmitting()"
+                      (click)="closeQuiz()"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                      </svg>
+                      <span>{{ 'live.quiz.closeAndRevealBtn' | translate }}</span>
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="new-quiz-btn"
+                      (click)="resetForm()"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                      <span>{{ 'live.quiz.createNewQuiz' | translate }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

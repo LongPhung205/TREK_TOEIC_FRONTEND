@@ -1,0 +1,669 @@
+<div class="summary-shell" [class.admin-theme]="userState.userRole() === 'ADMIN'">
+  <!-- Mobile Sidebar Backdrop -->
+  @if (isMobileSidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeMobileSidebar()"></div>
+  }
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="summary-sidebar" [class.mobile-open]="isMobileSidebarOpen()">
+    <div class="sidebar-brand">
+      <a routerLink="/" class="brand-link" [title]="'teacher.backHome' | translate">
+        <img src="logo.png" alt="TREK TOEIC Logo" class="sidebar-logo-img" />
+        <span class="role-tag">{{ (userState.userRole() === 'ADMIN' ? 'admin.superAdmin' : 'teacher.roleBadge') | translate }}</span>
+      </a>
+      <button type="button" class="mobile-close-btn" (click)="closeMobileSidebar()" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">
+        @if (userState.currentUser()?.avatarUrl) {
+          <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-img" />
+        } @else {
+          {{ userState.userFullName().charAt(0) || (userState.userRole() === 'ADMIN' ? 'A' : 'G') }}
+        }
+      </div>
+      <div class="user-meta">
+        <span class="user-name">{{ userState.userFullName() || (userState.userRole() === 'ADMIN' ? ('admin.defaultAdminName' | translate) : 'Giảng viên') }}</span>
+        <span class="user-role-badge">{{ (userState.userRole() === 'ADMIN' ? 'admin.superAdmin' : 'teacher.roleBadge') | translate }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      @if (userState.userRole() === 'ADMIN') {
+        <!-- ADMIN NAV GROUPS -->
+        <div class="nav-group">
+          <span class="group-title">{{ 'admin.groupOperations' | translate }}</span>
+          <a routerLink="/admin" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span>{{ 'admin.menuDashboard' | translate }}</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="group-title">{{ 'admin.groupTraining' | translate }}</span>
+          <a routerLink="/admin/courses" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>{{ 'admin.menuCourses' | translate }}</span>
+          </a>
+          <a routerLink="/admin/classes" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span>{{ 'admin.menuClasses' | translate }}</span>
+          </a>
+          <a routerLink="/admin/timetable" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>{{ 'admin.menuTimetable' | translate }}</span>
+          </a>
+          <a routerLink="/admin/classrooms" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span>{{ 'admin.menuClassrooms' | translate }}</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="group-title">{{ 'admin.groupMarketing' | translate }}</span>
+          <a routerLink="/admin/vouchers" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            <span>{{ 'admin.menuVouchers' | translate }}</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="group-title">{{ 'admin.groupSecurity' | translate }}</span>
+          <a routerLink="/admin/accounts" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <span>{{ 'admin.menuAccounts' | translate }}</span>
+          </a>
+        </div>
+      } @else {
+        <!-- TEACHER NAV GROUPS -->
+        <div class="nav-group">
+          <span class="group-title">{{ 'teacher.dashboard' | translate }}</span>
+          <a routerLink="/teacher" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span>{{ 'teacher.dashboard' | translate }}</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="group-title">{{ 'teacher.classes' | translate }}</span>
+          <a routerLink="/teacher/classes" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>{{ 'teacher.classes' | translate }}</span>
+          </a>
+          <a routerLink="/teacher/schedule" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>{{ 'teacher.schedule' | translate }}</span>
+          </a>
+        </div>
+
+        <!-- CONTEXTUAL CLASS LINKS IF SUMMARY HAS CLASS ID -->
+        @if (summary()?.classId) {
+          <div class="nav-group">
+            <span class="group-title">{{ summary()?.classCode || ('live.summary.breadcrumbClass' | translate) }}</span>
+            <a [routerLink]="['/teacher/classes', summary()?.classId, 'roster']" class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>{{ 'teacher.roster.title' | translate }}</span>
+            </a>
+            <a [routerLink]="['/teacher/classes', summary()?.classId, 'curriculum']" class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+              <span>{{ 'teacher.curriculum.title' | translate }}</span>
+            </a>
+            <a [routerLink]="['/teacher/classes', summary()?.classId, 'homework']" class="nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 11 12 14 22 4"></polyline>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+              <span>{{ 'teacher.homework.title' | translate }}</span>
+            </a>
+          </div>
+        }
+      }
+
+      <!-- LIVE CLASSROOM ACTIVE SECTION -->
+      <div class="nav-group">
+        <span class="group-title">{{ 'live.summary.breadcrumbLive' | translate }}</span>
+        <a class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>{{ 'live.summary.breadcrumbReport' | translate: { sessionNumber: summary()?.sessionNumber || sessionId() } }}</span>
+        </a>
+        <a [routerLink]="['/live/sessions', sessionId(), 'lobby']" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span>{{ 'live.summary.reenterBtn' | translate }}</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- SIDEBAR FOOTER -->
+    <div class="sidebar-footer">
+      <a routerLink="/" class="footer-btn return-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>{{ 'teacher.backHome' | translate }}</span>
+      </a>
+      <button type="button" class="footer-btn logout-btn" (click)="openLogoutConfirm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>{{ 'admin.logoutModalConfirm' | translate }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <div class="summary-viewport">
+    <!-- Top Bar / Breadcrumb -->
+    <header class="summary-topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-sidebar-toggle" (click)="toggleMobileSidebar()" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <button type="button" class="back-btn" (click)="backToClass()" [title]="'live.common.back' | translate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="breadcrumb">
+          <span class="crumb-dim">{{ 'live.summary.breadcrumbLive' | translate }}</span>
+          <span class="crumb-separator">/</span>
+          <span class="crumb-dim">{{ summary()?.classCode || ('live.summary.breadcrumbClass' | translate) }}</span>
+          <span class="crumb-separator">/</span>
+          <span class="crumb-active">{{ 'live.summary.breadcrumbReport' | translate: { sessionNumber: summary()?.sessionNumber || sessionId() } }}</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="action-btn export-btn"
+          [disabled]="isExporting() || isLoading()"
+          (click)="exportExcel()"
+        >
+          @if (isExporting()) {
+            <div class="spinner small"></div>
+            <span>{{ 'live.summary.exporting' | translate }}</span>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span>{{ 'live.summary.exportExcel' | translate }}</span>
+          }
+        </button>
+
+        <!-- Reopen Room Action -->
+        <button
+          type="button"
+          class="action-btn reopen-btn"
+          [disabled]="isReopening() || isLoading()"
+          (click)="reopenAndJoinClassroom()"
+          [title]="'live.summary.reopenTooltip' | translate"
+        >
+          @if (isReopening()) {
+            <div class="spinner small"></div>
+            <span>{{ 'live.summary.reopening' | translate }}</span>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>{{ 'live.summary.reopenBtn' | translate }}</span>
+          }
+        </button>
+
+        <!-- Re-enter Room Action -->
+        <a
+          [routerLink]="['/live/sessions', sessionId(), 'lobby']"
+          class="action-btn reenter-btn"
+          [title]="'live.summary.reenterTooltip' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>{{ 'live.summary.reenterBtn' | translate }}</span>
+        </a>
+
+        <button type="button" class="action-btn primary-btn" (click)="backToClass()">
+          <span>{{ 'live.summary.backToClass' | translate }}</span>
+        </button>
+
+        <!-- Language Switcher -->
+        <button
+          type="button"
+          class="header-action-btn lang-btn"
+          (click)="toggleLang()"
+          [title]="'admin.langSwitch' | translate"
+        >
+          <span class="flag-text">{{ translationService.currentLang().toUpperCase() }}</span>
+        </button>
+
+        <!-- User Quick Profile -->
+        <div class="header-user-badge">
+          <div class="badge-avatar">
+            {{ userState.userFullName().charAt(0) || (userState.userRole() === 'ADMIN' ? 'A' : 'G') }}
+          </div>
+          <span class="badge-name">{{ userState.userFullName() }}</span>
+        </div>
+      </div>
+    </header>
+
+  <main class="summary-main">
+    @if (isLoading()) {
+      <div class="state-container loading">
+        <div class="spinner"></div>
+        <p>{{ 'live.summary.loadingAudit' | translate }}</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-container error">
+        <div class="error-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3>{{ 'live.summary.cannotLoadTitle' | translate }}</h3>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="action-btn" (click)="loadSummary(sessionId())">{{ 'live.common.retry' | translate }}</button>
+      </div>
+    } @else if (summary()) {
+      <!-- Session Info Banner -->
+      <section class="session-card">
+        <div class="session-header">
+          <div class="header-main">
+            <span class="class-code-pill">{{ summary()?.classCode }}</span>
+            <h1 class="class-title">{{ summary()?.className }}</h1>
+          </div>
+          <span class="session-status-badge completed">
+            {{ 'live.summary.sessionCompletedBadge' | translate: { sessionNumber: summary()?.sessionNumber } }}
+          </span>
+        </div>
+
+        <div class="session-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">{{ 'live.summary.metaDate' | translate }}</span>
+            <span class="meta-val">{{ summary()?.sessionDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">{{ 'live.summary.metaTime' | translate }}</span>
+            <span class="meta-val">{{ summary()?.startTime }} - {{ summary()?.endTime }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">{{ 'live.summary.metaTeacher' | translate }}</span>
+            <span class="meta-val">{{ summary()?.teacherName }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">{{ 'live.summary.metaRecording' | translate }}</span>
+            <span class="meta-val">
+              @if (summary()?.recordings?.length) {
+                <span class="badge-rec yes">{{ 'live.summary.hasRecording' | translate: { count: summary()?.recordings?.length } }}</span>
+              } @else {
+                <span class="badge-rec no">{{ 'live.summary.noRecording' | translate }}</span>
+              }
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metric Cards Grid -->
+      <section class="metrics-grid">
+        <div class="metric-card total">
+          <div class="metric-info">
+            <span class="metric-title">{{ 'live.summary.totalStudents' | translate }}</span>
+            <span class="metric-num">{{ summary()?.totalEnrolled }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card present">
+          <div class="metric-info">
+            <span class="metric-title">{{ 'live.summary.presentStudents' | translate }}</span>
+            <span class="metric-num">{{ summary()?.presentCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card late">
+          <div class="metric-info">
+            <span class="metric-title">{{ 'live.summary.lateStudents' | translate }}</span>
+            <span class="metric-num">{{ summary()?.lateCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card early">
+          <div class="metric-info">
+            <span class="metric-title">{{ 'live.summary.leftEarlyStudents' | translate }}</span>
+            <span class="metric-num">{{ summary()?.leftEarlyCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card absent">
+          <div class="metric-info">
+            <span class="metric-title">{{ 'live.summary.absentStudents' | translate }}</span>
+            <span class="metric-num">{{ summary()?.absentCount }}</span>
+          </div>
+          <div class="metric-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="metric-card rate">
+          <div class="metric-info">
+            <span class="metric-title">{{ 'live.summary.attendanceRate' | translate }}</span>
+            <span class="metric-num">{{ summary()?.attendanceRate }}%</span>
+          </div>
+          <div class="rate-bar-container">
+            <div class="rate-bar-fill" [style.width.%]="summary()?.attendanceRate || 0"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Recording Player Section (If present) -->
+      @if (summary()?.recordings?.length) {
+        <section class="recordings-card">
+          <div class="card-header">
+            <div class="title-with-badge">
+              <h2>{{ 'live.summary.recordingsTitle' | translate }}</h2>
+              <span class="count-pill">{{ 'live.summary.recordingsCount' | translate: { count: summary()?.recordings?.length } }}</span>
+            </div>
+          </div>
+
+          <div class="recordings-grid">
+            @for (rec of summary()?.recordings; track rec.id) {
+              <div class="recording-item">
+                <video class="video-preview" controls [src]="rec.fileUrl"></video>
+                <div class="rec-details">
+                  <div class="rec-name-row">
+                    <span class="rec-filename" [title]="rec.fileName">{{ rec.fileName }}</span>
+                    <a [href]="rec.fileUrl" target="_blank" download class="rec-download-link">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                      </svg>
+                      <span>{{ 'live.summary.downloadRecording' | translate }}</span>
+                    </a>
+                  </div>
+                  <span class="rec-meta">
+                    {{ 'live.summary.durationInfo' | translate: { duration: formatDuration(rec.durationSeconds), size: ((rec.fileSizeBytes / (1024 * 1024)) | number:'1.1-2') } }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Detailed Attendance Audit Table -->
+      <section class="audit-card">
+        <div class="card-header flex-between">
+          <div class="title-with-badge">
+            <h2>{{ 'live.summary.attendanceLogTitle' | translate }}</h2>
+            <span class="count-pill">{{ filteredParticipants().length }} / {{ summary()?.totalEnrolled }}</span>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="filter-controls">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                [placeholder]="'live.summary.searchPlaceholder' | translate"
+                [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)"
+              />
+            </div>
+
+            <div class="status-filters">
+              <button
+                type="button"
+                class="filter-pill"
+                [class.active]="statusFilter() === 'ALL'"
+                (click)="statusFilter.set('ALL')"
+              >
+                {{ 'live.summary.filterAll' | translate }}
+              </button>
+              <button
+                type="button"
+                class="filter-pill present"
+                [class.active]="statusFilter() === 'PRESENT'"
+                (click)="statusFilter.set('PRESENT')"
+              >
+                {{ 'live.summary.filterPresent' | translate }}
+              </button>
+              <button
+                type="button"
+                class="filter-pill late"
+                [class.active]="statusFilter() === 'LATE'"
+                (click)="statusFilter.set('LATE')"
+              >
+                {{ 'live.summary.filterLate' | translate }}
+              </button>
+              <button
+                type="button"
+                class="filter-pill early"
+                [class.active]="statusFilter() === 'LEFT_EARLY'"
+                (click)="statusFilter.set('LEFT_EARLY')"
+              >
+                {{ 'live.summary.filterLeftEarly' | translate }}
+              </button>
+              <button
+                type="button"
+                class="filter-pill absent"
+                [class.active]="statusFilter() === 'ABSENT'"
+                (click)="statusFilter.set('ABSENT')"
+              >
+                {{ 'live.summary.filterAbsent' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th class="col-stt">STT</th>
+                <th class="col-code">{{ 'live.summary.colCode' | translate }}</th>
+                <th class="col-name">{{ 'live.summary.colName' | translate }}</th>
+                <th class="col-email">Email</th>
+                <th class="col-time">{{ 'live.summary.colFirstJoin' | translate }}</th>
+                <th class="col-time">{{ 'live.summary.colLastLeave' | translate }}</th>
+                <th class="col-duration">{{ 'live.summary.colDuration' | translate }}</th>
+                <th class="col-status">{{ 'live.summary.colStatus' | translate }}</th>
+                <th class="col-note">{{ 'live.summary.colNote' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of filteredParticipants(); track p.userId; let i = $index) {
+                <tr>
+                  <td class="col-stt">{{ i + 1 }}</td>
+                  <td class="col-code">HV{{ p.userId | number:'4.0-0' }}</td>
+                  <td class="col-name">
+                    <div class="name-cell">
+                      <div class="name-avatar">{{ p.fullName.charAt(0).toUpperCase() }}</div>
+                      <span class="full-name">{{ p.fullName }}</span>
+                    </div>
+                  </td>
+                  <td class="col-email">{{ p.email || '—' }}</td>
+                  <td class="col-time">
+                    {{ p.firstJoinTime ? (p.firstJoinTime | date:'HH:mm:ss') : '—' }}
+                  </td>
+                  <td class="col-time">
+                    {{ p.lastLeaveTime ? (p.lastLeaveTime | date:'HH:mm:ss') : '—' }}
+                  </td>
+                  <td class="col-duration">
+                    {{ formatDuration(p.totalDurationSeconds) }}
+                  </td>
+                  <td class="col-status">
+                    <select
+                      class="status-select"
+                      [class.opt-present]="p.attendanceStatus === 'PRESENT'"
+                      [class.opt-late]="p.attendanceStatus === 'LATE'"
+                      [class.opt-early]="p.attendanceStatus === 'LEFT_EARLY'"
+                      [class.opt-absent]="p.attendanceStatus === 'ABSENT' || p.attendanceStatus === 'ABSENT_UNEXCUSED'"
+                      [ngModel]="p.attendanceStatus"
+                      (ngModelChange)="onStatusChange(p, $event)"
+                    >
+                      @for (opt of attendanceStatuses; track opt.value) {
+                        <option [value]="opt.value">{{ opt.labelKey | translate }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="col-note">
+                    <input
+                      type="text"
+                      class="note-input"
+                      [placeholder]="'live.summary.addNotePlaceholder' | translate"
+                      [ngModel]="p.note"
+                      (blur)="onNoteBlur(p, $any($event.target).value)"
+                    />
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9" class="empty-table">
+                    {{ 'live.summary.noStudentsFound' | translate }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    </main>
+  </div>
+</div>
+
+<!-- CONFIRM LOGOUT MODAL -->
+@if (isLogoutConfirmOpen()) {
+  <div class="modal-backdrop" (click)="closeLogoutConfirm()">
+    <div class="modal-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h3 class="modal-title">{{ 'admin.logoutModalTitle' | translate }}</h3>
+      </div>
+      <div class="modal-body">
+        <p>{{ 'admin.logoutModalDesc' | translate }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeLogoutConfirm()">
+          {{ 'admin.logoutModalCancel' | translate }}
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmLogout()">
+          {{ 'admin.logoutModalConfirm' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

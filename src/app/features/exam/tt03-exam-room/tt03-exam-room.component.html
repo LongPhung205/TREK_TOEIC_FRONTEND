@@ -1,0 +1,455 @@
+<div class="exam-room-container" [style.fontSize.%]="textZoom()">
+  <!-- Top Navigation Bar (Dark Slate) -->
+  <header class="room-topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn-exit" (click)="openExitModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Exit</span>
+      </button>
+      <h1 class="test-title-text">{{ testInfo()?.testTitle || 'Test' }}</h1>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Font size zoom -->
+      <div class="font-zoom-ctrl">
+        <span class="zoom-label">T</span>
+        <button type="button" class="btn-zoom" (click)="zoomOut()" [disabled]="textZoom() <= 80" title="Giảm cỡ chữ">−</button>
+        <span class="zoom-val">{{ textZoom() }}%</span>
+        <button type="button" class="btn-zoom" (click)="zoomIn()" [disabled]="textZoom() >= 130" title="Tăng cỡ chữ">+</button>
+      </div>
+
+      <!-- Timer Pill (Blue) -->
+      <div class="timer-pill" [class.alert]="isLowTime()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="timer-digits">{{ timerText() }}</span>
+      </div>
+
+      <!-- Answer Sheet Button (Triggers Modal) -->
+      <button type="button" class="btn-open-sheet" (click)="openAnswerSheetModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Phiếu trả lời</span>
+        <span class="sheet-counter">{{ answeredCount() }}/{{ questions().length }}</span>
+      </button>
+
+      <!-- Submit Button (Green) -->
+      <button type="button" class="btn-submit-green" (click)="openSubmitModal()">
+        <span>Submit your assignment</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Đang chuẩn bị phòng thi và đồng bộ câu hỏi...</p>
+  </div>
+
+  <!-- Main Split Layout (Left: Media / Passage; Right: Question & Options) -->
+  <main *ngIf="!loading() && currentQuestion()" class="room-split-layout">
+    <!-- LEFT COLUMN: Part Name, Image, Passage Text, Audio Player -->
+    <section class="left-media-column">
+      <div class="part-banner-header">
+        <h2 class="part-heading">{{ currentPartName() }}</h2>
+      </div>
+
+      <!-- Visual Image (Deduplicated Single Image) -->
+      <div *ngIf="displayImage()" class="media-image-frame">
+        <img [src]="displayImage()!" alt="Toeic question graphic" class="main-question-image" />
+      </div>
+
+      <!-- Additional Passage Images (e.g. multi-text Part 7) -->
+      <div *ngIf="passageAdditionalImages().length > 0" class="additional-images-list">
+        <img
+          *ngFor="let extraImg of passageAdditionalImages()"
+          [src]="extraImg"
+          alt="Passage graphic"
+          class="extra-passage-image"
+          loading="lazy"
+        />
+      </div>
+
+      <!-- Passage Text (For Part 6 & 7) -->
+      <div *ngIf="currentQuestion()!.passageText" class="passage-text-frame">
+        <div class="passage-subheading" *ngIf="currentQuestion()!.passageTitle">
+          {{ currentQuestion()!.passageTitle }}
+        </div>
+        <p class="passage-paragraphs">{{ currentQuestion()!.passageText }}</p>
+      </div>
+
+      <!-- Audio Player Bar (Directly Under Image for Listening Parts 1-4) -->
+      <div *ngIf="currentQuestion()!.partNumber <= 4" class="listening-audio-widget">
+        <div class="audio-widget-top">
+          <div class="audio-channel-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span>Part {{ currentQuestion()!.partNumber }} · Listening audio</span>
+          </div>
+
+          <div class="audio-right-ctrls">
+            <!-- Speed Button (1x / 1.25x / 1.5x / 0.75x) -->
+            <button
+              type="button"
+              class="btn-playback-rate"
+              (click)="togglePlaybackRate()"
+              title="Tốc độ phát âm thanh"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>{{ audioPlaybackRate() }}x</span>
+            </button>
+
+            <!-- Circular Play / Pause Button -->
+            <button
+              type="button"
+              class="btn-circle-play"
+              (click)="toggleAudio()"
+              [title]="isAudioPlaying() ? 'Tạm dừng (Space)' : 'Phát âm thanh (Space)'"
+            >
+              <svg *ngIf="!isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <svg *ngIf="isAudioPlaying()" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Waveform Seeker Bar -->
+        <div class="waveform-seeker-row">
+          <span class="time-stamp current">{{ formatTime(currentAudioTime()) }}</span>
+
+          <div class="waveform-container" (click)="seekToPercent($event)">
+            <div
+              *ngFor="let h of waveformHeights; let idx = index"
+              class="waveform-bar"
+              [style.height.px]="h"
+              [class.filled]="(idx / waveformHeights.length) * 100 <= audioProgressPercent()"
+            ></div>
+          </div>
+
+          <span class="time-stamp total">{{ formatTime(audioDuration()) }}</span>
+        </div>
+
+        <!-- Keyboard Shortcuts Hint Pills -->
+        <div class="audio-shortcuts-hint">
+          <span class="hint-pill">
+            <kbd>Space</kbd> Phát/Dừng
+          </span>
+          <span class="hint-pill" (click)="seekRelative(-3)">
+            <kbd>←</kbd> Tua lại 3s
+          </span>
+          <span class="hint-pill" (click)="seekRelative(5)">
+            <kbd>→</kbd> Tua tới 5s
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Question, Prompt & Options A, B, C, D -->
+    <section class="right-question-column">
+      <div class="question-column-header">
+        <h3 class="question-header-title">Question</h3>
+
+        <!-- Flag Toggle Button -->
+        <button
+          type="button"
+          class="btn-flag-toggle"
+          [class.flagged]="isQuestionFlagged(currentQuestion()!.questionId)"
+          (click)="toggleFlag(currentQuestion()!.questionId)"
+          title="Đánh dấu câu hỏi này để xem lại"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+            <line x1="4" y1="22" x2="4" y2="15"></line>
+          </svg>
+          <span>{{ isQuestionFlagged(currentQuestion()!.questionId) ? 'Đã đánh dấu' : 'Đánh dấu' }}</span>
+        </button>
+      </div>
+
+      <!-- Question Number & Prompt -->
+      <div class="question-number-prompt">
+        <span class="q-idx-number">{{ currentIndex() + 1 }}.</span>
+        <span *ngIf="currentQuestion()!.questionText" class="q-prompt-text">
+          {{ currentQuestion()!.questionText }}
+        </span>
+      </div>
+
+      <!-- Option Cards (A, B, C, D) -->
+      <div class="options-radio-list">
+        <!-- Option A -->
+        <div
+          *ngIf="currentQuestion()!.optionA || currentQuestion()!.partNumber <= 2"
+          class="option-radio-card"
+          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'A')"
+          (click)="selectOption(currentQuestion()!.questionId, 'A')"
+        >
+          <div class="radio-indicator">
+            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'A')"></span>
+          </div>
+          <div class="option-content">
+            <span class="option-label">(A)</span>
+            <span *ngIf="currentQuestion()!.optionA" class="option-text-body">
+              {{ currentQuestion()!.optionA }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Option B -->
+        <div
+          *ngIf="currentQuestion()!.optionB || currentQuestion()!.partNumber <= 2"
+          class="option-radio-card"
+          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'B')"
+          (click)="selectOption(currentQuestion()!.questionId, 'B')"
+        >
+          <div class="radio-indicator">
+            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'B')"></span>
+          </div>
+          <div class="option-content">
+            <span class="option-label">(B)</span>
+            <span *ngIf="currentQuestion()!.optionB" class="option-text-body">
+              {{ currentQuestion()!.optionB }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Option C -->
+        <div
+          *ngIf="currentQuestion()!.optionC || currentQuestion()!.partNumber <= 2"
+          class="option-radio-card"
+          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'C')"
+          (click)="selectOption(currentQuestion()!.questionId, 'C')"
+        >
+          <div class="radio-indicator">
+            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'C')"></span>
+          </div>
+          <div class="option-content">
+            <span class="option-label">(C)</span>
+            <span *ngIf="currentQuestion()!.optionC" class="option-text-body">
+              {{ currentQuestion()!.optionC }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Option D (Part 2 has only A, B, C) -->
+        <div
+          *ngIf="currentQuestion()!.partNumber !== 2 && (currentQuestion()!.optionD || currentQuestion()!.partNumber === 1)"
+          class="option-radio-card"
+          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'D')"
+          (click)="selectOption(currentQuestion()!.questionId, 'D')"
+        >
+          <div class="radio-indicator">
+            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'D')"></span>
+          </div>
+          <div class="option-content">
+            <span class="option-label">(D)</span>
+            <span *ngIf="currentQuestion()!.optionD" class="option-text-body">
+              {{ currentQuestion()!.optionD }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar -->
+  <footer *ngIf="!loading() && currentQuestion()" class="room-bottom-nav">
+    <div class="bottom-nav-inner">
+      <span class="nav-question-status">
+        Câu <strong>{{ currentIndex() + 1 }}</strong> / {{ questions().length }}
+        <span *ngIf="isQuestionAnswered(currentQuestion()!.questionId)" class="answered-tag">
+          · Đã chọn ({{ getQuestionAnswer(currentQuestion()!.questionId) }})
+        </span>
+      </span>
+
+      <div class="nav-arrows-group">
+        <!-- Prev Button -->
+        <button
+          type="button"
+          class="btn-nav-arrow"
+          [disabled]="currentIndex() === 0"
+          (click)="prevQuestion()"
+          title="Câu trước (Mũi tên trái)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Next Button -->
+        <button
+          type="button"
+          class="btn-nav-arrow"
+          [disabled]="currentIndex() >= questions().length - 1"
+          (click)="nextQuestion()"
+          title="Câu tiếp (Mũi tên phải)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PHIẾU TRẢ LỜI (ANSWER SHEET MODAL)   -->
+  <!-- ========================================== -->
+  <div *ngIf="showAnswerSheetModal()" class="modal-backdrop" (click)="closeAnswerSheetModal()">
+    <div class="answer-sheet-modal-card" (click)="$event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="sheet-modal-header">
+        <div class="sheet-modal-title-box">
+          <h3 class="sheet-modal-title">Phiếu Trả Lời (Answer Sheet)</h3>
+          <p class="sheet-modal-meta">
+            Đã làm: <strong class="text-blue">{{ answeredCount() }}</strong> •
+            Chưa làm: <strong class="text-slate">{{ unansweredCount() }}</strong> •
+            Đánh dấu: <strong class="text-amber">{{ flaggedCount() }}</strong>
+          </p>
+        </div>
+
+        <button type="button" class="btn-close-modal" (click)="closeAnswerSheetModal()" title="Đóng cửa sổ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Part Filter Tabs -->
+      <div class="sheet-tabs-bar">
+        <button
+          type="button"
+          class="tab-pill"
+          [class.active]="sheetTab() === 'ALL'"
+          (click)="setSheetTab('ALL')"
+        >
+          Tất cả ({{ questions().length }})
+        </button>
+
+        <button
+          *ngFor="let p of availableParts()"
+          type="button"
+          class="tab-pill"
+          [class.active]="sheetTab() === p"
+          (click)="setSheetTab(p)"
+        >
+          Part {{ p }}
+        </button>
+      </div>
+
+      <!-- Question Matrix Grid -->
+      <div class="sheet-modal-grid">
+        <div
+          *ngFor="let item of getQuestionsForSheet()"
+          class="matrix-bubble-item"
+          [class.current]="item.index === currentIndex()"
+          [class.answered]="isQuestionAnswered(item.q.questionId)"
+          [class.flagged]="isQuestionFlagged(item.q.questionId)"
+          (click)="jumpFromSheet(item.index)"
+        >
+          <span class="bubble-idx">{{ item.index + 1 }}</span>
+          <span *ngIf="getQuestionAnswer(item.q.questionId)" class="bubble-ans">
+            {{ getQuestionAnswer(item.q.questionId) }}
+          </span>
+          <span *ngIf="isQuestionFlagged(item.q.questionId)" class="bubble-flag-dot" title="Đã đánh dấu"></span>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="sheet-modal-footer">
+        <div class="sheet-legend-items">
+          <div class="legend-entry">
+            <span class="legend-box answered"></span>
+            <span>Đã chọn đáp án</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box flagged"></span>
+            <span>Đánh dấu cờ</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box unattempted"></span>
+            <span>Chưa làm</span>
+          </div>
+          <div class="legend-entry">
+            <span class="legend-box current"></span>
+            <span>Câu hiện tại</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-sheet-submit" (click)="closeAnswerSheetModal(); openSubmitModal()">
+          Nộp bài thi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: NỘP BÀI THI (SUBMIT CONFIRM)        -->
+  <!-- ========================================== -->
+  <div *ngIf="showSubmitModal()" class="modal-backdrop" (click)="closeSubmitModal()">
+    <div class="confirm-modal-card" (click)="$event.stopPropagation()">
+      <div class="confirm-icon submit-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+
+      <h3 class="confirm-title">Xác Nhận Nộp Bài Thi</h3>
+      <p class="confirm-desc">
+        Bạn đã hoàn thành <strong>{{ answeredCount() }}</strong> trên tổng số <strong>{{ questions().length }}</strong> câu hỏi.
+        <span *ngIf="unansweredCount() > 0" class="warn-unanswered">
+          (Còn lại <strong>{{ unansweredCount() }}</strong> câu chưa trả lời)
+        </span>
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="btn-cancel" (click)="closeSubmitModal()">Tiếp tục làm bài</button>
+        <button type="button" class="btn-confirm-submit" [disabled]="isSubmitting()" (click)="confirmSubmit()">
+          {{ isSubmitting() ? 'Đang chấm điểm...' : 'Đồng ý nộp bài' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: THOÁT PHÒNG THI (EXIT CONFIRM)      -->
+  <!-- ========================================== -->
+  <div *ngIf="showExitModal()" class="modal-backdrop" (click)="closeExitModal()">
+    <div class="confirm-modal-card" (click)="$event.stopPropagation()">
+      <div class="confirm-icon exit-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+
+      <h3 class="confirm-title">Bạn Có Muốn Thoát Phòng Thi?</h3>
+      <p class="confirm-desc">
+        Tiến độ và các đáp án của bạn đã được lưu tự động trên hệ thống. Đồng hồ thời gian vẫn tiếp tục đếm ngược cho đến khi hết giờ.
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="btn-cancel" (click)="closeExitModal()">Ở lại làm bài</button>
+        <button type="button" class="btn-confirm-exit" (click)="confirmExit()">Rời khỏi phòng thi</button>
+      </div>
+    </div>
+  </div>
+</div>

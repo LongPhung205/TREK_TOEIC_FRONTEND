@@ -1,0 +1,642 @@
+<div class="admin-page">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-inner">
+      <div>
+        <div class="breadcrumb">
+          <a routerLink="/admin" class="crumb-link">Bảng Điều Hành</a>
+          <span class="crumb-sep">&rsaquo;</span>
+          <span class="current">Tài Khoản & Người Dùng</span>
+        </div>
+        <h1>Quản Trị Tài Khoản & Người Dùng</h1>
+        <p class="subtitle">Quản lý toàn bộ danh sách thành viên, phân quyền vai trò và giám sát kiểm toán hệ thống.</p>
+      </div>
+
+      <div class="view-switcher">
+        <button
+          type="button"
+          class="switch-btn"
+          [class.active]="activeView() === 'accounts'"
+          (click)="setView('accounts')"
+        >
+          Danh sách tài khoản
+        </button>
+        <button
+          type="button"
+          class="switch-btn"
+          [class.active]="activeView() === 'audit-logs'"
+          (click)="setView('audit-logs')"
+        >
+          Nhật ký kiểm toán toàn hệ thống
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-container">
+    <!-- Alerts -->
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <span>{{ successMessage() }}</span>
+        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+      </div>
+    }
+
+    <!-- VIEW 1: DANH SÁCH TÀI KHOẢN -->
+    @if (activeView() === 'accounts') {
+      <div class="card">
+        <!-- Filter Bar -->
+        <div class="filter-row">
+          <div class="search-box">
+            <input
+              type="text"
+              [(ngModel)]="searchKeyword"
+              (keyup.enter)="onFilterChange()"
+              placeholder="Tìm theo email, họ tên, số điện thoại..."
+              class="form-input search-input"
+            />
+            <button type="button" class="btn btn-primary btn-sm" (click)="onFilterChange()">Tìm kiếm</button>
+          </div>
+
+          <div class="filter-dropdowns">
+            <select [(ngModel)]="selectedRole" (change)="onFilterChange()" class="form-select">
+              <option value="">-- Tất cả vai trò --</option>
+              <option value="USER">Người dùng (USER)</option>
+              <option value="STUDENT">Học viên (STUDENT)</option>
+              <option value="TEACHER">Giảng viên (TEACHER)</option>
+              <option value="ADMIN">Quản trị viên (ADMIN)</option>
+            </select>
+
+            <select [(ngModel)]="selectedStatus" (change)="onFilterChange()" class="form-select">
+              <option value="">-- Tất cả trạng thái --</option>
+              <option value="ACTIVE">Hoạt động (ACTIVE)</option>
+              <option value="PENDING">Chờ kích hoạt (PENDING)</option>
+              <option value="BANNED">Đã bị khóa (BANNED)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Người dùng</th>
+                <th>Email / SĐT</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Đăng nhập gần nhất</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (isLoading()) {
+                <tr>
+                  <td colspan="7" class="loading-cell">Đang tải dữ liệu...</td>
+                </tr>
+              } @else if (accounts().length === 0) {
+                <tr>
+                  <td colspan="7" class="empty-cell">Không tìm thấy tài khoản nào khớp với điều kiện lọc.</td>
+                </tr>
+              } @else {
+                @for (acc of accounts(); track acc.id) {
+                  <tr>
+                    <td>#{{ acc.id }}</td>
+                    <td>
+                      <div class="user-cell">
+                        <div class="user-avatar-mini">
+                          @if (acc.avatarUrl) {
+                            <img [src]="acc.avatarUrl" alt="" />
+                          } @else {
+                            <span>{{ acc.fullName.charAt(0) || 'U' }}</span>
+                          }
+                        </div>
+                        <div class="user-name-cell">
+                          <strong>{{ acc.fullName || 'Chưa đặt tên' }}</strong>
+                          <span class="created-date">Tạo: {{ acc.createdAt | date:'dd/MM/yyyy' }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div>{{ acc.email }}</div>
+                      <div class="text-sub">{{ acc.phoneNumber }}</div>
+                    </td>
+                    <td>
+                      <span class="role-pill" [ngClass]="acc.role.toLowerCase()">
+                        {{ getRoleLabel(acc.role) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="status-pill" [ngClass]="acc.statusAccount.toLowerCase()">
+                        {{ getStatusLabel(acc.statusAccount) }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (acc.lastLoginAt) {
+                        <div>{{ acc.lastLoginAt | date:'HH:mm dd/MM/yy' }}</div>
+                        <div class="text-sub">IP: {{ acc.lastLoginIp || '-' }}</div>
+                      } @else {
+                        <span class="text-sub">Chưa từng đăng nhập</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="action-buttons">
+                        <button type="button" class="btn-action" title="Xem chi tiết" (click)="viewDetail(acc.id)">
+                          Chi tiết
+                        </button>
+                        <button type="button" class="btn-action edit" title="Chỉnh sửa tài khoản" (click)="openEditModal(acc)">
+                          Sửa
+                        </button>
+                        <button type="button" class="btn-action" title="Phân vai trò" (click)="openRoleModal(acc)">
+                          Đổi Role
+                        </button>
+                        @if (acc.statusAccount === 'BANNED') {
+                          <button type="button" class="btn-action success" (click)="openStatusModal(acc, 'ACTIVE')">
+                            Mở khóa
+                          </button>
+                        } @else {
+                          <button type="button" class="btn-action danger" (click)="openStatusModal(acc, 'BANNED')">
+                            Khóa
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="pagination">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() === 0"
+              (click)="loadAccounts(currentPage() - 1)"
+            >
+              &larr; Trang trước
+            </button>
+            <span>Trang {{ currentPage() + 1 }} / {{ totalPages() }} (Tổng số {{ totalElements() }} tài khoản)</span>
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() >= totalPages() - 1"
+              (click)="loadAccounts(currentPage() + 1)"
+            >
+              Trang sau &rarr;
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- VIEW 2: NHẬT KÝ KIỂM TOÁN HỆ THỐNG -->
+    @if (activeView() === 'audit-logs') {
+      <div class="card">
+        <div class="filter-row">
+          <div class="filter-dropdowns">
+            <select [(ngModel)]="auditActionFilter" (change)="onFilterAuditLogs()" class="form-select">
+              <option value="">-- Tất cả sự kiện --</option>
+              <option value="LOGIN_SUCCESS">Đăng nhập thành công</option>
+              <option value="LOGIN_FAILED">Đăng nhập thất bại</option>
+              <option value="CHANGE_PASSWORD">Đổi mật khẩu</option>
+              <option value="UPDATE_PROFILE">Cập nhật hồ sơ</option>
+              <option value="UPDATE_AVATAR">Đổi avatar</option>
+              <option value="REVOKE_SESSION">Thu hồi phiên thiết bị</option>
+              <option value="ADMIN_LOCK_ACCOUNT">Khóa tài khoản</option>
+              <option value="ADMIN_UNLOCK_ACCOUNT">Mở khóa tài khoản</option>
+              <option value="ADMIN_CHANGE_ROLE">Đổi vai trò</option>
+            </select>
+
+            <input type="date" [(ngModel)]="auditStartDate" (change)="onFilterAuditLogs()" class="form-select" />
+            <input type="date" [(ngModel)]="auditEndDate" (change)="onFilterAuditLogs()" class="form-select" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Hành động</th>
+                <th>Mô tả sự kiện</th>
+                <th>Địa chỉ IP</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (auditLogs().length === 0) {
+                <tr>
+                  <td colspan="5" class="empty-cell">Không có bản ghi nhật ký nào.</td>
+                </tr>
+              } @else {
+                @for (log of auditLogs(); track log.id) {
+                  <tr>
+                    <td>{{ log.createdAt | date:'HH:mm:ss dd/MM/yyyy' }}</td>
+                    <td>
+                      <span class="action-tag">{{ getActionLabel(log.actionType) }}</span>
+                    </td>
+                    <td>{{ log.actionDescription || '-' }}</td>
+                    <td><code>{{ log.ipAddress }}</code></td>
+                    <td>
+                      <span class="status-pill" [ngClass]="log.status.toLowerCase()">
+                        {{ log.status === 'SUCCESS' ? 'Thành công' : 'Thất bại' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (auditLogTotalPages() > 1) {
+          <div class="pagination">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="auditLogPage() === 0"
+              (click)="loadGlobalAuditLogs(auditLogPage() - 1)"
+            >
+              &larr; Trang trước
+            </button>
+            <span>Trang {{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }} ({{ auditLogTotalElements() }} bản ghi)</span>
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
+              (click)="loadGlobalAuditLogs(auditLogPage() + 1)"
+            >
+              Trang sau &rarr;
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- STATUS CHANGE MODAL -->
+  @if (isStatusModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3>{{ targetStatus === 'BANNED' ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}</h3>
+          <button type="button" class="close-btn" (click)="closeStatusModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Tài khoản: <strong>{{ targetAccount()?.email }}</strong> ({{ targetAccount()?.fullName }})</p>
+          <div class="form-group" style="margin-top: 12px;">
+            <label>Lý do cập nhật:</label>
+            <textarea
+              [(ngModel)]="statusReason"
+              rows="3"
+              class="form-input"
+              placeholder="Nhập lý do thực hiện hành động này để lưu vào nhật ký kiểm toán..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeStatusModal()">Hủy</button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-danger]="targetStatus === 'BANNED'"
+            [class.btn-primary]="targetStatus === 'ACTIVE'"
+            (click)="confirmStatusChange()"
+          >
+            Xác nhận
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ROLE CHANGE MODAL -->
+  @if (isRoleModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3>Phân vai trò / Đổi quyền tài khoản</h3>
+          <button type="button" class="close-btn" (click)="closeRoleModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Tài khoản: <strong>{{ targetAccount()?.email }}</strong></p>
+          <div class="form-group" style="margin-top: 12px;">
+            <label>Chọn vai trò mới:</label>
+            <select [(ngModel)]="targetRole" class="form-select">
+              <option value="USER">Người dùng cơ bản (USER)</option>
+              <option value="STUDENT">Học viên chính thức (STUDENT)</option>
+              <option value="TEACHER">Giảng viên TOEIC (TEACHER)</option>
+              <option value="ADMIN">Quản trị viên (ADMIN)</option>
+            </select>
+          </div>
+          <p class="role-desc-hint">
+            * Khi chuyển sang vai trò Giảng viên (TEACHER) hoặc Học viên (STUDENT), hệ thống sẽ tự động khởi tạo hồ sơ chuyên biệt tương ứng.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeRoleModal()">Hủy</button>
+          <button type="button" class="btn btn-primary" (click)="confirmRoleChange()">Lưu thay đổi</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ACCOUNT DETAIL MODAL -->
+  @if (isDetailModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-dialog detail-dialog">
+        <div class="modal-header">
+          <h3>Chi tiết hồ sơ #{{ selectedAccount()?.id }}</h3>
+          <button type="button" class="close-btn" (click)="closeDetailModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          @if (selectedAccount(); as acc) {
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">Họ và tên:</span>
+                <span class="value">{{ acc.fullName }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Email:</span>
+                <span class="value">{{ acc.email }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Số điện thoại:</span>
+                <span class="value">{{ acc.phoneNumber }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Vai trò:</span>
+                <span class="value">{{ getRoleLabel(acc.role) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Giới tính:</span>
+                <span class="value">{{ acc.gender || 'Chưa cập nhật' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Ngày sinh:</span>
+                <span class="value">{{ acc.dateOfBirth || 'Chưa cập nhật' }}</span>
+              </div>
+              <div class="detail-item full">
+                <span class="label">Địa chỉ:</span>
+                <span class="value">{{ acc.address || 'Chưa cập nhật' }}</span>
+              </div>
+              <div class="detail-item full">
+                <span class="label">Tiểu sử:</span>
+                <span class="value">{{ acc.bio || 'Chưa có' }}</span>
+              </div>
+
+              @if (acc.studentProfile) {
+                <div class="detail-item full section-title">
+                  <strong>Thông tin học viên TOEIC:</strong>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Mục tiêu điểm:</span>
+                  <span class="value highlight">{{ acc.studentProfile.targetScore || 'Chưa đặt' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Điểm thi đầu vào:</span>
+                  <span class="value">{{ acc.studentProfile.placementScore || 'Chưa thi' }}</span>
+                </div>
+              }
+
+              @if (acc.teacherProfile) {
+                <div class="detail-item full section-title">
+                  <strong>Thông tin giảng viên:</strong>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Mã GV:</span>
+                  <span class="value">{{ acc.teacherProfile.teacherCode }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Chuyên môn:</span>
+                  <span class="value">{{ acc.teacherProfile.specialization || 'Chưa cập nhật' }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- EDIT ACCOUNT MODAL (TK05 Extension) -->
+  @if (isEditModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-dialog edit-dialog">
+        <div class="modal-header">
+          <h3>Chỉnh sửa tài khoản #{{ editAccountId }}</h3>
+          <button type="button" class="close-btn" (click)="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body edit-body">
+          <!-- AVATAR UPLOAD SECTION -->
+          <div class="edit-avatar-section">
+            <div class="avatar-preview-box">
+              @if (editAvatarUrl) {
+                <img [src]="editAvatarUrl" alt="Avatar" class="avatar-preview-img" />
+              } @else {
+                <div class="avatar-placeholder-large">
+                  {{ editFullName.charAt(0) || 'U' }}
+                </div>
+              }
+            </div>
+            <div class="avatar-actions">
+              <label class="btn-upload-avatar" [class.disabled]="isUploadingAvatar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                {{ isUploadingAvatar() ? 'Đang tải lên...' : 'Tải ảnh mới' }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  (change)="onAvatarFileSelected($event)"
+                  [disabled]="isUploadingAvatar()"
+                  hidden
+                />
+              </label>
+              @if (editAvatarUrl) {
+                <button type="button" class="btn-remove-avatar" (click)="removeAvatar()" title="Xóa ảnh đại diện">
+                  Xóa ảnh
+                </button>
+              }
+              <span class="avatar-tip">Định dạng JPG, PNG, WEBP tối đa 5MB. Ảnh sẽ được tự động lưu vào MinIO S3.</span>
+            </div>
+          </div>
+
+          <!-- SECTION 1: ACCOUNT & SECURITY -->
+          <div class="form-section">
+            <h4 class="form-section-title">1. Thông tin đăng nhập & Bảo mật</h4>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Email đăng nhập <span class="required">*</span></label>
+                <input type="email" [(ngModel)]="editEmail" class="form-input" placeholder="example@trektoeic.com" />
+              </div>
+              <div class="form-group">
+                <label>Số điện thoại <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="editPhoneNumber" class="form-input" placeholder="0912345678" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Vai trò (Role) <span class="required">*</span></label>
+                <select [(ngModel)]="editRole" class="form-select">
+                  <option value="USER">Người dùng cơ bản (USER)</option>
+                  <option value="STUDENT">Học viên chính thức (STUDENT)</option>
+                  <option value="TEACHER">Giảng viên TOEIC (TEACHER)</option>
+                  <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Trạng thái hoạt động <span class="required">*</span></label>
+                <select [(ngModel)]="editStatus" class="form-select">
+                  <option value="ACTIVE">Hoạt động (ACTIVE)</option>
+                  <option value="PENDING">Chờ kích hoạt (PENDING)</option>
+                  <option value="BANNED">Khóa tài khoản (BANNED)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="password-label-row">
+                <label>Đặt mật khẩu mới (Để trống nếu giữ nguyên mật khẩu cũ)</label>
+                <button type="button" class="btn-text-link" (click)="generateRandomPassword()">
+                  ⚡ Tạo mật khẩu ngẫu nhiên
+                </button>
+              </div>
+              <div class="password-input-wrap">
+                <input
+                  [type]="showNewPassword() ? 'text' : 'password'"
+                  [(ngModel)]="editNewPassword"
+                  class="form-input"
+                  placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..."
+                />
+                <button type="button" class="btn-toggle-eye" (click)="toggleShowPassword()" [title]="showNewPassword() ? 'Ẩn' : 'Hiện'">
+                  @if (showNewPassword()) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: USER PROFILE -->
+          <div class="form-section">
+            <h4 class="form-section-title">2. Hồ sơ cá nhân</h4>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label>Họ và tên <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="editFullName" class="form-input" placeholder="Nguyễn Văn A" />
+              </div>
+              <div class="form-group">
+                <label>Giới tính</label>
+                <select [(ngModel)]="editGender" class="form-select">
+                  <option value="MALE">Nam</option>
+                  <option value="FEMALE">Nữ</option>
+                  <option value="OTHER">Khác</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ngày sinh</label>
+                <input type="date" [(ngModel)]="editDateOfBirth" class="form-input" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Địa chỉ liên hệ</label>
+              <input type="text" [(ngModel)]="editAddress" class="form-input" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố..." />
+            </div>
+
+            <div class="form-group">
+              <label>Tiểu sử giới thiệu</label>
+              <textarea [(ngModel)]="editBio" rows="2" class="form-input" placeholder="Mô tả ngắn gọn về bản thân hoặc ghi chú của trung tâm..."></textarea>
+            </div>
+          </div>
+
+          <!-- SECTION 3: ROLE SPECIFIC FIELDS -->
+          @if (editRole === 'STUDENT') {
+            <div class="form-section role-section student-box">
+              <h4 class="form-section-title student-title">🎓 Thông tin học viên TOEIC</h4>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Mục tiêu điểm TOEIC (10 - 990)</label>
+                  <input type="number" [(ngModel)]="editTargetScore" class="form-input" placeholder="Ví dụ: 650, 800..." min="10" max="990" />
+                </div>
+                <div class="form-group">
+                  <label>Điểm thi đầu vào (Placement Score)</label>
+                  <input type="number" [(ngModel)]="editPlacementScore" class="form-input" placeholder="Ví dụ: 450..." min="0" max="990" />
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (editRole === 'TEACHER') {
+            <div class="form-section role-section teacher-box">
+              <h4 class="form-section-title teacher-title">👨‍🏫 Thông tin giảng viên TOEIC</h4>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Mã giảng viên</label>
+                  <input type="text" [(ngModel)]="editTeacherCode" class="form-input" placeholder="Ví dụ: GV_PHUONG_990..." />
+                </div>
+                <div class="form-group">
+                  <label>Điểm TOEIC cá nhân</label>
+                  <input type="number" [(ngModel)]="editToeicScore" class="form-input" placeholder="Ví dụ: 990..." min="0" max="990" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Chuyên môn giảng dạy</label>
+                  <input type="text" [(ngModel)]="editSpecialization" class="form-input" placeholder="Ví dụ: TOEIC Listening & Reading 990+..." />
+                </div>
+                <div class="form-group">
+                  <label>Số năm kinh nghiệm</label>
+                  <input type="number" [(ngModel)]="editExperienceYears" class="form-input" placeholder="Ví dụ: 5..." min="0" max="60" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Chứng chỉ quốc tế / Bằng cấp</label>
+                <textarea [(ngModel)]="editCertificateDetails" rows="2" class="form-input" placeholder="Ví dụ: TOEIC ETS Official 990/990, TESOL International Certificate..."></textarea>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeEditModal()" [disabled]="isSubmittingEdit()">
+            Hủy
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="submitEditAccount()"
+            [disabled]="isSubmittingEdit() || isUploadingAvatar()"
+          >
+            @if (isSubmittingEdit()) {
+              <span>Đang lưu thay đổi...</span>
+            } @else {
+              <span>Lưu thay đổi</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

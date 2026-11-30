@@ -1,0 +1,222 @@
+<div class="lobby-page-container">
+  <div class="lobby-card">
+    <!-- Header -->
+    <header class="lobby-header">
+      <div class="brand-row">
+        <a routerLink="/" title="TREK TOEIC">
+          <img src="logo.png" alt="TREK TOEIC Logo" class="lobby-brand-logo" />
+        </a>
+        <span class="badge-live-dot"></span>
+        <span class="brand-title">LiveClass</span>
+      </div>
+      <h1 class="room-title">{{ 'live.lobby.title' | translate }}</h1>
+      <p class="room-subtitle">{{ 'live.lobby.subtitle' | translate }}</p>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="lobby-alert-error">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div class="lobby-loading">
+        <div class="spinner"></div>
+        <p>{{ 'live.lobby.preparingSession' | translate }}</p>
+      </div>
+    } @else {
+      <div class="lobby-content-grid">
+        <!-- Preview Column -->
+        <div class="preview-column">
+          <div class="video-preview-wrapper">
+            <video #previewVideo autoplay playsinline muted class="preview-video" [class.video-off]="!isCameraOn()"></video>
+
+            @if (!isCameraOn()) {
+              <div class="video-placeholder">
+                <div class="avatar-circle">
+                  {{ (tokenResponse()?.participantName || 'U').charAt(0).toUpperCase() }}
+                </div>
+                <p class="placeholder-text">{{ 'live.lobby.cameraOff' | translate }}</p>
+              </div>
+            }
+
+            <div class="video-overlay-top">
+              <span class="status-pill" [class.online]="isCameraOn()">
+                {{ isCameraOn() ? ('live.lobby.cameraReady' | translate) : ('live.lobby.cameraOff' | translate) }}
+              </span>
+            </div>
+
+            <div class="video-overlay-bottom">
+              <div class="user-info-tag">
+                <span class="name">{{ tokenResponse()?.participantName || ('live.common.student' | translate) }}</span>
+                @if (tokenResponse()?.isHost) {
+                  <span class="role-badge teacher">{{ 'live.common.teacher' | translate }}</span>
+                } @else {
+                  <span class="role-badge student">{{ 'live.common.student' | translate }}</span>
+                }
+              </div>
+
+              <div class="quick-controls">
+                <button
+                  type="button"
+                  class="circle-btn"
+                  [class.off]="!isMicOn()"
+                  (click)="toggleMic()"
+                  [title]="isMicOn() ? ('live.lobby.muteMic' | translate) : ('live.lobby.unmuteMic' | translate)"
+                >
+                  @if (isMicOn()) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                      <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+                      <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  class="circle-btn"
+                  [class.off]="!isCameraOn()"
+                  (click)="toggleCamera()"
+                  [title]="isCameraOn() ? ('live.lobby.turnOffCamera' | translate) : ('live.lobby.turnOnCamera' | translate)"
+                >
+                  @if (isCameraOn()) {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                      <path d="M21 21l-3.34-3.34L16 12l7-5v10l-1.34.96"></path>
+                      <path d="M1 5h2m4 0h8a2 2 0 0 1 2 2v8a2 2 0 0 1-.6 1.41"></path>
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2" fill="none"></rect>
+                    </svg>
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mic Level Meter -->
+          <div class="audio-meter-row">
+            <span class="meter-label">{{ 'live.lobby.micLevel' | translate }}</span>
+            <div class="meter-bar-bg">
+              <div class="meter-bar-fill" [style.width.%]="audioLevel()"></div>
+            </div>
+            <span class="meter-val">{{ audioLevel() }}%</span>
+          </div>
+        </div>
+
+        <!-- Controls & Information Column -->
+        <div class="settings-column">
+          <div class="session-info-card">
+            <h3 class="info-title">{{ 'live.lobby.sessionInfo' | translate }}</h3>
+            <div class="info-row">
+              <span class="info-label">{{ 'live.lobby.livekitRoom' | translate }}</span>
+              <span class="info-value highlight">{{ tokenResponse()?.roomName || ('live.lobby.pendingIdentity' | translate) }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'live.lobby.participantIdentity' | translate }}</span>
+              <span class="info-value">{{ tokenResponse()?.participantName }} (ID: {{ tokenResponse()?.participantIdentity }})</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{ 'live.lobby.role' | translate }}</span>
+              <span class="info-value">
+                {{ tokenResponse()?.isHost ? ('live.lobby.hostRole' | translate) : ('live.lobby.studentRole' | translate) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Device selectors -->
+          <div class="device-selectors-card">
+            <h3 class="info-title">{{ 'live.lobby.deviceSettings' | translate }}</h3>
+
+            <div class="form-group">
+              <label for="cameraSelect" class="form-label">{{ 'live.lobby.cameraDevice' | translate }}</label>
+              <select
+                id="cameraSelect"
+                class="form-select"
+                [(ngModel)]="selectedVideoDeviceId"
+                (change)="onDeviceChange()"
+              >
+                @for (dev of videoDevices(); track dev.deviceId) {
+                  <option [value]="dev.deviceId">{{ dev.label || ('live.lobby.cameraDevice' | translate) + ' ' + ($index + 1) }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="micSelect" class="form-label">{{ 'live.lobby.micDevice' | translate }}</label>
+              <select
+                id="micSelect"
+                class="form-select"
+                [(ngModel)]="selectedAudioDeviceId"
+                (change)="onDeviceChange()"
+              >
+                @for (dev of audioDevices(); track dev.deviceId) {
+                  <option [value]="dev.deviceId">{{ dev.label || ('live.lobby.micDevice' | translate) + ' ' + ($index + 1) }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="speaker-test-row">
+              <button
+                type="button"
+                class="btn-speaker-test"
+                [disabled]="isSpeakerTesting()"
+                (click)="testSpeaker()"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span>{{ isSpeakerTesting() ? ('live.lobby.testingSpeaker' | translate) : ('live.lobby.testSpeaker' | translate) }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="attendance-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <p>{{ 'live.lobby.attendanceNotice' | translate }}</p>
+          </div>
+
+          <!-- Actions -->
+          <div class="lobby-actions">
+            <button
+              type="button"
+              class="btn-join"
+              [disabled]="!tokenResponse()"
+              (click)="joinClassroom()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                <polyline points="10 17 15 12 10 7"></polyline>
+                <line x1="15" y1="12" x2="3" y2="12"></line>
+              </svg>
+              <span>{{ 'live.lobby.joinRoomBtn' | translate }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

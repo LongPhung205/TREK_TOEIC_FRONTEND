@@ -1,0 +1,261 @@
+<div class="my-courses-page">
+  <!-- Shared Unified Platform Header -->
+  <app-header />
+
+  <!-- Hero Header -->
+  <section class="page-hero">
+    <div class="hero-container">
+      <span class="badge-sub">{{ 'enrollment.myAreaBadge' | translate }}</span>
+      <h1 class="page-title">{{ 'enrollment.myPageTitle' | translate }}</h1>
+      <p class="page-subtitle">
+        {{ 'enrollment.myPageSubtitle' | translate }}
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Content Layout -->
+  <main class="page-container">
+    <!-- Filter Tabs (DK05 Item 1) -->
+    <div class="tabs-bar">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'PENDING'"
+        (click)="setTab('PENDING')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        {{ 'enrollment.tabPending' | translate }}
+        @if (pendingCount() > 0) {
+          <span class="count-pill warning">{{ pendingCount() }}</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'PAID'"
+        (click)="setTab('PAID')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        {{ 'enrollment.tabPaid' | translate }}
+        @if (paidCount() > 0) {
+          <span class="count-pill success">{{ paidCount() }}</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'ALL'"
+        (click)="setTab('ALL')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        {{ 'enrollment.tabAll' | translate }}
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>{{ 'enrollment.myLoadingList' | translate }}</p>
+      </div>
+    } @else if (errorMsg()) {
+      <div class="error-state">
+        <h3>{{ 'enrollment.errorTitle' | translate }}</h3>
+        <p>{{ errorMsg() }}</p>
+        <button type="button" class="btn-retry" (click)="loadMyEnrollments()">{{ 'course.resetFilterBtn' | translate }}</button>
+      </div>
+    } @else if (filteredEnrollments().length === 0) {
+      <!-- Empty State -->
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        @if (activeTab() === 'PENDING') {
+          <h3>{{ 'enrollment.emptyPendingTitle' | translate }}</h3>
+          <p>{{ 'enrollment.emptyPendingDesc' | translate }}</p>
+        } @else if (activeTab() === 'PAID') {
+          <h3>{{ 'enrollment.emptyPaidTitle' | translate }}</h3>
+          <p>{{ 'enrollment.emptyPaidDesc' | translate }}</p>
+        } @else {
+          <h3>{{ 'enrollment.emptyAllTitle' | translate }}</h3>
+        }
+        <a routerLink="/courses" class="btn-find-course">{{ 'enrollment.findCourseBtn' | translate }}</a>
+      </div>
+    } @else {
+      <!-- Enrollment Cards Grid (DK05 Items 2 & 5) -->
+      <div class="enrollments-list">
+        @for (item of filteredEnrollments(); track item.id) {
+          <div class="enrollment-item-card" [class.is-paid]="item.status === 'PAID'">
+            <!-- Card Header -->
+            <div class="item-header">
+              <div class="header-left">
+                <span class="code-badge">{{ item.enrollmentCode }}</span>
+                <span class="status-badge" [ngClass]="getStatusBadgeClass(item.status)">
+                  {{ getStatusText(item.status) }}
+                </span>
+              </div>
+              <span class="item-date">{{ 'enrollment.createdAtLabel' | translate:{ date: formatDate(item.createdAt) } }}</span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="item-body">
+              <div class="course-info">
+                <h3 class="course-title">{{ item.courseName }}</h3>
+                <div class="class-badge-row">
+                  <span class="class-name">{{ 'enrollment.classInfoLabel' | translate:{ name: item.className, code: item.classCode } }}</span>
+                  <span class="format-pill" [class.online]="item.learningFormat === 'ONLINE'">
+                    {{ item.learningFormat === 'ONLINE' ? ('enrollment.formatOnlineBadge' | translate) : ('enrollment.formatOfflineBadge' | translate) }}
+                  </span>
+                </div>
+
+                <div class="meta-grid">
+                  <div class="meta-item">
+                    <span class="meta-label">{{ 'enrollment.weeklyScheduleLabel' | translate }}</span>
+                    <span class="meta-val font-semibold">{{ item.scheduleText }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">{{ 'enrollment.startDateLabel' | translate }}</span>
+                    <span class="meta-val">{{ formatDate(item.startDate) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pricing & Hold Time Block -->
+              <div class="item-pricing">
+                <span class="price-label">{{ 'enrollment.totalPayableLabel' | translate }}</span>
+                <span class="price-val">{{ formatCurrency(item.finalFee) }}</span>
+                @if (item.discountAmount && item.discountAmount > 0) {
+                  <span class="discount-saved">{{ 'enrollment.discountSavedLabel' | translate:{ amount: formatCurrency(item.discountAmount) } }}</span>
+                }
+              </div>
+            </div>
+
+            <!-- Card Actions Footer (DK05 Items 3 & 4) -->
+            <div class="item-footer">
+              @if (item.status === 'PENDING_PAYMENT') {
+                <div class="pending-actions">
+                  <button type="button" class="btn-pay" (click)="openPayDialog(item)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                      <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    {{ 'enrollment.btnPayOnlineNow' | translate }}
+                  </button>
+                  <a [routerLink]="['/enrollments/success', item.enrollmentCode]" class="btn-view-detail">
+                    {{ 'enrollment.btnViewDetailBank' | translate }}
+                  </a>
+                  <button type="button" class="btn-cancel" (click)="openCancelDialog(item)">
+                    {{ 'enrollment.btnCancelHoldText' | translate }}
+                  </button>
+                </div>
+              } @else if (item.status === 'PAID') {
+                <div class="paid-actions">
+                  <span class="paid-check">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    {{ 'enrollment.paidReadyBadge' | translate }}
+                  </span>
+                  @if (item.learningFormat === 'ONLINE') {
+                    <button type="button" class="btn-join-room" (click)="joinLiveClass(item)" [disabled]="isJoiningLive() === item.id" title="Vào phòng học ảo LiveKit khi đến giờ học">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="live-icon">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                      </svg>
+                      <span>{{ isJoiningLive() === item.id ? ('common.loading' | translate) : ('enrollment.joinLiveRoom' | translate) }}</span>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="other-actions">
+                  <span class="closed-status">{{ getStatusText(item.status) }}</span>
+                  <a [routerLink]="['/courses']" class="btn-re-enroll">{{ 'enrollment.reEnrollOther' | translate }}</a>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </main>
+
+  <!-- MODAL: XÁC NHẬN HỦY GIỮ CHỖ -->
+  @if (selectedCancelEnrollment()) {
+    <div class="modal-backdrop" (click)="closeCancelDialog()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-icon-box danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="modal-title">{{ 'enrollment.cancelDialogTitle' | translate }}</h2>
+        <p class="modal-desc">
+          {{ 'enrollment.cancelMyEnrollmentDesc' | translate:{ code: selectedCancelEnrollment()?.enrollmentCode, className: selectedCancelEnrollment()?.className } }}
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger-confirm" [disabled]="isCancelling()" (click)="confirmCancel()">
+            @if (isCancelling()) { {{ 'enrollment.cancellingBtn' | translate }} } @else { {{ 'enrollment.cancelConfirmBtn' | translate }} }
+          </button>
+          <button type="button" class="btn-outline-cancel" (click)="closeCancelDialog()">
+            {{ 'enrollment.cancelKeepBtn' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: THANH TOÁN TRỰC TUYẾN ONLINE VNPAY -->
+  @if (selectedPayEnrollment()) {
+    <div class="modal-backdrop" (click)="closePayDialog()">
+      <div class="modal-card payment-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ 'enrollment.onlinePaymentForOrder' | translate:{ code: selectedPayEnrollment()?.enrollmentCode } }}</h3>
+          <button type="button" class="btn-close" (click)="closePayDialog()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="pay-summary">
+            <div>
+              <span>{{ 'course.details' | translate }}:</span>
+              <strong>{{ selectedPayEnrollment()?.courseName }}</strong>
+            </div>
+            <div>
+              <span>{{ 'enrollment.totalPayableLabel' | translate }}</span>
+              <strong class="total">{{ formatCurrency(selectedPayEnrollment()?.finalFee) }}</strong>
+            </div>
+          </div>
+          <p class="pay-note">
+            {{ 'enrollment.realtimeCheckNotice' | translate }}
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-cancel" (click)="closePayDialog()">{{ 'enrollment.paymentBtnClose' | translate }}</button>
+          <button type="button" class="btn-pay-confirm" [disabled]="isPaying()" (click)="confirmPayment()">
+            @if (isPaying()) { {{ 'enrollment.paymentBtnProcessing' | translate }} } @else { {{ 'enrollment.paymentBtnSimulate' | translate }} }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Standardized Platform Footer -->
+  <app-footer />
+</div>

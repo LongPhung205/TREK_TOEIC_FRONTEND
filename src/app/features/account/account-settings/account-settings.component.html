@@ -1,0 +1,725 @@
+<div class="settings-page">
+  <!-- Top Navigation Header -->
+  <header class="settings-header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="header-top-row">
+          <a routerLink="/" class="settings-logo-link" title="TREK TOEIC">
+            <img src="logo.png" alt="TREK TOEIC Logo" class="settings-logo-img" />
+          </a>
+          <a routerLink="/" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            {{ 'header.home' | translate }}
+          </a>
+        </div>
+        <h1>{{ 'account.settingsTitle' | translate }}</h1>
+        <p class="subtitle">{{ 'account.settingsSubtitle' | translate }}</p>
+      </div>
+
+      <!-- Quick Role Badge -->
+      @if (profile()) {
+        <div class="role-badge" [ngClass]="userRole()?.toLowerCase()">
+          <span class="role-dot"></span>
+          {{ getRoleLabel(userRole()) }}
+        </div>
+      }
+    </div>
+  </header>
+
+  <div class="settings-container">
+    <!-- Tab Navigation Bar -->
+    <nav class="settings-tabs">
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeTab() === 'profile'"
+        (click)="setTab('profile')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>{{ 'account.tabProfile' | translate }}</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeTab() === 'security'"
+        (click)="setTab('security')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>{{ 'account.tabSecurity' | translate }}</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeTab() === 'notifications'"
+        (click)="setTab('notifications')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>{{ 'account.tabNotifications' | translate }}</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeTab() === 'enrollments'"
+        (click)="setTab('enrollments')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>{{ 'account.tabEnrollments' | translate }}</span>
+      </button>
+
+      <button 
+        type="button" 
+        class="tab-btn" 
+        [class.active]="activeTab() === 'audit-logs'"
+        (click)="setTab('audit-logs')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>{{ 'account.tabAuditLogs' | translate }}</span>
+      </button>
+    </nav>
+
+    <!-- Global Alert Messages -->
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>{{ successMessage() }}</span>
+        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+        <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
+      </div>
+    }
+
+    <!-- TAB 1: THÔNG TIN HỒ SƠ CÁ NHÂN (TK01) -->
+    @if (activeTab() === 'profile') {
+      <section class="tab-pane">
+        <!-- Avatar Section -->
+        <div class="avatar-card">
+          <div class="avatar-display">
+            <div class="avatar-circle">
+              @if (profile()?.avatarUrl) {
+                <img [src]="profile()?.avatarUrl" alt="Avatar" class="avatar-img" />
+              } @else {
+                <div class="avatar-placeholder">
+                  {{ profile()?.fullName?.charAt(0) || 'U' }}
+                </div>
+              }
+            </div>
+            <div class="avatar-meta">
+              <h3>{{ profile()?.fullName || ('account.roleUser' | translate) }}</h3>
+              <p class="email-sub">{{ profile()?.email }}</p>
+              <div class="upload-btn-wrap">
+                <label for="avatarUploadInput" class="btn btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  {{ 'account.uploadAvatarBtn' | translate }}
+                </label>
+                <input
+                  id="avatarUploadInput"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  (change)="onAvatarFileSelected($event)"
+                  class="hidden-input"
+                />
+                <span class="upload-hint">{{ 'account.avatarNotice' | translate }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role-Specific Banner / Card -->
+        @if (isStudent()) {
+          <div class="role-card student-card">
+            <div class="card-icon">🎯</div>
+            <div class="card-body">
+              <h4>{{ 'account.studentInfoTitle' | translate }}</h4>
+              <div class="student-metrics">
+                <div class="metric-item">
+                  <span class="metric-label">{{ 'account.placementScore' | translate }}</span>
+                  <span class="metric-value">{{ profile()?.studentProfile?.placementScore ?? ('account.notTaken' | translate) }}</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">{{ 'account.currentLevel' | translate }}</span>
+                  <span class="metric-value badge">{{ profile()?.studentProfile?.currentLevel || ('account.basicLevel' | translate) }}</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">{{ 'account.targetScoreLabel' | translate }}</span>
+                  <span class="metric-value highlight">{{ profile()?.studentProfile?.targetScore || 500 }}/990</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else if (isTeacher()) {
+          <div class="role-card teacher-card">
+            <div class="card-icon">👨‍🏫</div>
+            <div class="card-body">
+              <h4>{{ 'account.teacherInfoTitle' | translate }}</h4>
+              <div class="teacher-metrics">
+                <div class="metric-item">
+                  <span class="metric-label">{{ 'account.teacherCode' | translate }}</span>
+                  <span class="metric-value">{{ profile()?.teacherProfile?.teacherCode || 'GV' + profile()?.id }}</span>
+                </div>
+                <div class="metric-item">
+                  <span class="metric-label">{{ 'account.toeicScore' | translate }}</span>
+                  <span class="metric-value highlight">{{ profile()?.teacherProfile?.toeicScore || 990 }}/990</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else if (isAdmin()) {
+          <div class="role-card admin-card">
+            <div class="card-icon">🛡️</div>
+            <div class="card-body">
+              <h4>{{ 'account.adminAccountTitle' | translate }}</h4>
+              <p>{{ 'account.adminAccountDesc' | translate }}</p>
+              <a routerLink="/admin/accounts" class="btn btn-primary btn-sm">{{ 'account.goToAdminPanel' | translate }}</a>
+            </div>
+          </div>
+        } @else if (isRegularUser()) {
+          <div class="role-card user-card">
+            <div class="card-icon">💡</div>
+            <div class="card-body">
+              <h4>{{ 'account.userExploreTitle' | translate }}</h4>
+              <p>{{ 'account.userExploreDesc' | translate }}</p>
+              <a routerLink="/exams" class="btn btn-secondary btn-sm">{{ 'account.takePlacementExam' | translate }}</a>
+            </div>
+          </div>
+        }
+
+        <!-- Profile Form -->
+        <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="form-card">
+          <div class="card-header">
+            <h3>{{ 'account.personalInfoTitle' | translate }}</h3>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fullName">{{ 'account.fullName' | translate }}</label>
+              <input id="fullName" type="text" formControlName="fullName" placeholder="Nguyễn Văn A" class="form-input" />
+              @if (profileForm.get('fullName')?.touched && profileForm.get('fullName')?.errors?.['required']) {
+                <span class="field-error">{{ 'validation.requiredFullName' | translate }}</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="email">{{ 'account.email' | translate }}</label>
+              <input id="email" type="email" formControlName="email" class="form-input disabled" />
+              <span class="field-hint">{{ 'account.emailNotice' | translate }}</span>
+            </div>
+
+            <div class="form-group">
+              <label for="phoneNumber">{{ 'account.phone' | translate }}</label>
+              <input id="phoneNumber" type="tel" formControlName="phoneNumber" placeholder="0912345678" class="form-input" />
+              @if (profileForm.get('phoneNumber')?.touched && profileForm.get('phoneNumber')?.errors?.['pattern']) {
+                <span class="field-error">{{ 'validation.invalidPhone' | translate }}</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="dateOfBirth">{{ 'account.dob' | translate }}</label>
+              <input id="dateOfBirth" type="date" formControlName="dateOfBirth" class="form-input" />
+            </div>
+
+            <div class="form-group">
+              <label>{{ 'account.gender' | translate }}</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" value="MALE" formControlName="gender" />
+                  <span>{{ 'account.male' | translate }}</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" value="FEMALE" formControlName="gender" />
+                  <span>{{ 'account.female' | translate }}</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" value="OTHER" formControlName="gender" />
+                  <span>{{ 'account.other' | translate }}</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="address">{{ 'account.address' | translate }}</label>
+              <input id="address" type="text" formControlName="address" [placeholder]="'account.addressPlaceholder' | translate" class="form-input" />
+            </div>
+
+            <!-- Role-Specific Editable Fields -->
+            @if (isStudent()) {
+              <div class="form-group">
+                <label for="targetScore">{{ 'account.targetScore' | translate }} (10 - 990)</label>
+                <input id="targetScore" type="number" step="5" min="10" max="990" formControlName="targetScore" class="form-input" />
+                <span class="field-hint">{{ 'account.targetScoreHint' | translate }}</span>
+              </div>
+            }
+
+            @if (isTeacher()) {
+              <div class="form-group">
+                <label for="specialization">{{ 'account.specialization' | translate }}</label>
+                <input id="specialization" type="text" formControlName="specialization" placeholder="TOEIC 4 Kỹ năng, Luyện đề cấp tốc" class="form-input" />
+              </div>
+
+              <div class="form-group">
+                <label for="experienceYears">{{ 'account.experienceYears' | translate }}</label>
+                <input id="experienceYears" type="number" formControlName="experienceYears" placeholder="3" class="form-input" />
+              </div>
+            }
+
+            <div class="form-group full-width">
+              <label for="bio">{{ 'account.bio' | translate }}</label>
+              <textarea id="bio" rows="3" formControlName="bio" [placeholder]="'account.bioPlaceholder' | translate" class="form-input"></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? ('account.saving' | translate) : ('account.saveProfileBtn' | translate) }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <!-- TAB 2: BẢO MẬT & THIẾT BỊ (TK02) -->
+    @if (activeTab() === 'security') {
+      <section class="tab-pane">
+        <!-- Change Password Card -->
+        <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="form-card">
+          <div class="card-header">
+            <h3>{{ 'account.changePasswordTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.changePasswordSubtitle' | translate }}</p>
+          </div>
+
+          <div class="password-form-grid">
+            <div class="form-group">
+              <label for="currentPassword">{{ 'account.currentPassword' | translate }}</label>
+              <div class="password-input-wrap">
+                <input
+                  id="currentPassword"
+                  [type]="showCurrentPassword() ? 'text' : 'password'"
+                  formControlName="currentPassword"
+                  class="form-input"
+                  [placeholder]="'account.currentPasswordPlaceholder' | translate"
+                />
+                <button type="button" class="eye-btn" (click)="showCurrentPassword.set(!showCurrentPassword())">
+                  {{ showCurrentPassword() ? ('account.hide' | translate) : ('account.show' | translate) }}
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="newPassword">{{ 'account.newPassword' | translate }}</label>
+              <div class="password-input-wrap">
+                <input
+                  id="newPassword"
+                  [type]="showNewPassword() ? 'text' : 'password'"
+                  formControlName="newPassword"
+                  class="form-input"
+                  [placeholder]="'account.newPasswordPlaceholder' | translate"
+                />
+                <button type="button" class="eye-btn" (click)="showNewPassword.set(!showNewPassword())">
+                  {{ showNewPassword() ? ('account.hide' | translate) : ('account.show' | translate) }}
+                </button>
+              </div>
+
+              <!-- Strength Meter Bar -->
+              @if (passwordForm.get('newPassword')?.value) {
+                <div class="strength-meter">
+                  <div class="meter-bar">
+                    <div
+                      class="meter-fill"
+                      [style.width.%]="passwordStrength().percent"
+                      [style.background-color]="passwordStrength().color"
+                    ></div>
+                  </div>
+                  <span class="meter-label" [style.color]="passwordStrength().color">
+                    {{ 'account.passwordStrength' | translate }}: {{ passwordStrength().label }}
+                  </span>
+                </div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword">{{ 'account.confirmNewPassword' | translate }}</label>
+              <div class="password-input-wrap">
+                <input
+                  id="confirmPassword"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                  class="form-input"
+                  [placeholder]="'account.confirmNewPasswordPlaceholder' | translate"
+                />
+                <button type="button" class="eye-btn" (click)="showConfirmPassword.set(!showConfirmPassword())">
+                  {{ showConfirmPassword() ? ('account.hide' | translate) : ('account.show' | translate) }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? ('account.updating' | translate) : ('account.updatePasswordBtn' | translate) }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Active Sessions Card -->
+        <div class="form-card sessions-card">
+          <div class="card-header session-header">
+            <div>
+              <h3>{{ 'account.sessionsTitle' | translate }}</h3>
+              <p class="subtitle">{{ 'account.sessionsSubtitle' | translate }}</p>
+            </div>
+            @if (sessions().length > 1) {
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="onRevokeOtherSessions()">
+                {{ 'account.logoutOtherSessionsBtn' | translate }}
+              </button>
+            }
+          </div>
+
+          @if (isSessionLoading()) {
+            <p class="loading-text">{{ 'account.loadingDevices' | translate }}</p>
+          } @else {
+            <div class="sessions-list">
+              @for (s of sessions(); track s.id) {
+                <div class="session-item" [class.current]="s.isCurrentSession">
+                  <div class="device-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                      <line x1="8" y1="21" x2="16" y2="21"></line>
+                      <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                  </div>
+                  <div class="session-info">
+                    <div class="session-title">
+                      <strong>{{ s.browser || 'Browser' }} trên {{ s.os || 'OS' }}</strong>
+                      @if (s.isCurrentSession) {
+                        <span class="badge current-badge">{{ 'account.currentDeviceBadge' | translate }}</span>
+                      }
+                    </div>
+                    <div class="session-meta">
+                      <span>{{ 'account.ipAddress' | translate }} {{ s.ipAddress }}</span>
+                      @if (s.location) {
+                        <span>&bull; {{ s.location }}</span>
+                      }
+                      <span>&bull; {{ 'account.lastActive' | translate }} {{ s.lastActiveAt | date:'HH:mm dd/MM/yyyy' }}</span>
+                    </div>
+                  </div>
+                  <div class="session-action">
+                    @if (!s.isCurrentSession) {
+                      <button type="button" class="btn-text-danger" (click)="onRevokeSession(s.id)">
+                        {{ 'account.revokeSessionBtn' | translate }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- TAB 3: CÀI ĐẶT NHẬN THÔNG BÁO (TK03) -->
+    @if (activeTab() === 'notifications') {
+      <section class="tab-pane">
+        <form [formGroup]="notificationForm" (ngSubmit)="onSaveNotifications()" class="form-card">
+          <div class="card-header">
+            <h3>{{ 'account.notificationTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.notificationSubtitle' | translate }}</p>
+          </div>
+
+          <div class="notification-list">
+            <div class="notif-item">
+              <div class="notif-text">
+                <strong>{{ 'account.notifySchedule' | translate }}</strong>
+                <p>{{ 'account.notifyScheduleDesc' | translate }}</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" formControlName="notifyScheduleEmail" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="notif-item">
+              <div class="notif-text">
+                <strong>{{ 'account.notifyExam' | translate }}</strong>
+                <p>{{ 'account.notifyExamDesc' | translate }}</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" formControlName="notifyExamEmail" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="notif-item">
+              <div class="notif-text">
+                <strong>{{ 'account.notifyMarketing' | translate }}</strong>
+                <p>{{ 'account.notifyMarketingDesc' | translate }}</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" formControlName="notifyMarketingEmail" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="notif-item">
+              <div class="notif-text">
+                <strong>{{ 'account.notifyPush' | translate }}</strong>
+                <p>{{ 'account.notifyPushDesc' | translate }}</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" formControlName="notifyWebPush" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="notif-item disabled">
+              <div class="notif-text">
+                <strong>{{ 'account.notifySecurity' | translate }}</strong>
+                <p>{{ 'account.notifySecurityDesc' | translate }}</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" [checked]="true" disabled />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+              {{ isSaving() ? ('account.saving' | translate) : ('account.saveNotificationBtn' | translate) }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <!-- TAB 4: ĐƠN ĐĂNG KÝ & KHÓA HỌC CỦA TÔI -->
+    @if (activeTab() === 'enrollments') {
+      <section class="tab-pane">
+        <div class="form-card">
+          <div class="card-header">
+            <h3>{{ 'account.enrollmentHistoryTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.enrollmentHistorySubtitle' | translate }}</p>
+          </div>
+
+          @if (isEnrollmentLoading()) {
+            <div class="loading-state">
+              <span class="spinner"></span>
+              <p>{{ 'account.loadingEnrollments' | translate }}</p>
+            </div>
+          } @else if (myEnrollments().length === 0) {
+            <div class="empty-feed">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <h4>{{ 'account.noEnrollments' | translate }}</h4>
+              <p>{{ 'account.noEnrollmentsDesc' | translate }}</p>
+              <a routerLink="/courses" class="btn btn-primary">{{ 'account.exploreCoursesBtn' | translate }}</a>
+            </div>
+          } @else {
+            <div class="enrollment-list">
+              @for (item of myEnrollments(); track item.id) {
+                <div class="enrollment-card">
+                  <div class="card-top">
+                    <div>
+                      <span class="item-code">{{ item.enrollmentCode }}</span>
+                      <h4 class="item-course">{{ item.courseName }}</h4>
+                      <span class="item-class">{{ item.className }} ({{ item.classCode }}) &bull; {{ item.scheduleText }}</span>
+                    </div>
+
+                    <div class="status-wrap">
+                      @if (item.status === 'PENDING_PAYMENT') {
+                        <span class="badge-status pending">{{ 'account.statusPending' | translate }}</span>
+                      } @else if (item.status === 'PAID') {
+                        <span class="badge-status paid">{{ 'account.statusPaid' | translate }}</span>
+                      } @else if (item.status === 'EXPIRED') {
+                        <span class="badge-status expired">{{ 'account.statusExpired' | translate }}</span>
+                      } @else {
+                        <span class="badge-status cancelled">{{ 'account.statusCancelled' | translate }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="card-bottom">
+                    <div class="fee-info">
+                      <span class="fee-lbl">{{ 'account.tuition' | translate }}:</span>
+                      <strong class="fee-val">{{ formatCurrency(item.finalFee) }}</strong>
+                    </div>
+
+                    <div class="card-actions">
+                      <a [routerLink]="['/enrollments/success', item.enrollmentCode]" class="btn-link">
+                        {{ 'account.viewDetailsAndPay' | translate }}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- TAB 5: NHẬT KÝ BẢO MẬT (TK04) -->
+    @if (activeTab() === 'audit-logs') {
+      <section class="tab-pane">
+        <div class="form-card">
+          <div class="card-header">
+            <h3>{{ 'account.auditLogsTitle' | translate }}</h3>
+            <p class="subtitle">{{ 'account.auditLogsSubtitle' | translate }}</p>
+          </div>
+
+          <!-- Filters -->
+          <div class="filter-bar">
+            <div class="filter-item">
+              <label>{{ 'account.filterAction' | translate }}:</label>
+              <select #actionSelect class="filter-select" (change)="onFilterAuditLogs(actionSelect.value, startDateInput.value, endDateInput.value)">
+                <option value="">-- {{ 'account.allActions' | translate }} --</option>
+                <option value="LOGIN_SUCCESS">{{ 'account.actionLoginSuccess' | translate }}</option>
+                <option value="LOGIN_FAILED">{{ 'account.actionLoginFailed' | translate }}</option>
+                <option value="CHANGE_PASSWORD">{{ 'account.actionChangePassword' | translate }}</option>
+                <option value="UPDATE_PROFILE">{{ 'account.actionUpdateProfile' | translate }}</option>
+                <option value="UPDATE_AVATAR">{{ 'account.actionUpdateAvatar' | translate }}</option>
+                <option value="REVOKE_SESSION">{{ 'account.actionRevokeSession' | translate }}</option>
+              </select>
+            </div>
+
+            <div class="filter-item">
+              <label>{{ 'account.fromDate' | translate }}:</label>
+              <input #startDateInput type="date" class="filter-input" (change)="onFilterAuditLogs(actionSelect.value, startDateInput.value, endDateInput.value)" />
+            </div>
+
+            <div class="filter-item">
+              <label>{{ 'account.toDate' | translate }}:</label>
+              <input #endDateInput type="date" class="filter-input" (change)="onFilterAuditLogs(actionSelect.value, startDateInput.value, endDateInput.value)" />
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="table-container">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>{{ 'account.time' | translate }}</th>
+                  <th>{{ 'account.action' | translate }}</th>
+                  <th>{{ 'account.details' | translate }}</th>
+                  <th>{{ 'account.ipAddress' | translate }}</th>
+                  <th>{{ 'account.status' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (auditLogs().length === 0) {
+                  <tr>
+                    <td colspan="5" class="empty-cell">{{ 'account.noLogs' | translate }}</td>
+                  </tr>
+                } @else {
+                  @for (log of auditLogs(); track log.id) {
+                    <tr>
+                      <td class="nowrap">{{ log.createdAt | date:'HH:mm:ss dd/MM/yyyy' }}</td>
+                      <td>
+                        <span class="action-tag">{{ getActionLabel(log.actionType) }}</span>
+                      </td>
+                      <td>{{ log.actionDescription || '-' }}</td>
+                      <td><code>{{ log.ipAddress }}</code></td>
+                      <td>
+                        <span class="status-badge" [class.success]="log.status === 'SUCCESS'" [class.failed]="log.status === 'FAILED'">
+                          {{ log.status === 'SUCCESS' ? ('account.logSuccess' | translate) : ('account.logFailed' | translate) }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          @if (auditLogTotalPages() > 1) {
+            <div class="pagination">
+              <button
+                type="button"
+                class="page-btn"
+                [disabled]="auditLogPage() === 0"
+                (click)="loadAuditLogs(auditLogPage() - 1)"
+              >
+                &larr; {{ 'account.prevPage' | translate }}
+              </button>
+              <span class="page-info">{{ 'account.pageInfo' | translate : { current: auditLogPage() + 1, total: auditLogTotalPages(), elements: auditLogTotalElements() } }}</span>
+              <button
+                type="button"
+                class="page-btn"
+                [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
+                (click)="loadAuditLogs(auditLogPage() + 1)"
+              >
+                {{ 'account.nextPage' | translate }} &rarr;
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- AVATAR CROP / PREVIEW MODAL -->
+  @if (isAvatarModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3>{{ 'account.changeAvatarModalTitle' | translate }}</h3>
+          <button type="button" class="close-modal-btn" (click)="closeAvatarModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="crop-preview-wrap">
+            @if (avatarPreviewUrl()) {
+              <img [src]="avatarPreviewUrl()" alt="Preview" class="crop-image" />
+              <div class="crop-circle-mask"></div>
+            }
+          </div>
+          <p class="crop-tip">{{ 'account.avatarCropNotice' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeAvatarModal()">{{ 'common.cancel' | translate }}</button>
+          <button type="button" class="btn btn-primary" (click)="confirmAvatarUpload()" [disabled]="isUploadingAvatar()">
+            {{ isUploadingAvatar() ? ('common.loading' | translate) : ('account.confirmUploadBtn' | translate) }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+

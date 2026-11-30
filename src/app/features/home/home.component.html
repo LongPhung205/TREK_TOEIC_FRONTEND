@@ -1,0 +1,82 @@
+<div class="home-layout">
+  <!-- Standardized Platform Header -->
+  <app-header />
+
+  <!-- Hero Section -->
+  <main class="main-content">
+    <section class="hero-section">
+      <div class="hero-badge">{{ 'home.badge' | translate }}</div>
+      <h1 class="hero-title">
+        {{ 'home.title' | translate }}
+        <br />
+        <span class="hero-highlight">{{ 'home.highlight' | translate }}</span>
+      </h1>
+      <p class="hero-description">
+        {{ 'home.desc' | translate }}
+      </p>
+
+      <div class="hero-cta">
+        @if (userState.isAuthenticated()) {
+          <a routerLink="/exams" tuiButton size="l" appearance="primary">
+            {{ 'home.examRoom' | translate }}
+          </a>
+          <a routerLink="/courses" tuiButton size="l" appearance="secondary">
+            {{ 'home.exploreCourses' | translate }}
+          </a>
+        } @else {
+          <a routerLink="/auth/register" tuiButton size="l" appearance="primary">
+            {{ 'home.startFree' | translate }}
+          </a>
+          <a routerLink="/auth/login" tuiButton size="l" appearance="secondary">
+            {{ 'home.loginAccount' | translate }}
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="features-section">
+      <div class="section-header">
+        <h2 class="section-title">{{ 'home.featuresTitle' | translate }}</h2>
+        <p class="section-subtitle">{{ 'home.featuresSubtitle' | translate }}</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📝</div>
+          <h3 class="feature-title">{{ 'home.feature1Title' | translate }}</h3>
+          <p class="feature-desc">
+            {{ 'home.feature1Desc' | translate }}
+          </p>
+        </div>
+
+        <a routerLink="/courses" class="feature-card feature-link">
+          <div class="feature-icon">📚</div>
+          <h3 class="feature-title">{{ 'home.feature2Title' | translate }}</h3>
+          <p class="feature-desc">
+            {{ 'home.feature2Desc' | translate }}
+          </p>
+        </a>
+
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3 class="feature-title">{{ 'home.feature3Title' | translate }}</h3>
+          <p class="feature-desc">
+            {{ 'home.feature3Desc' | translate }}
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">{{ 'home.feature4Title' | translate }}</h3>
+          <p class="feature-desc">
+            {{ 'home.feature4Desc' | translate }}
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <app-footer />
+</div>
+
