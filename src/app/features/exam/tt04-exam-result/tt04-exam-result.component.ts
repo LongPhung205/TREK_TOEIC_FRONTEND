@@ -43,6 +43,19 @@ export class Tt04ExamResultComponent implements OnInit {
   readonly diagnostic = signal<AttemptDiagnosticResponse | null>(null);
   readonly diagnosticLoading = signal<boolean>(false);
   readonly diagnosticError = signal<boolean>(false);
+  readonly expandedDiagnosticPart = signal<number | null>(null);
+  readonly diagnosticParts = computed(() => {
+    const report = this.diagnostic();
+    if (!report) return [];
+
+    return (report.parts || [])
+      .filter(part => part.totalQuestions > 0)
+      .sort((a, b) => a.partNumber - b.partNumber)
+      .map(part => ({
+        ...part,
+        questionTypes: (report.questionTypeGroups || []).filter(group => group.partNumber === part.partNumber)
+      }));
+  });
   readonly planFormOpen = signal<boolean>(false);
   readonly targetDays = signal<number>(30);
   readonly creatingPlan = signal<boolean>(false);
@@ -224,6 +237,10 @@ export class Tt04ExamResultComponent implements OnInit {
         this.diagnosticError.set(true);
       }
     });
+  }
+
+  toggleDiagnosticPart(partNumber: number): void {
+    this.expandedDiagnosticPart.update(current => current === partNumber ? null : partNumber);
   }
 
   createPlan(): void {

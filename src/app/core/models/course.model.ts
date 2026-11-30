@@ -30,6 +30,7 @@ export interface CourseClass {
   teacherId?: number;
   teacherName?: string;
   teacherAvatarUrl?: string;
+  teacherBio?: string;
   classCode: string;
   className: string;
   classNameEn?: string;

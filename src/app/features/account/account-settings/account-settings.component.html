@@ -1,19 +1,10 @@
 <div class="settings-page">
-  <!-- Top Navigation Header -->
+  <app-header />
+
+  <!-- Page title below the shared platform navigation -->
   <header class="settings-header">
     <div class="header-content">
       <div class="header-title">
-        <div class="header-top-row">
-          <a routerLink="/" class="settings-logo-link" title="TREK TOEIC">
-            <img src="logo.png" alt="TREK TOEIC Logo" class="settings-logo-img" />
-          </a>
-          <a routerLink="/" class="back-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            {{ 'header.home' | translate }}
-          </a>
-        </div>
         <h1>{{ 'account.settingsTitle' | translate }}</h1>
         <p class="subtitle">{{ 'account.settingsSubtitle' | translate }}</p>
       </div>
@@ -721,5 +712,7 @@
       </div>
     </div>
   }
+
+  <app-footer />
 </div>
 

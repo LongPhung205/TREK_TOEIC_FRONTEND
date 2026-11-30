@@ -41,11 +41,12 @@ export class CourseListComponent implements OnInit {
   readonly pageSize = signal<number>(6);
   readonly scrollIndexMap = signal<Record<number, number>>({});
 
-  readonly targetScoreOptions = [
+  readonly targetScoreOptions: { key: string; label: string; labelKey?: string; value: number | undefined; descriptionKey?: string }[] = [
     { key: 'course.allTargets', label: 'Tất cả mục tiêu', value: undefined },
-    { key: '', label: 'TOEIC 450+', value: 450 },
-    { key: '', label: 'TOEIC 650+', value: 650 },
-    { key: '', label: 'TOEIC 800+', value: 800 }
+    { key: '', label: 'TOEIC 450+', value: 450, descriptionKey: 'course.target450Description' },
+    { key: '', label: 'TOEIC 650+', value: 650, descriptionKey: 'course.target650Description' },
+    { key: '', label: 'TOEIC 800+', value: 800, descriptionKey: 'course.target800Description' },
+    { key: '', label: '', labelKey: 'course.target990', value: 990, descriptionKey: 'course.target990Description' }
   ];
 
   readonly formatOptions: { key: string; label: string; value: LearningFormat | undefined }[] = [

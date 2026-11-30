@@ -8,26 +8,21 @@
 
 /* Hero Section */
 .catalog-hero {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(
+      180deg,
+      rgba(15, 35, 58, 0.32) 0%,
+      rgba(9, 35, 57, 0.64) 100%),
+     url(/images/banners/Snow-Capped%20Mountain%20Panorama.png) center 52% / cover no-repeat;
   color: #ffffff;
   padding: 3.5rem 1.5rem 4rem;
+  min-height: 390px;
+  display: grid;
+  place-items: center;
   text-align: center;
 
   .hero-content {
     max-width: 800px;
     margin: 0 auto;
-  }
-
-  .hero-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 0.375rem 1rem;
-    border-radius: 9999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-    backdrop-filter: blur(4px);
   }
 
   .hero-title {
@@ -97,65 +92,236 @@
 .catalog-container {
   max-width: 1200px;
   width: 100%;
-  margin: -1.5rem auto 3rem;
+  position: relative;
+  z-index: 1;
+  margin: -3.5rem auto 3rem;
   padding: 0 1.5rem;
   flex: 1;
 }
 
 /* Filters */
 .filter-section {
-  background: #ffffff;
-  border-radius: 1rem;
-  padding: 1.5rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e2e8f0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: 1.25rem;
   margin-bottom: 1.5rem;
+}
 
-  .filter-group {
+.filter-card {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #dfe5ed;
+  border-radius: 1rem;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+.filter-card-heading {
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1.65rem 0.9rem;
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: center;
+}
+
+.target-filter-card .filter-card-heading {
+  background: #347bd1;
+}
+
+.format-filter-card .filter-card-heading {
+  background: #ffb900;
+}
+
+.category-filter-card .filter-card-heading {
+  background: #1bb8cf;
+}
+
+.filter-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #e3e9f0;
+  border-radius: 0.8rem;
+  background: #f8fafc;
+  color: #334155;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+
+  &:hover:not(.active) {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    background: #2f6ce5;
+    border-color: #2f6ce5;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+
+    .option-dot {
+      background: #ffffff;
+    }
+
+    .option-meta {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .option-description {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .option-icon {
+      color: #ffffff;
+    }
+  }
+}
+
+.filter-option-all {
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.7rem;
+}
+
+.option-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #286de7;
+}
+
+.option-title {
+  min-width: 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.option-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.option-description {
+  color: #738198;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.option-meta {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  padding: 0.2rem 0.42rem;
+  border-radius: 999px;
+  background: #edf3ff;
+  color: #4770b5;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option-icon {
+  color: #5283da;
+  font-family: 'Material Symbols Outlined';
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.target-option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.target-option {
+  min-height: 54px;
+  align-items: flex-start;
+  padding: 0.55rem 0.6rem;
+}
+
+.list-option {
+  min-height: 39px;
+  padding: 0.45rem 0.7rem;
+}
+
+.category-option .option-copy {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .filter-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .category-filter-card {
+    grid-column: auto;
+  }
+
+  .category-filter-card .filter-card-content {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+  }
+}
 
-    .filter-label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #475569;
-      min-width: 140px;
-    }
+@media (max-width: 600px) {
+  .catalog-container {
+    margin-top: -2rem;
+    padding: 0 1rem;
+  }
 
-    .filter-pills {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
+  .filter-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
 
-      .pill-btn {
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        padding: 0.4rem 1rem;
-        border-radius: 9999px;
-        font-size: 0.85rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.15s ease;
+  .category-filter-card {
+    grid-column: auto;
+  }
 
-        &:hover {
-          background: #e2e8f0;
-          color: #0f172a;
-        }
+  .category-filter-card .filter-card-content {
+    display: flex;
+  }
 
-        &.active {
-          background: #2563eb;
-          border-color: #2563eb;
-          color: #ffffff;
-          font-weight: 600;
-        }
-      }
-    }
+  .filter-card-content {
+    padding: 0.8rem;
   }
 }
 

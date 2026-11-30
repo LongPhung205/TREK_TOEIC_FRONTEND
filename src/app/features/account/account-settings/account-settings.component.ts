@@ -16,11 +16,13 @@ import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-account-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, HeaderComponent, FooterComponent],
   templateUrl: './account-settings.component.html',
   styleUrls: ['./account-settings.component.scss']
 })

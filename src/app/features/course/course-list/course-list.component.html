@@ -5,7 +5,6 @@
   <!-- Hero Header -->
   <section class="catalog-hero">
     <div class="hero-content">
-      <span class="hero-badge">{{ 'course.heroBadge' | translate }}</span>
       <h1 class="hero-title">{{ 'course.heroTitle' | translate }}</h1>
       <p class="hero-subtitle">
         {{ 'course.heroSubtitle' | translate }}
@@ -31,63 +30,101 @@
 
   <!-- Main Content Layout -->
   <div class="catalog-container">
-    <!-- Filter Bar -->
+    <!-- Filter cards -->
     <div class="filter-section">
-      <div class="filter-group">
-        <span class="filter-label">{{ 'course.filterTargetScore' | translate }}</span>
-        <div class="filter-pills">
-          @for (opt of targetScoreOptions; track opt.label) {
-            <button
-              type="button"
-              class="pill-btn"
-              [class.active]="selectedTargetScore() === opt.value"
-              (click)="setTargetScore(opt.value)"
-            >
-              {{ opt.key ? (opt.key | translate) : opt.label }}
-            </button>
-          }
-        </div>
-      </div>
+      <section class="filter-card target-filter-card">
+        <h2 class="filter-card-heading">{{ 'course.filterTargetScore' | translate }}</h2>
+        <div class="filter-card-content">
+          <button
+            type="button"
+            class="filter-option filter-option-all"
+            [class.active]="selectedTargetScore() === undefined"
+            (click)="setTargetScore(undefined)"
+          >
+            <span class="option-dot"></span>
+            <span class="option-title">{{ 'course.allTargets' | translate }}</span>
+            <span class="option-meta">{{ 'course.fullBand' | translate }}</span>
+          </button>
 
-      <div class="filter-group">
-        <span class="filter-label">{{ 'course.filterFormat' | translate }}</span>
-        <div class="filter-pills">
-          @for (opt of formatOptions; track opt.label) {
+          <div class="target-option-grid">
+            @for (opt of targetScoreOptions.slice(1); track opt.value) {
+              <button
+                type="button"
+                class="filter-option target-option"
+                [class.active]="selectedTargetScore() === opt.value"
+                (click)="setTargetScore(opt.value)"
+              >
+                <span class="option-dot"></span>
+                <span class="option-copy">
+                  <span class="option-title">{{ opt.labelKey ? (opt.labelKey | translate) : opt.label }}</span>
+                  <span class="option-description">{{ (opt.descriptionKey || '') | translate }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-card format-filter-card">
+        <h2 class="filter-card-heading">{{ 'course.filterFormat' | translate }}</h2>
+        <div class="filter-card-content">
+          <button
+            type="button"
+            class="filter-option filter-option-all"
+            [class.active]="selectedFormat() === undefined"
+            (click)="setFormat(undefined)"
+          >
+            <span class="option-dot"></span>
+            <span class="option-title">{{ 'course.allFormats' | translate }}</span>
+            <span class="option-meta">{{ 'course.allFormatsMeta' | translate }}</span>
+          </button>
+
+          @for (opt of formatOptions.slice(1); track opt.value) {
             <button
               type="button"
-              class="pill-btn"
+              class="filter-option list-option"
               [class.active]="selectedFormat() === opt.value"
               (click)="setFormat(opt.value)"
             >
-              {{ opt.key ? (opt.key | translate) : opt.label }}
+              <span class="option-icon" aria-hidden="true">{{ opt.value === 'ONLINE' ? 'desktop_windows' : 'apartment' }}</span>
+              <span class="option-title">{{ opt.key | translate }}</span>
+              <span class="option-meta">{{ (opt.value === 'ONLINE' ? 'course.formatOnlineMeta' : 'course.formatOfflineMeta') | translate }}</span>
             </button>
           }
         </div>
-      </div>
+      </section>
 
-      <div class="filter-group">
-        <span class="filter-label">{{ 'course.filterCategory' | translate }}</span>
-        <div class="filter-pills">
+      <section class="filter-card category-filter-card">
+        <h2 class="filter-card-heading">{{ 'course.filterCategory' | translate }}</h2>
+        <div class="filter-card-content">
           <button
             type="button"
-            class="pill-btn"
+            class="filter-option filter-option-all"
             [class.active]="selectedCategoryId() === undefined"
             (click)="setCategory(undefined)"
           >
-            {{ 'course.allCategories' | translate }}
+            <span class="option-dot"></span>
+            <span class="option-title">{{ 'course.allCategories' | translate }}</span>
+            <span class="option-meta">{{ 'course.allCategoriesMeta' | translate }}</span>
           </button>
+
           @for (cat of categories(); track cat.id) {
             <button
               type="button"
-              class="pill-btn"
+              class="filter-option list-option category-option"
               [class.active]="selectedCategoryId() === cat.id"
               (click)="setCategory(cat.id)"
             >
-              {{ getCategoryName(cat.categoryName, cat.categoryNameEn) }}
+              <span class="option-dot"></span>
+              <span class="option-copy">
+                <span class="option-title">{{ getCategoryName(cat.categoryName, cat.categoryNameEn) }}</span>
+                <span class="option-description">{{ 'course.categoryPathway' | translate }}</span>
+              </span>
+              <span class="option-meta">{{ cat.categoryCode }}</span>
             </button>
           }
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- Active Filter Summary & Result Count -->

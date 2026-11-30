@@ -8,25 +8,54 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 import { RagChatLauncherService } from '../../services/rag-chat-launcher.service';
 
-interface RagSource { chunkId: number; document: string; page: number | null; }
+interface RagSource {
+  chunkId: number; document: string; page: number | null; category?: string | null; exam?: string | null;
+  year?: number | null; testNumber?: number | null; partNumber?: number | null;
+  questionNumber?: number | null; chunkType?: string | null;
+}
 interface RagChunk extends RagSource { content: string; }
 interface RagEvidence { chunkId: number; quote: string; }
+interface RagLanguageItem { term: string; meaning: string; explanation: string; }
+interface RagLanguageAnalysis {
+  actionMeaning: string; vocabulary: RagLanguageItem[]; grammar: RagLanguageItem[];
+}
 interface RagExplanationDetail { text: string; translation: string; evidence: RagEvidence[]; }
 interface RagOptionAnalysis {
   option: string;
   optionText: string;
-  isCorrect: boolean;
+  isCorrect: boolean | null;
+  keyStatus: string | null;
+  verificationStatus: string | null;
   errorType: string | null;
   explanation: string;
+  languageAnalysis: RagLanguageAnalysis | null;
   translation: string;
+  comparisonWithCorrectAnswer: {
+    correctOption: string; correctOptionText: string; difference: string; reasonNotCorrect: string;
+  } | null;
   evidence: RagEvidence[];
+}
+interface RagTeachingItem { term: string; meaning: string; example: string; explanation: string; }
+interface RagTeachingContent {
+  vocabulary: RagTeachingItem[]; grammar: RagTeachingItem[]; learningStrategy: string[];
+  examTip: string | null; takeaway: string | null;
+}
+interface RagSourceLimitation { type: string; message: string; }
+interface RagQuestionTypeResult {
+  questionNumber: number; questionType: string; questionTypeLabel: string; evidence: RagEvidence[];
 }
 interface RagExplanation {
   questionNumber: number | null;
-  correctAnswer: string;
-  correctExplanation: RagExplanationDetail;
+  correctAnswer: string | null;
+  answerStatus: string | null;
+  correctExplanation: RagExplanationDetail | null;
   optionAnalysis: RagOptionAnalysis[];
-  sourceLimitations: string;
+  teachingContent: RagTeachingContent | null;
+  questionType: string | null;
+  questionTypeLabel: string | null;
+  comparison: { questions: { questionNumber: number; questionType: string; description: string }[]; summary: string } | null;
+  sourceLimitations: RagSourceLimitation[];
+  questionClassifications: RagQuestionTypeResult[];
 }
 interface RagAnswer { answer: string; sources: RagSource[]; retrievedChunks?: RagChunk[]; conversationId: string | null; explanation?: RagExplanation | null; }
 interface RagMessage { question?: string; answer?: string; sources?: RagSource[]; retrievedChunks?: RagChunk[]; explanation?: RagExplanation | null; error?: string; }
