@@ -29,6 +29,8 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   private readonly examAttemptService = inject(ExamAttemptService);
 
   readonly attemptId = Number(this.route.snapshot.paramMap.get('attemptId'));
+  private readonly planId = Number(this.route.snapshot.queryParamMap.get('planId')) || null;
+  private readonly planDay = Number(this.route.snapshot.queryParamMap.get('day')) || null;
 
   // Exam state
   readonly loading = signal<boolean>(true);
@@ -702,13 +704,22 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
       next: res => {
         this.isSubmitting.set(false);
         if (res.data) {
-          this.router.navigate(['/exam/result', res.data.attemptId]);
+          this.navigateAfterSubmit(res.data.attemptId);
         }
       },
       error: () => {
         this.isSubmitting.set(false);
-        this.router.navigate(['/exam/result', this.attemptId]);
+        this.navigateAfterSubmit(this.attemptId);
       }
     });
+  }
+
+  private navigateAfterSubmit(attemptId: number): void {
+    const context = { queryParams: { planId: this.planId, day: this.planDay } };
+    if (this.planId && this.planDay && this.testInfo()?.mode === 'PRACTICE_REMEDIATION') {
+      this.router.navigate(['/exam/learning-plan', this.planId], { queryParams: { day: this.planDay, updated: 1 } });
+      return;
+    }
+    this.router.navigate(['/exam/result', attemptId], this.planId ? context : undefined);
   }
 }

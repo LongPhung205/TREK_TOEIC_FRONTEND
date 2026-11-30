@@ -1,0 +1,56 @@
+<main class="plan-page">
+  <a routerLink="/exam" class="back-link">‹ {{ 'learningPlan.backToExams' | translate }}</a>
+  <section *ngIf="loading()" class="state-card" role="status">{{ 'learningPlan.loadingPlan' | translate }}</section>
+  <section *ngIf="!loading() && error()" class="state-card error-state" role="alert">
+    <h1>{{ 'learningPlan.planLoadError' | translate }}</h1>
+    <button type="button" (click)="loadPlan()">{{ 'learningPlan.retry' | translate }}</button>
+  </section>
+
+  <ng-container *ngIf="!loading() && !error() && plan() as current">
+    <header class="plan-header">
+      <div>
+        <p class="eyebrow">{{ 'learningPlan.planEyebrow' | translate }}</p>
+        <h1>{{ 'learningPlan.planTitle' | translate }}</h1>
+        <p>{{ 'learningPlan.baseline' | translate }}: <strong>{{ current.baselineTestTitle }}</strong></p>
+        <p>{{ current.targetDays }} {{ 'learningPlan.daysUnit' | translate }} · {{ current.baselineWrongGroups.length }} {{ 'learningPlan.focusTypes' | translate }}</p>
+      </div>
+      <div class="progress-summary">
+        <strong>{{ current.days.length }}</strong>
+        <span>{{ 'learningPlan.totalSessions' | translate }}</span>
+        <span>{{ completedDaysCount(current) }} / {{ current.days.length }} {{ 'learningPlan.completed' | translate }}</span>
+      </div>
+    </header>
+
+    <section class="focus-card">
+      <h2>{{ 'learningPlan.priorityFocus' | translate }}</h2>
+      <div class="focus-list" *ngIf="current.baselineWrongGroups.length; else noFocus">
+        <span class="focus-chip" *ngFor="let group of current.baselineWrongGroups">{{ group.label }} · Part {{ group.partNumber }} · {{ group.wrongRate }}%</span>
+      </div>
+      <ng-template #noFocus><p>{{ 'learningPlan.noFocus' | translate }}</p></ng-template>
+    </section>
+
+    <div *ngIf="startError()" class="inline-error" role="alert">{{ 'learningPlan.startError' | translate }}</div>
+    <section class="schedule" aria-label="Learning plan schedule">
+      <article class="day-card" *ngFor="let day of current.days" [class.full-test]="day.dayType === 'FULL_TEST'" [class.current-day]="nextDay(current)?.dayNumber === day.dayNumber">
+        <div class="day-number"><span>{{ 'learningPlan.day' | translate }}</span><strong>{{ day.dayNumber }}</strong></div>
+        <div class="day-main">
+          <div class="day-title-row">
+            <h2>{{ day.focusLabel }}</h2>
+            <span class="type-badge" *ngIf="day.dayType === 'FULL_TEST'">{{ 'learningPlan.fullTest' | translate }}</span>
+            <span class="status-badge" [class.done]="day.status === 'COMPLETED'">{{ ('learningPlan.status.' + day.status) | translate }}</span>
+          </div>
+          <p *ngIf="day.dayType === 'STUDY'">{{ 'learningPlan.studySessionHint' | translate }}</p>
+          <p *ngIf="day.status === 'COMPLETED'" class="checkpoint">
+            {{ day.correctCount }}/{{ day.answeredCount }} · {{ day.accuracyPercentage }}%
+            <strong *ngIf="day.mastered">{{ 'learningPlan.mastered' | translate }}</strong>
+            <span *ngIf="!day.mastered && day.dayType === 'STUDY'">{{ 'learningPlan.repeatFocus' | translate }}</span>
+          </p>
+        </div>
+        <button *ngIf="nextDay(current)?.dayNumber === day.dayNumber" type="button" class="start-button" [disabled]="startingDay() !== null" (click)="startOrResume(day)">
+          {{ (startingDay() === day.dayNumber ? 'learningPlan.starting' : day.status === 'IN_PROGRESS' ? 'learningPlan.resume' : 'learningPlan.startSession') | translate }}
+        </button>
+      </article>
+    </section>
+    <section *ngIf="current.status === 'COMPLETED' || !nextDay(current)" class="state-card complete-state">{{ 'learningPlan.planCompleted' | translate }}</section>
+  </ng-container>
+</main>
