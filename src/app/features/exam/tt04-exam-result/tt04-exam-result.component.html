@@ -350,7 +350,7 @@
                 </div>
               </div>
               <div class="hl-right">
-                <span class="gain-badge">{{ 'exam.result.potentialGain' | translate: { points: totalPotentialPoints() } }}</span>
+                <span class="gain-badge">{{ 'exam.result.weakPartsCount' | translate: { count: weakestInsights().length } }}</span>
               </div>
             </div>
           </div>
@@ -390,9 +390,9 @@
           </div>
         </section>
 
-        <!-- SECTION 3: AI WEAKNESS DIAGNOSTIC & 6-DIMENSION RADAR -->
+        <!-- SECTION 3: DATA-BASED DIAGNOSIS & 6-DIMENSION RADAR -->
         <section class="ai-radar-section">
-          <!-- Left: AI Weakness Diagnostic -->
+          <!-- Left: answer-backed diagnostic and remediation plan -->
           <div class="section-card ai-diagnostic-card">
             <div class="card-head-simple between">
               <div class="header-icon-title">
@@ -402,38 +402,64 @@
                   </svg>
                 </span>
                 <div>
-                  <h3 class="head-title">{{ 'exam.result.aiDiagnosticTitle' | translate }}</h3>
-                  <p class="head-sub">{{ 'exam.result.aiDiagnosticSub' | translate }}</p>
+                  <h3 class="head-title">{{ 'learningPlan.diagnosticTitle' | translate }}</h3>
+                  <p class="head-sub">{{ 'learningPlan.diagnosticSubtitle' | translate }}</p>
                 </div>
               </div>
-              <span class="badge-ai-version">
-                <span class="pulse-dot"></span>
-                <span>{{ 'exam.result.adaptiveAiTag' | translate }}</span>
-              </span>
+              <button *ngIf="planId" type="button" class="btn-action btn-primary" (click)="continuePlan()">
+                {{ 'learningPlan.continuePlan' | translate }}
+              </button>
             </div>
 
-            <div class="weakness-items-list">
-              @for (item of aiDiagnostics(); track item.order) {
-                <div class="weakness-card">
-                  <div class="weakness-top">
-                    <div class="weakness-title-wrap">
-                      <span class="badge-num" [class.badge-num-1]="item.order === 1" [class.badge-num-2]="item.order === 2" [class.badge-num-3]="item.order === 3">
-                        {{ item.order }}
-                      </span>
-                      <h4 class="weakness-name">{{ item.title }}</h4>
-                    </div>
-                    <span class="badge-loss">{{ item.tag }}</span>
-                  </div>
-                  <p class="weakness-desc">{{ item.description }}</p>
-                  <div class="recommendation-tip">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
-                    </svg>
-                    <span><strong>{{ 'exam.result.recommendation' | translate }}</strong> {{ item.recommendation }}</span>
-                  </div>
-                </div>
-              }
+            <div *ngIf="diagnosticLoading()" class="diagnostic-message" role="status">{{ 'learningPlan.loadingDiagnostic' | translate }}</div>
+            <div *ngIf="diagnosticError()" class="diagnostic-message diagnostic-error" role="alert">
+              <span>{{ 'learningPlan.diagnosticError' | translate }}</span>
+              <button type="button" class="text-button" (click)="loadDiagnostic()">{{ 'learningPlan.retry' | translate }}</button>
             </div>
+            <ng-container *ngIf="!diagnosticLoading() && !diagnosticError() && diagnostic() as report">
+              <div class="diagnostic-part-grid">
+                <article class="diagnostic-part" *ngFor="let part of report.parts">
+                  <div class="part-line"><strong>{{ part.partName }}</strong><span>{{ part.wrongRate }}% {{ 'learningPlan.wrongRate' | translate }}</span></div>
+                  <div class="part-counts">
+                    <span>{{ 'learningPlan.answered' | translate }}: {{ part.answeredCount }}/{{ part.totalQuestions }}</span>
+                    <span class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ part.wrongCount }}</span>
+                    <span>{{ 'learningPlan.unanswered' | translate }}: {{ part.unattemptedCount }}</span>
+                  </div>
+                  <div class="diagnostic-bar" role="img" [attr.aria-label]="part.wrongRate + '% ' + ('learningPlan.wrongRate' | translate)">
+                    <span [style.width.%]="part.wrongRate"></span>
+                  </div>
+                </article>
+              </div>
+
+              <div class="diagnostic-groups">
+                <h4>{{ 'learningPlan.wrongTypes' | translate }}</h4>
+                <div *ngIf="!report.wrongGroups.length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
+                <div class="wrong-group" *ngFor="let group of report.wrongGroups">
+                  <div><strong>{{ group.label }}</strong><span>Part {{ group.partNumber }}<ng-container *ngIf="group.topicTag"> · {{ group.topicTag }}</ng-container></span></div>
+                  <span class="wrong-count">{{ group.wrongCount }}/{{ group.answeredCount }} · {{ group.wrongRate }}%</span>
+                </div>
+              </div>
+
+              <div class="plan-cta" *ngIf="result()?.mode === 'FULL_TEST' && !planId">
+                <div *ngIf="!planFormOpen()">
+                  <h4>{{ 'learningPlan.createTitle' | translate }}</h4>
+                  <p>{{ 'learningPlan.createDescription' | translate }}</p>
+                  <button type="button" class="btn-action btn-primary" (click)="planFormOpen.set(true)">{{ 'learningPlan.useAsBaseline' | translate }}</button>
+                </div>
+                <form *ngIf="planFormOpen()" (ngSubmit)="createPlan()" class="plan-form">
+                  <label for="target-days">{{ 'learningPlan.targetDays' | translate }}</label>
+                  <div class="plan-form-row">
+                    <input id="target-days" name="targetDays" type="number" min="1" max="90" required [ngModel]="targetDays()" (ngModelChange)="targetDays.set($event)">
+                    <span>{{ 'learningPlan.daysUnit' | translate }}</span>
+                    <button type="submit" class="btn-action btn-primary" [disabled]="creatingPlan() || targetDays() < 1 || targetDays() > 90">
+                      {{ (creatingPlan() ? 'learningPlan.creating' : 'learningPlan.create') | translate }}
+                    </button>
+                  </div>
+                  <p class="form-hint">{{ 'learningPlan.planHint' | translate }}</p>
+                  <p *ngIf="planError()" class="diagnostic-error" role="alert">{{ 'learningPlan.createError' | translate }}</p>
+                </form>
+              </div>
+            </ng-container>
           </div>
 
           <!-- Right: 6-Dimension Competency Radar -->

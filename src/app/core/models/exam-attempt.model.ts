@@ -1,6 +1,6 @@
 import { PassageType, TestType } from './exam.model';
 
-export type AttemptMode = 'FULL_TEST' | 'PRACTICE_WRONG' | 'PRACTICE_PART';
+export type AttemptMode = 'FULL_TEST' | 'PRACTICE_WRONG' | 'PRACTICE_PART' | 'PRACTICE_REMEDIATION';
 export type AttemptStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
 
 export interface StudentExamTestItem {
@@ -129,6 +129,35 @@ export interface AttemptResultResponse {
   totalScore: number;
   overallAccuracyPercentage: number;
   partStats: PartStatDto[];
+}
+
+export interface PartDiagnostic {
+  partNumber: number;
+  partName: string;
+  section: string;
+  totalQuestions: number;
+  answeredCount: number;
+  correctCount: number;
+  wrongCount: number;
+  unattemptedCount: number;
+  wrongRate: number;
+  accuracyPercentage: number;
+}
+
+export interface DiagnosticGroup {
+  partNumber: number;
+  questionType?: string | null;
+  topicTag?: string | null;
+  label: string;
+  answeredCount: number;
+  wrongCount: number;
+  wrongRate: number;
+}
+
+export interface AttemptDiagnosticResponse {
+  attemptId: number;
+  parts: PartDiagnostic[];
+  wrongGroups: DiagnosticGroup[];
 }
 
 export interface QuestionReviewItem {
