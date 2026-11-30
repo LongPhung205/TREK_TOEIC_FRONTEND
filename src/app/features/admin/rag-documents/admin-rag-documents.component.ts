@@ -7,8 +7,19 @@ import { environment } from '../../../../environments/environment';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 
-type RagDocument = { id: number; sourceName: string; category: string; chunkCount: number };
-type DocumentPage = { items: RagDocument[]; total: number; page: number; size: number };
+interface RagDocument {
+  id: number;
+  sourceName: string;
+  category: string;
+  chunkCount: number;
+}
+
+interface DocumentPage {
+  items: RagDocument[];
+  total: number;
+  page: number;
+  size: number;
+}
 
 @Component({
   selector: 'app-admin-rag-documents',
@@ -66,7 +77,11 @@ export class AdminRagDocumentsComponent implements OnInit {
 
   save(document: RagDocument): void {
     const sourceName = this.editName().trim();
-    if (!sourceName || sourceName.length > 255 || /[\x00-\x1f\x7f]/.test(sourceName) || this.actionId() !== null) {
+    const hasControlCharacters = Array.from(sourceName).some(character => {
+      const codePoint = character.charCodeAt(0);
+      return codePoint <= 0x1f || codePoint === 0x7f;
+    });
+    if (!sourceName || sourceName.length > 255 || hasControlCharacters || this.actionId() !== null) {
       this.error.set('ragDocuments.invalidName');
       return;
     }
