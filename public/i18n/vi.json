@@ -29,8 +29,25 @@
         "WRONG_PLACE": "Nhầm địa điểm",
         "WRONG_ACTION": "Nhầm hành động",
         "OTHER": "Lý do khác",
-        "UNVERIFIABLE": "Chưa thể xác minh"
+        "UNVERIFIABLE": "Chưa thể xác minh",
+        "OFF_TOPIC": "Không liên quan đến nội dung câu hỏi"
       },
+    "answerStatuses": {
+      "VERIFIED_BY_SOURCE": "Đã được nguồn xác nhận",
+      "UNVERIFIED": "Chưa được xác minh",
+      "CONFLICTING_SOURCES": "Nguồn thông tin mâu thuẫn"
+    },
+    "keyStatuses": {
+      "KEYED": "Đáp án đúng theo đáp án chuẩn",
+      "NOT_KEYED": "Không phải đáp án theo đáp án chuẩn"
+    },
+    "verificationStatuses": {
+      "VERIFIED_BY_SOURCE": "Được nguồn xác nhận",
+      "UNVERIFIABLE": "Không thể xác minh",
+      "UNVERIFIED": "Chưa được xác minh",
+      "CONFLICTING_SOURCES": "Nguồn thông tin mâu thuẫn",
+      "NOT_SUPPORTED": "Không được hỗ trợ"
+    },
     "page": "trang",
     "unavailable": "Trợ lý đang tạm thời không khả dụng. Vui lòng thử lại sau.",
     "failed": "Chưa gửi được câu hỏi. Kiểm tra kết nối rồi thử lại."
@@ -310,7 +327,8 @@
       "tagExamInfo": "Thông Tin Kỳ Thi",
       "post4Title": "Lịch thi TOEIC IIG Việt Nam mới nhất năm 2025: Lệ phí thi, thủ tục đăng ký và lưu ý",
       "post4Desc": "Chi tiết các điểm thi tại Hà Nội, Đà Nẵng, TP.HCM và hướng dẫn đặt lịch thi online nhanh nhất.",
-      "post1DescFull": "Tổng hợp đầy đủ 50 chủ đề từ vựng cốt lõi thường xuất hiện trong đề thi ETS mới nhất như: Hợp đồng thương mại, Marketing, Đặt vé máy bay, Bảo hiểm..."
+      "post1DescFull": "Tổng hợp đầy đủ 50 chủ đề từ vựng cốt lõi thường xuất hiện trong đề thi ETS mới nhất như: Hợp đồng thương mại, Marketing, Đặt vé máy bay, Bảo hiểm...",
+      "NOT_SUPPORTED": "Kh\u00f4ng được hỗ trợ"
     }
   },
   "auth": {
@@ -642,6 +660,8 @@
     "searchBtn": "Tìm kiếm",
     "filterTargetScore": "Mục Tiêu Điểm Số",
     "allTargets": "Tất cả mục tiêu",
+    "filterCourse": "Kh\u00f3a h\u1ecdc",
+    "allCourses": "T\u1ea5t c\u1ea3 kh\u00f3a h\u1ecdc",
     "filterFormat": "Hình Thức Học",
     "allFormats": "Tất cả hình thức",
     "formatOnline": "Học Online",
@@ -755,6 +775,8 @@
     "seatsFullBadge": "Đã đủ sĩ số",
     "viewMoreClass": "Xem thêm chi tiết lớp học",
     "viewMoreBtn": "Xem thêm",
+    "noUpcomingClassesTitle": "Hiện tại tạm thời chưa có lớp học nào",
+    "noUpcomingClassesDesc": "Vui lòng quay lại sau để xem các lớp mới của khóa học này.",
     "upcomingClassesTitle": "Lớp học sắp khai giảng",
     "upcomingClassesDesc": "Các lớp học mới của khóa đang được sắp xếp lịch học tối ưu. Bạn có thể xem trước lộ trình và đề cương.",
     "viewSyllabusBtn": "Xem Đề Cương Khóa Học",
@@ -1081,6 +1103,8 @@
   },
   "teacher": {
     "portalTitle": "TREK TOEIC - TEACHER PORTAL",
+    "retry": "Thử tải lại",
+    "noAssignedClasses": "Bạn chưa được phân công lớp học nào.",
     "dashboard": "Tổng Quan Giảng Dạy",
     "classes": "Lớp Học Phụ Trách",
     "schedule": "Lịch Dạy Tuần",

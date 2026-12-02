@@ -6,6 +6,7 @@ import { TeacherService } from '../../../core/services/teacher.service';
 import { ScheduledSession } from '../../../core/models/class-management.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { hasSessionStarted } from '../../../core/utils/session-time';
 
 export type TimetableMode = 'BY_SHIFT' | 'BY_CLASS';
 
@@ -31,6 +32,7 @@ export interface ScheduleMatrixRow {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TeacherScheduleComponent implements OnInit {
+  readonly hasSessionStarted = hasSessionStarted;
   private readonly teacherService = inject(TeacherService);
   readonly translationService = inject(TranslationService);
 

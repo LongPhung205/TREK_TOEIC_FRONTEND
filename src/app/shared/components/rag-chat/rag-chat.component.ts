@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../core/services/token.service';
+import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 import { RagChatLauncherService } from '../../services/rag-chat-launcher.service';
@@ -71,6 +72,7 @@ interface RagMessage { question?: string; answer?: string; sources?: RagSource[]
 export class RagChatComponent {
   private readonly http = inject(HttpClient);
   private readonly token = inject(TokenService);
+  private readonly userState = inject(UserStateService);
   private readonly i18n = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly launcher = inject(RagChatLauncherService);
@@ -80,7 +82,10 @@ export class RagChatComponent {
   readonly busy = signal(false);
   readonly messages = signal<RagMessage[]>([]);
   private readonly conversationId = signal<string | null>(null);
-  readonly canAsk = computed(() => this.token.hasToken());
+  readonly canUseChat = computed(() => {
+    const role = this.userState.userRole();
+    return this.token.hasToken() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
+  });
 
   constructor() {
     this.launcher.prompts$
@@ -89,11 +94,13 @@ export class RagChatComponent {
   }
 
   open(): void {
+    if (!this.canUseChat()) return;
     this.isOpen.set(true);
     setTimeout(() => this.questionInput?.nativeElement.focus(), 0);
   }
 
   openWithPrompt(prompt: string): void {
+    if (!this.canUseChat()) return;
     this.question.set(prompt);
     this.isOpen.set(true);
     setTimeout(() => {
@@ -107,7 +114,7 @@ export class RagChatComponent {
 
   ask(): void {
     const question = this.question().trim();
-    if (!question || question.length > 2000 || this.busy() || !this.canAsk()) return;
+    if (!question || question.length > 2000 || this.busy() || !this.canUseChat()) return;
     this.messages.update(messages => [...messages, { question }]);
     this.question.set('');
     this.busy.set(true);

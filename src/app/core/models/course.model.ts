@@ -86,6 +86,8 @@ export interface CourseDetail {
 
 export interface CourseFilter {
   keyword?: string;
+  courseId?: number;
+  upcomingOnly?: boolean;
   targetScore?: number;
   categoryId?: number;
   learningFormat?: LearningFormat;

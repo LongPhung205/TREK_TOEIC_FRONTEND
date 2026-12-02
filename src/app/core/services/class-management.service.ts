@@ -91,6 +91,11 @@ export class ClassManagementService {
     return this.http.post<ApiResponse<ClassSummary>>(this.baseUrl, payload);
   }
 
+  getNextClassCode(courseId: number): Observable<ApiResponse<string>> {
+    const params = new HttpParams().set('courseId', courseId.toString());
+    return this.http.get<ApiResponse<string>>(`${this.baseUrl}/next-code`, { params });
+  }
+
   updateClass(classId: number, payload: UpdateClassPayload): Observable<ApiResponse<ClassSummary>> {
     return this.http.put<ApiResponse<ClassSummary>>(`${this.baseUrl}/${classId}`, payload);
   }

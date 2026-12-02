@@ -353,8 +353,11 @@
               } @else {
                 <select id="rescheduleRoom" class="form-select custom-select" [(ngModel)]="newClassroomId">
                   <option [ngValue]="null">-- Trực tuyến (Online / LiveKit) --</option>
+                  @if (getCurrentRoomOption(); as currentRoom) {
+                    <option [ngValue]="currentRoom.id">Phòng hiện tại ({{ currentRoom.code }})</option>
+                  }
                   @for (r of availableRooms(); track r.id) {
-                    <option [value]="r.id">
+                    <option [ngValue]="r.id">
                       {{ r.code }} ({{ r.capacity }} chỗ - Cơ sở {{ r.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }})
                     </option>
                   }

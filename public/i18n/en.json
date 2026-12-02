@@ -29,8 +29,25 @@
         "WRONG_PLACE": "Wrong place",
         "WRONG_ACTION": "Wrong action",
         "OTHER": "Other reason",
-        "UNVERIFIABLE": "Cannot be verified"
+        "UNVERIFIABLE": "Cannot be verified",
+        "OFF_TOPIC": "Not relevant to the question"
       },
+    "answerStatuses": {
+      "VERIFIED_BY_SOURCE": "Verified by source",
+      "UNVERIFIED": "Unverified",
+      "CONFLICTING_SOURCES": "Conflicting sources"
+    },
+    "keyStatuses": {
+      "KEYED": "Correct answer in the answer key",
+      "NOT_KEYED": "Not the answer in the key"
+    },
+    "verificationStatuses": {
+      "VERIFIED_BY_SOURCE": "Verified by source",
+      "UNVERIFIABLE": "Cannot be verified",
+      "UNVERIFIED": "Unverified",
+      "CONFLICTING_SOURCES": "Conflicting sources",
+      "NOT_SUPPORTED": "Not supported"
+    },
     "page": "page",
     "unavailable": "The assistant is temporarily unavailable. Please try again later.",
     "failed": "Your question could not be sent. Check your connection and try again."
@@ -90,7 +107,7 @@
     "error": "Error",
     "all": "All",
     "language": "Language",
-    "vietnamese": "Tiếng Việt",
+    "vietnamese": "Vietnamese",
     "english": "English"
   },
   "header": {
@@ -310,7 +327,8 @@
       "tagExamInfo": "Exam Information",
       "post4Title": "Latest 2025 IIG Vietnam TOEIC Exam Schedule: Fees, Registration, and Key Notes",
       "post4Desc": "Detailed test centers in Hanoi, Da Nang, HCMC, along with the quickest online registration steps.",
-      "post1DescFull": "Comprehensive compilation of 50 core vocabulary topics frequently featured in modern ETS tests: Commercial contracts, Marketing, Flight booking, Insurance..."
+      "post1DescFull": "Comprehensive compilation of 50 core vocabulary topics frequently featured in modern ETS tests: Commercial contracts, Marketing, Flight booking, Insurance...",
+      "NOT_SUPPORTED": "Not supported"
     }
   },
   "auth": {
@@ -642,6 +660,8 @@
     "searchBtn": "Search",
     "filterTargetScore": "TARGET SCORE",
     "allTargets": "All Targets",
+    "filterCourse": "Course",
+    "allCourses": "All courses",
     "filterFormat": "LEARNING FORMAT",
     "allFormats": "All Formats",
     "formatOnline": "Online",
@@ -755,6 +775,8 @@
     "seatsFullBadge": "Class full",
     "viewMoreClass": "View class details",
     "viewMoreBtn": "View more",
+    "noUpcomingClassesTitle": "No classes available right now",
+    "noUpcomingClassesDesc": "Please check back later for new classes in this course.",
     "upcomingClassesTitle": "Upcoming Classes",
     "upcomingClassesDesc": "New classes are currently being scheduled. You can preview the course roadmap and syllabus in the meantime.",
     "viewSyllabusBtn": "View Course Syllabus",
@@ -975,7 +997,7 @@
     "logoutModalDesc": "Are you sure you want to end your Administrator session? Any unsaved changes may be lost.",
     "logoutModalCancel": "Cancel",
     "logoutModalConfirm": "Sign Out Now",
-    "langSwitch": "Language / Ngôn ngữ",
+    "langSwitch": "Language",
     "dashboardTitle": "Operations Center & KPI Dashboard",
     "dashboardSubtitle": "Monitor real-time revenue, class fill rates, 24-hour seat reservations, and academic capacity.",
     "quickNewClass": "Schedule New Class",
@@ -1081,6 +1103,8 @@
   },
   "teacher": {
     "portalTitle": "TREK TOEIC - TEACHER PORTAL",
+    "retry": "Try again",
+    "noAssignedClasses": "No classes have been assigned to you yet.",
     "dashboard": "Teaching Dashboard",
     "classes": "Assigned Classes",
     "schedule": "Weekly Schedule",

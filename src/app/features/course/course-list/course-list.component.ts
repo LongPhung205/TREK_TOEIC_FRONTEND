@@ -1,10 +1,10 @@
 import { isRegistrationClosed } from '../../../core/utils/registration-window';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/services/course.service';
-import { CourseCategory, CourseClass, CourseFilter, CourseSummary, LearningFormat } from '../../../core/models/course.model';
+import { CourseClass, CourseFilter, CourseSummary, LearningFormat } from '../../../core/models/course.model';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
@@ -19,7 +19,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
   styleUrl: './course-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CourseListComponent implements OnInit {
+export class CourseListComponent implements OnInit, OnDestroy {
   readonly isRegistrationClosed = isRegistrationClosed;
   private readonly courseService = inject(CourseService);
   readonly translationService = inject(TranslationService);
@@ -27,27 +27,20 @@ export class CourseListComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly courses = signal<CourseSummary[]>([]);
-  readonly categories = signal<CourseCategory[]>([]);
+  readonly courseOptions = signal<CourseSummary[]>([]);
   readonly isLoading = signal<boolean>(false);
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
 
   // Filters
   readonly keyword = signal<string>('');
-  readonly selectedTargetScore = signal<number | undefined>(undefined);
+  readonly selectedCourseId = signal<number | undefined>(undefined);
   readonly selectedFormat = signal<LearningFormat | undefined>(undefined);
-  readonly selectedCategoryId = signal<number | undefined>(undefined);
   readonly currentPage = signal<number>(0);
   readonly pageSize = signal<number>(6);
   readonly scrollIndexMap = signal<Record<number, number>>({});
-
-  readonly targetScoreOptions: { key: string; label: string; labelKey?: string; value: number | undefined; descriptionKey?: string }[] = [
-    { key: 'course.allTargets', label: 'Tất cả mục tiêu', value: undefined },
-    { key: '', label: 'TOEIC 450+', value: 450, descriptionKey: 'course.target450Description' },
-    { key: '', label: 'TOEIC 650+', value: 650, descriptionKey: 'course.target650Description' },
-    { key: '', label: 'TOEIC 800+', value: 800, descriptionKey: 'course.target800Description' },
-    { key: '', label: '', labelKey: 'course.target990', value: 990, descriptionKey: 'course.target990Description' }
-  ];
+  private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private requestSequence = 0;
 
   readonly formatOptions: { key: string; label: string; value: LearningFormat | undefined }[] = [
     { key: 'course.allFormats', label: 'Tất cả hình thức', value: undefined },
@@ -56,28 +49,26 @@ export class CourseListComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.loadCategories();
+    this.loadCourseOptions();
     this.loadCourses();
   }
 
-  loadCategories(): void {
-    this.courseService.getCategories().subscribe({
-      next: res => {
-        if (res.data) {
-          this.categories.set(res.data);
-        }
-      },
-      error: err => console.error('Failed to load categories', err)
-    });
+  ngOnDestroy(): void {
+    if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
   }
 
   loadCourses(): void {
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+      this.searchDebounceTimer = null;
+    }
+    const requestSequence = ++this.requestSequence;
     this.isLoading.set(true);
     const filter: CourseFilter = {
       keyword: this.keyword() || undefined,
-      targetScore: this.selectedTargetScore(),
+      courseId: this.selectedCourseId(),
+      upcomingOnly: true,
       learningFormat: this.selectedFormat(),
-      categoryId: this.selectedCategoryId(),
       page: this.currentPage(),
       size: this.pageSize(),
       sortBy: 'createdAt',
@@ -86,6 +77,7 @@ export class CourseListComponent implements OnInit {
 
     this.courseService.getCourses(filter).subscribe({
       next: res => {
+        if (requestSequence !== this.requestSequence) return;
         this.isLoading.set(false);
         if (res.data) {
           this.courses.set(res.data.content);
@@ -94,42 +86,66 @@ export class CourseListComponent implements OnInit {
         }
       },
       error: err => {
+        if (requestSequence !== this.requestSequence) return;
         this.isLoading.set(false);
         console.error('Failed to load courses', err);
       }
     });
   }
 
+  loadCourseOptions(): void {
+    this.courseService.getCourses({ page: 0, size: 100, sortBy: 'courseName', sortDir: 'ASC' })
+      .subscribe({
+        next: res => {
+          if (res.data) this.courseOptions.set(res.data.content);
+        },
+        error: err => console.error('Failed to load course filter options', err)
+      });
+  }
+
   onSearch(): void {
     this.currentPage.set(0);
     this.loadCourses();
+    this.scrollToCourseResults();
   }
 
-  setTargetScore(score?: number): void {
-    this.selectedTargetScore.set(score);
+  onKeywordChange(keyword: string): void {
+    this.keyword.set(keyword);
     this.currentPage.set(0);
-    this.loadCourses();
+    if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
+    this.searchDebounceTimer = setTimeout(() => {
+      this.searchDebounceTimer = null;
+      this.loadCourses();
+    }, 300);
   }
 
   setFormat(format?: LearningFormat): void {
     this.selectedFormat.set(format);
     this.currentPage.set(0);
     this.loadCourses();
+    this.scrollToCourseResults();
   }
 
-  setCategory(categoryId?: number): void {
-    this.selectedCategoryId.set(categoryId);
+  setCourse(courseId?: number): void {
+    this.selectedCourseId.set(courseId);
     this.currentPage.set(0);
     this.loadCourses();
+    this.scrollToCourseResults();
   }
 
   resetFilters(): void {
     this.keyword.set('');
-    this.selectedTargetScore.set(undefined);
+    this.selectedCourseId.set(undefined);
     this.selectedFormat.set(undefined);
-    this.selectedCategoryId.set(undefined);
     this.currentPage.set(0);
     this.loadCourses();
+    this.scrollToCourseResults();
+  }
+
+  private scrollToCourseResults(): void {
+    requestAnimationFrame(() => {
+      document.getElementById('course-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   goToPage(page: number): void {
@@ -144,12 +160,6 @@ export class CourseListComponent implements OnInit {
     return (this.translationService.currentLang() === 'en' && course.courseNameEn)
       ? course.courseNameEn
       : course.courseName;
-  }
-
-  getCategoryName(categoryName?: string, categoryNameEn?: string): string {
-    return (this.translationService.currentLang() === 'en' && categoryNameEn)
-      ? categoryNameEn
-      : (categoryName || '');
   }
 
   formatCurrency(value?: number): string {

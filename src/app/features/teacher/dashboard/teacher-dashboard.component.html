@@ -15,11 +15,12 @@
         <span>{{ loadError() }}</span>
       </div>
       <button type="button" class="btn-retry" (click)="loadOverview()">
-        {{ 'common.confirm' | translate }}
+        {{ 'teacher.retry' | translate }}
       </button>
     </div>
   } @else {
     @if (overview(); as data) {
+      <div class="overview-bento">
       <!-- 1. TEACHER PROFILE HERO BANNER -->
     <div class="profile-hero">
       <div class="hero-avatar">
@@ -70,6 +71,10 @@
           }
         </div>
       </div>
+      <a routerLink="/teacher/schedule" class="hero-schedule-link">
+        <span>{{ 'teacher.schedule' | translate }}</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
 
     <!-- 2. 4 KPI STATS CARDS -->
@@ -139,6 +144,8 @@
         </div>
       </div>
     </div>
+
+      </div>
 
     <!-- 2.5 AT-RISK STUDENTS EARLY WARNING WIDGET -->
     @if (atRiskStudents().length > 0) {
@@ -285,6 +292,15 @@
         </a>
       </div>
 
+      @if (data.assignedClasses.length === 0) {
+        <div class="empty-classes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="m2 9 10-5 10 5-10 5L2 9Z"></path>
+            <path d="M6 11v5c0 2 3 4 6 4s6-2 6-4v-5"></path>
+          </svg>
+          <p>{{ 'teacher.noAssignedClasses' | translate }}</p>
+        </div>
+      }
       <div class="classes-grid">
         @for (c of data.assignedClasses; track c.classId) {
           <div class="class-card">

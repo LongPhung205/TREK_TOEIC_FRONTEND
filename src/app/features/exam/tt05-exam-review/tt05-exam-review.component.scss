@@ -1281,10 +1281,13 @@
       background: transparent;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 0.3rem 0.75rem;
+      padding: 1.3rem 1rem;
       font-size: 0.75rem;
       font-weight: 600;
       color: #475569;
+      display :flex;
+      align-items: center;
+      margin-bottom: 60px;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s;
