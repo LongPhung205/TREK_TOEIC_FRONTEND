@@ -123,6 +123,22 @@
       </div>
 
       <div class="week-navigator">
+        <div class="search-filter-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            placeholder="Tìm mã lớp / GV..."
+            [value]="filterKeyword()"
+            (input)="onFilterKeywordChange($event)"
+            class="filter-input"
+          />
+          @if (filterKeyword()) {
+            <button type="button" class="btn-clear-filter" (click)="clearFilter()" title="Xóa bộ lọc">&times;</button>
+          }
+        </div>
         <button type="button" class="btn-nav" (click)="prevWeek()" title="Tuần trước">
           &lsaquo; Tuần Trước
         </button>
@@ -231,6 +247,7 @@
                               class="session-box"
                               (click)="openSessionModal(session)"
                               [class.substitute]="session.isSubstitute"
+                              [class.highlighted-session]="isHighlighted(session)"
                               [title]="'Xem chi tiết ca học: ' + session.classCode"
                             >
                               <div class="session-box-header">
@@ -255,6 +272,8 @@
                                   <span class="status-indicator completed">Đã học</span>
                                 } @else if (session.status === 'CANCELLED') {
                                   <span class="status-indicator cancelled">Nghỉ</span>
+                                } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
+                                  <span class="status-indicator started">Đã bắt đầu</span>
                                 } @else {
                                   <span class="status-indicator scheduled">Sắp tới</span>
                                 }

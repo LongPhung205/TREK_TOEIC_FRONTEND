@@ -1672,6 +1672,31 @@
     height: 18px;
     flex-shrink: 0;
   }
+
+  .modal-alert-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 1;
+
+    .btn-dashboard-timetable-jump {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      background: #16a34a;
+      color: #ffffff;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+
+      &:hover {
+        background: #15803d;
+      }
+    }
+  }
 }
 
 /* Voucher Management Modal Styles */

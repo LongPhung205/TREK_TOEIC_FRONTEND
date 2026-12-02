@@ -309,6 +309,16 @@
             </div>
 
             <div class="q-header-badges">
+              <button
+                type="button"
+                class="btn-ask-ai"
+                (click)="askAiAboutQuestion(q)"
+                [attr.aria-label]="'ragChat.askAboutQuestion' | translate"
+              >
+                <!-- <span class="material-symbols-rounded" aria-hidden="true">smart_toy</span> -->
+                {{ 'ragChat.askAboutQuestion' | translate }}
+              </button>
+
               <!-- Correctness Badge -->
               <span *ngIf="q.isCorrect" class="badge-status-correct">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">

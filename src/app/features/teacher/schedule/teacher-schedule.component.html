@@ -256,6 +256,8 @@
                                   <span class="status-indicator completed">Đã dạy</span>
                                 } @else if (session.status === 'CANCELLED') {
                                   <span class="status-indicator cancelled">Nghỉ</span>
+                                } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
+                                  <span class="status-indicator started">Đã bắt đầu</span>
                                 } @else {
                                   <span class="status-indicator scheduled">Sắp tới</span>
                                 }

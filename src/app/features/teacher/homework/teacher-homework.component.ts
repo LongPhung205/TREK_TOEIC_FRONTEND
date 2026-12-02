@@ -12,8 +12,7 @@ import {
   UpdateHomeworkRequest,
   GradeSubmissionRequest,
   AssignmentType,
-  AssignmentStatus,
-  SubmissionStatus
+  AssignmentStatus
 } from '../../../core/models/homework.model';
 import { TeacherClassSummary } from '../../../core/models/teacher.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -282,7 +281,7 @@ export class TeacherHomeworkComponent implements OnInit {
       };
 
       this.homeworkService.updateAssignment(classId, editingId, updateReq).subscribe({
-        next: (res) => {
+        next: () => {
           this.isSavingAssignment.set(false);
           this.closeAssignmentModal();
           this.showToast('Cập nhật bài tập thành công');
@@ -306,7 +305,7 @@ export class TeacherHomeworkComponent implements OnInit {
       };
 
       this.homeworkService.createAssignment(classId, createReq).subscribe({
-        next: (res) => {
+        next: () => {
           this.isSavingAssignment.set(false);
           this.closeAssignmentModal();
           this.showToast('Thêm bài tập mới thành công');

@@ -251,6 +251,58 @@
     align-items: center;
     gap: 8px;
 
+    .search-filter-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 10px;
+      position: relative;
+      transition: all 0.2s ease;
+
+      &:focus-within {
+        border-color: #2563eb;
+        background: #ffffff;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      }
+
+      .search-icon {
+        width: 15px;
+        height: 15px;
+        color: #94a3b8;
+        flex-shrink: 0;
+      }
+
+      .filter-input {
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 13px;
+        color: #0f172a;
+        width: 160px;
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+      }
+
+      .btn-clear-filter {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 2px;
+
+        &:hover {
+          color: #ef4444;
+        }
+      }
+    }
+
     .btn-nav, .btn-today {
       padding: 7px 12px;
       border: 1px solid #cbd5e1;
@@ -509,6 +561,15 @@
         background: #fffdfa;
       }
 
+      &.highlighted-session {
+        border-color: #2563eb;
+        border-width: 2px;
+        border-left-width: 4px;
+        background: #eff6ff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 4px 12px rgba(37, 99, 235, 0.2);
+        animation: pulseHighlight 2s infinite ease-in-out;
+      }
+
       .session-box-header {
         display: flex;
         justify-content: space-between;
@@ -584,6 +645,11 @@
           white-space: nowrap;
 
           &.completed {
+            background: #ecfdf5;
+            color: #059669;
+          }
+
+          &.started {
             background: #ecfdf5;
             color: #059669;
           }
@@ -842,6 +908,15 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+@keyframes pulseHighlight {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.45);
+  }
 }
 
 @keyframes fadeIn {

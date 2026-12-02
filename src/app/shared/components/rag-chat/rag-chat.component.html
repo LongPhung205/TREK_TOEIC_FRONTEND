@@ -1,0 +1,138 @@
+@if (canUseChat()) {
+  <button type="button" class="chat-launcher" (click)="open()" [attr.aria-label]="'ragChat.open' | translate" [attr.aria-expanded]="isOpen()">
+    <span class="launcher-label">{{ 'ragChat.open' | translate }}</span>
+    <img src="/images/Cute%20Coding%20Robot%20Mascot.png" alt="" width="72" height="72">
+  </button>
+
+  @if (isOpen()) {
+  <div class="chat-backdrop" (click)="close()" (keydown.escape)="close()">
+    <section class="chat-modal" role="dialog" aria-modal="true" aria-labelledby="rag-chat-title" (click)="$event.stopPropagation()">
+      <header class="chat-header">
+        <img src="/images/Cute%20Coding%20Robot%20Mascot.png" alt="" width="48" height="48">
+        <div><h2 id="rag-chat-title">{{ 'ragChat.title' | translate }}</h2><p>{{ 'ragChat.subtitle' | translate }}</p></div>
+        <button type="button" class="close-button" (click)="close()" [attr.aria-label]="'ragChat.close' | translate">&times;</button>
+      </header>
+      <div class="chat-messages" aria-live="polite">
+        @if (messages().length === 0) {
+          <div class="chat-empty"><img src="/images/Cute%20Coding%20Robot%20Mascot.png" alt="" width="100" height="100"><p>{{ 'ragChat.welcome' | translate }}</p></div>
+        }
+        @for (message of messages(); track $index) {
+          <article class="message-pair">
+            <p class="user-message">{{ message.question }}</p>
+            @if (message.answer) {
+              <div class="assistant-message"><p>{{ message.answer }}</p>
+                @if (message.explanation; as explanation) {
+                  <section class="answer-explanation" [attr.aria-label]="'ragChat.explanation' | translate">
+                    <h3>{{ 'ragChat.explanation' | translate }}@if (explanation.questionNumber) { - {{ 'ragChat.question' | translate }} {{ explanation.questionNumber }} }</h3>
+                    @if (explanation.answerStatus) { <small class="answer-status">{{ ('ragChat.answerStatuses.' + explanation.answerStatus) | translate }}</small> }
+                    @if (explanation.correctAnswer) {
+                      <p class="correct-answer"><strong>{{ 'ragChat.correctAnswer' | translate }}: {{ explanation.correctAnswer }}</strong></p>
+                    }
+                    @if (explanation.questionTypeLabel || explanation.questionType) {
+                      <p>{{ explanation.questionTypeLabel || explanation.questionType }}</p>
+                    }
+                    @if (explanation.questionClassifications.length) {
+                      <ul class="question-classifications">
+                        @for (item of explanation.questionClassifications; track item.questionNumber) {
+                          <li>
+                            <strong>Câu {{ item.questionNumber }}: {{ item.questionTypeLabel || item.questionType }}</strong>
+                            @for (evidence of item.evidence; track evidence.chunkId + evidence.quote) {
+                              <blockquote>{{ evidence.quote }} <small>#{{ evidence.chunkId }}</small></blockquote>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    }
+                    @if (explanation.correctExplanation; as detail) {
+                      <p>{{ detail.text }}</p>
+                      @if (detail.translation) {
+                        <p class="translation"><strong>{{ 'ragChat.translation' | translate }}:</strong> {{ detail.translation }}</p>
+                      }
+                      @for (evidence of detail.evidence; track evidence.chunkId + evidence.quote) {
+                        <blockquote><strong>{{ 'ragChat.evidence' | translate }}:</strong> {{ evidence.quote }} <small>#{{ evidence.chunkId }}</small></blockquote>
+                      }
+                    }
+                    @if (explanation.teachingContent; as teaching) {
+                      @for (item of teaching.vocabulary; track item.term) { <p><strong>{{ item.term }}</strong> &mdash; {{ item.meaning }}</p> }
+                      @for (item of teaching.grammar; track item.term) { <p><strong>{{ item.term }}</strong> &mdash; {{ item.explanation || item.meaning }}</p> }
+                      @for (strategy of teaching.learningStrategy; track strategy) { <p>{{ strategy }}</p> }
+                      @if (teaching.examTip) { <p><strong>Exam tip:</strong> {{ teaching.examTip }}</p> }
+                      @if (teaching.takeaway) { <p><strong>Takeaway:</strong> {{ teaching.takeaway }}</p> }
+                    }
+                    <h4>{{ 'ragChat.optionAnalysis' | translate }}</h4>
+                    <ul class="option-analysis">
+                      @for (option of explanation.optionAnalysis; track option.option) {
+                        <li [class.correct-option]="option.isCorrect === true" [class.wrong-option]="option.isCorrect === false">
+                          <strong>{{ option.option }}. {{ option.optionText }}</strong>
+                          @if (option.isCorrect !== null) { <span class="option-status">{{ (option.isCorrect ? 'ragChat.correct' : 'ragChat.incorrect') | translate }}</span> }
+                          @if (option.keyStatus) { <span class="option-status">{{ ('ragChat.keyStatuses.' + option.keyStatus) | translate }}</span> }
+                          @if (option.verificationStatus) { <span class="option-status">{{ ('ragChat.verificationStatuses.' + option.verificationStatus) | translate }}</span> }
+                          @if (option.errorType) {
+                            <span class="error-type">{{ ('ragChat.errorTypes.' + option.errorType) | translate }}</span>
+                          }
+                          <p>{{ option.explanation }}</p>
+                          @if (option.translation) { <p class="translation"><strong>{{ 'ragChat.translation' | translate }}:</strong> {{ option.translation }}</p> }
+                          @if (option.languageAnalysis; as language) {
+                            @if (language.actionMeaning) { <p><strong>Ý nghĩa hành động:</strong> {{ language.actionMeaning }}</p> }
+                            @for (item of language.vocabulary; track item.term) {
+                              <p><strong>{{ item.term }}</strong> — {{ item.meaning }} @if (item.explanation) { <span>{{ item.explanation }}</span> }</p>
+                            }
+                            @for (item of language.grammar; track item.term) {
+                              <p><strong>{{ item.term }}</strong> — {{ item.explanation || item.meaning }}</p>
+                            }
+                          }
+                          @if (option.comparisonWithCorrectAnswer; as comparison) {
+                            <div class="option-comparison">
+                              <strong>So sánh {{ comparison.correctOption }} và {{ option.option }}</strong>
+                              <p>{{ comparison.correctOption }}. {{ comparison.correctOptionText }}</p>
+                              <p>{{ option.option }}. {{ option.optionText }}</p>
+                              <p>{{ comparison.difference }}</p>
+                              <p>{{ comparison.reasonNotCorrect }}</p>
+                            </div>
+                          }
+                          @for (evidence of option.evidence; track evidence.chunkId + evidence.quote) {
+                            <blockquote><strong>{{ 'ragChat.evidence' | translate }}:</strong> &ldquo;{{ evidence.quote }}&rdquo; <small>#{{ evidence.chunkId }}</small></blockquote>
+                          }
+                        </li>
+                      }
+                    </ul>
+                    @for (limitation of explanation.sourceLimitations; track limitation.type + limitation.message) {
+                      <p class="source-limitations"><strong>{{ 'ragChat.sourceLimitations' | translate }}:</strong> {{ limitation.message }}</p>
+                    }
+                  </section>
+                }
+                @if (message.sources?.length) {
+                  <div class="sources"><strong>{{ 'ragChat.sources' | translate }}</strong>
+                    @for (source of message.sources; track source.chunkId) {
+                      <span>{{ source.document }}@if (source.page) { &middot; {{ 'ragChat.page' | translate }} {{ source.page }}}</span>
+                    }
+                  </div>
+                }
+                @if (message.retrievedChunks; as chunks) {
+                  @if (chunks.length) {
+                    <details class="retrieved-chunks">
+                      <summary>{{ 'ragChat.retrievedChunks' | translate }} ({{ chunks.length }})</summary>
+                      @for (chunk of chunks; track chunk.chunkId) {
+                        <article class="retrieved-chunk">
+                          <small>{{ chunk.document }} &middot; #{{ chunk.chunkId }}@if (chunk.page) { &middot; {{ 'ragChat.page' | translate }} {{ chunk.page }}}</small>
+                          <pre>{{ chunk.content }}</pre>
+                        </article>
+                      }
+                    </details>
+                  }
+                }
+              </div>
+            }
+            @if (message.error) { <p class="message-error" role="alert">{{ message.error }}</p> }
+          </article>
+        }
+        @if (busy()) { <p class="typing" role="status"><span></span><span></span><span></span>{{ 'ragChat.thinking' | translate }}</p> }
+      </div>
+      <form class="chat-composer" (submit)="$event.preventDefault(); ask()">
+        <textarea #questionInput [value]="question()" (input)="question.set($any($event.target).value)" (keydown)="onKeydown($event)" [disabled]="busy()" maxlength="2000" rows="2" [placeholder]="'ragChat.placeholder' | translate" [attr.aria-label]="'ragChat.placeholder' | translate"></textarea>
+        <button type="submit" [disabled]="!question().trim() || busy()" [attr.aria-label]="'ragChat.send' | translate"><span class="material-symbols-outlined" aria-hidden="true">send</span></button>
+      </form>
+    </section>
+  </div>
+  }
+}

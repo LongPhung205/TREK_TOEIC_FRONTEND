@@ -32,7 +32,7 @@ export class EnrollmentService {
     return this.http.get<ApiResponse<EnrollmentResponse>>(`${this.baseUrl}/${encodeURIComponent(enrollmentCode)}`);
   }
 
-  getMyEnrollments(page: number = 0, size: number = 10): Observable<ApiResponse<PageResponse<EnrollmentResponse>>> {
+  getMyEnrollments(page = 0, size = 10): Observable<ApiResponse<PageResponse<EnrollmentResponse>>> {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());

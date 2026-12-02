@@ -31,64 +31,76 @@
 
   <!-- 3. Main Catalog Container -->
   <div class="catalog-container">
-    <!-- Filter Section (Pills) -->
+    <!-- Test series and completion filters -->
     <div class="filter-section">
-      <!-- Bộ Đề (Series) Filter Pills -->
-      <div class="filter-group">
-        <span class="filter-label">Bộ Đề:</span>
-        <div class="filter-pills">
+      <section class="filter-card series-filter-card">
+        <header class="filter-card-heading series-filter-heading">
+          <h2><span class="filter-heading-icon" aria-hidden="true">menu_book</span> Bộ Đề Thi TOEIC Chuẩn ETS</h2>
+          <span class="filter-heading-meta">{{ displaySeriesList().length }} Bộ Đề</span>
+        </header>
+        <div class="filter-card-content series-filter-grid">
           <button
             type="button"
-            class="pill-btn"
+            class="filter-option"
             [class.active]="selectedSeries() === 'ALL'"
             (click)="setSeries('ALL')"
           >
-            Tất Cả Bộ Đề
+            <span class="option-dot"></span>
+            <span>Tất Cả Bộ Đề</span>
           </button>
           <button
             *ngFor="let s of displaySeriesList()"
             type="button"
-            class="pill-btn"
+            class="filter-option"
             [class.active]="isSeriesActive(s)"
             (click)="setSeries(s.seriesCode)"
           >
-            {{ s.seriesName }}
+            <span class="option-dot"></span>
+            <span class="option-label">{{ s.seriesName }}</span>
+            <span *ngIf="s.targetYear === 2026" class="option-tag option-tag-new">Mới</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Trạng Thái (Status) Filter Pills -->
-      <div class="filter-group">
-        <span class="filter-label">Trạng Thái:</span>
-        <div class="filter-pills">
+      <section class="filter-card status-filter-card">
+        <header class="filter-card-heading status-filter-heading">
+          <h2><span class="filter-heading-icon" aria-hidden="true">check_circle</span> Trạng Thái Luyện Đề</h2>
+          <span class="filter-heading-meta">Cá Nhân</span>
+        </header>
+        <div class="filter-card-content status-filter-list">
           <button
             type="button"
-            class="pill-btn"
+            class="filter-option"
             [class.active]="selectedStatus() === 'ALL'"
             (click)="setStatus('ALL')"
           >
-            Tất Cả
+            <span class="status-icon status-icon-all" aria-hidden="true">●</span>
+            <span class="option-label">Tất Cả</span>
+            <span class="option-tag option-tag-all">Đầy đủ</span>
           </button>
           <button
             type="button"
-            class="pill-btn"
+            class="filter-option"
             [class.active]="selectedStatus() === 'NOT_ATTEMPTED'"
             (click)="setStatus('NOT_ATTEMPTED')"
           >
-            Chưa Làm
+            <span class="status-icon status-icon-pending" aria-hidden="true">schedule</span>
+            <span class="option-label">Chưa Làm</span>
+            <span class="option-tag option-tag-pending">Chờ làm</span>
           </button>
           <button
             type="button"
-            class="pill-btn"
+            class="filter-option"
             [class.active]="selectedStatus() === 'ATTEMPTED'"
             (click)="setStatus('ATTEMPTED')"
           >
-            Đã Làm
+            <span class="status-icon status-icon-done" aria-hidden="true">check</span>
+            <span class="option-label">Đã Làm</span>
+            <span class="option-tag option-tag-done">Hoàn thành</span>
           </button>
         </div>
-      </div>
+      </section>
     </div>
-
     <!-- Active Filter Summary & Result Count -->
     <div class="results-header">
       <div class="result-count">
@@ -218,6 +230,9 @@
                   [alt]="test.title"
                   class="test-card-banner-img"
                   loading="lazy"
+                  decoding="async"
+                  width="280"
+                  height="140"
                 />
                 <div *ngIf="!test.imageUrl" class="test-header-graphic" [ngClass]="getSeriesThemeClass(sg.seriesCode)">
                   <div class="graphic-decor-left">

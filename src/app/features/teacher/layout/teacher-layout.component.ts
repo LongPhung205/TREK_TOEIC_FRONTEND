@@ -36,7 +36,10 @@ export class TeacherLayoutComponent {
   }
 
   confirmLogout(): void {
-    this.authService.logout();
-    this.router.navigate(['/auth/login']);
+    this.closeLogoutConfirm();
+    this.authService.logout().subscribe({
+      next: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true }),
+      error: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true })
+    });
   }
 }

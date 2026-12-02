@@ -1,3 +1,4 @@
+import { canReserveClass, isRegistrationClosed, registrationCutoff } from '../../../core/utils/registration-window';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -36,6 +37,13 @@ export class EnrollmentConfirmComponent implements OnInit {
   readonly submitError = signal<string | null>(null);
   readonly showPolicyModal = signal<boolean>(false);
 
+  readonly registrationCutoff = registrationCutoff;
+
+  canReserve(): boolean {
+    const cls = this.courseClass();
+    return !!cls && canReserveClass(cls);
+  }
+
   form!: FormGroup;
 
   ngOnInit(): void {
@@ -51,7 +59,7 @@ export class EnrollmentConfirmComponent implements OnInit {
       const classId = Number(classIdParam);
       this.loadClass(classId);
     } else {
-      this.submitError.set('Không tìm thấy thông tin lớp học cần đăng ký');
+      this.submitError.set(this.translationService.translate('enrollment.errClassNotFound'));
       this.isLoading.set(false);
     }
   }
@@ -75,14 +83,14 @@ export class EnrollmentConfirmComponent implements OnInit {
         this.isLoading.set(false);
         if (res.data) {
           this.courseClass.set(res.data);
-          if (res.data.status !== 'OPEN' || res.data.remainingSeats <= 0) {
-            this.submitError.set('Lớp học này đã đủ sĩ số hoặc không còn nhận đăng ký.');
+          if (!canReserveClass(res.data)) {
+            this.showUnavailable(res.data);
           }
         }
       },
       error: err => {
         this.isLoading.set(false);
-        this.submitError.set('Không thể tải thông tin lớp học. Vui lòng thử lại sau.');
+        this.submitError.set(this.translationService.translate('enrollment.errLoadClass'));
         console.error(err);
       }
     });
@@ -92,7 +100,7 @@ export class EnrollmentConfirmComponent implements OnInit {
     const code = this.form.get('voucherCodeInput')?.value?.trim();
     const cls = this.courseClass();
     if (!code) {
-      this.voucherError.set('Vui lòng nhập mã giảm giá');
+      this.voucherError.set(this.translationService.translate('enrollment.errVoucherRequired'));
       return;
     }
     if (!cls) return;
@@ -111,7 +119,7 @@ export class EnrollmentConfirmComponent implements OnInit {
       error: err => {
         this.isApplyingVoucher.set(false);
         this.appliedVoucher.set(null);
-        this.voucherError.set(err.error?.message || 'Mã giảm giá không hợp lệ hoặc không đủ điều kiện áp dụng.');
+        this.voucherError.set(err.error?.message || this.translationService.translate('enrollment.errVoucherInvalid'));
       }
     });
   }
@@ -122,7 +130,19 @@ export class EnrollmentConfirmComponent implements OnInit {
     this.form.patchValue({ voucherCodeInput: '' });
   }
 
+  private showUnavailable(cls: CourseClass): void {
+    this.submitError.set(this.translationService.translate(
+      isRegistrationClosed(cls) ? 'course.registrationClosed' : 'enrollment.errClassFull'
+    ));
+  }
+
   onSubmit(): void {
+    const selectedClass = this.courseClass();
+    if (!selectedClass || this.isSubmitting() || this.isLoading()) return;
+    if (!canReserveClass(selectedClass)) {
+      this.showUnavailable(selectedClass);
+      return;
+    }
     this.submitError.set(null);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -154,8 +174,14 @@ export class EnrollmentConfirmComponent implements OnInit {
       },
       error: err => {
         this.isSubmitting.set(false);
+        if (Number(err.error?.code) === 1034) {
+          this.courseClass.set({ ...cls, status: 'REGISTRATION_CLOSED' });
+          this.showUnavailable(this.courseClass()!);
+          this.loadClass(cls.id);
+          return;
+        }
         this.submitError.set(
-          err.error?.message || 'Đăng ký giữ chỗ không thành công. Vui lòng kiểm tra lại thông tin.'
+          err.error?.message || this.translationService.translate('enrollment.errSubmitFailed')
         );
       }
     });
@@ -165,7 +191,7 @@ export class EnrollmentConfirmComponent implements OnInit {
     this.showPolicyModal.set(true);
   }
 
-  closePolicyModal(agree: boolean = false): void {
+  closePolicyModal(agree = false): void {
     this.showPolicyModal.set(false);
     if (agree) {
       this.form.get('termsAgreed')?.setValue(true);
@@ -173,9 +199,7 @@ export class EnrollmentConfirmComponent implements OnInit {
   }
 
   formatCurrency(value?: number): string {
-    if (value == null) return '0 đ';
-    const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
+    return this.translationService.formatCurrency(value);
   }
 
   formatDate(dateStr?: string): string {

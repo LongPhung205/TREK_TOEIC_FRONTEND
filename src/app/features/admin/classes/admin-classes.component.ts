@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -22,9 +22,10 @@ import {
   UpdateClassPayload
 } from '../../../core/models/class-management.model';
 import { CourseSummary, TeacherSummary } from '../../../core/models/course.model';
-import { Classroom, RoomType } from '../../../core/models/classroom.model';
+import { CampusItem, Classroom, RoomType } from '../../../core/models/classroom.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { hasSessionStarted } from '../../../core/utils/session-time';
 import { SessionCoordinationModalComponent } from './modals/session-coordination-modal.component';
 
 interface ScheduleFormItem {
@@ -43,6 +44,7 @@ interface ScheduleFormItem {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminClassesComponent implements OnInit {
+  readonly hasSessionStarted = hasSessionStarted;
   private readonly classService = inject(ClassManagementService);
   private readonly courseService = inject(CourseService);
   private readonly classroomService = inject(ClassroomService);
@@ -59,10 +61,18 @@ export class AdminClassesComponent implements OnInit {
   readonly courses = signal<CourseSummary[]>([]);
   readonly teachers = signal<TeacherSummary[]>([]);
   readonly availableRooms = signal<Classroom[]>([]);
+  readonly campuses = signal<CampusItem[]>([]);
+  roomsForSelectedCampus(): Classroom[] {
+    const campus = this.formCampus;
+    return campus
+      ? this.availableRooms().filter(room => room.campus === campus && room.roomType === 'OFFLINE')
+      : [];
+  }
   readonly isLoading = signal<boolean>(true);
 
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
+  readonly createdClassInfo = signal<{ classCode: string; firstDate: string; campus?: string } | null>(null);
 
   // Main Tab Navigation ('CLASSES' | 'REQUESTS')
   readonly activeTab = signal<'CLASSES' | 'REQUESTS'>('CLASSES');
@@ -73,6 +83,7 @@ export class AdminClassesComponent implements OnInit {
   // Transfers (Chuyển Lớp)
   readonly transfers = signal<ClassTransfer[]>([]);
   readonly transferStatusFilter = signal<TransferStatus | 'ALL'>('ALL');
+  readonly transferSearchTerm = signal<string>('');
   readonly isTransfersLoading = signal<boolean>(false);
 
   // Reject Transfer Modal
@@ -84,7 +95,63 @@ export class AdminClassesComponent implements OnInit {
   // Suspensions (Bảo Lưu)
   readonly suspensions = signal<StudentSuspension[]>([]);
   readonly suspensionStatusFilter = signal<SuspensionStatus | 'ALL'>('ALL');
+  readonly suspensionSearchTerm = signal<string>('');
   readonly isSuspensionsLoading = signal<boolean>(false);
+
+  // Academic KPIs
+  readonly transferKpis = computed(() => {
+    const list = this.transfers();
+    return {
+      total: list.length,
+      pending: list.filter(t => t.status === 'PENDING').length,
+      approved: list.filter(t => t.status === 'APPROVED').length,
+      rejected: list.filter(t => t.status === 'REJECTED').length
+    };
+  });
+
+  readonly suspensionKpis = computed(() => {
+    const list = this.suspensions();
+    return {
+      total: list.length,
+      suspended: list.filter(s => s.status === 'SUSPENDED').length,
+      resumed: list.filter(s => s.status === 'RESUMED').length,
+      expired: list.filter(s => s.status === 'EXPIRED').length
+    };
+  });
+
+  readonly pendingTransfersCount = computed(() => this.transferKpis().pending);
+  readonly activeSuspensionsCount = computed(() => this.suspensionKpis().suspended);
+
+  // Filtered lists with local search
+  readonly filteredTransfers = computed(() => {
+    const term = this.transferSearchTerm().trim().toLowerCase();
+    const list = this.transfers();
+    if (!term) return list;
+    return list.filter(t =>
+      (t.studentName && t.studentName.toLowerCase().includes(term)) ||
+      (t.studentEmail && t.studentEmail.toLowerCase().includes(term)) ||
+      (t.fromClassCode && t.fromClassCode.toLowerCase().includes(term)) ||
+      (t.fromClassName && t.fromClassName.toLowerCase().includes(term)) ||
+      (t.toClassCode && t.toClassCode.toLowerCase().includes(term)) ||
+      (t.toClassName && t.toClassName.toLowerCase().includes(term)) ||
+      (t.requestReason && t.requestReason.toLowerCase().includes(term))
+    );
+  });
+
+  readonly filteredSuspensions = computed(() => {
+    const term = this.suspensionSearchTerm().trim().toLowerCase();
+    const list = this.suspensions();
+    if (!term) return list;
+    return list.filter(s =>
+      (s.studentName && s.studentName.toLowerCase().includes(term)) ||
+      (s.studentEmail && s.studentEmail.toLowerCase().includes(term)) ||
+      (s.classCode && s.classCode.toLowerCase().includes(term)) ||
+      (s.className && s.className.toLowerCase().includes(term)) ||
+      (s.courseName && s.courseName.toLowerCase().includes(term)) ||
+      (s.reason && s.reason.toLowerCase().includes(term)) ||
+      (s.resumedClassCode && s.resumedClassCode.toLowerCase().includes(term))
+    );
+  });
 
   // Resume Study Modal (LH05)
   readonly isResumeModalOpen = signal<boolean>(false);
@@ -122,19 +189,33 @@ export class AdminClassesComponent implements OnInit {
   readonly modalError = signal<string | null>(null);
 
   // Modal Form
-  formCourseId: number = 0;
-  formClassCode: string = '';
-  formClassName: string = '';
+  formCourseId = 0;
+  formCampus = '';
+  formRoomId?: number;
+  formCampusChanged = false;
+  formClassCode = '';
+  formClassName = '';
+  private isClassNameAutoGenerated = true;
   formTeacherId: number | null = null;
-  formStartDate: string = '';
-  formMaxStudents: number = 25;
+  formStartDate = '';
+  formMaxStudents = 25;
   formLearningFormat: RoomType = 'OFFLINE';
   formStatus: ClassStatus = 'OPEN';
-  formScheduleText: string = '';
+  formScheduleText = '';
   formCalculatedEndDate?: string;
-  formBannerUrl: string = '';
+  formBannerUrl = '';
   readonly isUploadingBanner = signal<boolean>(false);
   formSchedules: ScheduleFormItem[] = [];
+  selectedTimePreset = '19:00-21:00';
+  customStartTime = '19:00';
+  customEndTime = '21:00';
+  readonly timePresets = [
+    { label: 'Sáng sớm', start: '06:00', end: '08:00' },
+    { label: 'Buổi sáng', start: '08:00', end: '10:00' },
+    { label: 'Buổi chiều', start: '14:00', end: '16:00' },
+    { label: 'Buổi tối', start: '19:00', end: '21:00' },
+    { label: 'Tối muộn', start: '20:00', end: '22:00' }
+  ];
 
   // Preview schedule
   readonly previewResult = signal<PreviewScheduleResponse | null>(null);
@@ -202,6 +283,14 @@ export class AdminClassesComponent implements OnInit {
       next: res => {
         if (res.code === 1000 && res.data) {
           this.availableRooms.set(res.data);
+        }
+      }
+    });
+
+    this.classroomService.getCampuses(undefined, 'ACTIVE').subscribe({
+      next: res => {
+        if (res.code === 1000 && res.data) {
+          this.campuses.set(res.data);
         }
       }
     });
@@ -353,23 +442,25 @@ export class AdminClassesComponent implements OnInit {
 
     const firstCourse = this.courses()[0];
     this.formCourseId = firstCourse ? firstCourse.id : 0;
+    this.formCampus = '';
+    this.formRoomId = undefined;
+    this.formCampusChanged = false;
     this.formClassCode = '';
     this.formClassName = '';
+    this.isClassNameAutoGenerated = true;
     this.formTeacherId = this.teachers()[0] ? this.teachers()[0].id : null;
     this.formStartDate = new Date().toISOString().split('T')[0];
     this.formMaxStudents = 25;
     this.formLearningFormat = 'OFFLINE';
     this.formStatus = 'OPEN';
 
-    // Mặc định tạo lịch Thứ 2 - 4 - 6 lúc 18:00 - 20:00
-    const defaultRoom = this.availableRooms()[0];
-    this.formSchedules = [
-      { dayOfWeek: 2, startTime: '18:00', endTime: '20:00', defaultClassroomId: defaultRoom?.id },
-      { dayOfWeek: 4, startTime: '18:00', endTime: '20:00', defaultClassroomId: defaultRoom?.id },
-      { dayOfWeek: 6, startTime: '18:00', endTime: '20:00', defaultClassroomId: defaultRoom?.id }
-    ];
+    this.formSchedules = [];
+    this.selectedTimePreset = '19:00-21:00';
+    this.customStartTime = '19:00';
+    this.customEndTime = '21:00';
 
     this.isModalOpen.set(true);
+    if (this.formCourseId) this.onCourseChange(this.formCourseId);
   }
 
   openEditModal(classItem: ClassSummary): void {
@@ -379,6 +470,11 @@ export class AdminClassesComponent implements OnInit {
     this.previewResult.set(null);
 
     this.formCourseId = classItem.courseId;
+    this.formCampus = classItem.schedules?.find(s => s.classroomCampus)?.classroomCampus || '';
+    this.formCampusChanged = false;
+    const scheduleRoomIds = classItem.schedules?.map(schedule => schedule.classroomId).filter((id): id is number => id != null) || [];
+    this.formRoomId = scheduleRoomIds.length === classItem.schedules?.length && new Set(scheduleRoomIds).size === 1
+      ? scheduleRoomIds[0] : undefined;
     this.formClassCode = classItem.classCode;
     this.formClassName = classItem.className;
     this.formTeacherId = classItem.teacherId || null;
@@ -399,10 +495,11 @@ export class AdminClassesComponent implements OnInit {
       }));
     } else if (classItem.scheduleText) {
       // Tự động phân tích scheduleText có sẵn (ví dụ: Thứ 3, 5, 7 (18:00 - 19:30))
-      this.formSchedules = this.parseScheduleText(classItem.scheduleText, classItem.learningFormat);
+      this.formSchedules = this.parseScheduleText(classItem.scheduleText);
     } else {
       this.formSchedules = [];
     }
+    this.syncSelectedTimeFromSchedules();
 
     this.isModalOpen.set(true);
 
@@ -412,7 +509,7 @@ export class AdminClassesComponent implements OnInit {
     }
   }
 
-  parseScheduleText(text: string, learningFormat?: string): ScheduleFormItem[] {
+  parseScheduleText(text: string): ScheduleFormItem[] {
     if (!text) return [];
 
     const timeMatch = text.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
@@ -440,19 +537,19 @@ export class AdminClassesComponent implements OnInit {
 
     days.sort((a, b) => a - b);
 
-    const defaultRoom = learningFormat === 'ONLINE' ? undefined : this.availableRooms()[0]?.id;
-
     return days.map(d => ({
       dayOfWeek: d,
       startTime,
       endTime,
-      defaultClassroomId: defaultRoom
+      defaultClassroomId: undefined
     }));
   }
 
   applyScheduleFromText(): void {
     if (this.formScheduleText) {
-      this.formSchedules = this.parseScheduleText(this.formScheduleText, this.formLearningFormat);
+      this.formSchedules = this.parseScheduleText(this.formScheduleText);
+      this.applyRoomToSchedules();
+      this.syncSelectedTimeFromSchedules();
     }
   }
 
@@ -462,19 +559,107 @@ export class AdminClassesComponent implements OnInit {
     this.previewResult.set(null);
   }
 
-  addScheduleItem(): void {
-    const defaultRoom = this.availableRooms()[0];
-    this.formSchedules.push({
-      dayOfWeek: 2,
-      startTime: '18:00',
-      endTime: '20:00',
-      defaultClassroomId: defaultRoom?.id
+  isScheduleDaySelected(day: number): boolean {
+    return this.formSchedules.some(schedule => Number(schedule.dayOfWeek) === day);
+  }
+
+  toggleScheduleDay(day: number): void {
+    if (this.isScheduleDaySelected(day)) {
+      this.formSchedules = this.formSchedules.filter(schedule => Number(schedule.dayOfWeek) !== day);
+    } else {
+      this.formSchedules = [...this.formSchedules, {
+        dayOfWeek: day,
+        startTime: this.customStartTime,
+        endTime: this.customEndTime,
+        defaultClassroomId: this.formRoomId
+      }].sort((a, b) => a.dayOfWeek - b.dayOfWeek);
+    }
+    this.previewResult.set(null);
+  }
+
+  selectTimePreset(start: string, end: string): void {
+    this.selectedTimePreset = `${start}-${end}`;
+    this.customStartTime = start;
+    this.customEndTime = end;
+    this.applyTimeToSchedules();
+  }
+
+  onCustomTimeChange(): void {
+    this.selectedTimePreset = 'custom';
+    this.applyTimeToSchedules();
+  }
+
+  private applyTimeToSchedules(): void {
+    this.formSchedules = this.formSchedules.map(schedule => ({
+      ...schedule,
+      startTime: this.customStartTime,
+      endTime: this.customEndTime
+    }));
+    this.previewResult.set(null);
+  }
+
+  private syncSelectedTimeFromSchedules(): void {
+    const first = this.formSchedules[0];
+    if (!first) return;
+    this.customStartTime = first.startTime;
+    this.customEndTime = first.endTime;
+    const matched = this.timePresets.find(preset => preset.start === first.startTime && preset.end === first.endTime);
+    this.selectedTimePreset = matched ? `${matched.start}-${matched.end}` : 'custom';
+  }
+
+  onCourseChange(courseId: number | string): void {
+    const selectedCourseId = Number(courseId);
+    if (!selectedCourseId || this.isEditing()) return;
+    this.formCourseId = selectedCourseId;
+    this.formClassCode = '';
+    const selectedCourse = this.courses().find(course => course.id === selectedCourseId);
+    if (this.isClassNameAutoGenerated) this.formClassName = '';
+
+    this.classService.getNextClassCode(selectedCourseId).subscribe({
+      next: response => {
+        if (this.formCourseId !== selectedCourseId || !response.data) return;
+        this.formClassCode = response.data;
+        if (this.isClassNameAutoGenerated && selectedCourse) {
+          const group = response.data.match(/-K(\d+)$/i)?.[1];
+          this.formClassName = `${selectedCourse.courseName} - K${group || ''}`;
+        }
+      },
+      error: error => {
+        this.modalError.set(error.error?.message || 'Không thể tạo mã lớp tự động. Vui lòng thử lại.');
+      }
     });
   }
 
-  removeScheduleItem(index: number): void {
-    this.formSchedules.splice(index, 1);
+  onClassNameInput(): void {
+    this.isClassNameAutoGenerated = false;
   }
+
+  onCampusChange(campus: string): void {
+    if (campus === this.formCampus) return;
+    this.formCampus = campus;
+    this.formCampusChanged = true;
+    this.formRoomId = undefined;
+    this.formSchedules = this.formSchedules.map(schedule => ({ ...schedule, defaultClassroomId: undefined }));
+  }
+
+  onRoomChange(roomId?: number): void {
+    this.formRoomId = roomId ? Number(roomId) : undefined;
+    this.applyRoomToSchedules();
+  }
+
+  private applyRoomToSchedules(): void {
+    this.formSchedules = this.formSchedules.map(schedule => ({ ...schedule, defaultClassroomId: this.formRoomId }));
+    this.previewResult.set(null);
+  }
+
+  onLearningFormatChange(format: RoomType): void {
+    this.formLearningFormat = format;
+    if (format === 'ONLINE') {
+      this.formRoomId = undefined;
+      this.formSchedules = this.formSchedules.map(schedule => ({ ...schedule, defaultClassroomId: undefined }));
+    }
+  }
+
 
   // Instant Capacity Warning: Kiểm tra xem phòng được chọn có đủ sức chứa không
   isRoomCapacityExceeded(roomId?: number): boolean {
@@ -489,6 +674,39 @@ export class AdminClassesComponent implements OnInit {
     return room ? room.capacity : 0;
   }
 
+  private validateScheduleSelection(): boolean {
+    if (this.formSchedules.length === 0) {
+      this.modalError.set('Vui lòng chọn ít nhất một thứ trong tuần');
+      return false;
+    }
+    if (this.formSchedules.some(schedule => !schedule.startTime || !schedule.endTime || schedule.endTime <= schedule.startTime)) {
+      this.modalError.set('Giờ kết thúc phải sau giờ bắt đầu');
+      return false;
+    }
+    if ((!this.isEditing() || this.formCampusChanged) && this.formLearningFormat !== 'ONLINE') {
+      if (!this.formCampus) {
+        this.modalError.set('Vui lòng chọn cơ sở lớp học');
+        return false;
+      }
+      if (this.formSchedules.some(schedule => !schedule.defaultClassroomId)) {
+        this.modalError.set('Vui lòng chọn phòng cho tất cả ngày học');
+        return false;
+      }
+      if (this.formSchedules.some(schedule => {
+        const room = this.availableRooms().find(item => item.id === Number(schedule.defaultClassroomId));
+        return !room || room.campus !== this.formCampus || room.roomType !== 'OFFLINE';
+      })) {
+        this.modalError.set('Phòng học phải thuộc cơ sở đã chọn');
+        return false;
+      }
+    }
+    if (this.formSchedules.some(schedule => this.isRoomCapacityExceeded(schedule.defaultClassroomId))) {
+      this.modalError.set(`Phòng học phải có ít nhất ${this.formMaxStudents} chỗ`);
+      return false;
+    }
+    return true;
+  }
+
   previewSchedule(): void {
     if (!this.formCourseId) {
       this.modalError.set('Vui lòng chọn khóa học để xem trước lịch');
@@ -498,10 +716,8 @@ export class AdminClassesComponent implements OnInit {
       this.modalError.set('Vui lòng chọn ngày khai giảng');
       return;
     }
-    if (this.formSchedules.length === 0) {
-      this.modalError.set('Vui lòng cấu hình ít nhất 1 ca học trong tuần');
-      return;
-    }
+
+    if (!this.validateScheduleSelection()) return;
 
     this.isPreviewLoading.set(true);
     this.modalError.set(null);
@@ -551,14 +767,7 @@ export class AdminClassesComponent implements OnInit {
       this.modalError.set('Vui lòng chọn ngày khai giảng');
       return;
     }
-
-    // Kiểm tra sức chứa các phòng đã chọn
-    for (const schedule of this.formSchedules) {
-      if (this.isRoomCapacityExceeded(schedule.defaultClassroomId)) {
-        this.modalError.set(`Phòng học được chọn có sức chứa nhỏ hơn sĩ số tối đa (${this.formMaxStudents} học viên). Vui lòng chọn phòng khác.`);
-        return;
-      }
-    }
+    if (!this.validateScheduleSelection()) return;
 
     this.isSubmitting.set(true);
     this.modalError.set(null);
@@ -612,7 +821,15 @@ export class AdminClassesComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.closeModal();
-          this.successMessage.set(`Mở lớp học ${res.data?.classCode} thành công với lịch học tự động né ngày lễ`);
+          const firstDate = res.data?.firstSessionDate || res.data?.startDate || this.formStartDate;
+          const campus = res.data?.schedules?.[0]?.classroomCampus || 'ALL';
+          this.createdClassInfo.set({
+            classCode: res.data?.classCode || this.formClassCode,
+            firstDate,
+            campus
+          });
+          const formattedFirstDate = this.formatDate(firstDate);
+          this.successMessage.set(`Mở lớp học ${res.data?.classCode} thành công! Buổi 1 bắt đầu ngày ${formattedFirstDate} (đã dãn cách né lễ).`);
           this.loadStats();
           this.loadClasses();
         },
@@ -622,6 +839,15 @@ export class AdminClassesComponent implements OnInit {
         }
       });
     }
+  }
+
+  formatDate(dateStr?: string): string {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
   }
 
   // Banner upload for class
@@ -735,6 +961,54 @@ export class AdminClassesComponent implements OnInit {
     const val = (event.target as HTMLSelectElement).value as TransferStatus | 'ALL';
     this.transferStatusFilter.set(val);
     this.loadTransfers();
+  }
+
+  setTransferStatus(status: TransferStatus | 'ALL'): void {
+    this.transferStatusFilter.set(status);
+    this.loadTransfers();
+  }
+
+  setSuspensionStatus(status: SuspensionStatus | 'ALL'): void {
+    this.suspensionStatusFilter.set(status);
+    this.loadSuspensions();
+  }
+
+  clearTransferSearch(): void {
+    this.transferSearchTerm.set('');
+  }
+
+  clearSuspensionSearch(): void {
+    this.suspensionSearchTerm.set('');
+  }
+
+  setQuickRejectReason(reason: string): void {
+    this.rejectionReason.set(reason);
+  }
+
+  getStudentInitials(name?: string): string {
+    if (!name) return 'HV';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  getProgressPercentage(completed: number, total: number): number {
+    if (!total || total <= 0) return 0;
+    return Math.min(100, Math.round((completed / total) * 100));
+  }
+
+  getDaysRemaining(expiredDateStr: string): { days: number; isExpired: boolean; isUrgent: boolean; label: string } {
+    if (!expiredDateStr) return { days: 0, isExpired: false, isUrgent: false, label: 'N/A' };
+    const exp = new Date(expiredDateStr).getTime();
+    const now = new Date().getTime();
+    const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      return { days: Math.abs(diffDays), isExpired: true, isUrgent: true, label: `Quá hạn ${Math.abs(diffDays)} ngày` };
+    } else if (diffDays === 0) {
+      return { days: 0, isExpired: false, isUrgent: true, label: 'Hết hạn hôm nay' };
+    } else {
+      return { days: diffDays, isExpired: false, isUrgent: diffDays <= 15, label: `Còn ${diffDays} ngày` };
+    }
   }
 
   approveTransfer(t: ClassTransfer): void {

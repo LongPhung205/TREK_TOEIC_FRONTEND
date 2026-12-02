@@ -26,7 +26,6 @@ import {
   TestType,
   ToeicTest,
   ToeicTestDetail,
-  ToeicTestDetailResponse,
   UpdateQuestionRequest,
   UpdateTestSeriesRequest,
   UpdateToeicTestRequest
@@ -59,8 +58,8 @@ export class ExamService {
     testType?: TestType | 'ALL',
     series?: string,
     keyword?: string,
-    page: number = 0,
-    size: number = 20
+    page = 0,
+    size = 20
   ): Observable<ApiResponse<SpringPageResponse<ToeicTest>>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -184,8 +183,8 @@ export class ExamService {
     topicTag?: string,
     series?: string,
     keyword?: string,
-    page: number = 0,
-    size: number = 20
+    page = 0,
+    size = 20
   ): Observable<ApiResponse<SpringPageResponse<Question>>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -241,8 +240,8 @@ export class ExamService {
   filterPassages(
     partNumber?: number | 'ALL',
     keyword?: string,
-    page: number = 0,
-    size: number = 20
+    page = 0,
+    size = 20
   ): Observable<ApiResponse<SpringPageResponse<QuestionPassage>>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -285,11 +284,11 @@ export class ExamService {
 
   importQuestionsFromJson(
     file: File,
-    series: string = 'ETS',
-    testNumber: number = 1,
+    series = 'ETS',
+    testNumber = 1,
     title?: string,
-    skipExisting: boolean = true,
-    createTest: boolean = true
+    skipExisting = true,
+    createTest = true
   ): Observable<ApiResponse<QuestionImportBatchResponse>> {
     const formData = new FormData();
     formData.append('file', file);

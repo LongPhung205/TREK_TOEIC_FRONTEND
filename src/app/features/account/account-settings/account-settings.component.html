@@ -1,19 +1,10 @@
 <div class="settings-page">
-  <!-- Top Navigation Header -->
+  <app-header />
+
+  <!-- Page title below the shared platform navigation -->
   <header class="settings-header">
     <div class="header-content">
       <div class="header-title">
-        <div class="header-top-row">
-          <a routerLink="/" class="settings-logo-link" title="TREK TOEIC">
-            <img src="logo.png" alt="TREK TOEIC Logo" class="settings-logo-img" />
-          </a>
-          <a routerLink="/" class="back-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            {{ 'header.home' | translate }}
-          </a>
-        </div>
         <h1>{{ 'account.settingsTitle' | translate }}</h1>
         <p class="subtitle">{{ 'account.settingsSubtitle' | translate }}</p>
       </div>
@@ -228,7 +219,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="fullName">{{ 'account.fullName' | translate }}</label>
-              <input id="fullName" type="text" formControlName="fullName" placeholder="Nguyễn Văn A" class="form-input" />
+              <input id="fullName" type="text" formControlName="fullName" [placeholder]="'account.namePlaceholder' | translate" class="form-input" />
               @if (profileForm.get('fullName')?.touched && profileForm.get('fullName')?.errors?.['required']) {
                 <span class="field-error">{{ 'validation.requiredFullName' | translate }}</span>
               }
@@ -288,7 +279,7 @@
             @if (isTeacher()) {
               <div class="form-group">
                 <label for="specialization">{{ 'account.specialization' | translate }}</label>
-                <input id="specialization" type="text" formControlName="specialization" placeholder="TOEIC 4 Kỹ năng, Luyện đề cấp tốc" class="form-input" />
+                <input id="specialization" type="text" formControlName="specialization" [placeholder]="'account.specializationPlaceholder' | translate" class="form-input" />
               </div>
 
               <div class="form-group">
@@ -424,7 +415,7 @@
                   </div>
                   <div class="session-info">
                     <div class="session-title">
-                      <strong>{{ s.browser || 'Browser' }} trên {{ s.os || 'OS' }}</strong>
+                      <strong>{{ s.browser || 'Browser' }} {{ 'account.onDevice' | translate }} {{ s.os || 'OS' }}</strong>
                       @if (s.isCurrentSession) {
                         <span class="badge current-badge">{{ 'account.currentDeviceBadge' | translate }}</span>
                       }
@@ -721,5 +712,7 @@
       </div>
     </div>
   }
+
+  <app-footer />
 </div>
 

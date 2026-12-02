@@ -1,0 +1,158 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import { TokenService } from '../../../core/services/token.service';
+import { UserStateService } from '../../../core/services/user-state.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
+import { RagChatLauncherService } from '../../services/rag-chat-launcher.service';
+
+interface RagSource {
+  chunkId: number; document: string; page: number | null; category?: string | null; exam?: string | null;
+  year?: number | null; testNumber?: number | null; partNumber?: number | null;
+  questionNumber?: number | null; chunkType?: string | null;
+}
+interface RagChunk extends RagSource { content: string; }
+interface RagEvidence { chunkId: number; quote: string; }
+interface RagLanguageItem { term: string; meaning: string; explanation: string; }
+interface RagLanguageAnalysis {
+  actionMeaning: string; vocabulary: RagLanguageItem[]; grammar: RagLanguageItem[];
+}
+interface RagExplanationDetail { text: string; translation: string; evidence: RagEvidence[]; }
+interface RagOptionAnalysis {
+  option: string;
+  optionText: string;
+  isCorrect: boolean | null;
+  keyStatus: string | null;
+  verificationStatus: string | null;
+  errorType: string | null;
+  explanation: string;
+  languageAnalysis: RagLanguageAnalysis | null;
+  translation: string;
+  comparisonWithCorrectAnswer: {
+    correctOption: string; correctOptionText: string; difference: string; reasonNotCorrect: string;
+  } | null;
+  evidence: RagEvidence[];
+}
+interface RagTeachingItem { term: string; meaning: string; example: string; explanation: string; }
+interface RagTeachingContent {
+  vocabulary: RagTeachingItem[]; grammar: RagTeachingItem[]; learningStrategy: string[];
+  examTip: string | null; takeaway: string | null;
+}
+interface RagSourceLimitation { type: string; message: string; }
+interface RagQuestionTypeResult {
+  questionNumber: number; questionType: string; questionTypeLabel: string; evidence: RagEvidence[];
+}
+interface RagExplanation {
+  questionNumber: number | null;
+  correctAnswer: string | null;
+  answerStatus: string | null;
+  correctExplanation: RagExplanationDetail | null;
+  optionAnalysis: RagOptionAnalysis[];
+  teachingContent: RagTeachingContent | null;
+  questionType: string | null;
+  questionTypeLabel: string | null;
+  comparison: { questions: { questionNumber: number; questionType: string; description: string }[]; summary: string } | null;
+  sourceLimitations: RagSourceLimitation[];
+  questionClassifications: RagQuestionTypeResult[];
+}
+interface RagAnswer { answer: string; sources: RagSource[]; retrievedChunks?: RagChunk[]; conversationId: string | null; explanation?: RagExplanation | null; }
+interface RagMessage { question?: string; answer?: string; sources?: RagSource[]; retrievedChunks?: RagChunk[]; explanation?: RagExplanation | null; error?: string; }
+
+@Component({
+  selector: 'app-rag-chat',
+  standalone: true,
+  imports: [TranslatePipe],
+  templateUrl: './rag-chat.component.html',
+  styleUrl: './rag-chat.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class RagChatComponent {
+  private readonly http = inject(HttpClient);
+  private readonly token = inject(TokenService);
+  private readonly userState = inject(UserStateService);
+  private readonly i18n = inject(TranslationService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly launcher = inject(RagChatLauncherService);
+  @ViewChild('questionInput') private questionInput?: ElementRef<HTMLTextAreaElement>;
+  readonly isOpen = signal(false);
+  readonly question = signal('');
+  readonly busy = signal(false);
+  readonly messages = signal<RagMessage[]>([]);
+  private readonly conversationId = signal<string | null>(null);
+  readonly canUseChat = computed(() => {
+    const role = this.userState.userRole();
+    return this.token.hasToken() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
+  });
+
+  constructor() {
+    this.launcher.prompts$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(prompt => this.openWithPrompt(prompt));
+  }
+
+  open(): void {
+    if (!this.canUseChat()) return;
+    this.isOpen.set(true);
+    setTimeout(() => this.questionInput?.nativeElement.focus(), 0);
+  }
+
+  openWithPrompt(prompt: string): void {
+    if (!this.canUseChat()) return;
+    this.question.set(prompt);
+    this.isOpen.set(true);
+    setTimeout(() => {
+      const input = this.questionInput?.nativeElement;
+      input?.focus();
+      input?.setSelectionRange(prompt.length, prompt.length);
+    }, 0);
+  }
+
+  close(): void { this.isOpen.set(false); }
+
+  ask(): void {
+    const question = this.question().trim();
+    if (!question || question.length > 2000 || this.busy() || !this.canUseChat()) return;
+    this.messages.update(messages => [...messages, { question }]);
+    this.question.set('');
+    this.busy.set(true);
+    this.http.post<RagAnswer>(environment.apiUrl + '/rag/query', {
+      question,
+      conversationId: this.conversationId()
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: result => this.messages.update(messages => {
+          const updated = [...messages];
+          this.conversationId.set(result.conversationId ?? this.conversationId());
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            answer: result.answer,
+            sources: result.sources ?? [],
+            retrievedChunks: result.retrievedChunks ?? [],
+            explanation: result.explanation ?? null
+          };
+          return updated;
+        }),
+        error: (error: HttpErrorResponse) => {
+          const key = error.status === 401 ? 'ragChat.loginRequired'
+            : error.status === 503 ? 'ragChat.unavailable'
+            : 'ragChat.failed';
+          this.messages.update(messages => {
+            const updated = [...messages];
+            updated[updated.length - 1] = { ...updated[updated.length - 1], error: this.i18n.translate(key) };
+            return updated;
+          });
+        }
+      });
+  }
+
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.ask();
+    } else if (event.key === 'Escape') this.close();
+  }
+}

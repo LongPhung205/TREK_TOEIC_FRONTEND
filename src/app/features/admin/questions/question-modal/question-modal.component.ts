@@ -17,7 +17,6 @@ import {
   CreateSingleQuestionRequest,
   DifficultyLevel,
   Question,
-  QuestionPassage,
   UpdateQuestionRequest
 } from '../../../../core/models/exam.model';
 import { TranslationService } from '../../../../core/services/translation.service';

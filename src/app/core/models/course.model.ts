@@ -1,5 +1,5 @@
 export type LearningFormat = 'ONLINE' | 'OFFLINE';
-export type ClassStatus = 'OPEN' | 'FULL' | 'CLOSED';
+export type ClassStatus = 'OPEN' | 'FULL' | 'REGISTRATION_CLOSED' | 'IN_PROGRESS' | 'CLOSED';
 export type CourseStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
 
 export interface CourseCategory {
@@ -30,6 +30,7 @@ export interface CourseClass {
   teacherId?: number;
   teacherName?: string;
   teacherAvatarUrl?: string;
+  teacherBio?: string;
   classCode: string;
   className: string;
   classNameEn?: string;
@@ -37,6 +38,7 @@ export interface CourseClass {
   scheduleText: string;
   roomOrLink?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   currentStudents: number;
@@ -84,6 +86,8 @@ export interface CourseDetail {
 
 export interface CourseFilter {
   keyword?: string;
+  courseId?: number;
+  upcomingOnly?: boolean;
   targetScore?: number;
   categoryId?: number;
   learningFormat?: LearningFormat;
@@ -130,6 +134,7 @@ export interface CreateClassRequest {
   scheduleText: string;
   roomOrLink?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   teacherId?: number;
@@ -142,6 +147,7 @@ export interface UpdateClassRequest {
   scheduleText: string;
   roomOrLink?: string;
   startDate: string;
+  firstSessionDate?: string;
   endDate: string;
   maxStudents: number;
   status: ClassStatus;

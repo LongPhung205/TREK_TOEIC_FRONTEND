@@ -4,10 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { AttemptReviewResponse, QuestionReviewItem } from '../../../core/models/exam-attempt.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { RagChatLauncherService } from '../../../shared/services/rag-chat-launcher.service';
 
 type FilterMode = 'ALL' | 'WRONG' | 'FLAGGED';
 
-export interface ExamReviewQuestion extends QuestionReviewItem {}
+export type ExamReviewQuestion = QuestionReviewItem;
 
 export interface ReviewQuestionCluster {
   clusterId: string;
@@ -101,7 +103,7 @@ export function parseSharedPassage(shared: string | null | undefined): {
 @Component({
   selector: 'app-tt05-exam-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './tt05-exam-review.component.html',
   styleUrls: ['./tt05-exam-review.component.scss']
 })
@@ -109,6 +111,7 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly examAttemptService = inject(ExamAttemptService);
+  private readonly ragChatLauncher = inject(RagChatLauncherService);
 
   readonly attemptId = Number(this.route.snapshot.paramMap.get('attemptId'));
 
@@ -244,9 +247,7 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
       currentGroup = [];
     };
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
-
+    for (const q of questions) {
       if (currentGroup.length === 0) {
         currentGroup.push(q);
         continue;
@@ -466,6 +467,19 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
   getSpecificExplanation(q: ExamReviewQuestion): string {
     const parsed = parseQuestionExplanation(q.explanation);
     return parsed.questionSpecific || q.explanation || '';
+  }
+
+  askAiAboutQuestion(q: ExamReviewQuestion): void {
+    const data = this.reviewData();
+    if (!data) return;
+
+    const examDetails = `${data.testTitle} ${data.testCode}`;
+    const etsTest = examDetails.match(/ETS\s*(\d{4})[\s_-]*(?:TEST|T)\s*(\d+)/i);
+    const examLabel = etsTest
+      ? `ETS ${etsTest[1]} Test ${etsTest[2]}`
+      : (data.testTitle || data.testCode).trim();
+
+    this.ragChatLauncher.openWithPrompt(`Câu ${q.displayOrder} ${examLabel} Part ${q.partNumber}: `);
   }
 
   getPartName(partNumber: number): string {

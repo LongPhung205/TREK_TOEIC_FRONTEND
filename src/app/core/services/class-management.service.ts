@@ -41,10 +41,10 @@ export class ClassManagementService {
 
   getClasses(
     filter: ClassFilter = {},
-    page: number = 0,
-    size: number = 10,
-    sortBy: string = 'startDate',
-    sortDir: string = 'DESC'
+    page = 0,
+    size = 10,
+    sortBy = 'startDate',
+    sortDir = 'DESC'
   ): Observable<ApiResponse<PageResponse<ClassSummary>>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -89,6 +89,11 @@ export class ClassManagementService {
 
   createClass(payload: CreateClassPayload): Observable<ApiResponse<ClassSummary>> {
     return this.http.post<ApiResponse<ClassSummary>>(this.baseUrl, payload);
+  }
+
+  getNextClassCode(courseId: number): Observable<ApiResponse<string>> {
+    const params = new HttpParams().set('courseId', courseId.toString());
+    return this.http.get<ApiResponse<string>>(`${this.baseUrl}/next-code`, { params });
   }
 
   updateClass(classId: number, payload: UpdateClassPayload): Observable<ApiResponse<ClassSummary>> {

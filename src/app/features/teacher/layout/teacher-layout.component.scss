@@ -448,3 +448,111 @@
     }
   }
 }
+
+/* Teacher portal uses the shared TREK TOEIC light workspace palette. */
+.teacher-sidebar {
+  background: #fff;
+  color: #0f172a;
+  border-right-color: #e2e8f0;
+  box-shadow: 2px 0 18px rgba(15, 23, 42, .04);
+}
+
+.sidebar-brand { border-bottom-color: #e2e8f0; }
+.sidebar-brand .brand-link .teacher-tag { background: #fff1e9; color: #c2410c; }
+.sidebar-user { background: #f8fafc; border-bottom-color: #e2e8f0; }
+.sidebar-user .user-avatar { background: #2563eb; box-shadow: none; }
+.sidebar-user .user-meta .user-name { color: #0f172a; }
+.sidebar-user .user-meta .user-role-badge { color: #2563eb; }
+.sidebar-nav .nav-group .group-title { color: #64748b; }
+.sidebar-nav .nav-group .nav-item { color: #475569; }
+.sidebar-nav .nav-group .nav-item svg { color: #94a3b8; }
+.sidebar-nav .nav-group .nav-item:hover { background: #eff6ff; color: #1d4ed8; }
+.sidebar-nav .nav-group .nav-item:hover svg { color: #2563eb; }
+.sidebar-nav .nav-group .nav-item.active { background: #eff6ff; color: #1d4ed8; box-shadow: inset 3px 0 #2563eb; }
+.sidebar-nav .nav-group .nav-item.active svg { color: #2563eb; }
+.sidebar-footer { border-top-color: #e2e8f0; }
+.sidebar-footer .footer-btn { color: #475569; }
+.sidebar-footer .footer-btn:hover { background: #eff6ff; color: #1d4ed8; }
+.teacher-header .header-left .badge-role { background: #eff6ff; border-color: #bfdbfe; }
+.teacher-header .header-left .badge-role .role-dot { background: #ff5e1a; box-shadow: 0 0 0 2px #ffedd5; }
+.teacher-header .header-left .badge-role .role-text { color: #1d4ed8; }
+.teacher-header .header-right .header-user-badge .badge-avatar { background: #2563eb; }
+
+@media (max-width: 768px) {
+  .teacher-shell { flex-direction: column; }
+  .teacher-sidebar { position: static; width: 100%; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid #e2e8f0; }
+  .sidebar-brand, .sidebar-user { display: none; }
+  .sidebar-nav { flex-direction: row; overflow-x: auto; gap: .25rem; padding: .5rem; scrollbar-width: thin; }
+  .sidebar-nav .nav-group { flex-direction: row; flex-shrink: 0; }
+  .sidebar-nav .nav-group .group-title { display: none; }
+  .sidebar-nav .nav-group .nav-item { white-space: nowrap; padding: .6rem .75rem; }
+  .sidebar-nav .nav-group .nav-item.active { box-shadow: inset 0 -3px #2563eb; }
+  .sidebar-footer { flex-direction: row; padding: .4rem .5rem; }
+  .sidebar-footer .footer-btn { width: auto; padding: .4rem .6rem; }
+  .teacher-header { position: static; }
+  .teacher-content { min-width: 0; }
+}
+
+.teacher-shell { background: #f1f4f8; }
+.teacher-sidebar { width: 255px; }
+.teacher-header { box-shadow: 0 2px 10px rgba(31, 45, 61, .05); }
+.teacher-content { padding: 1.5rem; }
+.sidebar-nav .nav-group .nav-item,
+.sidebar-footer .footer-btn,
+.teacher-header button { border-radius: .4rem; }
+.sidebar-nav .nav-group .nav-item:focus-visible,
+.sidebar-footer .footer-btn:focus-visible,
+.teacher-header button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .teacher-sidebar { width: 100%; }
+  .teacher-content { padding: 1rem; }
+}
+
+.teacher-sidebar {
+  position: sticky;
+  top: .75rem;
+  height: calc(100vh - 1.5rem);
+  margin: .75rem 0 .75rem .75rem;
+  border: 0;
+  border-radius: 1.25rem;
+  box-shadow: 0 22px 54px -38px rgba(30, 48, 81, .4);
+}
+
+.teacher-header {
+  position: relative;
+  top: auto;
+  min-height: 64px;
+  height: auto;
+  margin: .75rem 1.5rem 0;
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 16px 40px -30px rgba(30, 48, 81, .35);
+}
+
+.teacher-content { padding: 1.5rem; }
+
+.sidebar-nav .nav-group .nav-item,
+.sidebar-footer .footer-btn,
+.teacher-header .header-action-btn {
+  transition: transform .55s cubic-bezier(.32,.72,0,1), background-color .55s cubic-bezier(.32,.72,0,1), color .55s cubic-bezier(.32,.72,0,1);
+}
+
+.sidebar-nav .nav-group .nav-item:active,
+.sidebar-footer .footer-btn:active,
+.teacher-header .header-action-btn:active { transform: scale(.98); }
+
+@media (max-width: 768px) {
+  .teacher-sidebar { position: relative; top: auto; height: auto; margin: .75rem .75rem 0; width: auto; }
+  .teacher-header { margin: .75rem .75rem 0; }
+  .teacher-content { padding: 1rem .75rem 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-nav .nav-group .nav-item,
+  .sidebar-footer .footer-btn,
+  .teacher-header .header-action-btn { transition: none; }
+}

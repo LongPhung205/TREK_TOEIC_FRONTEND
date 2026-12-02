@@ -1,0 +1,40 @@
+<div class="cancel-page-container">
+  <div class="cancel-content-card">
+    <div class="icon-circle">
+      <span class="material-symbols-outlined">cancel</span>
+    </div>
+
+    <h1 class="cancel-title">{{ 'payment.cancel.title' | translate }}</h1>
+    <p class="cancel-desc">
+      {{ 'payment.cancel.desc' | translate }}
+    </p>
+
+    <div class="hold-notice">
+      <span class="material-symbols-outlined icon-timer">schedule</span>
+      <div>
+        <strong>{{ 'payment.cancel.holdNoticeTitle' | translate }}</strong>
+        <p>{{ 'payment.cancel.holdNoticeDesc' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      @if (enrollmentCode()) {
+        <a [routerLink]="['/payment/checkout', enrollmentCode()]" class="btn-primary">
+          <span class="material-symbols-outlined">replay</span>
+          <span>{{ 'payment.cancel.retryBtn' | translate }}</span>
+        </a>
+      }
+      <a routerLink="/my-courses" class="btn-secondary">
+        <span class="material-symbols-outlined">school</span>
+        <span>{{ 'payment.cancel.myCoursesBtn' | translate }}</span>
+      </a>
+      <a routerLink="/" class="btn-outline">
+        <span>{{ 'payment.cancel.homeBtn' | translate }}</span>
+      </a>
+    </div>
+
+    <div class="support-footer">
+      <p>{{ 'payment.cancel.supportNote' | translate: { phone: '1900 6886' } }}</p>
+    </div>
+  </div>
+</div>

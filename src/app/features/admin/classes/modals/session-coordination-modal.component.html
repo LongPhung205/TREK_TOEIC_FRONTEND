@@ -1,18 +1,88 @@
 @if (isOpen && session) {
   <div class="modal-backdrop" (click)="close()">
     <div class="modal-container modal-md" (click)="$event.stopPropagation()">
+      <!-- MODAL HEADER -->
       <div class="modal-header">
-        <div>
-          <div class="modal-sub">Điều Phối Ca Học #{{ session.sessionNumber }} &bull; {{ session.classCode }}</div>
-          <h3>{{ session.sessionDate }} ({{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }})</h3>
+        <div class="header-main">
+          <div class="header-badges">
+            <span class="session-badge">Ca #{{ session.sessionNumber }}</span>
+            @if (session.sessionType === 'MAKEUP') {
+              <span class="type-tag tag-makeup">Học Bù (Makeup)</span>
+            } @else {
+              <span class="type-tag tag-regular">Ca Chính Khóa</span>
+            }
+
+            @switch (session.status) {
+              @case ('SCHEDULED') {
+                <span class="status-tag status-scheduled">Đã lên lịch</span>
+              }
+              @case ('COMPLETED') {
+                <span class="status-tag status-completed">Đã kết thúc</span>
+              }
+              @case ('CANCELLED') {
+                <span class="status-tag status-cancelled">Đã báo nghỉ</span>
+              }
+              @default {
+                <span class="status-tag">{{ session.status }}</span>
+              }
+            }
+          </div>
+
+          <h3 class="header-title">
+            <span class="class-code-highlight">{{ session.classCode }}</span>
+            <span class="title-sep">&bull;</span>
+            <span class="class-name-txt">{{ session.className || session.courseName || 'Khóa học TOEIC' }}</span>
+          </h3>
+
+          <!-- Current Session Info Bar -->
+          <div class="current-meta-bar">
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>{{ session.sessionDate }}</span>
+            </div>
+
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>{{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }}</span>
+            </div>
+
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>{{ session.classroomCode || 'Phòng Online' }}</span>
+            </div>
+
+            <div class="meta-item teacher-meta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>{{ session.teacherName || 'Chưa phân công' }}</span>
+              @if (session.isSubstitute) {
+                <span class="sub-flag">(Đang dạy thay)</span>
+              }
+            </div>
+          </div>
         </div>
-        <button type="button" class="close-btn" (click)="close()">&times;</button>
+
+        <button type="button" class="close-btn" (click)="close()" title="Đóng modal">&times;</button>
       </div>
 
+      <!-- SEGMENTED TABS -->
       <div class="modal-tabs">
         <button
           type="button"
-          class="tab-btn"
+          class="tab-btn tab-substitute"
           [class.active]="activeTab() === 'SUBSTITUTE'"
           (click)="setTab('SUBSTITUTE')"
         >
@@ -22,12 +92,15 @@
             <line x1="20" y1="8" x2="20" y2="14"></line>
             <line x1="23" y1="11" x2="17" y2="11"></line>
           </svg>
-          Dạy Thay
+          <div class="tab-label-group">
+            <span class="tab-title">Xếp Dạy Thay</span>
+            <span class="tab-sub-hint">Đổi giảng viên đứng lớp</span>
+          </div>
         </button>
 
         <button
           type="button"
-          class="tab-btn"
+          class="tab-btn tab-reschedule"
           [class.active]="activeTab() === 'RESCHEDULE'"
           (click)="setTab('RESCHEDULE')"
         >
@@ -37,12 +110,15 @@
             <line x1="8" y1="2" x2="8" y2="6"></line>
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
-          Học Bù / Đổi Giờ
+          <div class="tab-label-group">
+            <span class="tab-title">Đổi Giờ / Học Bù</span>
+            <span class="tab-sub-hint">Chuyển ngày, giờ hoặc phòng</span>
+          </div>
         </button>
 
         <button
           type="button"
-          class="tab-btn btn-tab-cancel"
+          class="tab-btn tab-cancel"
           [class.active]="activeTab() === 'CANCEL'"
           (click)="setTab('CANCEL')"
         >
@@ -51,10 +127,14 @@
             <line x1="15" y1="9" x2="9" y2="15"></line>
             <line x1="9" y1="9" x2="15" y2="15"></line>
           </svg>
-          Báo Nghỉ Ca
+          <div class="tab-label-group">
+            <span class="tab-title">Báo Tạm Nghỉ</span>
+            <span class="tab-sub-hint">Hủy buổi học có ghi chú</span>
+          </div>
         </button>
       </div>
 
+      <!-- MODAL BODY -->
       <div class="modal-body">
         @if (errorMessage()) {
           <div class="alert-error-box">
@@ -70,22 +150,57 @@
         <!-- TAB 1: SUBSTITUTE -->
         @if (activeTab() === 'SUBSTITUTE') {
           <div class="tab-content">
-            <div class="info-card">
-              <span class="info-label">Giảng viên hiện tại:</span>
-              <span class="info-val"><strong>{{ session.teacherName || 'Chưa phân công' }}</strong></span>
-              @if (session.isSubstitute) {
-                <span class="badge-sub-notice">[Đang dạy thay cho: {{ session.originalTeacherName || 'GV chính' }}]</span>
-              }
+            <!-- Teacher Transfer Visualization Card -->
+            <div class="transfer-card">
+              <div class="teacher-box source-teacher">
+                <span class="box-label">Giảng viên hiện tại</span>
+                <strong class="teacher-name">{{ session.teacherName || 'Chưa phân công' }}</strong>
+                @if (session.isSubstitute) {
+                  <span class="badge-sub-notice">Đang dạy thay cho {{ session.originalTeacherName || 'GV chính' }}</span>
+                } @else {
+                  <span class="badge-role">Phụ trách chính</span>
+                }
+              </div>
+
+              <div class="transfer-arrow-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                <span class="transfer-label">Bàn giao ca</span>
+              </div>
+
+              <div class="teacher-box target-teacher" [class.has-selection]="substituteTeacherId">
+                <span class="box-label">Giảng viên nhận dạy thay</span>
+                @if (getSelectedSubstituteTeacher()) {
+                  <strong class="teacher-name highlight">{{ getSelectedSubstituteTeacher()!.fullName }}</strong>
+                  <span class="badge-ready">Sẵn sàng nhận ca</span>
+                } @else {
+                  <span class="placeholder-text">Chưa chọn giảng viên</span>
+                }
+              </div>
             </div>
 
             <div class="form-group">
-              <label for="subTeacherSelect">Chọn Giảng Viên Dạy Thay <span class="required">*</span></label>
+              <label for="subTeacherSelect">
+                Chọn Giảng Viên Dạy Thay <span class="required">*</span>
+              </label>
               @if (isLoadingTeachers()) {
-                <div class="loading-hint">Đang kiểm tra lịch trống của các giảng viên...</div>
+                <div class="loading-state-box">
+                  <span class="spinner-sm"></span>
+                  <span>Đang kiểm tra lịch trống và kiểm tra xung đột thời khóa biểu...</span>
+                </div>
               } @else if (availableTeachers().length === 0) {
-                <div class="warning-hint">Tất cả giảng viên khác đều đã bận lịch giảng dạy vào khung giờ này!</div>
+                <div class="warning-state-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <span>Tất cả giảng viên khác đều đã bận lịch giảng dạy vào khung giờ này. Vui lòng xem xét đổi giờ học.</span>
+                </div>
               } @else {
-                <select id="subTeacherSelect" [(ngModel)]="substituteTeacherId">
+                <select id="subTeacherSelect" class="form-select custom-select" [(ngModel)]="substituteTeacherId">
                   <option [ngValue]="null">-- Chọn giảng viên rảnh ca --</option>
                   @for (t of availableTeachers(); track t.id) {
                     <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
@@ -94,22 +209,47 @@
               }
             </div>
 
+            <!-- Quick Reason Chips -->
             <div class="form-group">
-              <label for="subReason">Lý Do Phân Công Dạy Thay</label>
+              <div class="chips-label-row">
+                <label for="subReason">Lý Do Phân Công Dạy Thay</label>
+                <span class="chips-hint">Chọn nhanh lý do:</span>
+              </div>
+              <div class="quick-chips-list">
+                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Giảng viên ốm đột xuất')">
+                  GV ốm đột xuất
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Bận công tác / Việc cá nhân')">
+                  Bận công tác
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Trùng lịch bảo vệ / Thi cử')">
+                  Trùng lịch thi cử
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Đổi ca theo thỏa thuận nội bộ')">
+                  Thỏa thuận nội bộ
+                </button>
+              </div>
               <input
                 id="subReason"
                 type="text"
-                placeholder="Ví dụ: Giảng viên chính ốm đột xuất, bận công tác..."
+                class="form-control"
+                placeholder="Nhập chi tiết lý do phân công dạy thay..."
                 [(ngModel)]="substituteReason"
               />
             </div>
 
-            <div class="notice-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <span>Hệ thống sẽ tự động gửi email thông báo phân công ca dạy cho giảng viên mới và gửi thư báo cho học viên trong lớp.</span>
+            <!-- Email Notification Notice -->
+            <div class="notice-card notice-info">
+              <div class="notice-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <div class="notice-body">
+                <strong>Tự động kích hoạt luồng thông báo qua Email:</strong>
+                <p>Hệ thống sẽ gửi thư xác nhận ca dạy cho giảng viên dạy thay, thư thông báo tới giảng viên chính và email cập nhật thông tin cho toàn bộ học viên trong lớp.</p>
+              </div>
             </div>
           </div>
         }
@@ -117,12 +257,34 @@
         <!-- TAB 2: RESCHEDULE -->
         @if (activeTab() === 'RESCHEDULE') {
           <div class="tab-content">
+            <!-- Current vs Target Reschedule Banner -->
+            <div class="reschedule-preview-card">
+              <div class="reschedule-col current-side">
+                <span class="col-lbl">Lịch hiện tại</span>
+                <strong class="col-val">{{ session.sessionDate }}</strong>
+                <span class="col-sub">{{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }} &bull; {{ session.classroomCode || 'Online' }}</span>
+              </div>
+              <div class="reschedule-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </div>
+              <div class="reschedule-col target-side">
+                <span class="col-lbl">Lịch mới dự kiến</span>
+                <strong class="col-val text-primary">{{ newDate || 'Chọn ngày mới' }}</strong>
+                <span class="col-sub">{{ newStartTime || '--:--' }} - {{ newEndTime || '--:--' }} &bull; {{ getSelectedRoom()?.code || 'Chưa chọn phòng' }}</span>
+              </div>
+            </div>
+
+            <!-- Date & Time Row -->
             <div class="form-row three-cols">
               <div class="form-group">
                 <label for="rescheduleDate">Ngày Học Mới <span class="required">*</span></label>
                 <input
                   id="rescheduleDate"
                   type="date"
+                  class="form-control"
                   [(ngModel)]="newDate"
                   (change)="loadAvailableRooms()"
                 />
@@ -133,6 +295,7 @@
                 <input
                   id="rescheduleStart"
                   type="time"
+                  class="form-control"
                   [(ngModel)]="newStartTime"
                   (change)="loadAvailableRooms()"
                 />
@@ -143,44 +306,106 @@
                 <input
                   id="rescheduleEnd"
                   type="time"
+                  class="form-control"
                   [(ngModel)]="newEndTime"
                   (change)="loadAvailableRooms()"
                 />
               </div>
             </div>
 
+            <!-- Campus Filter & Room Selector -->
             <div class="form-group">
-              <label for="rescheduleRoom">Phòng Học Mới</label>
+              <div class="room-filter-header">
+                <label for="rescheduleRoom">Phòng Học Mới Tại Khung Giờ Này</label>
+                <div class="campus-pills">
+                  <button
+                    type="button"
+                    class="campus-pill"
+                    [class.active]="campusFilter === 'ALL'"
+                    (click)="setCampusFilter('ALL')"
+                  >
+                    Tất cả cơ sở
+                  </button>
+                  <button
+                    type="button"
+                    class="campus-pill"
+                    [class.active]="campusFilter === 'CAU_GIAY'"
+                    (click)="setCampusFilter('CAU_GIAY')"
+                  >
+                    Cầu Giấy
+                  </button>
+                  <button
+                    type="button"
+                    class="campus-pill"
+                    [class.active]="campusFilter === 'BACH_KHOA'"
+                    (click)="setCampusFilter('BACH_KHOA')"
+                  >
+                    Bách Khoa
+                  </button>
+                </div>
+              </div>
+
               @if (isLoadingRooms()) {
-                <div class="loading-hint">Đang kiểm tra phòng học còn trống...</div>
+                <div class="loading-state-box">
+                  <span class="spinner-sm"></span>
+                  <span>Đang dò tìm phòng học còn trống chỗ theo khung giờ...</span>
+                </div>
               } @else {
-                <select id="rescheduleRoom" [(ngModel)]="newClassroomId">
-                  <option [ngValue]="null">-- Trực tuyến / Không chọn phòng vật lý --</option>
+                <select id="rescheduleRoom" class="form-select custom-select" [(ngModel)]="newClassroomId">
+                  <option [ngValue]="null">-- Trực tuyến (Online / LiveKit) --</option>
+                  @if (getCurrentRoomOption(); as currentRoom) {
+                    <option [ngValue]="currentRoom.id">Phòng hiện tại ({{ currentRoom.code }})</option>
+                  }
                   @for (r of availableRooms(); track r.id) {
-                    <option [value]="r.id">
-                      {{ r.code }} ({{ r.capacity }} chỗ - {{ r.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }})
+                    <option [ngValue]="r.id">
+                      {{ r.code }} ({{ r.capacity }} chỗ - Cơ sở {{ r.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }})
                     </option>
                   }
                 </select>
               }
             </div>
 
+            <!-- Quick Reason Chips -->
             <div class="form-group">
-              <label for="rescheduleReason">Lý Do Đổi Lịch / Học Bù</label>
+              <div class="chips-label-row">
+                <label for="rescheduleReason">Lý Do Đổi Lịch / Học Bù</label>
+                <span class="chips-hint">Gợi ý lý do:</span>
+              </div>
+              <div class="quick-chips-list">
+                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Học bù cho buổi nghỉ ngày lễ')">
+                  Bù ngày lễ
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Lớp thống nhất biểu quyết đổi lịch')">
+                  Biểu quyết đổi giờ
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Tránh lịch thi học kỳ của sinh viên')">
+                  Tránh lịch thi
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Bảo trì cơ sở vật chất phòng học')">
+                  Bảo trì phòng
+                </button>
+              </div>
               <input
                 id="rescheduleReason"
                 type="text"
-                placeholder="Ví dụ: Học bù cho buổi nghỉ ngày lễ, đổi giờ theo đề xuất của lớp..."
+                class="form-control"
+                placeholder="Nhập lý do đổi lịch hoặc nội dung buổi học bù..."
                 [(ngModel)]="rescheduleReason"
               />
             </div>
 
-            <div class="notice-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <span>Buổi học sẽ được đổi loại thành <strong>HỌC BÙ (MAKEUP)</strong> và tự động gửi thông báo qua email cho học viên.</span>
+            <!-- Reschedule Notice -->
+            <div class="notice-card notice-purple">
+              <div class="notice-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <div class="notice-body">
+                <strong>Ca học sẽ được gắn nhãn HỌC BÙ (MAKEUP):</strong>
+                <p>Hệ thống tự động đồng bộ lên thời khóa biểu của giảng viên, cập nhật thông báo tới sinh viên và mở phòng học tương ứng.</p>
+              </div>
             </div>
           </div>
         }
@@ -188,8 +413,8 @@
         <!-- TAB 3: CANCEL -->
         @if (activeTab() === 'CANCEL') {
           <div class="tab-content">
-            <div class="cancel-warning-card">
-              <div class="warning-icon">
+            <div class="cancel-warning-banner">
+              <div class="warning-icon-wrapper">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                   <line x1="12" y1="9" x2="12" y2="13"></line>
@@ -197,20 +422,41 @@
                 </svg>
               </div>
               <div class="warning-body">
-                <h4>Xác Nhận Báo Tạm Nghỉ Ca Học</h4>
+                <h4>Xác Nhận Báo Tạm Nghỉ Ca Học Này</h4>
                 <p>
-                  Ca học #{{ session.sessionNumber }} ngày {{ session.sessionDate }} sẽ được đánh dấu <strong>ĐÃ NGHỈ</strong>.
-                  Sau khi báo nghỉ, giáo vụ có thể xếp một buổi học bù (Makeup) mới để bù đắp số lượng buổi học cho học viên.
+                  Ca học #{{ session.sessionNumber }} ngày <strong>{{ session.sessionDate }}</strong> sẽ được chuyển sang trạng thái <strong>ĐÃ NGHỈ</strong>.
+                </p>
+                <p class="warning-sub">
+                  Sau khi báo nghỉ, trung tâm có thể chủ động xếp lịch học bù mới bất kỳ lúc nào để hoàn thành đúng số buổi cam kết của khóa học.
                 </p>
               </div>
             </div>
 
+            <!-- Quick Reason Chips -->
             <div class="form-group">
-              <label for="cancelReason">Lý Do Báo Nghỉ Ca <span class="required">*</span></label>
+              <div class="chips-label-row">
+                <label for="cancelReason">Lý Do Báo Nghỉ Ca <span class="required">*</span></label>
+                <span class="chips-hint">Lý do phổ biến:</span>
+              </div>
+              <div class="quick-chips-list">
+                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Thời tiết xấu / Bão lụt')">
+                  Thời tiết xấu / Bão
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Trung tâm bảo trì sự kiện đột xuất')">
+                  Bảo trì trung tâm
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Nghỉ đột xuất theo chỉ thị toàn quốc')">
+                  Chỉ thị đột xuất
+                </button>
+                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Sự cố mất điện hoặc mạng tại cơ sở')">
+                  Sự cố mất điện
+                </button>
+              </div>
               <textarea
                 id="cancelReason"
                 rows="3"
-                placeholder="Nhập lý do báo nghỉ ca (ví dụ: Nghỉ bão lụt, thời tiết xấu, trung tâm bảo trì sự kiện...)"
+                class="form-control"
+                placeholder="Nhập cụ thể lý do báo nghỉ ca học để ghi nhận vào lịch sử lớp học..."
                 [(ngModel)]="cancelReason"
               ></textarea>
             </div>
@@ -218,22 +464,27 @@
         }
       </div>
 
+      <!-- MODAL FOOTER -->
       <div class="modal-footer">
         <button type="button" class="btn-cancel" (click)="close()" [disabled]="isSubmitting()">
-          Đóng
+          Hủy Bỏ
         </button>
 
         @if (activeTab() === 'SUBSTITUTE') {
           <button
             type="button"
-            class="btn-action primary"
+            class="btn-submit btn-primary"
             (click)="submitSubstitute()"
             [disabled]="isSubmitting() || !substituteTeacherId"
           >
             @if (isSubmitting()) {
-              <span class="btn-spinner"></span> Đang cập nhật...
+              <span class="spinner-sm"></span>
+              <span>Đang lưu...</span>
             } @else {
-              Xác Nhận Dạy Thay
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Xác Nhận Dạy Thay</span>
             }
           </button>
         }
@@ -241,14 +492,18 @@
         @if (activeTab() === 'RESCHEDULE') {
           <button
             type="button"
-            class="btn-action primary"
+            class="btn-submit btn-primary"
             (click)="submitReschedule()"
             [disabled]="isSubmitting() || !newDate"
           >
             @if (isSubmitting()) {
-              <span class="btn-spinner"></span> Đang cập nhật...
+              <span class="spinner-sm"></span>
+              <span>Đang lưu...</span>
             } @else {
-              Xác Nhận Đổi Lịch / Học Bù
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Xác Nhận Đổi Giờ & Học Bù</span>
             }
           </button>
         }
@@ -256,14 +511,19 @@
         @if (activeTab() === 'CANCEL') {
           <button
             type="button"
-            class="btn-action danger"
+            class="btn-submit btn-danger"
             (click)="submitCancel()"
             [disabled]="isSubmitting() || !cancelReason.trim()"
           >
             @if (isSubmitting()) {
-              <span class="btn-spinner"></span> Đang báo nghỉ...
+              <span class="spinner-sm"></span>
+              <span>Đang báo nghỉ...</span>
             } @else {
-              Xác Nhận Báo Nghỉ Ca
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              <span>Xác Nhận Báo Nghỉ Ca</span>
             }
           </button>
         }

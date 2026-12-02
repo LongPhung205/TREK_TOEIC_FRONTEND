@@ -1,218 +1,637 @@
-<div class="result-container">
-  <!-- Loading State -->
-  <div *ngIf="loading()" class="loading-box">
-    <div class="spinner"></div>
-    <p>Đang tổng hợp điểm số và phân tích kết quả...</p>
-  </div>
+<div class="exam-result-page">
+  <!-- 1. Standardized Platform Header -->
+  <app-header />
 
-  <div *ngIf="!loading() && result()" class="content-wrapper">
-    <!-- Breadcrumb & Title -->
-    <header class="result-header">
-      <div class="breadcrumb">
-        <a routerLink="/exam" class="crumb-link">Danh Sách Đề Thi</a>
-        <span class="crumb-sep">/</span>
-        <span class="current">Báo Cáo Kết Quả</span>
+  <!-- 2. Main Content Container -->
+  <main class="main-content">
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="loading-state-wrapper">
+        <div class="spinner-ring"></div>
+        <h3 class="loading-title">{{ 'exam.result.loading' | translate }}</h3>
       </div>
-      <h1 class="header-title">Kết Quả Bài Thi TOEIC</h1>
-      <p class="header-sub">
-        Đề thi: <strong>{{ result()?.testTitle }}</strong> (Mã đề: <code>{{ result()?.testCode }}</code>)
-      </p>
-    </header>
+    } @else {
+      @if (result(); as res) {
+        <div class="result-layout">
 
-    <!-- Score Overview Cards -->
-    <section class="scores-hero-card">
-      <div class="hero-main-score">
-        <span class="score-label">TỔNG ĐIỂM TOEIC</span>
-        <div class="score-number">{{ result()?.totalScore }}</div>
-        <span class="score-scale">Thang điểm chuẩn 10 - 990</span>
-      </div>
-
-      <div class="hero-split-scores">
-        <!-- Listening Score -->
-        <div class="sub-score-box listening-box">
-          <div class="box-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            </svg>
-            <span class="box-title">Listening</span>
-          </div>
-          <div class="box-score">{{ result()?.listeningScore }} <span>/ 495</span></div>
-          <p class="box-meta">Số câu đúng: <strong>{{ result()?.listeningCorrect }}</strong> / 100 câu</p>
-        </div>
-
-        <!-- Reading Score -->
-        <div class="sub-score-box reading-box">
-          <div class="box-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-            <span class="box-title">Reading</span>
-          </div>
-          <div class="box-score">{{ result()?.readingScore }} <span>/ 495</span></div>
-          <p class="box-meta">Số câu đúng: <strong>{{ result()?.readingCorrect }}</strong> / 100 câu</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- General Stats Row -->
-    <section class="meta-stats-row">
-      <div class="meta-cell">
-        <span class="meta-lbl">Thời Gian Làm Bài</span>
-        <span class="meta-val">{{ formatDuration(result()?.timeSpentSeconds || 0) }}</span>
-      </div>
-      <div class="meta-cell">
-        <span class="meta-lbl">Tổng Câu Đúng</span>
-        <span class="meta-val text-success">{{ result()?.totalCorrect }} / {{ result()?.totalQuestions }}</span>
-      </div>
-      <div class="meta-cell">
-        <span class="meta-lbl">Tỷ Lệ Chính Xác</span>
-        <span class="meta-val text-primary">{{ result()?.overallAccuracyPercentage }}%</span>
-      </div>
-      <div class="meta-cell">
-        <span class="meta-lbl">Chế Độ Thi</span>
-        <span class="meta-val">{{ result()?.mode === 'FULL_TEST' ? 'Full Test 200 câu' : 'Luyện tập' }}</span>
-      </div>
-    </section>
-
-    <section class="diagnostic-card" aria-labelledby="diagnostic-title">
-      <div class="diagnostic-heading">
-        <div>
-          <p class="diagnostic-eyebrow">{{ 'learningPlan.diagnosticEyebrow' | translate }}</p>
-          <h2 id="diagnostic-title">{{ 'learningPlan.diagnosticTitle' | translate }}</h2>
-          <p>{{ 'learningPlan.diagnosticSubtitle' | translate }}</p>
-        </div>
-        <button *ngIf="planId" type="button" class="btn-action-primary" (click)="continuePlan()">
-          {{ 'learningPlan.continuePlan' | translate }}
-        </button>
-      </div>
-
-      <div *ngIf="diagnosticLoading()" class="diagnostic-message" role="status">{{ 'learningPlan.loadingDiagnostic' | translate }}</div>
-      <div *ngIf="diagnosticError()" class="diagnostic-message diagnostic-error" role="alert">
-        <span>{{ 'learningPlan.diagnosticError' | translate }}</span>
-        <button type="button" class="text-button" (click)="loadDiagnostic()">{{ 'learningPlan.retry' | translate }}</button>
-      </div>
-      <ng-container *ngIf="!diagnosticLoading() && !diagnosticError() && diagnostic() as report">
-        <div class="diagnostic-part-grid">
-          <article class="diagnostic-part" *ngFor="let part of report.parts">
-            <div class="part-line"><strong>{{ part.partName }}</strong><span>{{ part.wrongRate }}% {{ 'learningPlan.wrongRate' | translate }}</span></div>
-            <div class="part-counts">
-              <span>{{ 'learningPlan.answered' | translate }}: {{ part.answeredCount }}/{{ part.totalQuestions }}</span>
-              <span class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ part.wrongCount }}</span>
-              <span>{{ 'learningPlan.unanswered' | translate }}: {{ part.unattemptedCount }}</span>
+        <!-- Top Global Sub-Bar: Breadcrumb & Quick Actions -->
+        <section class="top-action-bar">
+          <div class="bar-inner">
+            <div class="breadcrumb-trail">
+              <a routerLink="/" class="crumb-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>{{ 'exam.result.breadcrumbHome' | translate }}</span>
+              </a>
+              <span class="crumb-sep">/</span>
+              <a routerLink="/exam" class="crumb-link">
+                {{ 'exam.result.breadcrumbExams' | translate }}
+              </a>
+              <span class="crumb-sep">/</span>
+              <span class="crumb-current">{{ res.testTitle }}</span>
+              <span class="crumb-sep">/</span>
+              <span class="crumb-badge">{{ 'exam.result.breadcrumbReport' | translate }}</span>
             </div>
-            <div class="diagnostic-bar" role="img" [attr.aria-label]="part.wrongRate + '% ' + ('learningPlan.wrongRate' | translate)">
-              <span [style.width.%]="part.wrongRate"></span>
+
+            <div class="quick-tools">
+              <button type="button" class="btn-tool" (click)="printResult()" title="In PDF phiếu điểm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 9V2h12v7"></path>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                <span>{{ 'exam.result.printPdf' | translate }}</span>
+              </button>
+
+              <button type="button" class="btn-tool btn-share" (click)="shareResult()" title="Sao chép liên kết chia sẻ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                <span>{{ 'exam.result.share' | translate }}</span>
+              </button>
+
+              @if (copiedToast()) {
+                <div class="toast-popup">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>{{ 'exam.result.shareCopied' | translate }}</span>
+                </div>
+              }
             </div>
-          </article>
-        </div>
-
-        <div class="diagnostic-groups">
-          <h3>{{ 'learningPlan.wrongTypes' | translate }}</h3>
-          <div *ngIf="!report.wrongGroups.length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
-          <div class="wrong-group" *ngFor="let group of report.wrongGroups">
-            <div><strong>{{ group.label }}</strong><span>Part {{ group.partNumber }}<ng-container *ngIf="group.topicTag"> · {{ group.topicTag }}</ng-container></span></div>
-            <span class="wrong-count">{{ group.wrongCount }}/{{ group.answeredCount }} · {{ group.wrongRate }}%</span>
           </div>
-        </div>
+        </section>
 
-        <div class="plan-cta" *ngIf="result()?.mode === 'FULL_TEST' && !planId">
-          <div *ngIf="!planFormOpen()">
-            <h3>{{ 'learningPlan.createTitle' | translate }}</h3>
-            <p>{{ 'learningPlan.createDescription' | translate }}</p>
-            <button type="button" class="btn-action-primary" (click)="planFormOpen.set(true)">{{ 'learningPlan.useAsBaseline' | translate }}</button>
+        <!-- Page Header Sub-Card -->
+        <section class="page-header-card">
+          <div class="header-content">
+            <div class="header-main-info">
+              <div class="timestamp-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>{{ 'exam.result.submittedAt' | translate: { time: formattedSubmittedTime() } }}</span>
+              </div>
+              <h1 class="header-title">{{ 'exam.result.pageTitle' | translate }}</h1>
+              <p class="header-subtitle">
+                {{ 'exam.result.testLabel' | translate }}
+                <strong class="highlight-test">{{ res.testTitle }}</strong>
+                ({{ 'exam.result.testCode' | translate }} <code>{{ res.testCode }}</code>)
+                &bull;
+                <span class="mode-tag">{{ res.mode === 'FULL_TEST' ? ('exam.result.fullTestMode' | translate) : ('exam.result.practiceMode' | translate) }}</span>
+              </p>
+            </div>
+
+            <!-- Mini Summary Metrics Grid -->
+            <div class="mini-metrics-grid">
+              <div class="metric-card">
+                <span class="metric-label">{{ 'exam.result.timeSpent' | translate }}</span>
+                <span class="metric-val text-blue">
+                  {{ 'exam.result.timeSpentValue' | translate: { mins: timeSpentMinutes(), total: 120 } }}
+                </span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">{{ 'exam.result.accuracyRate' | translate }}</span>
+                <span class="metric-val text-emerald">
+                  {{ res.overallAccuracyPercentage }}%
+                </span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">{{ 'exam.result.totalCorrect' | translate }}</span>
+                <span class="metric-val text-orange">
+                  {{ 'exam.result.questionsCount' | translate: { correct: res.totalCorrect, total: res.totalQuestions } }}
+                </span>
+              </div>
+            </div>
           </div>
-          <form *ngIf="planFormOpen()" (ngSubmit)="createPlan()" class="plan-form">
-            <label for="target-days">{{ 'learningPlan.targetDays' | translate }}</label>
-            <div class="plan-form-row">
-              <input id="target-days" name="targetDays" type="number" min="1" max="90" required [ngModel]="targetDays()" (ngModelChange)="targetDays.set($event)">
-              <span>{{ 'learningPlan.daysUnit' | translate }}</span>
-              <button type="submit" class="btn-action-primary" [disabled]="creatingPlan() || targetDays() < 1 || targetDays() > 90">
-                {{ (creatingPlan() ? 'learningPlan.creating' : 'learningPlan.create') | translate }}
+        </section>
+
+        <!-- SECTION 1: HERO SCORE BANNER (3 Cards) -->
+        <section class="hero-scores-section">
+          <div class="scores-grid">
+            <!-- Card 1: Tổng Điểm Ước Tính -->
+            <div class="score-card total-score-card">
+              <div class="card-glow-circle"></div>
+              <div class="card-inner-top">
+                <div class="badges-row">
+                  <span class="badge-tag badge-orange">{{ 'exam.result.totalScoreEstimate' | translate }}</span>
+                  <span class="badge-tag badge-emerald">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    {{ 'exam.result.targetAchieved' | translate: { target: 800 } }}
+                  </span>
+                </div>
+                <div class="big-score-wrap">
+                  <span class="big-score-num">{{ res.totalScore }}</span>
+                  <span class="score-out-of">{{ 'exam.result.scoreOutOf' | translate }}</span>
+                </div>
+              </div>
+              <div class="card-inner-bottom">
+                <span class="cefr-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="7"></circle>
+                    <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                  </svg>
+                  {{ cefrInfo().key | translate }}
+                </span>
+                <span class="rank-badge">{{ 'exam.result.topPercent' | translate: { percent: cefrInfo().rank } }}</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Listening (Part 1 - 4) -->
+            <div class="score-card listening-card">
+              <div class="card-glow-circle blue-glow"></div>
+              <div class="card-inner-top">
+                <div class="card-header-bar">
+                  <div class="skill-identity">
+                    <span class="icon-avatar bg-blue">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      </svg>
+                    </span>
+                    <h3 class="skill-title text-blue">{{ 'exam.result.listeningTitle' | translate }}</h3>
+                  </div>
+                  <span class="parts-range-badge bg-blue-subtle">{{ 'exam.result.listeningParts' | translate }}</span>
+                </div>
+                <div class="sub-score-wrap">
+                  <div class="score-line">
+                    <span class="sub-score-num text-blue">{{ res.listeningScore }}</span>
+                    <span class="sub-score-max">{{ 'exam.result.listeningScoreOutOf' | translate }}</span>
+                  </div>
+                  <p class="sub-score-meta">
+                    {{ 'exam.result.listeningCorrectCount' | translate: { correct: res.listeningCorrect, total: 100 } }}
+                  </p>
+                </div>
+              </div>
+              <div class="card-inner-bottom-grid border-blue">
+                <div class="col-stat">
+                  <span class="stat-lbl">{{ 'exam.result.accuracy' | translate }}</span>
+                  <span class="stat-val text-blue">{{ listeningAccuracy() }}%</span>
+                </div>
+                <div class="col-stat text-right">
+                  <span class="stat-lbl">{{ 'exam.result.avgSpeed' | translate }}</span>
+                  <span class="stat-val">{{ 'exam.result.secondsPerQuestion' | translate: { seconds: avgListeningSpeed() } }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Reading (Part 5 - 7) -->
+            <div class="score-card reading-card">
+              <div class="card-glow-circle rose-glow"></div>
+              <div class="card-inner-top">
+                <div class="card-header-bar">
+                  <div class="skill-identity">
+                    <span class="icon-avatar bg-orange">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                      </svg>
+                    </span>
+                    <h3 class="skill-title text-orange">{{ 'exam.result.readingTitle' | translate }}</h3>
+                  </div>
+                  <span class="parts-range-badge bg-orange-subtle">{{ 'exam.result.readingParts' | translate }}</span>
+                </div>
+                <div class="sub-score-wrap">
+                  <div class="score-line">
+                    <span class="sub-score-num text-orange">{{ res.readingScore }}</span>
+                    <span class="sub-score-max">{{ 'exam.result.readingScoreOutOf' | translate }}</span>
+                  </div>
+                  <p class="sub-score-meta">
+                    {{ 'exam.result.readingCorrectCount' | translate: { correct: res.readingCorrect, total: 100 } }}
+                  </p>
+                </div>
+              </div>
+              <div class="card-inner-bottom-grid border-orange">
+                <div class="col-stat">
+                  <span class="stat-lbl">{{ 'exam.result.accuracy' | translate }}</span>
+                  <span class="stat-val text-orange">{{ readingAccuracy() }}%</span>
+                </div>
+                <div class="col-stat text-right">
+                  <span class="stat-lbl">{{ 'exam.result.avgSpeed' | translate }}</span>
+                  <span class="stat-val">{{ 'exam.result.secondsPerQuestion' | translate: { seconds: avgReadingSpeed() } }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PART 1 - PART 7 VISUAL ACCURACY CHART -->
+        <section class="section-card part-analysis-card">
+          <div class="card-top-header">
+            <div class="title-wrap">
+              <div class="header-icon-title">
+                <span class="icon-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                  </svg>
+                </span>
+                <h2 class="title-text">{{ 'exam.result.breakdownTitle' | translate }}</h2>
+              </div>
+              <p class="desc-text">{{ 'exam.result.breakdownDesc' | translate }}</p>
+            </div>
+
+            <!-- Legend Pills -->
+            <div class="chart-legend-pills">
+              <div class="legend-pill">
+                <span class="dot-legend bg-blue"></span>
+                <span>{{ 'exam.result.listeningParts' | translate }}</span>
+              </div>
+              <div class="legend-pill">
+                <span class="dot-legend bg-orange"></span>
+                <span>{{ 'exam.result.readingParts' | translate }}</span>
+              </div>
+              <div class="legend-pill benchmark-pill">
+                <span class="line-legend dashed-amber"></span>
+                <span>{{ 'exam.result.standardBenchmark' | translate }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Bar Chart Container -->
+          <div class="visual-chart-wrap">
+            <!-- 80% Benchmark Line -->
+            <div class="benchmark-line-wrap" style="bottom: 80%;">
+              <div class="benchmark-dashed-line"></div>
+              <span class="benchmark-tag">{{ 'exam.result.benchmark80' | translate }}</span>
+            </div>
+
+            <!-- Scale Grid Lines (0%, 25%, 50%, 75%, 100%) -->
+            <div class="chart-grid-lines">
+              <div class="grid-line" style="bottom: 100%;"><span class="line-pct">100%</span></div>
+              <div class="grid-line" style="bottom: 75%;"><span class="line-pct">75%</span></div>
+              <div class="grid-line" style="bottom: 50%;"><span class="line-pct">50%</span></div>
+              <div class="grid-line" style="bottom: 25%;"><span class="line-pct">25%</span></div>
+              <div class="grid-line" style="bottom: 0%;"><span class="line-pct">0%</span></div>
+            </div>
+
+            <!-- Columns for Part 1 to Part 7 -->
+            <div class="chart-columns-grid">
+              @for (p of sortedParts(); track p.partNumber) {
+                <div class="chart-bar-column">
+                  <div class="bar-top-info">
+                    <span class="pct-num" [class.text-blue]="p.partNumber <= 4" [class.text-orange]="p.partNumber > 4">
+                      {{ p.accuracyPercentage }}%
+                    </span>
+                    <span class="eval-tag" [ngClass]="getPartEvaluation(p.accuracyPercentage).cssClass">
+                      {{ getPartEvaluation(p.accuracyPercentage).tagKey | translate }}
+                    </span>
+                  </div>
+
+                  <div class="bar-track">
+                    <div
+                      class="bar-fill"
+                      [class.fill-blue]="p.partNumber <= 4"
+                      [class.fill-orange]="p.partNumber > 4"
+                      [style.height.%]="p.accuracyPercentage"
+                    ></div>
+                  </div>
+
+                  <div class="bar-bottom-meta">
+                    <span class="part-code-badge" [class.badge-blue]="p.partNumber <= 4" [class.badge-orange]="p.partNumber > 4">
+                      Part {{ p.partNumber }}
+                    </span>
+                    <span class="part-name-label" [title]="p.partName">{{ cleanPartName(p.partName) }}</span>
+                    <span class="part-score-sub">{{ p.correctCount }}/{{ p.totalQuestions }} câu</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Skill Highlights & Bottleneck Row -->
+          <div class="skill-highlight-row">
+            <div class="highlight-box bg-blue-light">
+              <div class="highlight-info">
+                <span class="hl-label text-blue">{{ 'exam.result.skillListening' | translate }}</span>
+                <div class="hl-val text-blue">
+                  {{ listeningAccuracy() }}%
+                  <span class="sub-hl">{{ 'exam.result.accuracy' | translate }}</span>
+                </div>
+              </div>
+              <div class="hl-right">
+                <span class="sub-lbl">{{ 'exam.result.avgSpeed' | translate }}</span>
+                <span class="sub-val">{{ 'exam.result.secondsPerQuestion' | translate: { seconds: avgListeningSpeed() } }}</span>
+              </div>
+            </div>
+
+            <div class="highlight-box bg-orange-light">
+              <div class="highlight-info">
+                <span class="hl-label text-orange">{{ 'exam.result.skillReading' | translate }}</span>
+                <div class="hl-val text-orange">
+                  {{ readingAccuracy() }}%
+                  <span class="sub-hl">{{ 'exam.result.accuracy' | translate }}</span>
+                </div>
+              </div>
+              <div class="hl-right">
+                <span class="sub-lbl">{{ 'exam.result.avgSpeed' | translate }}</span>
+                <span class="sub-val">{{ 'exam.result.secondsPerQuestion' | translate: { seconds: avgReadingSpeed() } }}</span>
+              </div>
+            </div>
+
+            <div class="highlight-box bg-amber-light">
+              <div class="highlight-info">
+                <span class="hl-label text-amber">{{ 'exam.result.bottleneckTitle' | translate }}</span>
+                <div class="hl-val-parts">
+                  @for (w of weakestInsights(); track w.partNumber; let last = $last) {
+                    <span>Part {{ w.partNumber }} (-{{ w.wrongCount }}c){{ !last ? ' • ' : '' }}</span>
+                  }
+                </div>
+              </div>
+              <div class="hl-right">
+                <span class="gain-badge">{{ 'exam.result.weakPartsCount' | translate: { count: weakestInsights().length } }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Actions Bar -->
+          <div class="actions-panel">
+            <a routerLink="/exam" class="btn-action btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>{{ 'exam.result.actionBackList' | translate }}</span>
+            </a>
+
+            <button type="button" class="btn-action btn-warning" (click)="practiceWrongQuestions()" [disabled]="startingPractice()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ startingPractice() ? ('exam.result.actionPracticeWrongLoading' | translate) : ('exam.result.actionPracticeWrong' | translate) }}</span>
+            </button>
+
+            <button type="button" class="btn-action btn-secondary" (click)="retakeTest()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+              <span>{{ 'exam.result.actionRetake' | translate }}</span>
+            </button>
+
+            <button type="button" class="btn-action btn-primary" (click)="goToReview()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+              <span>{{ 'exam.result.actionViewReview' | translate }}</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION 3: DATA-BASED DIAGNOSIS & 6-DIMENSION RADAR -->
+        <section class="ai-radar-section">
+          <!-- Left: answer-backed diagnostic and remediation plan -->
+          <div class="section-card ai-diagnostic-card">
+            <div class="card-head-simple between">
+              <div class="header-icon-title">
+                <span class="icon-box ai-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="head-title">{{ 'learningPlan.diagnosticTitle' | translate }}</h3>
+                  <p class="head-sub">{{ 'learningPlan.diagnosticSubtitle' | translate }}</p>
+                </div>
+              </div>
+              <button *ngIf="planId" type="button" class="btn-action btn-primary" (click)="continuePlan()">
+                {{ 'learningPlan.continuePlan' | translate }}
               </button>
             </div>
-            <p class="form-hint">{{ 'learningPlan.planHint' | translate }}</p>
-            <p *ngIf="planError()" class="diagnostic-error" role="alert">{{ 'learningPlan.createError' | translate }}</p>
-          </form>
-        </div>
-      </ng-container>
-    </section>
 
-    <!-- Part Breakdown Table -->
-    <section class="breakdown-card">
-      <h3 class="section-title">Thống Kê Chi Tiết Từng Phần (Part 1 - 7)</h3>
-
-      <div class="table-responsive">
-        <table class="part-table">
-          <thead>
-            <tr>
-              <th>Phần Thi</th>
-              <th>Kỹ Năng</th>
-              <th class="text-center">Số Câu</th>
-              <th class="text-center">Đúng</th>
-              <th class="text-center">Sai</th>
-              <th class="text-center">Bỏ Qua</th>
-              <th class="text-right">Tỷ Lệ Chính Xác</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let p of result()?.partStats">
-              <td class="font-bold">{{ p.partName }}</td>
-              <td>
-                <span class="section-badge" [class.badge-listening]="p.section === 'LISTENING'" [class.badge-reading]="p.section === 'READING'">
-                  {{ p.section }}
-                </span>
-              </td>
-              <td class="text-center">{{ p.totalQuestions }}</td>
-              <td class="text-center text-success font-bold">{{ p.correctCount }}</td>
-              <td class="text-center text-danger">{{ p.wrongCount }}</td>
-              <td class="text-center text-muted">{{ p.unattemptedCount }}</td>
-              <td class="text-right">
-                <div class="accuracy-bar-wrap">
-                  <div class="accuracy-bar-bg">
-                    <div class="accuracy-bar-fill" [style.width.%]="p.accuracyPercentage"></div>
-                  </div>
-                  <span class="accuracy-num">{{ p.accuracyPercentage }}%</span>
+            <div *ngIf="diagnosticLoading()" class="diagnostic-message" role="status">{{ 'learningPlan.loadingDiagnostic' | translate }}</div>
+            <div *ngIf="diagnosticError()" class="diagnostic-message diagnostic-error" role="alert">
+              <span>{{ 'learningPlan.diagnosticError' | translate }}</span>
+              <button type="button" class="text-button" (click)="loadDiagnostic()">{{ 'learningPlan.retry' | translate }}</button>
+            </div>
+            <ng-container *ngIf="!diagnosticLoading() && !diagnosticError() && diagnostic() as report">
+              <div class="diagnostic-groups">
+                <h4>{{ 'learningPlan.wrongTypes' | translate }}</h4>
+                <div *ngIf="!diagnosticParts().length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
+                <div class="diagnostic-part-list" *ngIf="diagnosticParts().length">
+                  <section class="diagnostic-part-panel" *ngFor="let part of diagnosticParts()">
+                    <button
+                      type="button"
+                      class="diagnostic-part-trigger"
+                      [attr.aria-expanded]="expandedDiagnosticPart() === part.partNumber"
+                      (click)="toggleDiagnosticPart(part.partNumber)">
+                      <span class="diagnostic-part-heading">
+                        <strong>Part {{ part.partNumber }}</strong>
+                        <span>{{ part.partName }}</span>
+                      </span>
+                      <span class="part-review-summary">
+                        <span *ngIf="part.wrongCount > 0" class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ part.wrongCount }}</span>
+                        <span *ngIf="part.unattemptedCount > 0" class="unattempted-count">{{ 'learningPlan.unanswered' | translate }}: {{ part.unattemptedCount }}</span>
+                      </span>
+                      <svg class="part-chevron" [class.expanded]="expandedDiagnosticPart() === part.partNumber" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </button>
+                    <div class="diagnostic-type-list" *ngIf="expandedDiagnosticPart() === part.partNumber">
+                      <div *ngIf="!part.questionTypes.length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
+                      <div class="wrong-group" *ngFor="let group of part.questionTypes">
+                        <div class="question-type-info"><strong>{{ group.label }}</strong></div>
+                        <div class="question-type-counts">
+                          <span *ngIf="group.wrongCount > 0" class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ group.wrongCount }}</span>
+                          <span *ngIf="group.unattemptedCount > 0" class="unattempted-count">{{ 'learningPlan.unanswered' | translate }}: {{ group.unattemptedCount }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+              </div>
 
-    <!-- Primary Action Buttons -->
-    <footer class="actions-bar">
-      <a routerLink="/exam" class="btn-action-outline">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        <span>Về Danh Sách Đề</span>
-      </a>
+              <div class="plan-cta" *ngIf="result()?.mode === 'FULL_TEST' && !planId">
+                <div *ngIf="!planFormOpen()">
+                  <h4>{{ 'learningPlan.createTitle' | translate }}</h4>
+                  <p>{{ 'learningPlan.createDescription' | translate }}</p>
+                  <button type="button" class="btn-action btn-primary" (click)="planFormOpen.set(true)">{{ 'learningPlan.useAsBaseline' | translate }}</button>
+                </div>
+                <form *ngIf="planFormOpen()" (ngSubmit)="createPlan()" class="plan-form">
+                  <label for="target-days">{{ 'learningPlan.targetDays' | translate }}</label>
+                  <div class="plan-form-row">
+                    <input id="target-days" name="targetDays" type="number" min="1" max="90" required [ngModel]="targetDays()" (ngModelChange)="targetDays.set($event)">
+                    <span>{{ 'learningPlan.daysUnit' | translate }}</span>
+                    <button type="submit" class="btn-action btn-primary" [disabled]="creatingPlan() || targetDays() < 1 || targetDays() > 90">
+                      {{ (creatingPlan() ? 'learningPlan.creating' : 'learningPlan.create') | translate }}
+                    </button>
+                  </div>
+                  <p class="form-hint">{{ 'learningPlan.planHint' | translate }}</p>
+                  <p *ngIf="planError()" class="diagnostic-error" role="alert">{{ 'learningPlan.createError' | translate }}</p>
+                </form>
+              </div>
+            </ng-container>
+          </div>
 
-      <button type="button" class="btn-action-secondary" (click)="practiceWrongQuestions()" [disabled]="startingPractice()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="1 4 1 10 7 10"></polyline>
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-        </svg>
-        <span *ngIf="!startingPractice()">Luyện Lại Câu Sai</span>
-        <span *ngIf="startingPractice()">Đang Tải Câu Sai...</span>
-      </button>
+          <!-- Right: 6-Dimension Competency Radar -->
+          <div class="section-card radar-card">
+            <div class="card-head-simple between">
+              <div>
+                <h3 class="head-title">{{ 'exam.result.radarTitle' | translate }}</h3>
+                <p class="head-sub">{{ 'exam.result.radarSub' | translate }}</p>
+              </div>
+              <span class="badge-benchmark">{{ 'exam.result.benchmark900' | translate }}</span>
+            </div>
 
-      <button type="button" class="btn-action-secondary" (click)="retakeTest()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-        </svg>
-        <span>Làm Lại Đề Này</span>
-      </button>
+            <!-- Radar SVG Chart -->
+            <div class="radar-svg-container">
+              <svg class="radar-svg" viewBox="0 0 300 300">
+                <!-- Background Concentric Polygons -->
+                <polygon points="150,20 260,85 260,215 150,280 40,215 40,85" class="radar-bg-poly"></polygon>
+                <polygon points="150,55 235,105 235,195 150,245 65,195 65,105" class="radar-bg-poly"></polygon>
+                <polygon points="150,90 205,125 205,175 150,210 95,175 95,125" class="radar-bg-poly"></polygon>
 
-      <button type="button" class="btn-action-primary" (click)="goToReview()">
-        <span>Xem Lời Giải Chi Tiết</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
-    </footer>
-  </div>
+                <!-- Axis Lines -->
+                <line x1="150" y1="150" x2="150" y2="20" class="radar-axis-line"></line>
+                <line x1="150" y1="150" x2="260" y2="85" class="radar-axis-line"></line>
+                <line x1="150" y1="150" x2="260" y2="215" class="radar-axis-line"></line>
+                <line x1="150" y1="150" x2="150" y2="280" class="radar-axis-line"></line>
+                <line x1="150" y1="150" x2="40" y2="215" class="radar-axis-line"></line>
+                <line x1="150" y1="150" x2="40" y2="85" class="radar-axis-line"></line>
+
+                <!-- Benchmark 900+ (Dotted Blue) -->
+                <polygon points="150,30 250,90 245,205 150,265 55,205 55,90" class="radar-poly-benchmark"></polygon>
+
+                <!-- Student Actual Performance Polygon -->
+                <polygon [attr.points]="radarPolygonPoints()" class="radar-poly-student"></polygon>
+
+                <!-- Axis Labels -->
+                <text x="150" y="14" text-anchor="middle" class="radar-label">{{ 'exam.result.radarVocab' | translate }}</text>
+                <text x="268" y="85" text-anchor="start" class="radar-label">{{ 'exam.result.radarGrammar' | translate }}</text>
+                <text x="268" y="220" text-anchor="start" class="radar-label">{{ 'exam.result.radarReadingSpeed' | translate }}</text>
+                <text x="150" y="295" text-anchor="middle" class="radar-label">{{ 'exam.result.radarTalks' | translate }}</text>
+                <text x="32" y="220" text-anchor="end" class="radar-label">{{ 'exam.result.radarAccent' | translate }}</text>
+                <text x="32" y="85" text-anchor="end" class="radar-label">{{ 'exam.result.radarKeys' | translate }}</text>
+              </svg>
+            </div>
+
+            <!-- Radar Legend -->
+            <div class="radar-legend-row">
+              <div class="legend-item">
+                <span class="indicator-bar bg-orange"></span>
+                <span>{{ 'exam.result.yourResult' | translate: { score: res.totalScore } }}</span>
+              </div>
+              <div class="legend-item">
+                <span class="indicator-bar dashed-blue"></span>
+                <span>{{ 'exam.result.benchmark900' | translate }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: PERSONALIZED NEXT STEPS & RECOMMENDATIONS -->
+        <section class="section-card next-steps-card">
+          <div class="next-steps-header">
+            <div>
+              <span class="next-badge">{{ 'exam.result.nextStepsBadge' | translate }}</span>
+              <h2 class="next-title">{{ 'exam.result.nextStepsTitle' | translate }}</h2>
+              <p class="next-desc">{{ 'exam.result.nextStepsSub' | translate: { score: res.totalScore } }}</p>
+            </div>
+            <a routerLink="/courses" class="btn-consultation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>{{ 'exam.result.freeConsultation' | translate }}</span>
+            </a>
+          </div>
+
+          <div class="recommendations-grid">
+            <!-- Card 1: Khóa học khuyên dùng -->
+            <div class="rec-card">
+              <div class="rec-top">
+                <div class="rec-badge-row">
+                  <span class="badge-role bg-blue">{{ 'exam.result.recommendedCourseBadge' | translate }}</span>
+                  <span class="badge-discount">{{ 'exam.result.recommendedCourseDiscount' | translate }}</span>
+                </div>
+                <h3 class="rec-title">{{ 'exam.result.recommendedCourseTitle' | translate }}</h3>
+                <p class="rec-desc">{{ 'exam.result.recommendedCourseDesc' | translate }}</p>
+                <div class="rec-perks">
+                  <span class="perk-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    {{ 'exam.result.recommendedCoursePerk1' | translate }}
+                  </span>
+                  <span class="perk-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    {{ 'exam.result.recommendedCoursePerk2' | translate }}
+                  </span>
+                </div>
+              </div>
+              <a routerLink="/courses" class="btn-rec-action bg-blue">
+                <span>{{ 'exam.result.recommendedCourseAction' | translate }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+            </div>
+
+            <!-- Card 2: Đề thi tiếp theo -->
+            <div class="rec-card">
+              <div class="rec-top">
+                <div class="rec-badge-row">
+                  <span class="badge-role bg-emerald">{{ 'exam.result.nextExamBadge' | translate }}</span>
+                  <span class="badge-tip">{{ 'exam.result.nextExamTip' | translate }}</span>
+                </div>
+                <h3 class="rec-title">{{ 'exam.result.nextExamTitle' | translate }}</h3>
+                <p class="rec-desc">{{ 'exam.result.nextExamDesc' | translate }}</p>
+                <div class="rec-perks">
+                  <span class="perk-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                      <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    {{ 'exam.result.nextExamPerk1' | translate }}
+                  </span>
+                  <span class="perk-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    {{ 'exam.result.nextExamPerk2' | translate }}
+                  </span>
+                </div>
+              </div>
+              <a routerLink="/exam" class="btn-rec-action bg-emerald">
+                <span>{{ 'exam.result.nextExamAction' | translate }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        </div>
+      }
+    }
+  </main>
+
+  <!-- 3. Standardized Platform Footer -->
+  <app-footer />
 </div>

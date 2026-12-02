@@ -5,6 +5,7 @@ import { UserStateService } from '../../../core/services/user-state.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-header',
@@ -18,6 +19,7 @@ export class HeaderComponent {
   readonly userState = inject(UserStateService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly translationService = inject(TranslationService);
 
   readonly isDropdownOpen = signal<boolean>(false);
   readonly isMobileMenuOpen = signal<boolean>(false);
@@ -58,11 +60,12 @@ export class HeaderComponent {
   }
 
   onLogout(): void {
+    if (!window.confirm(this.translationService.translate('admin.logoutModalDesc'))) return;
     this.closeDropdown();
     this.closeMobileMenu();
     this.authService.logout().subscribe({
-      next: () => this.router.navigate(['/auth/login']),
-      error: () => this.router.navigate(['/auth/login'])
+      next: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true }),
+      error: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true })
     });
   }
 
