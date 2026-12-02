@@ -1187,6 +1187,8 @@
                       </a>
                     } @else if (session.status === 'CANCELLED') {
                       <span class="session-status-tag cancelled">Đã nghỉ</span>
+                    } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
+                      <span class="session-status-tag started">Đã bắt đầu</span>
                     } @else {
                       <span class="session-status-tag scheduled">Sắp tới</span>
                       <a
@@ -1247,7 +1249,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="formCourse">Khóa Học Thuộc Về <span class="required">*</span></label>
-                <select id="formCourse" [(ngModel)]="formCourseId" name="formCourseId" [disabled]="isEditing()" required>
+                <select id="formCourse" [(ngModel)]="formCourseId" name="formCourseId" [disabled]="isEditing()" (ngModelChange)="onCourseChange($event)" required>
                   @for (c of courses(); track c.id) {
                     <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }} ({{ c.totalSessions }} buổi)</option>
                   }
@@ -1287,10 +1289,43 @@
                   placeholder="Ví dụ: Lớp TOEIC 650+ Khóa K05"
                   [(ngModel)]="formClassName"
                   name="formClassName"
+                  (ngModelChange)="onClassNameInput()"
                   required
                 />
               </div>
             </div>
+
+            @if (formLearningFormat !== 'ONLINE') {
+              <div class="form-row class-location-row">
+                <div class="form-group">
+                  <label for="formCampus">Cơ sở lớp học <span class="required">*</span></label>
+                  <select id="formCampus" [ngModel]="formCampus" name="formCampus"
+                    (ngModelChange)="onCampusChange($event)" [required]="!isEditing() || formCampusChanged">
+                    <option value="">-- Chọn cơ sở --</option>
+                    @for (campus of campuses(); track campus.id) {
+                      <option [value]="campus.code">{{ campus.name }} ({{ campus.code }})</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="formRoom">Phòng học <span class="required">*</span></label>
+                  <select id="formRoom" [ngModel]="formRoomId" name="formRoom"
+                    (ngModelChange)="onRoomChange($event)" [disabled]="!formCampus"
+                    [class.capacity-warning-border]="isRoomCapacityExceeded(formRoomId)" [required]="!isEditing() || formCampusChanged">
+                    <option [ngValue]="undefined">-- Chọn phòng --</option>
+                    @for (room of roomsForSelectedCampus(); track room.id) {
+                      <option [value]="room.id">{{ room.code }} ({{ room.capacity }} chỗ)</option>
+                    }
+                  </select>
+                  @if (isRoomCapacityExceeded(formRoomId)) {
+                    <small class="capacity-warning-text">Phòng chỉ có {{ getRoomCapacity(formRoomId) }} chỗ, nhỏ hơn sĩ số {{ formMaxStudents }}.</small>
+                  }
+                  @if (isEditing() && !formRoomId && formSchedules.length > 0) {
+                    <small>Các ca hiện tại có phòng riêng; chọn phòng mới để áp dụng chung.</small>
+                  }
+                </div>
+              </div>
+            }
 
             <div class="form-row full-width">
               <div class="form-group full-width banner-upload-group">
@@ -1397,7 +1432,7 @@
 
               <div class="form-group">
                 <label for="formFormat">Hình Thức Học <span class="required">*</span></label>
-                <select id="formFormat" [(ngModel)]="formLearningFormat" name="formLearningFormat" required>
+                <select id="formFormat" [(ngModel)]="formLearningFormat" name="formLearningFormat" (ngModelChange)="onLearningFormatChange($event)" required>
                   <option value="OFFLINE">Trực tiếp (Offline)</option>
                   <option value="ONLINE">Trực tuyến (Online)</option>
                   <option value="HYBRID">Kết hợp (Hybrid)</option>
@@ -1407,78 +1442,50 @@
 
             <!-- Cấu hình lịch tuần -->
             <div class="schedule-section">
-              <div class="schedule-header">
-                <div>
-                  <h4>Khuôn Mẫu Lịch Học Định Kỳ Hàng Tuần</h4>
-                  <p class="section-hint">Hệ thống sẽ dựa vào lịch này để tự động sinh đúng N buổi học, tự động dãn cách các tuần để né tất cả các ngày nghỉ lễ/nghỉ bù toàn quốc và xác định ngày bế giảng chính xác mà không cần nhập tay.</p>
-                  @if (formScheduleText) {
-                    <div class="current-schedule-badge">
-                      <span>Lịch học tuần ghi nhận: <strong>{{ formScheduleText }}</strong></span>
-                      <button type="button" class="btn-apply-text-schedule" (click)="applyScheduleFromText()" title="Tự động đồng bộ các ca học theo chuỗi lịch này">
-                        Đồng bộ lại từ lịch tuần
-                      </button>
-                    </div>
-                  }
-                </div>
-                <button type="button" class="btn-add-schedule" (click)="addScheduleItem()">
-                  + Thêm Ca Học
-                </button>
+              <div class="schedule-setup-heading">
+                <h4>Thiết lập lịch học hàng tuần</h4>
+                <p>Chọn các ngày và khung giờ học mong muốn</p>
               </div>
 
-              <div class="schedule-items-list">
-                @for (item of formSchedules; track $index) {
-                  <div class="schedule-row">
-                    <div class="schedule-field col-day">
-                      <label>Thứ</label>
-                      <select [(ngModel)]="item.dayOfWeek" [name]="'day_' + $index">
-                        @for (opt of weekdayOptions; track opt.value) {
-                          <option [value]="opt.value">{{ opt.label }}</option>
-                        }
-                      </select>
-                    </div>
-
-                    <div class="schedule-field col-time">
-                      <label>Giờ Bắt Đầu</label>
-                      <input type="time" [(ngModel)]="item.startTime" [name]="'start_' + $index" />
-                    </div>
-
-                    <div class="schedule-field col-time">
-                      <label>Giờ Kết Thúc</label>
-                      <input type="time" [(ngModel)]="item.endTime" [name]="'end_' + $index" />
-                    </div>
-
-                    <div class="schedule-field col-room">
-                      <label>Phòng Học Mặc Định</label>
-                      <select
-                        [(ngModel)]="item.defaultClassroomId"
-                        [name]="'room_' + $index"
-                        [class.capacity-warning-border]="isRoomCapacityExceeded(item.defaultClassroomId)"
-                      >
-                        <option [ngValue]="undefined">-- Không chọn / Online --</option>
-                        @for (room of availableRooms(); track room.id) {
-                          <option [value]="room.id">
-                            {{ room.code }} ({{ room.capacity }} chỗ - {{ room.campus }})
-                          </option>
-                        }
-                      </select>
-                      @if (isRoomCapacityExceeded(item.defaultClassroomId)) {
-                        <div class="capacity-warning-text">
-                          Cảnh báo: Phòng chỉ có {{ getRoomCapacity(item.defaultClassroomId) }} chỗ, nhỏ hơn sĩ số {{ formMaxStudents }}!
-                        </div>
-                      }
-                    </div>
-
-                    <button
-                      type="button"
-                      class="btn-remove-schedule"
-                      (click)="removeScheduleItem($index)"
-                      [disabled]="formSchedules.length <= 1"
-                      title="Xóa ca học này"
-                    >
-                      &times;
+              <div class="schedule-choice-group">
+                <span class="schedule-choice-label">Thứ trong tuần</span>
+                <div class="schedule-day-options" role="group" aria-label="Thứ trong tuần">
+                  @for (day of weekdayOptions; track day.value) {
+                    <button type="button" class="schedule-day-option"
+                      [class.selected]="isScheduleDaySelected(day.value)"
+                      [attr.aria-pressed]="isScheduleDaySelected(day.value)"
+                      (click)="toggleScheduleDay(day.value)">
+                      {{ day.value === 8 ? 'CN' : 'T' + day.value }}
                     </button>
-                  </div>
-                }
+                  }
+                </div>
+              </div>
+
+              <div class="schedule-choice-group">
+                <span class="schedule-choice-label">Khung giờ học</span>
+                <div class="schedule-time-options" role="group" aria-label="Khung giờ học">
+                  @for (preset of timePresets; track preset.label) {
+                    <button type="button" class="schedule-time-option"
+                      [class.selected]="selectedTimePreset === preset.start + '-' + preset.end"
+                      [attr.aria-pressed]="selectedTimePreset === preset.start + '-' + preset.end"
+                      (click)="selectTimePreset(preset.start, preset.end)">
+                      <strong>{{ preset.label }}</strong>
+                      <span>{{ preset.start }} – {{ preset.end }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="schedule-choice-group">
+                <span class="schedule-choice-label">Hoặc tự chọn giờ</span>
+                <div class="schedule-custom-time" [class.selected]="selectedTimePreset === 'custom'">
+                  <label for="scheduleCustomStart">Từ</label>
+                  <input id="scheduleCustomStart" type="time" [(ngModel)]="customStartTime"
+                    name="scheduleCustomStart" (ngModelChange)="onCustomTimeChange()" />
+                  <span>đến</span>
+                  <input id="scheduleCustomEnd" type="time" [(ngModel)]="customEndTime"
+                    name="scheduleCustomEnd" (ngModelChange)="onCustomTimeChange()" />
+                </div>
               </div>
 
               <div class="preview-schedule-btn-box">

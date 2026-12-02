@@ -263,6 +263,18 @@ export class SessionCoordinationModalComponent implements OnChanges {
     return this.availableRooms().find(r => r.id === Number(this.newClassroomId));
   }
 
+  getCurrentRoomOption(): { id: number; code: string } | null {
+    const classroomId = this.session?.classroomId;
+    if (classroomId == null || this.availableRooms().some(room => room.id === classroomId)) {
+      return null;
+    }
+
+    return {
+      id: classroomId,
+      code: this.session?.classroomCode || `#${classroomId}`
+    };
+  }
+
   close(): void {
     this.closed.emit();
   }

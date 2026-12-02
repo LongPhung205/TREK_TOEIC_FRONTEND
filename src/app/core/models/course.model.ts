@@ -30,6 +30,7 @@ export interface CourseClass {
   teacherId?: number;
   teacherName?: string;
   teacherAvatarUrl?: string;
+  teacherBio?: string;
   classCode: string;
   className: string;
   classNameEn?: string;
@@ -85,6 +86,8 @@ export interface CourseDetail {
 
 export interface CourseFilter {
   keyword?: string;
+  courseId?: number;
+  upcomingOnly?: boolean;
   targetScore?: number;
   categoryId?: number;
   learningFormat?: LearningFormat;

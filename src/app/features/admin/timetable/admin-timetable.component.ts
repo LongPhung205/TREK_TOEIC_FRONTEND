@@ -12,6 +12,7 @@ import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SessionCoordinationModalComponent } from '../classes/modals/session-coordination-modal.component';
 import { ScheduledSession } from '../../../core/models/class-management.model';
+import { hasSessionStarted } from '../../../core/utils/session-time';
 
 @Component({
   selector: 'app-admin-timetable',
@@ -22,6 +23,7 @@ import { ScheduledSession } from '../../../core/models/class-management.model';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminTimetableComponent implements OnInit {
+  readonly hasSessionStarted = hasSessionStarted;
   private readonly timetableService = inject(TimetableService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

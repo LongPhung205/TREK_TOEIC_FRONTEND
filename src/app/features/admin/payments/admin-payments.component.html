@@ -59,6 +59,69 @@
     </div>
   </div>
 
+  <section class="revenue-chart-grid" aria-label="Biểu đồ doanh thu">
+    <article class="chart-card monthly-revenue-card">
+      <div class="chart-card-header">
+        <div>
+          <h2>Doanh thu 12 tháng gần nhất</h2>
+          <p>Doanh thu từ giao dịch đã thanh toán, theo tháng</p>
+        </div>
+        <span class="material-symbols-outlined chart-header-icon">bar_chart</span>
+      </div>
+
+      @if (monthlyRevenueMax() > 0) {
+        <div class="monthly-bar-chart">
+          @for (point of monthlyRevenue(); track point.month) {
+            <div class="month-column" [attr.title]="point.month + ': ' + formatCurrency(point.revenue)">
+              <div class="bar-slot">
+                <div class="month-bar" [style.height.%]="getMonthlyBarHeight(point.revenue)"></div>
+              </div>
+              <span class="month-label">{{ formatRevenueMonth(point.month) }}</span>
+            </div>
+          }
+        </div>
+        <div class="chart-legend">
+          <span class="legend-dot monthly-legend-dot"></span>
+          <span>Doanh thu thực thu</span>
+          <strong>{{ formatCurrency(stats()?.totalRevenue) }}</strong>
+        </div>
+      } @else {
+        <div class="chart-empty-state">Chưa có doanh thu thành công trong 12 tháng gần nhất.</div>
+      }
+    </article>
+
+    <article class="chart-card reconciliation-chart-card">
+      <div class="chart-card-header">
+        <div>
+          <h2>Doanh thu theo hình thức đối soát</h2>
+          <p>So sánh giá trị giao dịch tự động và thủ công</p>
+        </div>
+        <span class="material-symbols-outlined chart-header-icon">account_balance_wallet</span>
+      </div>
+
+      @if (reconciliationRevenueMax() > 0) {
+        <div class="revenue-source-list">
+          <div class="revenue-source-row">
+            <div class="source-row-heading">
+              <span><i class="legend-dot auto-legend-dot"></i>Ngân hàng tự đối soát</span>
+              <strong>{{ formatCurrency(stats()?.autoReconciledRevenue) }}</strong>
+            </div>
+            <div class="source-track"><div class="source-bar auto-source-bar" [style.width.%]="getReconciliationBarWidth(stats()?.autoReconciledRevenue)"></div></div>
+          </div>
+          <div class="revenue-source-row">
+            <div class="source-row-heading">
+              <span><i class="legend-dot manual-legend-dot"></i>Thu tiền mặt thủ công</span>
+              <strong>{{ formatCurrency(stats()?.manualReconciledRevenue) }}</strong>
+            </div>
+            <div class="source-track"><div class="source-bar manual-source-bar" [style.width.%]="getReconciliationBarWidth(stats()?.manualReconciledRevenue)"></div></div>
+          </div>
+        </div>
+      } @else {
+        <div class="chart-empty-state">Chưa có dữ liệu đối soát để hiển thị.</div>
+      }
+    </article>
+  </section>
+
   @if (stats()?.reviewCount && stats()!.reviewCount > 0) {
     <div class="warning-banner" (click)="setTabFilter('REVIEW')">
       <span class="material-symbols-outlined icon-warn">warning</span>

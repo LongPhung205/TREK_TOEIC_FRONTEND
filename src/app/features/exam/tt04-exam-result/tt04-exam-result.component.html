@@ -417,26 +417,39 @@
               <button type="button" class="text-button" (click)="loadDiagnostic()">{{ 'learningPlan.retry' | translate }}</button>
             </div>
             <ng-container *ngIf="!diagnosticLoading() && !diagnosticError() && diagnostic() as report">
-              <div class="diagnostic-part-grid">
-                <article class="diagnostic-part" *ngFor="let part of report.parts">
-                  <div class="part-line"><strong>{{ part.partName }}</strong><span>{{ part.wrongRate }}% {{ 'learningPlan.wrongRate' | translate }}</span></div>
-                  <div class="part-counts">
-                    <span>{{ 'learningPlan.answered' | translate }}: {{ part.answeredCount }}/{{ part.totalQuestions }}</span>
-                    <span class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ part.wrongCount }}</span>
-                    <span>{{ 'learningPlan.unanswered' | translate }}: {{ part.unattemptedCount }}</span>
-                  </div>
-                  <div class="diagnostic-bar" role="img" [attr.aria-label]="part.wrongRate + '% ' + ('learningPlan.wrongRate' | translate)">
-                    <span [style.width.%]="part.wrongRate"></span>
-                  </div>
-                </article>
-              </div>
-
               <div class="diagnostic-groups">
                 <h4>{{ 'learningPlan.wrongTypes' | translate }}</h4>
-                <div *ngIf="!report.wrongGroups.length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
-                <div class="wrong-group" *ngFor="let group of report.wrongGroups">
-                  <div><strong>{{ group.label }}</strong><span>Part {{ group.partNumber }}<ng-container *ngIf="group.topicTag"> · {{ group.topicTag }}</ng-container></span></div>
-                  <span class="wrong-count">{{ group.wrongCount }}/{{ group.answeredCount }} · {{ group.wrongRate }}%</span>
+                <div *ngIf="!diagnosticParts().length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
+                <div class="diagnostic-part-list" *ngIf="diagnosticParts().length">
+                  <section class="diagnostic-part-panel" *ngFor="let part of diagnosticParts()">
+                    <button
+                      type="button"
+                      class="diagnostic-part-trigger"
+                      [attr.aria-expanded]="expandedDiagnosticPart() === part.partNumber"
+                      (click)="toggleDiagnosticPart(part.partNumber)">
+                      <span class="diagnostic-part-heading">
+                        <strong>Part {{ part.partNumber }}</strong>
+                        <span>{{ part.partName }}</span>
+                      </span>
+                      <span class="part-review-summary">
+                        <span *ngIf="part.wrongCount > 0" class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ part.wrongCount }}</span>
+                        <span *ngIf="part.unattemptedCount > 0" class="unattempted-count">{{ 'learningPlan.unanswered' | translate }}: {{ part.unattemptedCount }}</span>
+                      </span>
+                      <svg class="part-chevron" [class.expanded]="expandedDiagnosticPart() === part.partNumber" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </button>
+                    <div class="diagnostic-type-list" *ngIf="expandedDiagnosticPart() === part.partNumber">
+                      <div *ngIf="!part.questionTypes.length" class="diagnostic-message">{{ 'learningPlan.noWrongTypes' | translate }}</div>
+                      <div class="wrong-group" *ngFor="let group of part.questionTypes">
+                        <div class="question-type-info"><strong>{{ group.label }}</strong></div>
+                        <div class="question-type-counts">
+                          <span *ngIf="group.wrongCount > 0" class="wrong-count">{{ 'learningPlan.wrong' | translate }}: {{ group.wrongCount }}</span>
+                          <span *ngIf="group.unattemptedCount > 0" class="unattempted-count">{{ 'learningPlan.unanswered' | translate }}: {{ group.unattemptedCount }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
                 </div>
               </div>
 

@@ -1,5 +1,5 @@
 import { canReserveClass, isRegistrationClosed } from '../../../core/utils/registration-window';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/services/course.service';
@@ -31,6 +31,38 @@ export class CourseDetailComponent implements OnInit {
   readonly isLoading = signal<boolean>(true);
   readonly errorMsg = signal<string | null>(null);
   readonly showClassSelectModal = signal<boolean>(false);
+  readonly courseTeachers = computed(() => {
+    const teachers = new Map<string, { key: string; name: string; avatarUrl?: string; bio?: string; classes: CourseClass[] }>();
+
+    for (const courseClass of this.course()?.classes ?? []) {
+      const name = courseClass.teacherName?.trim();
+      if (!name) continue;
+
+      const key = courseClass.teacherId != null
+        ? `teacher-${courseClass.teacherId}`
+        : `teacher-${name.toLocaleLowerCase()}`;
+      const teacher = teachers.get(key) ?? {
+        key,
+        name,
+        avatarUrl: courseClass.teacherAvatarUrl,
+        bio: courseClass.teacherBio?.trim() || undefined,
+        classes: []
+      };
+
+      if (!teacher.avatarUrl && courseClass.teacherAvatarUrl) {
+        teacher.avatarUrl = courseClass.teacherAvatarUrl;
+      }
+      if (!teacher.bio && courseClass.teacherBio?.trim()) {
+        teacher.bio = courseClass.teacherBio.trim();
+      }
+      if (!teacher.classes.some(item => item.id === courseClass.id)) {
+        teacher.classes.push(courseClass);
+      }
+      teachers.set(key, teacher);
+    }
+
+    return [...teachers.values()];
+  });
 
   // Active tab in syllabus: 'overview' | 'listening' | 'reading'
   readonly activeSyllabusTab = signal<'overview' | 'listening' | 'reading'>('overview');
@@ -130,6 +162,16 @@ export class CourseDetailComponent implements OnInit {
     return (this.translationService.currentLang() === 'en' && item.classNameEn)
       ? item.classNameEn
       : item.className;
+  }
+
+  getTeacherInitials(name: string): string {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(-2)
+      .map(part => part.charAt(0))
+      .join('')
+      .toUpperCase();
   }
 
   formatCurrency(value?: number): string {

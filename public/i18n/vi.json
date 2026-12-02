@@ -29,8 +29,25 @@
         "WRONG_PLACE": "Nhầm địa điểm",
         "WRONG_ACTION": "Nhầm hành động",
         "OTHER": "Lý do khác",
-        "UNVERIFIABLE": "Chưa thể xác minh"
+        "UNVERIFIABLE": "Chưa thể xác minh",
+        "OFF_TOPIC": "Không liên quan đến nội dung câu hỏi"
       },
+    "answerStatuses": {
+      "VERIFIED_BY_SOURCE": "Đã được nguồn xác nhận",
+      "UNVERIFIED": "Chưa được xác minh",
+      "CONFLICTING_SOURCES": "Nguồn thông tin mâu thuẫn"
+    },
+    "keyStatuses": {
+      "KEYED": "Đáp án đúng theo đáp án chuẩn",
+      "NOT_KEYED": "Không phải đáp án theo đáp án chuẩn"
+    },
+    "verificationStatuses": {
+      "VERIFIED_BY_SOURCE": "Được nguồn xác nhận",
+      "UNVERIFIABLE": "Không thể xác minh",
+      "UNVERIFIED": "Chưa được xác minh",
+      "CONFLICTING_SOURCES": "Nguồn thông tin mâu thuẫn",
+      "NOT_SUPPORTED": "Không được hỗ trợ"
+    },
     "page": "trang",
     "unavailable": "Trợ lý đang tạm thời không khả dụng. Vui lòng thử lại sau.",
     "failed": "Chưa gửi được câu hỏi. Kiểm tra kết nối rồi thử lại."
@@ -310,7 +327,8 @@
       "tagExamInfo": "Thông Tin Kỳ Thi",
       "post4Title": "Lịch thi TOEIC IIG Việt Nam mới nhất năm 2025: Lệ phí thi, thủ tục đăng ký và lưu ý",
       "post4Desc": "Chi tiết các điểm thi tại Hà Nội, Đà Nẵng, TP.HCM và hướng dẫn đặt lịch thi online nhanh nhất.",
-      "post1DescFull": "Tổng hợp đầy đủ 50 chủ đề từ vựng cốt lõi thường xuất hiện trong đề thi ETS mới nhất như: Hợp đồng thương mại, Marketing, Đặt vé máy bay, Bảo hiểm..."
+      "post1DescFull": "Tổng hợp đầy đủ 50 chủ đề từ vựng cốt lõi thường xuất hiện trong đề thi ETS mới nhất như: Hợp đồng thương mại, Marketing, Đặt vé máy bay, Bảo hiểm...",
+      "NOT_SUPPORTED": "Kh\u00f4ng được hỗ trợ"
     }
   },
   "auth": {
@@ -640,9 +658,11 @@
     "heroSubtitle": "Phương pháp độc quyền giúp tăng 150 - 300 điểm chỉ sau một khóa học. Giảng viên 900+ TOEIC tận tâm kèm cặp.",
     "searchPlaceholder": "Tìm kiếm khóa học theo tên hoặc mã khóa...",
     "searchBtn": "Tìm kiếm",
-    "filterTargetScore": "Mục tiêu điểm số:",
+    "filterTargetScore": "Mục Tiêu Điểm Số",
     "allTargets": "Tất cả mục tiêu",
-    "filterFormat": "Hình thức học:",
+    "filterCourse": "Kh\u00f3a h\u1ecdc",
+    "allCourses": "T\u1ea5t c\u1ea3 kh\u00f3a h\u1ecdc",
+    "filterFormat": "Hình Thức Học",
     "allFormats": "Tất cả hình thức",
     "formatOnline": "Học Online",
     "formatOffline": "Học Offline",
@@ -650,6 +670,17 @@
     "formatOfflineCenter": "Tại trung tâm (Offline)",
     "filterCategory": "Danh mục:",
     "allCategories": "Tất cả danh mục",
+    "fullBand": "Full Band",
+    "target450Description": "Mất gốc & căn bản",
+    "target650Description": "Chuẩn tốt nghiệp",
+    "target800Description": "Chiến thuật đề",
+    "target990": "Thủ Khoa 990+",
+    "target990Description": "Master đẳng cấp",
+    "allFormatsMeta": "Online & Offline",
+    "formatOnlineMeta": "Video & Live",
+    "formatOfflineMeta": "Hà Nội & TP.HCM",
+    "allCategoriesMeta": "Toàn bộ khóa học",
+    "categoryPathway": "Lộ trình TOEIC",
     "resultCount": "Hiển thị {count} trong tổng số {total} khóa học phù hợp",
     "clearFilters": "Xóa tất cả bộ lọc",
     "loadingCourses": "Đang tải danh sách khóa học...",
@@ -690,7 +721,9 @@
     "tabListening": "Listening (Part 1 - 4)",
     "tabReading": "Reading (Part 5 - 7)",
     "teachersTitle": "Đội Ngũ Giảng Viên Phụ Trách",
-    "teachersSubtitle": "100% Giảng viên chuyên ngữ sở hữu chứng chỉ TOEIC 990 / IELTS 8.0+, tận tâm kèm cặp học viên",
+    "teachersSubtitle": "Giảng viên được hiển thị theo các lớp phụ trách của khóa học này.",
+    "teacherAssignedRole": "Giảng viên phụ trách khóa học",
+    "noAssignedTeachers": "Khóa học chưa có lớp được phân công giảng viên.",
     "classesTitle": "Lịch Khai Giảng & Danh Sách Lớp Học",
     "classesSubtitle": "Chọn lớp phù hợp với lịch của bạn.",
     "noClasses": "Hiện chưa có lớp học mới cho khóa này. Vui lòng liên hệ hotline trung tâm để nhận thông báo lịch khai giảng sớm nhất.",
@@ -742,6 +775,8 @@
     "seatsFullBadge": "Đã đủ sĩ số",
     "viewMoreClass": "Xem thêm chi tiết lớp học",
     "viewMoreBtn": "Xem thêm",
+    "noUpcomingClassesTitle": "Hiện tại tạm thời chưa có lớp học nào",
+    "noUpcomingClassesDesc": "Vui lòng quay lại sau để xem các lớp mới của khóa học này.",
     "upcomingClassesTitle": "Lớp học sắp khai giảng",
     "upcomingClassesDesc": "Các lớp học mới của khóa đang được sắp xếp lịch học tối ưu. Bạn có thể xem trước lộ trình và đề cương.",
     "viewSyllabusBtn": "Xem Đề Cương Khóa Học",
@@ -1068,6 +1103,8 @@
   },
   "teacher": {
     "portalTitle": "TREK TOEIC - TEACHER PORTAL",
+    "retry": "Thử tải lại",
+    "noAssignedClasses": "Bạn chưa được phân công lớp học nào.",
     "dashboard": "Tổng Quan Giảng Dạy",
     "classes": "Lớp Học Phụ Trách",
     "schedule": "Lịch Dạy Tuần",
@@ -1816,8 +1853,8 @@
     "answered": "Đã làm",
     "wrong": "Sai",
     "unanswered": "Chưa làm",
-    "wrongTypes": "Các dạng câu trả lời sai",
-    "noWrongTypes": "Không có dạng câu sai trong bài làm này.",
+    "wrongTypes": "Các dạng câu sai hoặc chưa làm",
+    "noWrongTypes": "Không có câu sai hoặc chưa làm trong Part này.",
     "createTitle": "Tạo lộ trình học phù hợp",
     "createDescription": "Dùng kết quả bài thi này làm điểm xuất phát, ưu tiên các Part và dạng câu còn yếu.",
     "useAsBaseline": "Dùng đề này làm điểm hiện tại của bạn",

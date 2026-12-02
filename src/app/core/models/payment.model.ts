@@ -52,6 +52,11 @@ export interface PaymentReceiptResponse {
   issuedAt: string;
 }
 
+export interface MonthlyRevenuePoint {
+  month: string;
+  revenue: number;
+}
+
 export interface PaymentStats {
   totalRevenue: number;
   successCount: number;
@@ -64,4 +69,5 @@ export interface PaymentStats {
   pendingCashAmount?: number;
   manualReconciledCount?: number;
   manualReconciledRevenue?: number;
+  monthlyRevenue?: MonthlyRevenuePoint[];
 }

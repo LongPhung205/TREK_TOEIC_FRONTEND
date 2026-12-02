@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PaymentService } from '../../../core/services/payment.service';
@@ -20,6 +20,12 @@ export class AdminPaymentsComponent implements OnInit {
 
   readonly transactions = signal<PaymentTransactionResponse[]>([]);
   readonly stats = signal<PaymentStats | null>(null);
+  readonly monthlyRevenue = computed(() => this.stats()?.monthlyRevenue ?? []);
+  readonly monthlyRevenueMax = computed(() => Math.max(0, ...this.monthlyRevenue().map(point => point.revenue)));
+  readonly reconciliationRevenueMax = computed(() => Math.max(
+    this.stats()?.autoReconciledRevenue ?? 0,
+    this.stats()?.manualReconciledRevenue ?? 0
+  ));
   readonly selectedTab = signal<AdminPaymentTab>('ALL');
   readonly totalElements = signal<number>(0);
   readonly currentPage = signal<number>(0);
@@ -139,6 +145,24 @@ export class AdminPaymentsComponent implements OnInit {
         this.modalErrorMsg.set(err.error?.message || 'Có lỗi xảy ra khi xác nhận đối soát giao dịch');
       }
     });
+  }
+
+  getMonthlyBarHeight(revenue: number): number {
+    const max = this.monthlyRevenueMax();
+    if (max <= 0 || revenue <= 0) return 0;
+    return Math.max(4, Math.round((revenue / max) * 100));
+  }
+
+  getReconciliationBarWidth(revenue?: number): number {
+    const max = this.reconciliationRevenueMax();
+    if (max <= 0 || !revenue || revenue <= 0) return 0;
+    return Math.max(2, Math.round((revenue / max) * 100));
+  }
+
+  formatRevenueMonth(month: string): string {
+    const [year, monthNumber] = month.split('-').map(Number);
+    if (!year || !monthNumber) return month;
+    return new Intl.DateTimeFormat('vi-VN', { month: 'short' }).format(new Date(year, monthNumber - 1, 1));
   }
 
   formatCurrency(amount?: number): string {

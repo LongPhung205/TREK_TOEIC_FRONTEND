@@ -5,7 +5,6 @@
   <!-- Hero Header -->
   <section class="catalog-hero">
     <div class="hero-content">
-      <span class="hero-badge">{{ 'course.heroBadge' | translate }}</span>
       <h1 class="hero-title">{{ 'course.heroTitle' | translate }}</h1>
       <p class="hero-subtitle">
         {{ 'course.heroSubtitle' | translate }}
@@ -21,7 +20,7 @@
           type="text"
           [placeholder]="'course.searchPlaceholder' | translate"
           [ngModel]="keyword()"
-          (ngModelChange)="keyword.set($event)"
+          (ngModelChange)="onKeywordChange($event)"
           (keyup.enter)="onSearch()"
         />
         <button type="button" class="btn-search" (click)="onSearch()">{{ 'course.searchBtn' | translate }}</button>
@@ -31,71 +30,71 @@
 
   <!-- Main Content Layout -->
   <div class="catalog-container">
-    <!-- Filter Bar -->
+    <!-- Filter cards -->
     <div class="filter-section">
-      <div class="filter-group">
-        <span class="filter-label">{{ 'course.filterTargetScore' | translate }}</span>
-        <div class="filter-pills">
-          @for (opt of targetScoreOptions; track opt.label) {
+      <section class="filter-card course-filter-card">
+        <h2 class="filter-card-heading">{{ 'course.filterCourse' | translate }}</h2>
+        <div class="filter-card-content">
+          <button
+            type="button"
+            class="filter-option filter-option-all"
+            [class.active]="selectedCourseId() === undefined"
+            (click)="setCourse(undefined)"
+          >
+            <span class="option-dot"></span>
+            <span class="option-title">{{ 'course.allCourses' | translate }}</span>
+          </button>
+
+          @for (course of courseOptions(); track course.id) {
             <button
               type="button"
-              class="pill-btn"
-              [class.active]="selectedTargetScore() === opt.value"
-              (click)="setTargetScore(opt.value)"
+              class="filter-option list-option"
+              [class.active]="selectedCourseId() === course.id"
+              (click)="setCourse(course.id)"
             >
-              {{ opt.key ? (opt.key | translate) : opt.label }}
+              <span class="option-dot"></span>
+              <span class="option-title">{{ getCourseName(course) }}</span>
             </button>
           }
         </div>
-      </div>
+      </section>
 
-      <div class="filter-group">
-        <span class="filter-label">{{ 'course.filterFormat' | translate }}</span>
-        <div class="filter-pills">
-          @for (opt of formatOptions; track opt.label) {
+      <section class="filter-card format-filter-card">
+        <h2 class="filter-card-heading">{{ 'course.filterFormat' | translate }}</h2>
+        <div class="filter-card-content">
+          <button
+            type="button"
+            class="filter-option filter-option-all"
+            [class.active]="selectedFormat() === undefined"
+            (click)="setFormat(undefined)"
+          >
+            <span class="option-dot"></span>
+            <span class="option-title">{{ 'course.allFormats' | translate }}</span>
+            <span class="option-meta">{{ 'course.allFormatsMeta' | translate }}</span>
+          </button>
+
+          @for (opt of formatOptions.slice(1); track opt.value) {
             <button
               type="button"
-              class="pill-btn"
+              class="filter-option list-option"
               [class.active]="selectedFormat() === opt.value"
               (click)="setFormat(opt.value)"
             >
-              {{ opt.key ? (opt.key | translate) : opt.label }}
+              <span class="option-icon" aria-hidden="true">{{ opt.value === 'ONLINE' ? 'desktop_windows' : 'apartment' }}</span>
+              <span class="option-title">{{ opt.key | translate }}</span>
+              <span class="option-meta">{{ (opt.value === 'ONLINE' ? 'course.formatOnlineMeta' : 'course.formatOfflineMeta') | translate }}</span>
             </button>
           }
         </div>
-      </div>
-
-      <div class="filter-group">
-        <span class="filter-label">{{ 'course.filterCategory' | translate }}</span>
-        <div class="filter-pills">
-          <button
-            type="button"
-            class="pill-btn"
-            [class.active]="selectedCategoryId() === undefined"
-            (click)="setCategory(undefined)"
-          >
-            {{ 'course.allCategories' | translate }}
-          </button>
-          @for (cat of categories(); track cat.id) {
-            <button
-              type="button"
-              class="pill-btn"
-              [class.active]="selectedCategoryId() === cat.id"
-              (click)="setCategory(cat.id)"
-            >
-              {{ getCategoryName(cat.categoryName, cat.categoryNameEn) }}
-            </button>
-          }
-        </div>
-      </div>
+      </section>
     </div>
 
     <!-- Active Filter Summary & Result Count -->
-    <div class="results-header">
+    <div id="course-results" class="results-header">
       <div class="result-count">
         {{ 'course.resultCount' | translate : { count: courses().length, total: totalElements() } }}
       </div>
-      @if (keyword() || selectedTargetScore() !== undefined || selectedFormat() !== undefined || selectedCategoryId() !== undefined) {
+      @if (keyword() || selectedCourseId() !== undefined || selectedFormat() !== undefined) {
         <button type="button" class="btn-reset-filters" (click)="resetFilters()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -335,8 +334,8 @@
                         <line x1="3" y1="10" x2="21" y2="10"></line>
                       </svg>
                     </div>
-                    <h5>{{ 'course.upcomingClassesTitle' | translate }}</h5>
-                    <p>{{ 'course.upcomingClassesDesc' | translate }}</p>
+                    <h5>{{ 'course.noUpcomingClassesTitle' | translate }}</h5>
+                    <p>{{ 'course.noUpcomingClassesDesc' | translate }}</p>
                     <a [routerLink]="['/courses', course.id]" class="btn-empty-outline">
                       {{ 'course.viewSyllabusBtn' | translate }}
                     </a>

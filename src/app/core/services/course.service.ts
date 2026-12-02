@@ -38,6 +38,12 @@ export class CourseService {
     if (filter.keyword) {
       params = params.set('keyword', filter.keyword.trim());
     }
+    if (filter.courseId != null) {
+      params = params.set('courseId', filter.courseId.toString());
+    }
+    if (filter.upcomingOnly != null) {
+      params = params.set('upcomingOnly', String(filter.upcomingOnly));
+    }
     if (filter.targetScore != null) {
       params = params.set('targetScore', filter.targetScore.toString());
     }

@@ -149,8 +149,10 @@ export interface DiagnosticGroup {
   questionType?: string | null;
   topicTag?: string | null;
   label: string;
+  totalCount: number;
   answeredCount: number;
   wrongCount: number;
+  unattemptedCount: number;
   wrongRate: number;
 }
 
@@ -158,6 +160,7 @@ export interface AttemptDiagnosticResponse {
   attemptId: number;
   parts: PartDiagnostic[];
   wrongGroups: DiagnosticGroup[];
+  questionTypeGroups: DiagnosticGroup[];
 }
 
 export interface QuestionReviewItem {
