@@ -71,3 +71,7 @@ export function getRuntimeApiUrl(): string {
 export function getRuntimeMinioUrl(): string {
   return `${activeConfig.minioPublicUrl}/${activeConfig.minioBucket}`;
 }
+
+export function getRuntimeMinioObjectUrl(objectKey: string): string {
+  return `${getRuntimeMinioUrl()}/${objectKey.replace(/^\/+/, '')}`;
+}

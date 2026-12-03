@@ -6,6 +6,7 @@ import { provideEventPlugins } from '@taiga-ui/event-plugins';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { mediaUrlInterceptor } from './core/interceptors/media-url.interceptor';
 import { TranslationService } from './core/services/translation.service';
 import { RuntimeConfigService, initializeRuntimeConfig } from './core/config/runtime-config';
 
@@ -18,7 +19,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, mediaUrlInterceptor])),
     provideEventPlugins(),
     {
       provide: APP_INITIALIZER,
