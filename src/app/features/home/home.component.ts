@@ -102,7 +102,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 48,
       originalFee: 1200000,
       discountedFee: 699000,
-      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-foundation-450.webp',
+      bannerUrl: '/images/minio/courses/course-foundation-450.webp',
       desc: 'Xây dựng ngữ pháp căn bản, quy tắc nghe Part 1 tranh ảnh và mẹo loại trừ Part 2 hỏi đáp nhanh.'
     },
     {
@@ -114,7 +114,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 65,
       originalFee: 1600000,
       discountedFee: 899000,
-      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp',
+      bannerUrl: '/images/minio/courses/course-breakthrough-650.webp',
       desc: 'Kỹ thuật Skimming & Scanning bài đọc Part 7, bẫy đồng âm Part 3-4 và 1.200 từ vựng doanh nghiệp.'
     },
     {
@@ -126,7 +126,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 80,
       originalFee: 2100000,
       discountedFee: 1190000,
-      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-master-800.webp',
+      bannerUrl: '/images/minio/courses/course-master-800.webp',
       desc: 'Chuyên sâu giải 30 đề thi chuẩn IIG, giải mã 100% câu hỏi phân loại điểm 850-990 cùng giảng viên cao cấp.'
     },
     {
@@ -138,7 +138,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 30,
       originalFee: 1500000,
       discountedFee: 790000,
-      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-speed-30days.webp',
+      bannerUrl: '/images/minio/courses/course-speed-30days.webp',
       desc: 'Chiến thuật làm bài nhanh 200 câu trong 120 phút, phân bổ thời gian tối ưu cho từng phần thi.'
     },
     {
@@ -150,7 +150,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalSessions: 90,
       originalFee: 2500000,
       discountedFee: 1390000,
-      bannerUrl: 'http://localhost:9000/trek-toeic/courses/course-master-900.webp',
+      bannerUrl: '/images/minio/courses/course-master-900.webp',
       desc: 'Chinh phục điểm số tuyệt đối với bộ đề khó nhất, tinh chỉnh phản xạ nghe tốc độ 1.2x và phân tích ngữ pháp nâng cao.'
     }
   ];
@@ -171,7 +171,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'http://localhost:9000/trek-toeic/courses/course-master-800.webp'
+      imageUrl: '/images/minio/courses/course-master-800.webp'
     },
     {
       id: 2,
@@ -183,7 +183,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'http://localhost:9000/trek-toeic/series/series-ets-2024.webp'
+      imageUrl: '/images/minio/series/series-ets-2024.webp'
     },
     {
       id: 3,
@@ -195,7 +195,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp'
+      imageUrl: '/images/minio/courses/course-breakthrough-650.webp'
     },
     {
       id: 4,
@@ -207,7 +207,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'http://localhost:9000/trek-toeic/series/series-ets-2024.webp'
+      imageUrl: '/images/minio/series/series-ets-2024.webp'
     },
     {
       id: 5,
@@ -219,7 +219,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       totalTests: 10,
       publishedTests: 10,
       totalQuestions: 2000,
-      imageUrl: 'http://localhost:9000/trek-toeic/courses/course-master-800.webp'
+      imageUrl: '/images/minio/courses/course-master-800.webp'
     }
   ];
 
@@ -318,37 +318,62 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   getCourseThumbnail(course: CourseSummary, index: number): string {
-    if (course.bannerUrl && course.bannerUrl.startsWith('http')) {
-      return course.bannerUrl;
+    const imageUrl = this.resolveMinioImageUrl(course.bannerUrl);
+    if (imageUrl) {
+      return imageUrl;
     }
     const fallbacks = [
-      'http://localhost:9000/trek-toeic/courses/course-foundation-450.webp',
-      'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp',
-      'http://localhost:9000/trek-toeic/courses/course-master-800.webp'
+      '/images/minio/courses/course-foundation-450.webp',
+      '/images/minio/courses/course-breakthrough-650.webp',
+      '/images/minio/courses/course-master-800.webp'
     ];
     return fallbacks[index % fallbacks.length];
   }
 
   getSeriesThumbnail(series: TestSeries, index: number): string {
-    if (series.imageUrl && (series.imageUrl.startsWith('http://') || series.imageUrl.startsWith('https://'))) {
-      return series.imageUrl;
+    const imageUrl = this.resolveMinioImageUrl(series.imageUrl);
+    if (imageUrl) {
+      return imageUrl;
     }
     const sName = (series.seriesName || series.seriesCode || '').toUpperCase();
     if (sName.includes('HACKER') || sName.includes('HACKERS')) {
-      return 'http://localhost:9000/trek-toeic/courses/course-master-800.webp';
+      return '/images/minio/courses/course-master-800.webp';
     }
     if (sName.includes('2024') || sName.includes('2026') || sName.includes('2025')) {
-      return 'http://localhost:9000/trek-toeic/series/series-ets-2024.webp';
+      return '/images/minio/series/series-ets-2024.webp';
     }
     if (sName.includes('2023') || sName.includes('2022')) {
-      return 'http://localhost:9000/trek-toeic/courses/course-breakthrough-650.webp';
+      return '/images/minio/courses/course-breakthrough-650.webp';
     }
     const fallbacks = [
-      'http://localhost:9000/trek-toeic/series/series-ets-2024.webp',
-      'http://localhost:9000/trek-toeic/courses/course-master-800.webp',
-      'http://localhost:9000/trek-toeic/courses/course-foundation-450.webp'
+      '/images/minio/series/series-ets-2024.webp',
+      '/images/minio/courses/course-master-800.webp',
+      '/images/minio/courses/course-foundation-450.webp'
     ];
     return fallbacks[index % fallbacks.length];
+  }
+
+  private resolveMinioImageUrl(url?: string | null): string | null {
+    if (!url) {
+      return null;
+    }
+
+    if (url.startsWith('/images/minio/')) {
+      return url;
+    }
+
+    try {
+      const parsedUrl = new URL(url);
+      if (
+        (parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1') &&
+        parsedUrl.pathname.startsWith('/trek-toeic/')
+      ) {
+        return `/images/minio/${parsedUrl.pathname.slice('/trek-toeic/'.length)}`;
+      }
+      return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? url : null;
+    } catch {
+      return null;
+    }
   }
 
   onSubmitConsultation(event: Event): void {
