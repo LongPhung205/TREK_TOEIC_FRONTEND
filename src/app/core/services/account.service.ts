@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -14,7 +14,6 @@ import {
   PageResponse,
   UpdateProfilePayload
 } from '../models/account.model';
-import { TokenService } from './token.service';
 
 export interface ApiResponse<T> {
   code: number;
@@ -27,7 +26,6 @@ export interface ApiResponse<T> {
 })
 export class AccountService {
   private readonly http = inject(HttpClient);
-  private readonly tokenService = inject(TokenService);
   private readonly baseUrl = `${environment.apiUrl}/accounts/me`;
   private readonly adminUrl = `${environment.apiUrl}/admin/accounts`;
 
@@ -50,8 +48,7 @@ export class AccountService {
   }
 
   getActiveSessions(): Observable<ApiResponse<AccountSessionItem[]>> {
-    const headers = this.getRefreshTokenHeaders();
-    return this.http.get<ApiResponse<AccountSessionItem[]>>(`${this.baseUrl}/sessions`, { headers });
+    return this.http.get<ApiResponse<AccountSessionItem[]>>(`${this.baseUrl}/sessions`);
   }
 
   revokeSession(sessionId: number): Observable<ApiResponse<void>> {
@@ -59,8 +56,7 @@ export class AccountService {
   }
 
   revokeOtherSessions(): Observable<ApiResponse<void>> {
-    const headers = this.getRefreshTokenHeaders();
-    return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/sessions/other`, { headers });
+    return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/sessions/other`);
   }
 
   getNotificationSettings(): Observable<ApiResponse<NotificationSetting>> {
@@ -150,13 +146,5 @@ export class AccountService {
     });
   }
 
-  private getRefreshTokenHeaders(): HttpHeaders {
-    let headers = new HttpHeaders();
-    const token = this.tokenService.getRefreshToken();
-    if (token) {
-      headers = headers.set('X-Refresh-Token', token);
-    }
-    return headers;
-  }
 }
 

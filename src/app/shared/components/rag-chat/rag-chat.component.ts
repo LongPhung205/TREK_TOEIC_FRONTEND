@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewChild, 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { TokenService } from '../../../core/services/token.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
@@ -71,7 +70,6 @@ interface RagMessage { question?: string; answer?: string; sources?: RagSource[]
 })
 export class RagChatComponent {
   private readonly http = inject(HttpClient);
-  private readonly token = inject(TokenService);
   private readonly userState = inject(UserStateService);
   private readonly i18n = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
@@ -84,7 +82,7 @@ export class RagChatComponent {
   private readonly conversationId = signal<string | null>(null);
   readonly canUseChat = computed(() => {
     const role = this.userState.userRole();
-    return this.token.hasToken() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
+    return this.userState.isAuthenticated() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
   });
 
   constructor() {

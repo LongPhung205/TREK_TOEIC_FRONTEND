@@ -7,8 +7,6 @@ import {
   AuthResponse,
   ForgotPasswordPayload,
   LoginPayload,
-  LogoutPayload,
-  RefreshTokenPayload,
   RegisterPayload,
   RegisterResponse,
   ResetPasswordPayload,
@@ -45,34 +43,32 @@ export class AuthService {
 
   login(payload: LoginPayload): Observable<ApiResponse<AuthResponse>> {
     return this.http.get<ApiResponse<string>>(`${this.baseUrl}/csrf`).pipe(
-      switchMap(() => this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/login`, payload)),
+      switchMap(csrf => this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/login`, payload, {
+        withCredentials: true,
+        headers: { 'X-XSRF-TOKEN': csrf.data }
+      })),
       tap(response => {
         if (response.data) {
-          const { accessToken, refreshToken, user } = response.data;
-          this.tokenService.setTokens(accessToken, refreshToken, payload.rememberMe ?? true);
-          this.userStateService.setUser(user);
+          this.tokenService.clearTokens();
+          this.userStateService.setUser(response.data.user);
         }
       })
     );
   }
 
-  refreshToken(payload: RefreshTokenPayload): Observable<ApiResponse<AuthResponse>> {
-    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/refresh-token`, payload).pipe(
+  refreshToken(): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/refresh-token`, {}, { withCredentials: true }).pipe(
       tap(response => {
         if (response.data) {
-          const { accessToken, refreshToken, user } = response.data;
-          this.tokenService.setTokens(accessToken, refreshToken, true);
-          this.userStateService.setUser(user);
+          this.tokenService.clearTokens();
+          this.userStateService.setUser(response.data.user);
         }
       })
     );
   }
 
   logout(): Observable<ApiResponse<void>> {
-    const refreshToken = this.tokenService.getRefreshToken();
-    const payload: LogoutPayload = { refreshToken };
-
-    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/logout`, payload).pipe(
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/logout`, {}, { withCredentials: true }).pipe(
       tap({
         next: () => this.handleLogoutCleanup(),
         error: () => this.handleLogoutCleanup()
