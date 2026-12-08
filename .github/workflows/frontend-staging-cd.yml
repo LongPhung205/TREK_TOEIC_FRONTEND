@@ -107,11 +107,15 @@ jobs:
           COMPOSE_FILE="$(dirname "$ENV_FILE")/docker-compose.staging.yml"
           [[ "$IMAGE_TAG" =~ ^[0-9a-f]{7,40}$ ]] || { echo "Invalid image SHA tag"; exit 1; }
           test -s "$ENV_FILE" && test -s "$COMPOSE_FILE" || { echo "Staging env or Compose file is missing"; exit 1; }
+          RUNTIME_ENV_FILE="$(mktemp /tmp/trektoeic-backend-env.XXXXXX)"
+          sed 's/^\\#/#/' "$ENV_FILE" > "$RUNTIME_ENV_FILE"
+          chmod 600 "$RUNTIME_ENV_FILE"
+          trap 'rm -f "$RUNTIME_ENV_FILE"' EXIT
           docker network inspect trektoeic-staging-net >/dev/null 2>&1 || { echo "Staging Docker network is missing"; exit 1; }
           [ "$(docker inspect --format='{{.State.Health.Status}}' trektoeic-backend-staging 2>/dev/null || true)" = healthy ] || {
             echo "Staging Backend is not healthy; deploy Backend staging first"; exit 1;
           }
-          export BACKEND_ENV_FILE="$ENV_FILE"
+          export BACKEND_ENV_FILE="$RUNTIME_ENV_FILE"
           export BACKEND_IMAGE_TAG="$(docker inspect --format='{{.Config.Image}}' trektoeic-backend-staging | awk -F: '{print $NF}')"
           export FRONTEND_IMAGE_TAG="$IMAGE_TAG"
           COMPOSE=(docker compose -f "$COMPOSE_FILE" -p trektoeic-staging)
