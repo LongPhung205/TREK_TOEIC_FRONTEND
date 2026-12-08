@@ -3,38 +3,34 @@ import { inject } from '@angular/core';
 import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
-import { TokenService } from '../services/token.service';
 
 let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
 /**
  * Functional HTTP Interceptor following the jwt-spring-angular skill pattern:
- * 1. Attaches Bearer Access Token to outgoing API requests.
+ * 1. Sends API requests with the HttpOnly authentication cookies.
  * 2. Injects 'Accept-Language' header for backend internationalization (i18n).
  * 3. Catches HTTP 401 Unauthorized errors and performs thread-safe silent refresh.
  * 4. Prevents race conditions using BehaviorSubject queue.
  * 5. Bypasses refresh loop on login, refresh-token, and logout endpoints.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const tokenService = inject(TokenService);
   const authService = inject(AuthService);
 
-  const accessToken = tokenService.getAccessToken();
   const currentLang = localStorage.getItem('trek_lang') || 'vi';
-  let authReq = req;
-
-  if (req.url.startsWith(environment.apiUrl)) {
-    const headers: Record<string, string> = {
-      'Accept-Language': currentLang
-    };
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`;
-    }
-    authReq = req.clone({
-      setHeaders: headers
-    });
-  }
+  const isApiRequest = req.url.startsWith(environment.apiUrl);
+  const xsrfToken = isApiRequest && !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())
+    ? readCookie('XSRF-TOKEN')
+    : null;
+  const apiHeaders: Record<string, string> = { 'Accept-Language': currentLang };
+  if (xsrfToken) apiHeaders['X-XSRF-TOKEN'] = xsrfToken;
+  const authReq = isApiRequest
+    ? req.clone({
+        withCredentials: true,
+        setHeaders: apiHeaders
+      })
+    : req;
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -48,33 +44,22 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (error.status === 401) {
-        const refreshToken = tokenService.getRefreshToken();
-        if (!refreshToken) {
-          authService.logout().subscribe();
-          return throwError(() => error);
-        }
-
         if (!isRefreshing) {
           isRefreshing = true;
           refreshTokenSubject.next(null);
 
-          return authService.refreshToken({ refreshToken }).pipe(
-            switchMap(response => {
+          return authService.refreshToken().pipe(
+            switchMap(() => {
               isRefreshing = false;
-              const newAccessToken = response.data.accessToken;
-              refreshTokenSubject.next(newAccessToken);
+              refreshTokenSubject.next('cookie-session-refreshed');
 
               return next(
-                req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newAccessToken}`,
-                    'Accept-Language': currentLang
-                  }
-                })
+                authReq.clone({ withCredentials: true })
               );
             }),
             catchError(refreshError => {
               isRefreshing = false;
+              refreshTokenSubject.next(null);
               authService.logout().subscribe();
               return throwError(() => refreshError);
             })
@@ -83,16 +68,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           return refreshTokenSubject.pipe(
             filter((token): token is string => token !== null),
             take(1),
-            switchMap(newToken =>
-              next(
-                req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newToken}`,
-                    'Accept-Language': currentLang
-                  }
-                })
-              )
-            )
+            switchMap(() => next(authReq.clone({ withCredentials: true })))
           );
         }
       }
@@ -101,3 +77,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     })
   );
 };
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const prefix = `${name}=`;
+  const value = document.cookie.split(';').map(cookie => cookie.trim()).find(cookie => cookie.startsWith(prefix));
+  return value ? decodeURIComponent(value.slice(prefix.length)) : null;
+}
