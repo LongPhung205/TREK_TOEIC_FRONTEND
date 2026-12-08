@@ -148,6 +148,17 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
 
   readonly allQuestions = computed(() => this.reviewData()?.questions || []);
 
+  readonly matrixQuestions = computed(() => {
+    const part = this.selectedPartFilter();
+    const questions = this.allQuestions();
+    return part === 'ALL' ? questions : questions.filter(question => question.partNumber === part);
+  });
+
+  readonly matrixCorrectCount = computed(() => this.matrixQuestions().filter(question => question.isCorrect).length);
+  readonly matrixWrongCount = computed(() => this.matrixQuestions().filter(question => !question.isCorrect && question.selectedOption).length);
+  readonly matrixUnattemptedCount = computed(() => this.matrixQuestions().filter(question => !question.selectedOption).length);
+  readonly matrixFlaggedCount = computed(() => this.matrixQuestions().filter(question => question.isFlagged).length);
+
   readonly correctCount = computed(() => {
     return this.allQuestions().filter(q => q.isCorrect).length;
   });

@@ -20,6 +20,11 @@ export class AdminPasskeyMgmtComponent implements OnInit {
   readonly isActionInProgress = signal<boolean>(false);
   readonly credentials = signal<WebAuthnCredentialItem[]>([]);
   readonly searchQuery = signal<string>('');
+  readonly selectedTeacherId = signal<string>('');
+  readonly selectedStatus = signal<'ALL' | 'ACTIVE' | 'UNUSED' | 'DISABLED'>('ALL');
+  readonly currentPage = signal<number>(1);
+  readonly pageSize = signal<number>(6);
+  readonly copiedCredentialId = signal<string | null>(null);
 
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -31,20 +36,87 @@ export class AdminPasskeyMgmtComponent implements OnInit {
   readonly isEditModalOpen = signal<boolean>(false);
 
   // Filtered list
+  readonly teacherOptions = computed(() => {
+    const teachers = new Map<number, { id: number; name: string; email: string }>();
+    this.credentials().forEach(credential => teachers.set(credential.teacherId, {
+      id: credential.teacherId,
+      name: credential.teacherName,
+      email: credential.teacherEmail
+    }));
+    return Array.from(teachers.values()).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  });
+
   readonly filteredCredentials = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
-    if (!q) return this.credentials();
     return this.credentials().filter(c =>
-      c.teacherName?.toLowerCase().includes(q) ||
-      c.teacherEmail?.toLowerCase().includes(q) ||
-      c.credentialNickname?.toLowerCase().includes(q)
+      (!q || c.teacherName?.toLowerCase().includes(q) ||
+        c.teacherEmail?.toLowerCase().includes(q) ||
+        c.credentialNickname?.toLowerCase().includes(q) ||
+        c.credentialId?.toLowerCase().includes(q)) &&
+      (!this.selectedTeacherId() || String(c.teacherId) === this.selectedTeacherId()) &&
+      (this.selectedStatus() === 'ALL' ||
+        (this.selectedStatus() === 'ACTIVE' && c.isActive && !!c.lastUsedAt) ||
+        (this.selectedStatus() === 'UNUSED' && c.isActive && !c.lastUsedAt) ||
+        (this.selectedStatus() === 'DISABLED' && !c.isActive))
     );
   });
 
+  readonly pagedCredentials = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredCredentials().slice(start, start + this.pageSize());
+  });
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredCredentials().length / this.pageSize())));
+  readonly pageNumbers = computed(() => {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+    if (current <= 4) return [1, 2, 3, 4, 5, -1, total];
+    if (current >= total - 3) return [1, -1, total - 4, total - 3, total - 2, total - 1, total];
+    return [1, -1, current - 1, current, current + 1, -1, total];
+  });
+  readonly pageStart = computed(() => this.filteredCredentials().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
+  readonly pageEnd = computed(() => Math.min(this.currentPage() * this.pageSize(), this.filteredCredentials().length));
+
   // Summary counts
   readonly totalCredentials = computed(() => this.credentials().length);
-  readonly activeCredentials = computed(() => this.credentials().filter(c => c.isActive).length);
-  readonly lockedCredentials = computed(() => this.credentials().filter(c => !c.isActive).length);
+  readonly activeCredentials = computed(() => this.credentials().filter(c => c.isActive && !!c.lastUsedAt).length);
+  readonly unusedCredentials = computed(() => this.credentials().filter(c => c.isActive && !c.lastUsedAt).length);
+  readonly disabledCredentials = computed(() => this.credentials().filter(c => !c.isActive).length);
+
+  onFilterChange(): void {
+    this.currentPage.set(1);
+  }
+
+  setPage(page: number): void {
+    this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages()));
+  }
+
+  getDeviceIcon(nickname: string): string {
+    const name = nickname.toLowerCase();
+    if (/iphone|ipad|android|samsung|phone|mobile/.test(name)) return 'smartphone';
+    if (/yubi|security key|usb/.test(name)) return 'key_vertical';
+    return 'laptop_mac';
+  }
+
+  getTransportIcon(transport: string): string {
+    const value = transport.toLowerCase();
+    if (value.includes('usb')) return 'usb';
+    if (value.includes('nfc')) return 'contactless';
+    if (value.includes('bluetooth')) return 'bluetooth';
+    return 'verified_user';
+  }
+
+  async copyCredentialId(credentialId: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(credentialId);
+      this.copiedCredentialId.set(credentialId);
+      window.setTimeout(() => {
+        if (this.copiedCredentialId() === credentialId) this.copiedCredentialId.set(null);
+      }, 1800);
+    } catch {
+      this.errorMessage.set('Không thể sao chép mã Credential ID trên trình duyệt này.');
+    }
+  }
 
   ngOnInit(): void {
     this.loadCredentials();
@@ -59,6 +131,7 @@ export class AdminPasskeyMgmtComponent implements OnInit {
           isActive: c.isActive !== undefined ? c.isActive : ((c as any).active ?? true)
         }));
         this.credentials.set(items);
+        this.currentPage.set(1);
         this.isLoading.set(false);
       },
       error: (err) => {

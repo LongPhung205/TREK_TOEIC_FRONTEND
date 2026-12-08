@@ -1,0 +1,42 @@
+<div class="student-shell">
+  <aside class="student-sidebar">
+    <div class="sidebar-brand"><a class="brand" routerLink="/" aria-label="TREK TOEIC"><img src="logo.png" alt="TREK TOEIC"></a></div>
+    <div class="student-profile">
+      <img *ngIf="userState.currentUser()?.avatarUrl; else initial" [src]="userState.currentUser()?.avatarUrl" alt="">
+      <ng-template #initial><span class="avatar">{{ userState.userFullName().charAt(0) || 'S' }}</span></ng-template>
+      <div class="profile-identity"><strong>{{ userState.userFullName() }}</strong><small>{{ 'student.role' | translate }}</small></div>
+      <button class="language-button" type="button" (click)="toggleLanguage()" [attr.aria-label]="'student.language' | translate" [title]="'student.language' | translate">
+        <span class="language-flag" [class.selected]="i18n.currentLang() === 'vi'" aria-label="Tiếng Việt">🇻🇳</span>
+        <span class="language-flag" [class.selected]="i18n.currentLang() === 'en'" aria-label="English">🇺🇸</span>
+      </button>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-group-title">{{ 'student.dashboardLabel' | translate }}</p>
+        <a routerLink="/student" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-icon material-symbols-outlined">dashboard</span><span>{{ 'student.dashboard' | translate }}</span></a>
+        <a routerLink="/student/plan" routerLinkActive="active"><span class="nav-icon material-symbols-outlined">route</span><span>{{ 'student.learningPlan' | translate }}</span></a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">{{ 'student.studyArea' | translate }}</p>
+        <a routerLink="/student/classes" routerLinkActive="active"><span class="nav-icon material-symbols-outlined">videocam</span><span>{{ 'student.onlineClasses' | translate }}</span></a>
+        <a routerLink="/student/results" routerLinkActive="active"><span class="nav-icon material-symbols-outlined">bar_chart</span><span>{{ 'student.results' | translate }}</span></a>
+        <a routerLink="/student/courses" routerLinkActive="active"><span class="nav-icon material-symbols-outlined">menu_book</span><span>{{ 'student.courses' | translate }}</span></a>
+        <a routerLink="/exam"><span class="nav-icon material-symbols-outlined">edit_note</span><span>{{ 'student.practice' | translate }}</span></a>
+      </div>
+      <div class="nav-group account-group">
+        <p class="nav-group-title">{{ 'student.accountSection' | translate }}</p>
+        <a routerLink="/student/profile" routerLinkActive="active"><span class="nav-icon material-symbols-outlined">person</span><span>{{ 'student.profile' | translate }}</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-actions">
+      <a routerLink="/" class="home-link"><span class="material-symbols-outlined">home</span>{{ 'header.home' | translate }}</a>
+      <button class="logout" (click)="logoutConfirm.set(true)"><span class="material-symbols-outlined">logout</span>{{ 'student.logout' | translate }}</button>
+    </div>
+  </aside>
+  <main class="student-main"><router-outlet /></main>
+</div>
+<div class="confirm-backdrop" *ngIf="logoutConfirm()" (click)="logoutConfirm.set(false)">
+  <section class="confirm-card" (click)="$event.stopPropagation()"><h2>{{ 'student.logoutTitle' | translate }}</h2><p>{{ 'student.logoutPrompt' | translate }}</p>
+    <div><button (click)="logoutConfirm.set(false)">{{ 'student.cancel' | translate }}</button><button class="confirm" (click)="logout()">{{ 'student.logout' | translate }}</button></div>
+  </section>
+</div>

@@ -33,6 +33,10 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) participant!: Participant;
   @Input() isLocal = false;
   @Input() isHost = false;
+  @Input() isHandRaised = false;
+  @Input() isScreenShareStage = false;
+  @Input() isPresentationStage = false;
+  @Input() isCompactTile = false;
 
   @ViewChild('videoEl', { static: false }) videoElRef?: ElementRef<HTMLVideoElement>;
   @ViewChild('audioEl', { static: false }) audioElRef?: ElementRef<HTMLAudioElement>;
@@ -41,7 +45,7 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
   readonly isCameraEnabled = signal<boolean>(false);
   readonly isMicEnabled = signal<boolean>(false);
   readonly displayName = signal<string>('');
-  readonly isHandRaised = signal<boolean>(false);
+  readonly avatarTone = signal<number>(0);
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly ngZone = inject(NgZone);
@@ -58,8 +62,8 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
     if (changes['participant']) {
       this.removeParticipantListeners();
       this.setupParticipantListeners();
-      this.updateTrackState();
     }
+    if (changes['participant'] || changes['isScreenShareStage']) this.updateTrackState();
   }
 
   ngOnDestroy(): void {
@@ -101,9 +105,10 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
 
     this.ngZone.run(() => {
       this.isSpeaking.set(this.participant.isSpeaking);
-      this.isCameraEnabled.set(this.participant.isCameraEnabled);
+      this.isCameraEnabled.set(this.isScreenShareStage ? this.participant.isScreenShareEnabled : this.participant.isCameraEnabled);
       this.isMicEnabled.set(this.participant.isMicrophoneEnabled);
       this.displayName.set(this.participant.name || this.participant.identity);
+      this.avatarTone.set([...this.participant.identity].reduce((tone, char) => tone + char.charCodeAt(0), 0) % 7);
       this.cdr.markForCheck();
     });
 
@@ -123,7 +128,8 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
   private attachVideoTrack(): void {
     if (!this.videoElRef?.nativeElement || !this.participant) return;
 
-    const videoPub = this.participant.getTrackPublication(Track.Source.Camera);
+    const videoSource = this.isScreenShareStage ? Track.Source.ScreenShare : Track.Source.Camera;
+    const videoPub = this.participant.getTrackPublication(videoSource);
     const isVideoReady = this.isLocal
       ? !!(videoPub && videoPub.track && !videoPub.isMuted)
       : !!(videoPub && videoPub.track && videoPub.isSubscribed && !videoPub.isMuted);
@@ -153,7 +159,8 @@ export class ParticipantTileComponent implements OnInit, OnChanges, OnDestroy {
 
   private detachTracks(): void {
     if (this.videoElRef?.nativeElement) {
-      const videoPub = this.participant?.getTrackPublication(Track.Source.Camera);
+      const videoSource = this.isScreenShareStage ? Track.Source.ScreenShare : Track.Source.Camera;
+      const videoPub = this.participant?.getTrackPublication(videoSource);
       if (videoPub?.track) {
         videoPub.track.detach(this.videoElRef.nativeElement);
       }

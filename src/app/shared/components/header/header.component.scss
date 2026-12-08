@@ -672,3 +672,17 @@
     border-top: 1px solid #e2e8f0;
   }
 }
+
+.dropdown-item.student-item .material-symbols-outlined {
+  font-size: 16px;
+  line-height: 1;
+  color: #64748b;
+}
+
+.dropdown-item.student-item:hover .material-symbols-outlined {
+  color: #2563eb;
+}
+
+.mobile-sub-link.student {
+  color: #2563eb;
+}

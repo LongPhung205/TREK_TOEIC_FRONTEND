@@ -1,11 +1,12 @@
-<div class="tile-container" [class.speaking]="isSpeaking()">
+<div class="tile-container" [class.speaking]="isSpeaking()" [class.screen-share-stage]="isScreenShareStage" [class.presentation-stage-tile]="isPresentationStage" [class.compact-participant-tile]="isCompactTile">
   <video
     #videoEl
     autoplay
     playsinline
     [muted]="isLocal"
     class="participant-video"
-    [class.local]="isLocal"
+    [class.local]="isLocal && !isScreenShareStage"
+    [class.screen-share-video]="isScreenShareStage"
     [class.hidden]="!isCameraEnabled()"
   ></video>
 
@@ -14,11 +15,30 @@
     <audio #audioEl autoplay></audio>
   }
 
-  @if (!isCameraEnabled()) {
+  @if (isCompactTile) {
     <div class="avatar-fallback">
-      <div class="avatar-circle">
-        {{ (displayName() || 'U').charAt(0).toUpperCase() }}
-      </div>
+      <div
+        class="avatar-circle"
+        [class.tone-0]="avatarTone() === 0"
+        [class.tone-1]="avatarTone() === 1"
+        [class.tone-2]="avatarTone() === 2"
+        [class.tone-3]="avatarTone() === 3"
+        [class.tone-4]="avatarTone() === 4"
+        [class.tone-5]="avatarTone() === 5"
+        [class.tone-6]="avatarTone() === 6"
+      >{{ (displayName() || 'U').charAt(0).toUpperCase() }}</div>
+    </div>
+  }
+
+  @if (isHandRaised) {
+    <div class="hand-raised-indicator" role="status" [attr.aria-label]="'live.tile.raisingHand' | translate" [title]="'live.tile.raisingHand' | translate">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v4"></path>
+        <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7"></path>
+        <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"></path>
+        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+      </svg>
+      <span>{{ 'live.tile.raisingHand' | translate }}</span>
     </div>
   }
 
@@ -33,17 +53,6 @@
     </div>
 
     <div class="tile-status-icons">
-      @if (isHandRaised()) {
-        <div class="icon-bubble hand" [title]="'live.tile.raisingHand' | translate">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v4"></path>
-            <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7"></path>
-            <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"></path>
-            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
-          </svg>
-        </div>
-      }
-
       <div class="icon-bubble mic" [class.muted]="!isMicEnabled()" [title]="isMicEnabled() ? ('live.tile.micOn' | translate) : ('live.tile.micOff' | translate)">
         @if (isMicEnabled()) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

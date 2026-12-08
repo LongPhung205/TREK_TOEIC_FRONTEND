@@ -51,8 +51,26 @@
     <!-- Main Center Stage & Video Grid -->
     <div class="classroom-body">
       <main class="stage-container">
+        @if (stageParticipant(); as presenter) {
+          <section class="presentation-stage" [class.is-screen-sharing]="!!screenShareParticipant()">
+            @if (screenShareParticipant()) {
+              <div class="sharing-indicator">
+                <span class="sharing-dot"></span>
+                {{ 'live.classroom.screenSharingBy' | translate: { name: presenter.name || presenter.identity } }}
+              </div>
+            }
+            <app-participant-tile
+              [participant]="presenter"
+              [isLocal]="presenter.isLocal"
+              [isHost]="presenter.identity === participantIdentity()"
+              [isScreenShareStage]="!!screenShareParticipant()"
+              [isPresentationStage]="true"
+            ></app-participant-tile>
+          </section>
+        }
+
         <!-- Feature Workspace (when Whiteboard or Quiz is active) -->
-        @if (activeFeature() !== 'NONE') {
+        @if (activeFeature() !== 'NONE' && !screenShareParticipant()) {
           <div class="active-feature-container">
             @if (activeFeature() === 'WHITEBOARD') {
               <div class="feature-placeholder">
@@ -68,28 +86,21 @@
           </div>
         }
 
-        <!-- Participant Video Grid -->
-        <div
-          class="video-grid"
-          [class.minimized]="activeFeature() !== 'NONE'"
-          [attr.data-count]="allParticipants().length"
-        >
-          <!-- Local Participant Tile -->
-          @if (localParticipant()) {
+        <div class="participant-strip">
+          @for (participant of visibleParticipants(); track participant.identity) {
             <app-participant-tile
-              [participant]="localParticipant()!"
-              [isLocal]="true"
-              [isHost]="isHost()"
+              [participant]="participant"
+              [isLocal]="participant.isLocal"
+              [isHost]="participant.identity === participantIdentity()"
+              [isHandRaised]="isHandRaisedFor(participant.identity)"
+              [isCompactTile]="true"
             ></app-participant-tile>
           }
-
-          <!-- Remote Participants Tiles -->
-          @for (remoteP of remoteParticipants(); track remoteP.identity) {
-            <app-participant-tile
-              [participant]="remoteP"
-              [isLocal]="false"
-              [isHost]="remoteP.name?.includes('Teacher') || remoteP.identity.length < 4"
-            ></app-participant-tile>
+          @if (hiddenParticipantCount() > 0) {
+            <div class="more-participants-card">
+              <span class="more-count">+{{ hiddenParticipantCount() }}</span>
+              <span>{{ 'live.classroom.moreParticipants' | translate: { count: hiddenParticipantCount() } }}</span>
+            </div>
           }
         </div>
       </main>
@@ -144,13 +155,12 @@
 
     <!-- Live TOEIC Quiz Modal Overlay (PH-M02) -->
     @if (activeFeature() === 'QUIZ' && getRoom()) {
-      <app-live-toeic-quiz
+      <app-live-exam-session
         [room]="getRoom()!"
         [roomId]="roomId()"
         [isHost]="isHost()"
-        [currentUserId]="+participantIdentity()"
         (close)="toggleQuiz()"
-      ></app-live-toeic-quiz>
+      ></app-live-exam-session>
     }
   }
 </div>

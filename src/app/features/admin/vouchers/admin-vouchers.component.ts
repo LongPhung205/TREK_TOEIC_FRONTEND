@@ -27,6 +27,8 @@ export class AdminVouchersComponent implements OnInit {
   readonly searchKeyword = signal<string>('');
   readonly statusFilter = signal<'ALL' | 'ACTIVE' | 'DISABLED' | 'EXPIRED'>('ALL');
   readonly discountTypeFilter = signal<'ALL' | 'PERCENT' | 'FIXED_AMOUNT'>('ALL');
+  readonly currentPage = signal(1);
+  readonly pageSize = signal(6);
 
   // Copy-to-clipboard toast
   readonly copiedCode = signal<string | null>(null);
@@ -62,21 +64,12 @@ export class AdminVouchersComponent implements OnInit {
   // Computed KPIs
   readonly kpiMetrics = computed(() => {
     const list = this.vouchers();
-    const total = list.length;
-    let active = 0;
-    let expired = 0;
-    let redeemed = 0;
-
-    for (const v of list) {
-      if (v.status === 'ACTIVE' && v.active) {
-        active++;
-      } else {
-        expired++;
-      }
-      redeemed += v.usedCount || 0;
-    }
-
-    return { total, active, expired, redeemed };
+    return {
+      total: list.length,
+      active: list.filter(v => v.status === 'ACTIVE' && v.active).length,
+      disabled: list.filter(v => v.status === 'DISABLED').length,
+      expired: list.filter(v => v.status === 'EXPIRED' || (!v.active && v.status !== 'DISABLED')).length
+    };
   });
 
   // Filtered List
@@ -99,7 +92,7 @@ export class AdminVouchersComponent implements OnInit {
       } else if (st === 'DISABLED') {
         if (v.status !== 'DISABLED') return false;
       } else if (st === 'EXPIRED') {
-        if (v.active || v.status === 'DISABLED') return false;
+        if (v.status !== 'EXPIRED' && (v.active || v.status === 'DISABLED')) return false;
       }
 
       // Discount type filter
@@ -111,6 +104,28 @@ export class AdminVouchersComponent implements OnInit {
     });
   });
 
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredVouchers().length / this.pageSize())));
+  readonly pagedVouchers = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredVouchers().slice(start, start + this.pageSize());
+  });
+  readonly pageStart = computed(() => this.filteredVouchers().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
+  readonly pageEnd = computed(() => Math.min(this.currentPage() * this.pageSize(), this.filteredVouchers().length));
+  readonly pageNumbers = computed(() => {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+    if (current <= 4) return [1, 2, 3, 4, 5, -1, total];
+    if (current >= total - 3) return [1, -1, total - 4, total - 3, total - 2, total - 1, total];
+    return [1, -1, current - 1, current, current + 1, -1, total];
+  });
+
+  onFiltersChanged(): void { this.currentPage.set(1); }
+
+  setPage(page: number): void {
+    this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages()));
+  }
+
   ngOnInit(): void {
     this.loadVouchers();
   }
@@ -120,6 +135,7 @@ export class AdminVouchersComponent implements OnInit {
     this.voucherService.getAllVouchers().subscribe({
       next: res => {
         this.vouchers.set(res.data || []);
+        this.currentPage.set(1);
         this.isLoading.set(false);
       },
       error: err => {
@@ -154,6 +170,7 @@ export class AdminVouchersComponent implements OnInit {
       next: res => {
         const updated = res.data;
         this.vouchers.update(list => list.map(v => v.id === voucher.id ? updated : v));
+        this.ensurePageInRange();
         this.showSuccess('Cập nhật trạng thái voucher thành công.');
       },
       error: err => {
@@ -279,6 +296,7 @@ export class AdminVouchersComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.vouchers.update(list => list.map(v => v.id === res.data.id ? res.data : v));
+          this.ensurePageInRange();
           this.closeModal();
           this.showSuccess('Cập nhật mã giảm giá thành công.');
         },
@@ -304,6 +322,7 @@ export class AdminVouchersComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.vouchers.update(list => [res.data, ...list]);
+          this.currentPage.set(1);
           this.closeModal();
           this.showSuccess('Tạo mã giảm giá mới thành công.');
         },
@@ -337,6 +356,7 @@ export class AdminVouchersComponent implements OnInit {
       next: () => {
         this.isDeleting.set(false);
         this.vouchers.update(list => list.filter(item => item.id !== v.id));
+        this.ensurePageInRange();
         this.closeDeleteModal();
         this.showSuccess(`Đã xóa mã giảm giá "${v.voucherCode}" thành công.`);
       },
@@ -365,6 +385,10 @@ export class AdminVouchersComponent implements OnInit {
   getUsagePercent(used: number, limit: number): number {
     if (!limit || limit <= 0) return 0;
     return Math.min(100, Math.round((used / limit) * 100));
+  }
+
+  private ensurePageInRange(): void {
+    this.currentPage.set(Math.min(this.currentPage(), this.totalPages()));
   }
 
   private formatDateTimeLocal(d: Date): string {

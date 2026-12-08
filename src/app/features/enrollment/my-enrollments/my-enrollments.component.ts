@@ -38,7 +38,6 @@ export class MyEnrollmentsComponent implements OnInit {
 
   // Payment dialog state
   readonly selectedPayEnrollment = signal<EnrollmentResponse | null>(null);
-  readonly isPaying = signal<boolean>(false);
 
   ngOnInit(): void {
     this.loadMyEnrollments();
@@ -123,24 +122,6 @@ export class MyEnrollmentsComponent implements OnInit {
 
   closePayDialog(): void {
     this.selectedPayEnrollment.set(null);
-  }
-
-  confirmPayment(): void {
-    const item = this.selectedPayEnrollment();
-    if (!item) return;
-
-    this.isPaying.set(true);
-    this.enrollmentService.confirmPayment(item.enrollmentCode).subscribe({
-      next: () => {
-        this.isPaying.set(false);
-        this.selectedPayEnrollment.set(null);
-        this.loadMyEnrollments();
-      },
-      error: err => {
-        this.isPaying.set(false);
-        alert(err.error?.message || this.translationService.translate('enrollment.errConfirmPayment'));
-      }
-    });
   }
 
   formatCurrency(value?: number): string {

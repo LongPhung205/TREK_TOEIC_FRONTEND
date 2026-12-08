@@ -140,6 +140,13 @@
                 <span>{{ 'header.myCourses' | translate }}</span>
               </a>
 
+              @if (userState.userRole() === 'STUDENT') {
+                <a routerLink="/student" (click)="closeDropdown()" class="dropdown-item student-item">
+                  <span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span>
+                  <span>{{ 'student.dashboard' | translate }}</span>
+                </a>
+              }
+
               <a routerLink="/account/settings" (click)="closeDropdown()" class="dropdown-item">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="3"></circle>
@@ -260,6 +267,11 @@
             <a routerLink="/account/settings" (click)="closeMobileMenu()" class="mobile-sub-link">
               {{ 'header.profile' | translate }}
             </a>
+            @if (userState.userRole() === 'STUDENT') {
+              <a routerLink="/student" (click)="closeMobileMenu()" class="mobile-sub-link student">
+                {{ 'student.dashboard' | translate }}
+              </a>
+            }
             @if (userState.userRole() === 'TEACHER') {
               <a routerLink="/teacher" (click)="closeMobileMenu()" class="mobile-sub-link teacher">
                 {{ 'header.teacherPortal' | translate }}

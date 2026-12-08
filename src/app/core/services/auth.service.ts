@@ -7,8 +7,6 @@ import {
   AuthResponse,
   ForgotPasswordPayload,
   LoginPayload,
-  LogoutPayload,
-  RefreshTokenPayload,
   RegisterPayload,
   RegisterResponse,
   ResetPasswordPayload,
@@ -18,6 +16,7 @@ import {
 } from '../models/auth.model';
 import { TokenService } from './token.service';
 import { UserStateService } from './user-state.service';
+import { CsrfTokenService } from './csrf-token.service';
 import { Router } from '@angular/router';
 
 @Injectable({
@@ -27,6 +26,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenService = inject(TokenService);
   private readonly userStateService = inject(UserStateService);
+  private readonly csrfTokenService = inject(CsrfTokenService);
   private readonly router = inject(Router);
 
   private readonly baseUrl = `${environment.apiUrl}/auth`;
@@ -46,32 +46,22 @@ export class AuthService {
   login(payload: LoginPayload): Observable<ApiResponse<AuthResponse>> {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/login`, payload).pipe(
       tap(response => {
-        if (response.data) {
-          const { accessToken, refreshToken, user } = response.data;
-          this.tokenService.setTokens(accessToken, refreshToken, payload.rememberMe ?? true);
-          this.userStateService.setUser(user);
-        }
+        this.csrfTokenService.clear();
+        if (response.data?.user) this.userStateService.setUser(response.data.user);
       })
     );
   }
 
-  refreshToken(payload: RefreshTokenPayload): Observable<ApiResponse<AuthResponse>> {
-    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/refresh-token`, payload).pipe(
+  refreshToken(): Observable<ApiResponse<AuthResponse>> {
+    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/refresh-token`, {}).pipe(
       tap(response => {
-        if (response.data) {
-          const { accessToken, refreshToken, user } = response.data;
-          this.tokenService.setTokens(accessToken, refreshToken, true);
-          this.userStateService.setUser(user);
-        }
+        if (response.data?.user) this.userStateService.setUser(response.data.user);
       })
     );
   }
 
   logout(): Observable<ApiResponse<void>> {
-    const refreshToken = this.tokenService.getRefreshToken();
-    const payload: LogoutPayload = { refreshToken };
-
-    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/logout`, payload).pipe(
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/logout`, {}).pipe(
       tap({
         next: () => this.handleLogoutCleanup(),
         error: () => this.handleLogoutCleanup()
@@ -99,6 +89,7 @@ export class AuthService {
 
   private handleLogoutCleanup(): void {
     this.tokenService.clearTokens();
+    this.csrfTokenService.clear();
     this.userStateService.clearUser();
     this.router.navigate(['/auth/login']);
   }

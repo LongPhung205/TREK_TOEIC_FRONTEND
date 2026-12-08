@@ -14,6 +14,16 @@
   color: #1e293b;
 }
 
+.exam-room-container.embedded {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  overflow: auto;
+}
+
 // -------------------------------------------------------------------
 // 1. TOP NAVIGATION BAR (DARK SLATE)
 // -------------------------------------------------------------------
@@ -764,6 +774,24 @@
       }
     }
   }
+}
+
+.live-audio-notice {
+  margin: .75rem 0;
+  color: #475569;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.live-audio-enable {
+  margin: .75rem 0;
+  border: 0;
+  border-radius: 8px;
+  padding: .65rem 1rem;
+  color: #fff;
+  background: #2563eb;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 // -------------------------------------------------------------------

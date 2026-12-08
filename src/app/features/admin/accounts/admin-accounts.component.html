@@ -51,6 +51,22 @@
 
     <!-- VIEW 1: DANH SÁCH TÀI KHOẢN -->
     @if (activeView() === 'accounts') {
+      <section class="account-stat-grid" aria-label="Thống kê tài khoản">
+        <article class="account-stat-card total-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><span class="stat-label">Tổng người dùng</span><strong>{{ accountStats()?.totalAccounts ?? '—' }}</strong></div></article>
+        <article class="account-stat-card student-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></svg></span><div><span class="stat-label">Học viên</span><strong>{{ accountStats()?.totalStudents ?? '—' }}</strong></div></article>
+        <article class="account-stat-card teacher-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M22 11h-6"/></svg></span><div><span class="stat-label">Giảng viên</span><strong>{{ accountStats()?.totalTeachers ?? '—' }}</strong></div></article>
+        <article class="account-stat-card admin-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><span class="stat-label">Quản trị viên</span><strong>{{ accountStats()?.totalAdmins ?? '—' }}</strong></div></article>
+        <article class="account-stat-card banned-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/></svg></span><div><span class="stat-label">Tài khoản bị khóa</span><strong>{{ accountStats()?.totalBanned ?? '—' }}</strong></div></article>
+      </section>
+
+      <nav class="account-quick-filters" aria-label="Lọc nhanh tài khoản">
+        <button type="button" [class.active]="!selectedRole && !selectedStatus" [attr.aria-pressed]="!selectedRole && !selectedStatus" (click)="selectQuickFilter()">Tất cả <span>{{ accountStats()?.totalAccounts ?? '—' }}</span></button>
+        <button type="button" [class.active]="selectedRole === 'STUDENT' && !selectedStatus" [attr.aria-pressed]="selectedRole === 'STUDENT' && !selectedStatus" (click)="selectQuickFilter('STUDENT')">Học viên <span>{{ accountStats()?.totalStudents ?? '—' }}</span></button>
+        <button type="button" [class.active]="selectedRole === 'TEACHER' && !selectedStatus" [attr.aria-pressed]="selectedRole === 'TEACHER' && !selectedStatus" (click)="selectQuickFilter('TEACHER')">Giảng viên <span>{{ accountStats()?.totalTeachers ?? '—' }}</span></button>
+        <button type="button" [class.active]="selectedRole === 'ADMIN' && !selectedStatus" [attr.aria-pressed]="selectedRole === 'ADMIN' && !selectedStatus" (click)="selectQuickFilter('ADMIN')">Quản trị viên <span>{{ accountStats()?.totalAdmins ?? '—' }}</span></button>
+        <button type="button" class="banned-filter" [class.active]="selectedStatus === 'BANNED' && !selectedRole" [attr.aria-pressed]="selectedStatus === 'BANNED' && !selectedRole" (click)="selectQuickFilter('', 'BANNED')">Bị khóa <span>{{ accountStats()?.totalBanned ?? '—' }}</span></button>
+      </nav>
+
       <div class="card">
         <!-- Filter Bar -->
         <div class="filter-row">
@@ -81,6 +97,10 @@
               <option value="BANNED">Đã bị khóa (BANNED)</option>
             </select>
           </div>
+          <button type="button" class="add-account-button" (click)="openCreateAccountModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Thêm tài khoản
+          </button>
         </div>
 
         <!-- Table -->
@@ -149,22 +169,22 @@
                     </td>
                     <td>
                       <div class="action-buttons">
-                        <button type="button" class="btn-action" title="Xem chi tiết" (click)="viewDetail(acc.id)">
-                          Chi tiết
+                        <button type="button" class="btn-action" title="Xem chi tiết" aria-label="Xem chi tiết tài khoản" (click)="viewDetail(acc.id)">
+                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
-                        <button type="button" class="btn-action edit" title="Chỉnh sửa tài khoản" (click)="openEditModal(acc)">
-                          Sửa
+                        <button type="button" class="btn-action edit" title="Chỉnh sửa tài khoản" aria-label="Chỉnh sửa tài khoản" (click)="openEditModal(acc)">
+                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
                         </button>
-                        <button type="button" class="btn-action" title="Phân vai trò" (click)="openRoleModal(acc)">
-                          Đổi Role
+                        <button type="button" class="btn-action role-action" title="Phân vai trò" aria-label="Phân vai trò tài khoản" (click)="openRoleModal(acc)">
+                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.1-8 10-4.6-1.9-8-5-8-10V6l8-3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 15a4.5 4.5 0 0 1 7 0"/></svg>
                         </button>
                         @if (acc.statusAccount === 'BANNED') {
-                          <button type="button" class="btn-action success" (click)="openStatusModal(acc, 'ACTIVE')">
-                            Mở khóa
+                          <button type="button" class="btn-action success" title="Mở khóa tài khoản" aria-label="Mở khóa tài khoản" (click)="openStatusModal(acc, 'ACTIVE')">
+                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/><circle cx="12" cy="15" r="1"/></svg>
                           </button>
                         } @else {
-                          <button type="button" class="btn-action danger" (click)="openStatusModal(acc, 'BANNED')">
-                            Khóa
+                          <button type="button" class="btn-action danger" title="Khóa tài khoản" aria-label="Khóa tài khoản" (click)="openStatusModal(acc, 'BANNED')">
+                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/></svg>
                           </button>
                         }
                       </div>
@@ -286,6 +306,124 @@
       </div>
     }
   </div>
+
+  @if (isCreateModalOpen()) {
+    <div class="modal-backdrop create-account-backdrop">
+      <form class="modal-dialog create-account-dialog" #createAccountForm="ngForm" (ngSubmit)="submitCreateAccount()">
+        <div class="modal-header create-modal-header">
+          <div class="create-modal-heading">
+            <span class="create-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+            <div><h3>Tạo tài khoản mới</h3><p>Nhập thông tin cơ bản và phân quyền truy cập.</p></div>
+          </div>
+          <button type="button" class="close-btn" title="Đóng" aria-label="Đóng" (click)="closeCreateAccountModal()" [disabled]="isSubmittingCreate()">&times;</button>
+        </div>
+        <div class="modal-body create-account-body">
+          @if (createAccountError()) { <div class="alert alert-error">{{ createAccountError() }}</div> }
+          <div class="create-role-picker">
+            <div class="create-role-picker-heading"><strong>Chọn vai trò</strong><small>Các trường hồ sơ bên dưới sẽ cập nhật theo vai trò.</small></div>
+            <div class="create-role-options" aria-label="Chọn vai trò tài khoản">
+              <button type="button" class="create-role-option" [class.selected]="createRole === 'STUDENT'" [attr.aria-pressed]="createRole === 'STUDENT'" (click)="setCreateRole('STUDENT')"><span class="material-symbols-outlined" aria-hidden="true">school</span><strong>Học viên</strong></button>
+              <button type="button" class="create-role-option teacher" [class.selected]="createRole === 'TEACHER'" [attr.aria-pressed]="createRole === 'TEACHER'" (click)="setCreateRole('TEACHER')"><span class="material-symbols-outlined" aria-hidden="true">cast_for_education</span><strong>Giảng viên</strong></button>
+              <button type="button" class="create-role-option" [class.selected]="createRole === 'USER'" [attr.aria-pressed]="createRole === 'USER'" (click)="setCreateRole('USER')"><span class="material-symbols-outlined" aria-hidden="true">person</span><strong>Người dùng</strong></button>
+              <button type="button" class="create-role-option admin" [class.selected]="createRole === 'ADMIN'" [attr.aria-pressed]="createRole === 'ADMIN'" (click)="setCreateRole('ADMIN')"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span><strong>Quản trị viên</strong></button>
+            </div>
+          </div>
+          <div class="create-account-columns">
+            <section class="create-form-panel">
+              <h4><span class="material-symbols-outlined" aria-hidden="true">key</span>Thông tin tài khoản</h4>
+              <div class="create-panel-content">
+                <div class="form-group">
+                  <label>Email đăng nhập <span class="required">*</span></label>
+                  @if (createRole === 'TEACHER') {
+                    <div class="teacher-email-composer">
+                      <input name="teacherEmailPrefix" type="text" [(ngModel)]="createTeacherEmailLocalPart" (ngModelChange)="onTeacherEmailPrefixChange()" class="form-input" placeholder="ten.giangvien" pattern="[a-z0-9]+([._-][a-z0-9]+)*" required />
+                      <span class="email-domain">&#64;trektoeic.teacher</span>
+                    </div>
+                    <button type="button" class="suggest-email-button" (click)="fillTeacherEmailFromName()">Tạo email từ họ tên</button>
+                  } @else {
+                    <input name="email" type="email" [(ngModel)]="createEmail" class="form-input" maxlength="150" required placeholder="ten&#64;email.com" />
+                  }
+                </div>
+                <div class="form-group">
+                  <label>Mật khẩu <span class="required">*</span></label>
+                  <input name="password" type="password" [(ngModel)]="createPassword" class="form-input" minlength="8" maxlength="50" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&])[A-Za-z0-9@$!%*?&]+" required placeholder="Nhập mật khẩu tạm thời" />
+                  <small class="field-hint">Tối thiểu 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.</small>
+                </div>
+                <div class="form-group">
+                  <label>Xác nhận mật khẩu <span class="required">*</span></label>
+                  <input name="confirmPassword" type="password" [(ngModel)]="createConfirmPassword" class="form-input" required placeholder="Nhập lại mật khẩu" />
+                  @if (createConfirmPassword && !passwordsMatch()) { <small class="field-error">Mật khẩu xác nhận chưa khớp.</small> }
+                </div>
+                <input name="role" type="hidden" [(ngModel)]="createRole" />
+                <div class="form-group status-field">
+                  <label>Trạng thái tài khoản</label>
+                  <select name="status" [(ngModel)]="createStatus" class="form-select">
+                    <option value="ACTIVE">Đang hoạt động</option>
+                    <option value="PENDING">Chờ kích hoạt</option>
+                    <option value="BANNED">Bị khóa</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="create-form-panel personal-panel">
+              <h4><span class="material-symbols-outlined" aria-hidden="true">person</span>Thông tin cá nhân</h4>
+              <div class="create-panel-content">
+                <div class="form-group">
+                  <label>Họ và tên <span class="required">*</span></label>
+                  <input name="fullName" type="text" [(ngModel)]="createFullName" (ngModelChange)="onCreateFullNameChange()" class="form-input" maxlength="100" required placeholder="Ví dụ: Nguyễn Hoàng Yến" />
+                </div>
+                @if (createRole === 'TEACHER') { <small class="field-hint name-email-hint">Tên email tự cập nhật theo họ tên và đuôi &#64;trektoeic.teacher.</small> }
+                <div class="form-group">
+                  <label>Ngày sinh</label>
+                  <input name="dateOfBirth" type="date" [(ngModel)]="createDateOfBirth" class="form-input" />
+                </div>
+                <fieldset class="gender-field">
+                  <legend>Giới tính</legend>
+                  <label><input type="radio" name="gender" [(ngModel)]="createGender" value="MALE" /> Nam</label>
+                  <label><input type="radio" name="gender" [(ngModel)]="createGender" value="FEMALE" /> Nữ</label>
+                  <label><input type="radio" name="gender" [(ngModel)]="createGender" value="OTHER" /> Khác</label>
+                </fieldset>
+                <div class="form-group">
+                  <label>Số điện thoại <span class="required">*</span></label>
+                  <input name="phoneNumber" type="tel" [(ngModel)]="createPhoneNumber" class="form-input" pattern="0[0-9]{9}" maxlength="10" required placeholder="09xxxxxxxx" />
+                </div>
+                @if (createRole === 'STUDENT') {
+                  <section class="role-profile-card student-profile-card">
+                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">school</span><div><strong>Hồ sơ học viên</strong><small>Mục tiêu học tập TOEIC</small></div></div>
+                    <div class="form-group"><label>Mục tiêu TOEIC</label><div class="input-suffix-wrap"><input name="targetScore" type="number" [(ngModel)]="createTargetScore" class="form-input" min="10" max="990" step="5" placeholder="650" /><span>điểm</span></div></div>
+                  </section>
+                } @else if (createRole === 'TEACHER') {
+                  <section class="role-profile-card teacher-profile-card">
+                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">cast_for_education</span><div><strong>Hồ sơ giảng viên</strong><small>Email theo tên miền trung tâm</small></div></div>
+                    <div class="form-group"><label>Mã giảng viên</label><input name="teacherCode" type="text" [(ngModel)]="createTeacherCode" class="form-input" maxlength="30" placeholder="Tự tạo nếu để trống" /></div>
+                    <div class="form-group"><label>Chuyên môn</label><input name="specialization" type="text" [(ngModel)]="createSpecialization" class="form-input" maxlength="150" placeholder="TOEIC Listening & Reading" /></div>
+                    <div class="form-grid-2 teacher-numbers">
+                      <div class="form-group"><label>Điểm TOEIC</label><input name="toeicScore" type="number" [(ngModel)]="createToeicScore" class="form-input" min="0" max="990" placeholder="900" /></div>
+                      <div class="form-group"><label>Kinh nghiệm</label><div class="input-suffix-wrap"><input name="experienceYears" type="number" [(ngModel)]="createExperienceYears" class="form-input" min="0" max="60" placeholder="5" /><span>năm</span></div></div>
+                    </div>
+                  </section>
+                } @else if (createRole === 'ADMIN') {
+                  <section class="role-profile-card admin-profile-card">
+                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span><div><strong>Quyền quản trị</strong><small>Tài khoản được cấp quyền quản lý hệ thống.</small></div></div>
+                    <p>Hãy kiểm tra kỹ email và trạng thái trước khi tạo tài khoản quản trị viên.</p>
+                  </section>
+                } @else {
+                  <section class="role-profile-card basic-profile-card">
+                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">person</span><div><strong>Hồ sơ cơ bản</strong><small>Người dùng chưa được gán hồ sơ học viên hoặc giảng viên.</small></div></div>
+                  </section>
+                }
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary cancel-create-button" (click)="closeCreateAccountModal()" [disabled]="isSubmittingCreate()"><span class="material-symbols-outlined" aria-hidden="true">close</span>Hủy</button>
+          <button type="submit" class="btn btn-primary create-submit-button" [disabled]="createAccountForm.invalid || !passwordsMatch() || isSubmittingCreate()"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>{{ isSubmittingCreate() ? 'Đang tạo...' : 'Tạo tài khoản' }}</button>
+        </div>
+      </form>
+    </div>
+  }
 
   <!-- STATUS CHANGE MODAL -->
   @if (isStatusModalOpen()) {

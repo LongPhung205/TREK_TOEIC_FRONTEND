@@ -40,6 +40,9 @@ export class AdminRagDocumentsComponent implements OnInit {
   readonly page = signal(0);
   readonly pageSize = 20;
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
+  readonly pageChunkCount = computed(() => this.documents().reduce((count, document) => count + document.chunkCount, 0));
+  readonly pageCategoryCount = computed(() => new Set(this.documents().map(document => document.category)).size);
+  readonly pageIndexedCount = computed(() => this.documents().filter(document => document.chunkCount > 0).length);
   readonly loading = signal(false);
   readonly editingId = signal<number | null>(null);
   readonly editName = signal('');
@@ -50,6 +53,10 @@ export class AdminRagDocumentsComponent implements OnInit {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly documentId = signal<number | null>(null);
+
+  fileType(sourceName: string): string {
+    return sourceName.split('.').pop()?.toUpperCase() || 'FILE';
+  }
 
   ngOnInit(): void { this.load(); }
 

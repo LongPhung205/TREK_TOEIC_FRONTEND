@@ -213,9 +213,11 @@ export interface AttemptReviewResponse {
 export interface MyAttemptItem {
   attemptId: number;
   testId: number;
+  liveExamSessionId?: number | null;
   testCode: string;
   testTitle: string;
   series?: string;
+  testType?: 'FULL_TEST' | 'MINI_TEST' | 'SKILL_PRACTICE' | 'ENTRANCE_TEST';
   mode: AttemptMode;
   status: AttemptStatus;
   listeningScore?: number;
@@ -226,4 +228,14 @@ export interface MyAttemptItem {
   timeSpentSeconds: number;
   startedAt: string;
   submittedAt: string;
+}
+
+export interface StudentResultsSummary {
+  totalAttempts: number;
+  highestScore?: number | null;
+  latestScore?: number | null;
+  listeningScore?: number | null;
+  readingScore?: number | null;
+  improvement?: number | null;
+  scoreTrend: { submittedAt: string; testTitle: string; totalScore: number }[];
 }

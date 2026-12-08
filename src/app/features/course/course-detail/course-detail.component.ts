@@ -28,6 +28,9 @@ export class CourseDetailComponent implements OnInit {
   readonly userState = inject(UserStateService);
 
   readonly course = signal<CourseDetail | null>(null);
+  readonly classesOpenForEnrollment = computed(() =>
+    (this.course()?.classes ?? []).filter(courseClass => this.canReserveClass(courseClass))
+  );
   readonly isLoading = signal<boolean>(true);
   readonly errorMsg = signal<string | null>(null);
   readonly showClassSelectModal = signal<boolean>(false);

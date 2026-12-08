@@ -10,11 +10,14 @@ import { CourseClass } from '../../../core/models/course.model';
 import { VoucherApplyResponse } from '../../../core/models/enrollment.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { PaymentService } from '../../../core/services/payment.service';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-enrollment-confirm',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe, HeaderComponent, FooterComponent],
   templateUrl: './enrollment-confirm.component.html',
   styleUrl: './enrollment-confirm.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -25,6 +28,7 @@ export class EnrollmentConfirmComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
   private readonly enrollmentService = inject(EnrollmentService);
+  private readonly paymentService = inject(PaymentService);
   readonly userState = inject(UserStateService);
   readonly translationService = inject(TranslationService);
 
@@ -36,6 +40,8 @@ export class EnrollmentConfirmComponent implements OnInit {
   readonly voucherError = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
   readonly showPolicyModal = signal<boolean>(false);
+  readonly paymentMethod = signal<'CASH' | 'PAYOS' | 'MOMO_SANDBOX' | 'SEPAY'>('PAYOS');
+  readonly createdEnrollmentCode = signal<string | null>(null);
 
   readonly registrationCutoff = registrationCutoff;
 
@@ -96,6 +102,11 @@ export class EnrollmentConfirmComponent implements OnInit {
     });
   }
 
+  onVoucherInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.form.get('voucherCodeInput')?.setValue(input.value);
+  }
+
   onApplyVoucher(): void {
     const code = this.form.get('voucherCodeInput')?.value?.trim();
     const cls = this.courseClass();
@@ -139,11 +150,16 @@ export class EnrollmentConfirmComponent implements OnInit {
   onSubmit(): void {
     const selectedClass = this.courseClass();
     if (!selectedClass || this.isSubmitting() || this.isLoading()) return;
+    this.submitError.set(null);
+    const existingEnrollmentCode = this.createdEnrollmentCode();
+    if (existingEnrollmentCode) {
+      this.startPayment(existingEnrollmentCode, this.form.get('note')?.value?.trim() || undefined);
+      return;
+    }
     if (!canReserveClass(selectedClass)) {
       this.showUnavailable(selectedClass);
       return;
     }
-    this.submitError.set(null);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -167,10 +183,14 @@ export class EnrollmentConfirmComponent implements OnInit {
 
     this.enrollmentService.createEnrollment(payload).subscribe({
       next: res => {
-        this.isSubmitting.set(false);
-        if (res.data) {
-          this.router.navigate(['/enrollments/success', res.data.enrollmentCode]);
+        const enrollmentCode = res.data?.enrollmentCode;
+        if (!enrollmentCode) {
+          this.isSubmitting.set(false);
+          this.submitError.set(this.translationService.translate('enrollment.errSubmitFailed'));
+          return;
         }
+        this.createdEnrollmentCode.set(enrollmentCode);
+        this.startPayment(enrollmentCode, payload.note);
       },
       error: err => {
         this.isSubmitting.set(false);
@@ -183,6 +203,39 @@ export class EnrollmentConfirmComponent implements OnInit {
         this.submitError.set(
           err.error?.message || this.translationService.translate('enrollment.errSubmitFailed')
         );
+      }
+    });
+  }
+
+  private startPayment(enrollmentCode: string, note?: string): void {
+    const method = this.paymentMethod();
+    const payment$ = method === 'CASH'
+      ? this.paymentService.initCashCheckout(enrollmentCode, note)
+      : method === 'PAYOS'
+        ? this.paymentService.initPayosCheckout(enrollmentCode, note)
+        : method === 'MOMO_SANDBOX'
+          ? this.paymentService.initMomoCheckout(enrollmentCode, note)
+          : this.paymentService.initSepayCheckout(enrollmentCode, note);
+
+    this.isSubmitting.set(true);
+    this.submitError.set(null);
+    payment$.subscribe({
+      next: payment => {
+        if (method === 'CASH' && payment.data) {
+          this.router.navigate(['/enrollments/success', enrollmentCode]);
+          return;
+        }
+        const checkoutUrl = payment.data?.checkoutUrl;
+        if (checkoutUrl) {
+          window.location.assign(checkoutUrl);
+          return;
+        }
+        this.isSubmitting.set(false);
+        this.submitError.set(this.translationService.translate('payment.checkout.errNoLink'));
+      },
+      error: err => {
+        this.isSubmitting.set(false);
+        this.submitError.set(err.error?.message || this.translationService.translate('payment.checkout.errInitFailed'));
       }
     });
   }

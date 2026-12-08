@@ -1,4 +1,4 @@
-<div class="exam-room-container" [style.fontSize.%]="textZoom()">
+<div class="exam-room-container" [class.embedded]="embedded" [style.fontSize.%]="textZoom()">
   <!-- Top Navigation Bar (Dark Slate) -->
   <header class="room-topbar">
     <div class="topbar-left">
@@ -30,7 +30,7 @@
       </div>
 
       <!-- Answer Sheet Button (Triggers Modal) -->
-      <button type="button" class="btn-open-sheet" (click)="openAnswerSheetModal()">
+      <button *ngIf="!embedded" type="button" class="btn-open-sheet" (click)="openAnswerSheetModal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="7" height="7"></rect>
           <rect x="14" y="3" width="7" height="7"></rect>
@@ -87,7 +87,7 @@
       </div>
 
       <!-- Audio Player Bar (Directly Under Image for Listening Parts 1-4) -->
-      <div *ngIf="currentQuestion()!.partNumber <= 4" class="listening-audio-widget">
+      <div *ngIf="currentQuestion()!.partNumber <= 4 && !embedded" class="listening-audio-widget">
         <div class="audio-widget-top">
           <div class="audio-channel-info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -159,6 +159,12 @@
           </span>
         </div>
       </div>
+      <p *ngIf="embedded && currentQuestion()!.partNumber <= 4 && !audioAutoplayBlocked()" class="live-audio-notice" role="status">
+        Audio sẽ tự phát. Câu tiếp theo sẽ mở khi audio kết thúc.
+      </p>
+      <button *ngIf="embedded && audioAutoplayBlocked()" type="button" class="live-audio-enable" (click)="enableLiveAudio()">
+        Chạm để bật âm thanh bài thi
+      </button>
     </section>
 
     <!-- RIGHT COLUMN: Question, Prompt & Options A, B, C, D -->
@@ -277,7 +283,7 @@
         </span>
       </span>
 
-      <div class="nav-arrows-group">
+      <div *ngIf="!embedded" class="nav-arrows-group">
         <!-- Prev Button -->
         <button
           type="button"
@@ -310,7 +316,7 @@
   <!-- ========================================== -->
   <!-- MODAL: PHIẾU TRẢ LỜI (ANSWER SHEET MODAL)   -->
   <!-- ========================================== -->
-  <div *ngIf="showAnswerSheetModal()" class="modal-backdrop" (click)="closeAnswerSheetModal()">
+  <div *ngIf="showAnswerSheetModal() && !embedded" class="modal-backdrop" (click)="closeAnswerSheetModal()">
     <div class="answer-sheet-modal-card" (click)="$event.stopPropagation()">
       <!-- Modal Header -->
       <div class="sheet-modal-header">

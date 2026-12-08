@@ -3,101 +3,84 @@ import { inject } from '@angular/core';
 import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
-import { TokenService } from '../services/token.service';
+import { CsrfTokenService } from '../services/csrf-token.service';
 
 let isRefreshing = false;
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
+const refreshResultSubject = new BehaviorSubject<boolean | null>(null);
 
-/**
- * Functional HTTP Interceptor following the jwt-spring-angular skill pattern:
- * 1. Attaches Bearer Access Token to outgoing API requests.
- * 2. Injects 'Accept-Language' header for backend internationalization (i18n).
- * 3. Catches HTTP 401 Unauthorized errors and performs thread-safe silent refresh.
- * 4. Prevents race conditions using BehaviorSubject queue.
- * 5. Bypasses refresh loop on login, refresh-token, and logout endpoints.
- */
+/** Sends auth cookies, adds CSRF protection, and refreshes expired access cookies once per request burst. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const tokenService = inject(TokenService);
   const authService = inject(AuthService);
-
-  const accessToken = tokenService.getAccessToken();
+  const csrfTokenService = inject(CsrfTokenService);
   const currentLang = localStorage.getItem('trek_lang') || 'vi';
-  let authReq = req;
+  const isApiRequest = req.url.startsWith(environment.apiUrl);
 
-  if (req.url.startsWith(environment.apiUrl)) {
-    const headers: Record<string, string> = {
-      'Accept-Language': currentLang
-    };
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`;
-    }
-    authReq = req.clone({
-      setHeaders: headers
-    });
-  }
+  if (!isApiRequest) return next(req);
 
-  return next(authReq).pipe(
+  const apiRequest = req.clone({
+    withCredentials: true,
+    setHeaders: { 'Accept-Language': currentLang }
+  });
+  const unsafeMethod = !['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(req.method.toUpperCase());
+
+  const dispatch = () => {
+    if (!unsafeMethod || req.url.endsWith('/auth/csrf')) return next(apiRequest);
+    return csrfTokenService.getToken().pipe(
+      switchMap(token => {
+        const requestWithCsrf = apiRequest.clone({ setHeaders: { 'X-XSRF-TOKEN': token } });
+        return next(requestWithCsrf);
+      })
+    );
+  };
+
+  const dispatchWithCsrfRetry = () => dispatch().pipe(
     catchError((error: HttpErrorResponse) => {
-      // Bypass refresh loop
-      if (
-        req.url.includes('/auth/login') ||
-        req.url.includes('/auth/refresh-token') ||
-        req.url.includes('/auth/logout')
-      ) {
+      if (error.status !== 403 || error.headers.get('X-CSRF-ERROR') !== 'invalid-token') {
         return throwError(() => error);
       }
 
-      if (error.status === 401) {
-        const refreshToken = tokenService.getRefreshToken();
-        if (!refreshToken) {
-          authService.logout().subscribe();
-          return throwError(() => error);
-        }
+      // The CSRF cookie may have rotated while this SPA was open. Fetch the current
+      // cookie token and retry once; authorization 403 responses are never retried.
+      csrfTokenService.clear();
+      return dispatch();
+    })
+  );
 
-        if (!isRefreshing) {
-          isRefreshing = true;
-          refreshTokenSubject.next(null);
+  return dispatchWithCsrfRetry().pipe(
+    catchError((error: HttpErrorResponse) => {
+      const bypassRefresh = [
+        '/auth/login', '/auth/refresh-token', '/auth/logout', '/auth/csrf'
+      ].some(path => req.url.includes(path));
+      if (bypassRefresh || error.status !== 401) return throwError(() => error);
 
-          return authService.refreshToken({ refreshToken }).pipe(
-            switchMap(response => {
-              isRefreshing = false;
-              const newAccessToken = response.data.accessToken;
-              refreshTokenSubject.next(newAccessToken);
-
-              return next(
-                req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newAccessToken}`,
-                    'Accept-Language': currentLang
-                  }
-                })
-              );
-            }),
-            catchError(refreshError => {
-              isRefreshing = false;
-              authService.logout().subscribe();
-              return throwError(() => refreshError);
-            })
-          );
-        } else {
-          return refreshTokenSubject.pipe(
-            filter((token): token is string => token !== null),
-            take(1),
-            switchMap(newToken =>
-              next(
-                req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newToken}`,
-                    'Accept-Language': currentLang
-                  }
-                })
-              )
-            )
-          );
-        }
+      if (!isRefreshing) {
+        isRefreshing = true;
+        refreshResultSubject.next(null);
+        return authService.refreshToken().pipe(
+          catchError(refreshError => {
+            isRefreshing = false;
+            refreshResultSubject.next(false);
+            authService.logout().subscribe();
+            return throwError(() => refreshError);
+          }),
+          switchMap(() => {
+            isRefreshing = false;
+            refreshResultSubject.next(true);
+            csrfTokenService.clear();
+            return dispatchWithCsrfRetry();
+          })
+        );
       }
 
-      return throwError(() => error);
+      return refreshResultSubject.pipe(
+        filter((refreshed): refreshed is boolean => refreshed !== null),
+        take(1),
+        switchMap(refreshed => {
+          if (!refreshed) return throwError(() => error);
+          csrfTokenService.clear();
+          return dispatchWithCsrfRetry();
+        })
+      );
     })
   );
 };

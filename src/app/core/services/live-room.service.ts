@@ -27,6 +27,10 @@ export class LiveRoomService {
     return this.http.post<ApiResponse<LiveTokenResponse>>(`${this.baseUrl}/sessions/${sessionId}/token`, {});
   }
 
+  openSession(sessionId: number): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/sessions/${sessionId}/open`, {});
+  }
+
   getRoomState(roomId: number): Observable<ApiResponse<LiveRoomState>> {
     return this.http.get<ApiResponse<LiveRoomState>>(`${this.baseUrl}/rooms/${roomId}`);
   }

@@ -3,9 +3,299 @@
   flex-direction: column;
   width: 340px;
   height: 100%;
-  background: rgba(15, 23, 42, 0.95);
+  background: rgb(93 99 114 / 85%);
   border-left: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
+}
+
+/* Light chat panel from the meeting reference */
+:host {
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.chat-panel-container {
+  width: clamp(260px, 29vw, 340px);
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  backdrop-filter: none;
+  color: #334155;
+}
+.panel-header,
+.chat-input-bar {
+  border-color: #e2e8f0;
+}
+.panel-header .tab-buttons .tab-btn {
+  color: #64748b;
+}
+.panel-header .tab-buttons .tab-btn.active {
+  color: #2e6ee4;
+  background: #eff6ff;
+}
+.panel-header .tab-buttons .tab-btn .count-pill {
+  background: #e2e8f0;
+  color: #475569;
+}
+.panel-header .tab-buttons .tab-btn.active .count-pill {
+  background: #2e6ee4;
+  color: #ffffff;
+}
+.panel-header .btn-close {
+  color: #94a3b8;
+}
+.panel-header .btn-close:hover {
+  color: #475569;
+  background: #f1f5f9;
+}
+.messages-list .message-bubble {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e8edf4;
+}
+.messages-list .message-bubble.own {
+  background: #2e6ee4;
+  color: #ffffff;
+  border-color: #2e6ee4;
+}
+.messages-list .message-bubble .message-meta .sender-name {
+  color: #2e6ee4;
+}
+.messages-list .message-bubble.own .message-meta .sender-name {
+  color: #dbeafe;
+}
+.messages-list .message-bubble .message-meta .time {
+  color: #94a3b8;
+}
+.messages-list .message-bubble.own .message-meta .time {
+  color: #dbeafe;
+}
+.messages-list .message-bubble.system {
+  background: #f8fafc;
+  color: #64748b;
+}
+.chat-input-bar .input-message {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+.chat-input-bar .input-message::placeholder {
+  color: #94a3b8;
+}
+.chat-input-bar .input-message:focus {
+  border-color: #93c5fd;
+}
+.chat-input-bar .btn-send {
+  background: #2e6ee4;
+}
+.participants-container .participant-row {
+  background: #f8fafc;
+  border: 1px solid #e8edf4;
+}
+.participants-container .participant-row .participant-info .name {
+  color: #334155;
+}
+.participants-container .participant-row .participant-info .role-desc,
+.participants-container .host-participants-toolbar .sub-count {
+  color: #64748b;
+}
+.participants-container .host-participants-toolbar {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+.participants-container .participant-row .participant-devices .dev-icon {
+  background: #f1f5f9;
+}
+@media (max-width: 760px) {
+  :host {
+    flex: 0 0 34vh;
+    width: 100%;
+    height: 34vh;
+  }
+  .chat-panel-container {
+    width: 100%;
+    height: 100%;
+    border-left: 0;
+    border-top: 1px solid #e2e8f0;
+  }
+}
+
+/* Final light theme overrides after the original dark component rules. */
+.chat-panel-container {
+  background: #ffffff;
+  color: #334155;
+  border-left-color: #e2e8f0;
+}
+.chat-panel-container .panel-header {
+  border-bottom-color: #e2e8f0;
+}
+.chat-panel-container .panel-header .tab-buttons .tab-btn {
+  color: #64748b;
+}
+.chat-panel-container .panel-header .tab-buttons .tab-btn.active {
+  background: #eff6ff;
+  color: #2e6ee4;
+}
+.chat-panel-container .panel-header .tab-buttons .tab-btn .count-pill {
+  background: #e2e8f0;
+  color: #475569;
+}
+.chat-panel-container .panel-header .tab-buttons .tab-btn.active .count-pill {
+  background: #2e6ee4;
+  color: #ffffff;
+}
+.chat-panel-container .panel-header .btn-close:hover {
+  background: #f1f5f9;
+  color: #475569;
+}
+.chat-panel-container .messages-list .message-bubble {
+  background: #f1f5f9;
+  border: 1px solid #e8edf4;
+  color: #1e293b;
+}
+.chat-panel-container .messages-list .message-bubble.own {
+  background: #2e6ee4;
+  border-color: #2e6ee4;
+  color: #ffffff;
+}
+.chat-panel-container
+  .messages-list
+  .message-bubble
+  .message-meta
+  .sender-name {
+  color: #2e6ee4;
+}
+.chat-panel-container .messages-list .message-bubble .message-meta .time {
+  color: #94a3b8;
+}
+.chat-panel-container
+  .messages-list
+  .message-bubble.own
+  .message-meta
+  .sender-name,
+.chat-panel-container .messages-list .message-bubble.own .message-meta .time {
+  color: #dbeafe;
+}
+.chat-panel-container .messages-list .message-bubble.system {
+  background: #f8fafc;
+  color: #64748b;
+}
+.chat-panel-container .chat-input-bar {
+  border-top-color: #e2e8f0;
+  background: #f8fafc;
+}
+.chat-panel-container .chat-input-bar .input-message {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #1e293b;
+}
+.chat-panel-container .chat-input-bar .input-message::placeholder {
+  color: #94a3b8;
+}
+.chat-panel-container .chat-input-bar .input-message:focus {
+  border-color: #2e6ee4;
+}
+.chat-panel-container .chat-input-bar .btn-send {
+  background: #2e6ee4;
+  color: #ffffff;
+}
+.chat-panel-container .participants-container .participant-row {
+  background: #f8fafc;
+  border-color: #e8edf4;
+}
+.chat-panel-container
+  .participants-container
+  .participant-row
+  .participant-info
+  .name {
+  color: #334155;
+}
+.chat-panel-container
+  .participants-container
+  .participant-row
+  .participant-info
+  .role-desc {
+  color: #ffffff;
+}
+
+/* Emerald chat and member surfaces from the supplied reference */
+.chat-panel-container .panel-header .tab-buttons .tab-btn.active {
+  background: #ecfdf5;
+  color: #10b981;
+}
+.chat-panel-container .panel-header .tab-buttons .tab-btn.active .count-pill {
+  background: #10b981;
+  color: #ffffff;
+}
+.chat-panel-container .messages-list .message-bubble,
+.chat-panel-container .messages-list .message-bubble.own {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+.chat-panel-container .messages-list .message-bubble .message-meta .sender-name,
+.chat-panel-container .messages-list .message-bubble .message-meta .time,
+.chat-panel-container
+  .messages-list
+  .message-bubble.own
+  .message-meta
+  .sender-name,
+.chat-panel-container .messages-list .message-bubble.own .message-meta .time {
+  color: #d1fae5;
+}
+.chat-panel-container .messages-list .message-bubble.system {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+.chat-panel-container .chat-input-bar .btn-send {
+  background: #10b981;
+}
+.chat-panel-container .participants-container .host-participants-toolbar,
+.chat-panel-container .participants-container .participant-row {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+.chat-panel-container
+  .participants-container
+  .host-participants-toolbar
+  .sub-count,
+.chat-panel-container
+  .participants-container
+  .participant-row
+  .participant-info
+  .name,
+.chat-panel-container
+  .participants-container
+  .participant-row
+  .participant-info
+  .role-desc {
+  color: #ffffff;
+}
+.chat-panel-container
+  .participants-container
+  .participant-row
+  .participant-devices
+  .dev-icon {
+  background: #047857;
+  color: #ffffff;
+}
+.chat-panel-container
+  .participants-container
+  .participant-row
+  .participant-devices
+  .btn-kick {
+  background: #fff1f2;
+  color: #e11d48;
+  border-color: #fecdd3;
+}
+.chat-panel-container
+  .participants-container
+  .host-participants-toolbar
+  .btn-mute-all {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
 }
 
 .panel-header {
@@ -361,4 +651,30 @@
       }
     }
   }
+}
+
+/* Match the requested member row and device icon styles after the base rules. */
+.chat-panel-container .participants-container .participants-list .participant-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: 8px;
+  background: #10b981;
+  color: #ffffff;
+}
+.chat-panel-container .participants-container .participants-list .participant-row .participant-info .role-desc {
+  font-size: .7rem;
+  color: #ffffff;
+}
+.chat-panel-container .participants-container .participants-list .participant-row .participant-devices .dev-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #334155;
 }

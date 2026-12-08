@@ -71,11 +71,30 @@
           }
         </div>
       </div>
+      <div class="hero-actions">
       <a routerLink="/teacher/schedule" class="hero-schedule-link">
         <span>{{ 'teacher.schedule' | translate }}</span>
         <span aria-hidden="true">→</span>
       </a>
+      <button type="button" class="hero-class-alert" [class.has-active-classes]="activeTeachingSessions().length > 0" (click)="toggleClassAlerts()" [attr.aria-expanded]="showClassAlerts()" aria-controls="teacher-active-class-alerts">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ activeTeachingSessions().length ? 'notifications_active' : 'notifications' }}</span>
+        <span>{{ 'student.classAlertsButton' | translate }}</span>
+        @if (activeTeachingSessions().length > 0) { <span class="hero-alert-count">{{ activeTeachingSessions().length }}</span> }
+      </button>
+      </div>
     </div>
+
+    @if (showClassAlerts()) {
+      <section class="teacher-active-class-alerts" id="teacher-active-class-alerts" aria-live="polite">
+        <div class="alerts-heading"><span class="material-symbols-outlined" aria-hidden="true">campaign</span><strong>{{ activeTeachingSessions().length ? ('student.classInProgress' | translate) : ('student.noClassInProgress' | translate) }}</strong></div>
+        @for (session of activeTeachingSessions(); track session.id) {
+          <a class="teacher-active-class-item" [routerLink]="session.learningFormat === 'ONLINE' ? ['/live/sessions', session.id, 'lobby'] : ['/teacher/schedule']">
+            <span><strong>{{ session.className || session.classCode }}</strong><small>{{ session.startTime.substring(0, 5) }} – {{ session.endTime.substring(0, 5) }}</small></span>
+            <span class="teacher-join-class">{{ session.learningFormat === 'ONLINE' ? ('student.joinClass' | translate) : ('teacher.schedule' | translate) }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+          </a>
+        }
+      </section>
+    }
 
     <!-- 2. 4 KPI STATS CARDS -->
     <div class="kpi-grid">

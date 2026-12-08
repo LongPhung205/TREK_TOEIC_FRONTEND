@@ -1,0 +1,141 @@
+<div class="exam-overlay">
+  <section class="exam-panel" role="dialog" aria-modal="true" aria-labelledby="live-exam-title">
+    <header class="panel-header">
+      <div>
+        <h2 id="live-exam-title">Thi TOEIC trong lớp học</h2>
+        @if (activeSession(); as session) {
+          <p>{{ session.testTitle }} · {{ session.mode === 'FULL_TEST' ? 'Full Test' : 'Part ' + session.parts.join(', ') }}</p>
+        } @else {
+          <p>Chọn đề từ thư viện để phát đồng thời cho học viên trong phòng.</p>
+        }
+      </div>
+      <button type="button" class="close-button" aria-label="Đóng" (click)="close.emit()">×</button>
+    </header>
+
+    @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+
+    @if (isHost && (!activeSession() || activeSession()?.status !== 'ACTIVE' || secondsLeft() === 0)) {
+      <div class="setup-form">
+        @if (activeSession() && (activeSession()?.status !== 'ACTIVE' || secondsLeft() === 0)) {
+          <h3 class="restart-heading">Kỳ thi đã kết thúc. Mở kỳ thi mới hoặc chọn đề khác</h3>
+        }
+        <label for="test-select">Bộ đề đã xuất bản</label>
+        @if (loadingTests()) {
+          <p>Đang tải thư viện đề...</p>
+        } @else {
+          <div class="test-search">
+            <input type="search" [value]="testKeyword()" (input)="testKeyword.set($any($event.target).value)" placeholder="Tìm theo mã hoặc tên đề">
+            <button type="button" class="secondary-button" (click)="searchTests()">Tìm đề</button>
+          </div>
+          <select id="test-select" [ngModel]="selectedTestId()" (ngModelChange)="selectedTestId.set($event ? +$event : null)">
+            <option [ngValue]="null">Chọn bộ đề</option>
+            @for (test of tests(); track test.id) {
+              <option [ngValue]="test.id">{{ test.testCode }} · {{ test.title }} ({{ test.totalQuestions }} câu)</option>
+            }
+          </select>
+        }
+
+        <fieldset>
+          <legend>Hình thức</legend>
+          <label class="radio-option"><input type="radio" name="mode" [checked]="mode() === 'FULL_TEST'" (change)="mode.set('FULL_TEST')"> Full Test</label>
+          <label class="radio-option"><input type="radio" name="mode" [checked]="mode() === 'PRACTICE_PART'" (change)="mode.set('PRACTICE_PART')"> Chọn nhiều Part</label>
+        </fieldset>
+
+        @if (mode() === 'PRACTICE_PART') {
+          <fieldset class="parts-picker">
+            <legend>Part muốn thi</legend>
+            @for (part of [1,2,3,4,5,6,7]; track part) {
+              <label><input type="checkbox" [checked]="selectedParts().has(part)" (change)="togglePart(part)"> Part {{ part }}</label>
+            }
+          </fieldset>
+        }
+        <p class="sync-note">Đồng hồ bắt đầu cùng lúc cho cả lớp. Học viên vào muộn có thể tham gia với thời gian còn lại.</p>
+        <button type="button" class="primary-button" [disabled]="launching() || !selectedTestId() || loadingTests()" (click)="launch()">
+          {{ launching() ? 'Đang phát đề...' : 'Phát bài thi cho lớp' }}
+        </button>
+      </div>
+    }
+
+    @if (activeSession(); as session) {
+      <div class="active-layout">
+        <section class="session-summary">
+          <span class="session-status" [class.finished]="session.status !== 'ACTIVE' || secondsLeft() === 0">
+            {{ session.status === 'CANCELLED' ? 'ĐÃ HỦY' : session.status === 'ACTIVE' && secondsLeft() > 0 ? 'ĐANG DIỄN RA' : 'ĐÃ KẾT THÚC' }}
+          </span>
+          @if (session.status === 'ACTIVE' && secondsLeft() > 0) {
+            <p class="deadline">Thời gian còn lại <strong>{{ remainingText() }}</strong></p>
+          }
+
+          @if (!isHost && resultLoading()) {
+            <p role="status">Đang tải điểm số bài thi đã lưu...</p>
+          } @else if (!isHost && hasCompletedAttempt() && result()) {
+            <div class="my-result">
+              <h3>Bạn đã hoàn thành bài thi</h3>
+              <strong class="score">{{ result()!.overallAccuracyPercentage | number:'1.0-2' }}%</strong>
+              <p>{{ result()!.totalCorrect }}/{{ result()!.totalQuestions }} câu đúng · {{ result()!.timeSpentSeconds }} giây</p>
+              @if (result()!.totalScore) { <p>Điểm TOEIC quy đổi: {{ result()!.totalScore }}</p> }
+              <button type="button" class="secondary-button" (click)="close.emit()">Quay lại phòng học</button>
+            </div>
+          } @else if (!isHost && hasCompletedAttempt()) {
+            <p role="alert">Không tải được kết quả bài thi.</p>
+            <button type="button" class="secondary-button" (click)="retryLoadOwnResult()">Tải lại điểm</button>
+          } @else if (!isHost && attemptId() && !result()) {
+            <div class="runner-frame">
+              <app-tt03-exam-room [attemptId]="attemptId()!" [embedded]="true" (attemptCompleted)="onAttemptCompleted($event)" (closeEmbedded)="close.emit()"></app-tt03-exam-room>
+            </div>
+          } @else if (!isHost && joiningExam()) {
+            <p role="status">Đang đồng bộ bài thi và câu trả lời...</p>
+          } @else if (!isHost && !attemptId() && session.status === 'ACTIVE' && secondsLeft() > 0) {
+            <p>Bài thi đang mở. Bạn có thể tham gia với thời gian còn lại.</p>
+            <button type="button" class="primary-button" (click)="startLateAttempt()">Tham gia bài thi</button>
+          } @else if (session.status === 'CANCELLED') {
+            <p>Kỳ thi đã được giảng viên hủy trước khi có học viên nộp bài.</p>
+            @if (isHost) {
+              <button type="button" class="primary-button" [disabled]="launching()" (click)="reopenExam()">
+                {{ launching() ? 'Đang mở kỳ thi mới...' : 'Mở kỳ thi mới ngay' }}
+              </button>
+            }
+          } @else if (isHost && (session.status !== 'ACTIVE' || secondsLeft() === 0)) {
+            <p>Kỳ thi đã kết thúc. Có thể mở ngay một phiên mới.</p>
+            <button type="button" class="primary-button" [disabled]="launching()" (click)="reopenExam()">
+              {{ launching() ? 'Đang mở kỳ thi mới...' : 'Mở kỳ thi mới ngay' }}
+            </button>
+          } @else if (!isHost && !result()) {
+            <p>Bài thi đã kết thúc. Xem bảng xếp hạng của lớp bên dưới.</p>
+          } @else {
+            <p>Bảng xếp hạng được cập nhật khi học viên nộp bài.</p>
+          }
+          @if (isHost && session.status === 'ACTIVE' && secondsLeft() > 0) {
+            @if ((leaderboard()?.completedCount ?? 0) === 0) {
+              <button type="button" class="cancel-button" [disabled]="cancelling()" (click)="cancelExam()">
+                {{ cancelling() ? 'Đang hủy...' : 'Hủy kỳ thi' }}
+              </button>
+            } @else {
+              <p class="cancel-locked-note">Đã có học viên nộp bài. Không thể hủy; kỳ thi sẽ kết thúc theo thời gian đã đặt.</p>
+            }
+          }
+        </section>
+
+        <section class="leaderboard" aria-labelledby="leaderboard-title">
+          <h3 id="leaderboard-title">Bảng xếp hạng · {{ leaderboard()?.completedCount || 0 }} bài đã nộp</h3>
+          @if (leaderboard()?.entries?.length) {
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Hạng</th><th>Học viên</th><th>Đúng</th><th>Chính xác</th><th>Thời gian</th></tr></thead>
+                <tbody>
+                  @for (entry of leaderboard()!.entries; track trackByRank($index, entry)) {
+                    <tr><td>{{ entry.rank }}</td><td>{{ entry.studentName }}</td><td>{{ entry.totalCorrect }}/{{ entry.totalQuestions }}</td><td>{{ entry.accuracyPercentage }}%</td><td>{{ entry.timeSpentSeconds }} giây</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p>Chưa có học viên nộp bài.</p>
+          }
+        </section>
+      </div>
+    } @else if (!isHost) {
+      <p class="waiting-note">Đang chờ giáo viên phát bài thi...</p>
+    }
+  </section>
+</div>

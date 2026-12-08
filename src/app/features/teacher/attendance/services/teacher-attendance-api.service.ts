@@ -68,6 +68,10 @@ export interface WebAuthnCredentialItem {
   createdAt: string;
   lastUsedAt?: string;
   signatureCount: number;
+  signatureCounterAnomaly?: boolean;
+  counterExpectedMinimum?: number | null;
+  counterReceived?: number | null;
+  counterAnomalyDetectedAt?: string | null;
   teacherId: number;
   teacherName: string;
   teacherEmail: string;

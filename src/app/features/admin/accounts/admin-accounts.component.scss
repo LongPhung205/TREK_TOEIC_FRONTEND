@@ -659,3 +659,488 @@
   }
 }
 
+/* Light, blue-accented account management surface. Content and table actions
+   remain owned by the existing template and component. */
+.admin-page {
+  min-height: 100%;
+  padding: 0 0 28px;
+  background: #f1f4f9;
+  color: #102043;
+  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+}
+
+.admin-header {
+  padding: 22px 0 18px;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgb(56 189 248 / 13%), transparent 34%),
+    linear-gradient(180deg, #fff 0%, #f8fbff 100%);
+  border-bottom: 1px solid #dce7f8;
+
+  .header-inner {
+    max-width: 1600px;
+    padding: 0 24px;
+
+    .breadcrumb { font-size: 12px; }
+    .breadcrumb .crumb-link { color: #71819b; }
+    .breadcrumb .current { color: #1769e8; }
+    h1 { color: #102043; font-size: clamp(21px, 2vw, 27px); letter-spacing: -.035em; }
+    .subtitle { color: #687995; font-size: 12px; line-height: 1.55; }
+  }
+
+  .view-switcher {
+    padding: 4px;
+    border: 1px solid #dce7f8;
+    border-radius: 11px;
+    background: #f1f6ff;
+
+    .switch-btn {
+      min-height: 36px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      color: #586b8a;
+      font-family: inherit;
+      font-size: 12px;
+      transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+      &:hover { color: #1769e8; }
+      &.active {
+        color: #fff;
+        background: #1769e8;
+        box-shadow: 0 3px 9px rgb(23 105 232 / 20%);
+      }
+    }
+  }
+}
+
+.admin-container {
+  max-width: 1600px;
+  margin: 18px auto 0;
+  padding: 0 24px;
+}
+
+.admin-container > .card {
+  padding: 14px;
+  border: 1px solid #d7e4f8;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgb(30 84 150 / 6%);
+}
+
+.account-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.account-stat-card {
+  min-width: 0;
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #d7e5fa;
+  border-radius: 13px;
+  background: linear-gradient(140deg, #fff, #f7faff);
+  box-shadow: 0 4px 12px rgb(25 89 165 / 6%);
+
+  > div { min-width: 0; display: grid; gap: 3px; }
+  .stat-label { overflow: hidden; color: #526581; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  strong { color: #102043; font-size: 21px; line-height: 1.05; letter-spacing: -.04em; }
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e5f2ff;
+    color: #078bea;
+    box-shadow: inset 0 0 0 5px rgb(255 255 255 / 45%);
+  }
+  svg { width: 21px; height: 21px; }
+  &.student-stat .stat-icon { color: #0b9ed9; background: #dcf5ff; }
+  &.teacher-stat .stat-icon { color: #8251e8; background: #eee6ff; }
+  &.admin-stat .stat-icon { color: #f18b17; background: #fff0d9; }
+  &.banned-stat .stat-icon { color: #e24b5b; background: #ffe6e9; }
+}
+
+.account-quick-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding: 1px 1px 4px;
+  scrollbar-width: thin;
+
+  button {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: none;
+    padding: 6px 12px;
+    border: 1px solid #d4e2f8;
+    border-radius: 9px;
+    background: #fff;
+    color: #405776;
+    font: 700 11px 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgb(25 89 165 / 4%);
+    transition: border-color .18s ease, background .18s ease, color .18s ease;
+    span { color: #6f829e; font-size: 10px; }
+    &:hover { border-color: #93bdf5; color: #1769e8; }
+    &.active { border-color: #087bea; background: #087bea; color: #fff; }
+    &.active span { color: rgb(255 255 255 / 85%); }
+    &.banned-filter:not(.active) { color: #d33d50; }
+  }
+}
+
+.filter-row {
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 13px;
+
+  .search-box {
+    max-width: 560px;
+    gap: 7px;
+  }
+
+  .filter-dropdowns { flex-wrap: wrap; gap: 8px; }
+}
+
+.add-account-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 8px 13px;
+  border: 1px solid #087bea;
+  border-radius: 9px;
+  background: #087bea;
+  color: #fff;
+  font: 700 11px 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgb(8 123 234 / 18%);
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+  svg { width: 16px; height: 16px; }
+  &:hover { transform: translateY(-1px); background: #066bd0; box-shadow: 0 6px 14px rgb(8 123 234 / 24%); }
+  &:focus-visible { outline: 3px solid rgb(37 131 245 / 35%); outline-offset: 2px; }
+}
+
+.create-account-backdrop { z-index: 10001; padding: 20px; backdrop-filter: blur(5px); }
+.create-account-dialog { max-width: 700px; max-height: min(90vh, 820px); display: flex; flex-direction: column; border: 1px solid #d8e5f7; border-radius: 18px; box-shadow: 0 24px 70px rgb(19 49 91 / 24%); }
+.create-modal-header { flex: none; align-items: flex-start; padding: 20px 24px; background: #f5f9ff; border-bottom: 1px solid #e3ecf8; }
+.create-modal-heading { display: flex; align-items: center; gap: 13px; }
+.create-modal-icon { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; background: #e5f1ff; color: #087bea; }
+.create-modal-icon svg { width: 23px; height: 23px; }
+.create-modal-heading h3 { margin: 0; color: #142746; font-size: 18px; letter-spacing: -.025em; }
+.create-modal-heading p { margin: 4px 0 0; color: #73839c; font-size: 11px; }
+.create-account-body { padding: 18px 24px; overflow-y: auto; }
+.create-account-body .form-group { min-width: 0; margin-bottom: 13px; }
+.create-account-body .form-group label { margin-bottom: 6px; color: #314461; font-size: 11px; font-weight: 700; }
+.create-account-body .form-input, .create-account-body .form-select { width: 100%; min-height: 40px; border-color: #d7e2f0; border-radius: 9px; background: #fff; font-size: 12px; }
+.create-account-body .form-input:focus, .create-account-body .form-select:focus { border-color: #2583f5; box-shadow: 0 0 0 3px rgb(37 131 245 / 12%); }
+.create-account-body .field-hint { display: block; margin-top: 5px; color: #7788a1; font-size: 10px; line-height: 1.5; }
+.create-account-body .field-hint strong { color: #1769e8; overflow-wrap: anywhere; }
+.create-account-body .alert { margin: 0 0 12px; }
+.create-account-body .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.create-account-body .create-role-status-grid { grid-template-columns: minmax(0, 1fr); }
+.create-account-body .legacy-role-select-group { display: none; }
+.create-account-body .role-select-hidden { display: none; }
+.create-account-body .required { color: #df4052; }
+
+.create-role-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 17px; }
+.create-role-option { min-width: 0; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #dce6f3; border-radius: 11px; background: #fff; color: #61738e; font: 600 10px 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: border-color .16s ease, color .16s ease, background .16s ease, box-shadow .16s ease; }
+.create-role-option .material-symbols-outlined { font-size: 20px; color: #8194b0; }
+.create-role-option:hover { border-color: #a9c9f3; background: #f7faff; color: #1769e8; }
+.create-role-option.selected { border-color: #85b8f7; background: #eef6ff; color: #1769e8; box-shadow: inset 0 0 0 1px #c8e0ff; }
+.create-role-option.selected .material-symbols-outlined { color: #087bea; }
+.create-role-option.teacher.selected { border-color: #c7b5f5; background: #f6f2ff; color: #7544ce; box-shadow: inset 0 0 0 1px #e2d8ff; }
+.create-role-option.teacher.selected .material-symbols-outlined { color: #7544ce; }
+.create-role-option.admin.selected { border-color: #f0cf9b; background: #fff8ec; color: #b36b0b; box-shadow: inset 0 0 0 1px #ffebc8; }
+.create-role-option.admin.selected .material-symbols-outlined { color: #d27a0a; }
+.create-role-option:focus-visible, .suggest-email-button:focus-visible { outline: 3px solid rgb(37 131 245 / 30%); outline-offset: 2px; }
+
+.teacher-email-composer { display: flex; min-width: 0; }
+.teacher-email-composer .form-input { min-width: 0; border-radius: 9px 0 0 9px; }
+.teacher-email-composer .email-domain { display: inline-flex; align-items: center; flex: none; padding: 0 11px; border: 1px solid #d7e2f0; border-left: 0; border-radius: 0 9px 9px 0; background: #f2f7ff; color: #1769e8; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.suggest-email-button { display: inline-flex; margin-top: 6px; padding: 0; border: 0; background: transparent; color: #1769e8; font: 600 10px 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+.suggest-email-button:hover { text-decoration: underline; }
+
+.teacher-quick-details { margin-top: 2px; padding: 14px 14px 2px; border: 1px solid #e0d7fa; border-radius: 12px; background: #faf8ff; }
+.teacher-details-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: #7047c5; }
+.teacher-details-heading > .material-symbols-outlined { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #eee8ff; font-size: 18px; }
+.teacher-details-heading strong, .teacher-details-heading small { display: block; }
+.teacher-details-heading strong { font-size: 11px; }
+.teacher-details-heading small { margin-top: 3px; color: #81739f; font-size: 9px; }
+.teacher-quick-details .form-group { margin-bottom: 10px; }
+
+.create-account-dialog .modal-footer { flex: none; padding: 13px 24px; background: #fbfcfe; }
+.create-submit-button { display: inline-flex; align-items: center; gap: 7px; border-radius: 9px; box-shadow: 0 4px 11px rgb(8 123 234 / 18%); }
+.create-submit-button .material-symbols-outlined { font-size: 17px; }
+
+.form-input, .form-select {
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid #cbd9ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #172b4d;
+  font-family: inherit;
+  font-size: 12px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+  &:focus { border-color: #2583f5; box-shadow: 0 0 0 3px rgb(37 131 245 / 13%); }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dce7f8;
+  border-radius: 11px;
+  scrollbar-color: #bfd5f7 #f5f8fd;
+}
+
+.data-table {
+  min-width: 900px;
+  border-spacing: 0;
+  font-size: 11.5px;
+
+  th {
+    padding: 11px 10px;
+    border-bottom: 1px solid #dce7f8;
+    background: #edf4ff;
+    color: #304b73;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e9eff8;
+    color: #243653;
+    line-height: 1.45;
+    vertical-align: middle;
+    .text-sub { color: #7c8da8; font-size: 10px; }
+  }
+
+  tbody tr { transition: background .15s ease; }
+  tbody tr:hover { background: #f5f9ff; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .empty-cell, .loading-cell { padding: 36px; color: #71819b; }
+}
+
+.user-cell {
+  gap: 8px;
+  .user-avatar-mini {
+    width: 32px;
+    height: 32px;
+    color: #1769e8;
+    background: #e7f1ff;
+    border: 1px solid #d5e6ff;
+  }
+  .user-name-cell { min-width: 130px; }
+  .user-name-cell strong { color: #172b4d; font-size: 11.5px; }
+  .user-name-cell .created-date { color: #8190a8; font-size: 9.5px; }
+}
+
+.role-pill, .status-pill {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.role-pill {
+  &.student { color: #0874db; background: #e5f2ff; }
+  &.teacher { color: #743be8; background: #f0eaff; }
+  &.admin { color: #e07808; background: #fff1dc; }
+  &.user { color: #52627a; background: #edf1f6; }
+}
+.status-pill {
+  &.active, &.success { color: #078447; background: #dff8e9; }
+  &.pending { color: #b96a00; background: #fff2d2; }
+  &.banned, &.failed { color: #c73548; background: #ffe7e9; }
+}
+
+.action-buttons {
+  flex-wrap: nowrap;
+  gap: 4px;
+  .btn-action {
+    position: relative;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border-color: #cfe0fb;
+    border-radius: 8px;
+    color: #1769e8;
+    background: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    &:hover { z-index: 2; transform: translateY(-1px); border-color: #8db9f6; background: #eff6ff; box-shadow: 0 3px 8px rgb(28 103 205 / 12%); }
+    &:focus-visible { z-index: 2; outline: 3px solid rgb(37 131 245 / 35%); outline-offset: 2px; }
+    &.edit { color: #1769e8; border-color: #c4dcff; background: #edf5ff; }
+    &.role-action { color: #7650d8; border-color: #ded3ff; background: #f8f5ff; }
+    &.danger { color: #cf3447; border-color: #ffd0d5; background: #fff; }
+    &.success { color: #078447; border-color: #bcebd0; background: #fff; }
+    &.danger:hover { border-color: #f39aa4; background: #fff1f2; }
+    &.success:hover { border-color: #81d5a6; background: #effcf4; }
+    .action-icon { width: 15px; height: 15px; display: block; }
+  }
+}
+
+.pagination {
+  gap: 12px;
+  margin-top: 13px;
+  color: #60718d;
+  font-size: 11px;
+  .page-btn {
+    min-height: 32px;
+    padding: 6px 11px;
+    border-color: #cfdef3;
+    border-radius: 8px;
+    color: #1769e8;
+    font-family: inherit;
+    &:hover:not(:disabled) { background: #eff6ff; border-color: #9fc3f5; }
+  }
+}
+
+.btn.btn-primary { background: #087bea; }
+.btn.btn-secondary { border-color: #cfdef3; background: #f5f8fd; }
+.alert { border-radius: 10px; }
+
+@media (max-width: 760px) {
+  .admin-header { padding: 18px 0 14px; }
+  .admin-header .header-inner { padding: 0 16px; }
+  .admin-header .header-inner h1 { font-size: 21px; }
+  .admin-header .view-switcher { width: 100%; }
+  .admin-header .view-switcher .switch-btn { flex: 1; padding-inline: 8px; }
+  .admin-container { margin-top: 12px; padding: 0 12px; }
+  .admin-container > .card { padding: 10px; }
+  .account-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .account-stat-card { min-height: 68px; padding: 9px; gap: 8px; }
+  .account-stat-card .stat-icon { width: 36px; height: 36px; }
+  .account-stat-card strong { font-size: 19px; }
+  .account-stat-card .stat-label { font-size: 9px; }
+  .account-quick-filters { margin-right: -12px; padding-right: 12px; }
+  .filter-row { align-items: stretch; }
+  .filter-row .search-box { max-width: none; }
+  .filter-row .filter-dropdowns { display: grid; grid-template-columns: 1fr 1fr; }
+  .filter-row .filter-dropdowns > * { min-width: 0; }
+  .add-account-button { margin-left: 0; }
+  .pagination { flex-wrap: wrap; justify-content: center; }
+}
+
+@media (max-width: 440px) {
+  .account-stat-grid { grid-template-columns: 1fr 1fr; }
+  .account-stat-card { gap: 6px; }
+  .account-stat-card .stat-icon { width: 32px; height: 32px; }
+  .account-stat-card .stat-icon svg { width: 18px; height: 18px; }
+  .account-stat-card strong { font-size: 17px; }
+  .filter-row .search-box { flex-direction: column; }
+  .filter-row .search-box .btn { align-self: flex-start; }
+  .filter-row .filter-dropdowns { grid-template-columns: 1fr; }
+  .add-account-button { width: 100%; }
+  .create-account-body .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 640px) {
+  .create-account-backdrop { padding: 10px; }
+  .create-account-dialog { max-height: 94vh; border-radius: 14px; }
+  .create-modal-header { padding: 16px; }
+  .create-modal-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .create-modal-heading h3 { font-size: 16px; }
+  .create-modal-heading p { max-width: 230px; font-size: 10px; }
+  .create-account-body { padding: 15px 16px; }
+  .create-account-body .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
+  .create-role-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .create-role-option { min-height: 58px; }
+  .teacher-email-composer .email-domain { padding-inline: 8px; font-size: 10px; }
+  .teacher-quick-details { padding-inline: 10px; }
+  .create-account-dialog .modal-footer { padding: 11px 16px; }
+}
+
+/* Account creation modal follows the reference's two-panel form layout. */
+.create-account-dialog { width: min(900px, calc(100vw - 40px)); max-width: 900px; }
+.create-modal-header { min-height: 66px; align-items: center; padding: 13px 18px; background: #fff; }
+.create-modal-heading { gap: 11px; }
+.create-modal-icon { width: 38px; height: 38px; border-radius: 10px; background: #087bea; color: #fff; }
+.create-modal-icon svg { width: 21px; height: 21px; }
+.create-modal-heading h3 { font-size: 17px; }
+.create-account-body { padding: 14px 17px; }
+.create-role-picker { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; margin-bottom: 13px; padding: 9px 11px; border: 1px solid #dce9fb; border-radius: 12px; background: #f7faff; }
+.create-role-picker-heading strong, .create-role-picker-heading small { display: block; }
+.create-role-picker-heading strong { color: #1b385f; font-size: 10.5px; }
+.create-role-picker-heading small { margin-top: 3px; color: #7889a2; font-size: 8.5px; line-height: 1.35; }
+.create-role-picker .create-role-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 0; }
+.create-role-picker .create-role-option { min-height: 40px; flex-direction: row; justify-content: flex-start; gap: 6px; padding: 6px 9px; border-radius: 8px; font-size: 9px; }
+.create-role-picker .create-role-option .material-symbols-outlined { font-size: 17px; }
+.create-account-columns { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 14px; align-items: stretch; }
+.create-form-panel { min-width: 0; overflow: hidden; border: 1px solid #dce9fb; border-radius: 13px; background: #fbfdff; }
+.create-form-panel.personal-panel { order: -1; }
+.create-form-panel > h4 { min-height: 37px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; background: linear-gradient(90deg, #e5f1ff, #d8eaff); color: #17345f; font-size: 12px; font-weight: 800; }
+.create-form-panel > h4 .material-symbols-outlined { color: #087bea; font-size: 18px; }
+.create-panel-content { padding: 11px 12px 4px; }
+.create-account-body .form-group { margin-bottom: 10px; }
+.create-account-body .form-group label, .gender-field legend { margin-bottom: 5px; color: #263b5c; font-size: 10.5px; font-weight: 750; }
+.create-account-body .form-input, .create-account-body .form-select { min-height: 36px; padding: 7px 10px; border-radius: 8px; font-size: 11px; }
+.create-account-body .field-hint { margin-top: 4px; font-size: 9px; }
+.create-account-body .field-error { display: block; margin-top: 4px; color: #d93f50; font-size: 10px; }
+.create-account-body .form-grid-2 { gap: 8px; }
+.create-account-body .teacher-email-composer .form-input { border-radius: 8px 0 0 8px; }
+.create-account-body .teacher-email-composer .email-domain { padding-inline: 8px; border-radius: 0 8px 8px 0; font-size: 9px; }
+.create-account-body .suggest-email-button { margin-top: 5px; font-size: 9px; }
+.create-account-body .name-email-hint { margin-top: -5px; margin-bottom: 9px; color: #6f59b4; }
+.create-account-body .status-field { margin-top: 2px; }
+.gender-field { display: flex; align-items: center; gap: 16px; min-width: 0; margin: 0 0 10px; padding: 0; border: 0; }
+.gender-field legend { float: left; width: 100%; padding: 0; }
+.gender-field label { display: inline-flex; align-items: center; gap: 5px; color: #263b5c; font-size: 10px; cursor: pointer; }
+.gender-field input { width: 15px; height: 15px; margin: 0; accent-color: #087bea; }
+.role-profile-card { margin-top: 8px; padding: 10px; border: 1px solid #dce9fb; border-radius: 10px; background: #fff; }
+.role-profile-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; color: #1b385f; }
+.role-profile-heading > .material-symbols-outlined { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #e7f2ff; color: #087bea; font-size: 17px; }
+.role-profile-heading strong, .role-profile-heading small { display: block; }
+.role-profile-heading strong { font-size: 10.5px; }
+.role-profile-heading small { margin-top: 2px; color: #7889a2; font-size: 9px; }
+.teacher-profile-card { border-color: #e2d9fb; background: #fdfbff; }
+.teacher-profile-card .role-profile-heading > .material-symbols-outlined { background: #f0eaff; color: #7544ce; }
+.teacher-profile-card .form-group { margin-bottom: 8px; }
+.create-account-body .teacher-numbers { gap: 8px; }
+.input-suffix-wrap { position: relative; }
+.input-suffix-wrap .form-input { padding-right: 40px; }
+.input-suffix-wrap > span { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: #7b8da7; font-size: 9px; }
+.student-profile-card { border-color: #cfe7fc; background: #f6fbff; }
+.admin-profile-card { border-color: #ffe5bd; background: #fffaf2; }
+.admin-profile-card .role-profile-heading > .material-symbols-outlined { background: #fff0d8; color: #d27a0a; }
+.role-profile-card > p { margin: 0; color: #75684f; font-size: 9px; line-height: 1.5; }
+.basic-profile-card .role-profile-heading { margin: 0; }
+.create-account-dialog .modal-footer { min-height: 58px; display: flex; justify-content: flex-end; gap: 9px; padding: 10px 17px; border-top: 1px solid #e3ecf8; background: #fff; }
+.create-account-dialog .cancel-create-button, .create-account-dialog .create-submit-button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font: 700 10px 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif; }
+.create-account-dialog .cancel-create-button { border: 1px solid #c9d7eb; background: #fff; color: #4a5e7b; }
+.create-account-dialog .cancel-create-button .material-symbols-outlined { font-size: 16px; }
+
+@media (max-width: 700px) {
+  .create-account-dialog { width: min(560px, calc(100vw - 20px)); max-height: 94vh; }
+  .create-role-picker { grid-template-columns: 1fr; gap: 7px; }
+  .create-account-columns { grid-template-columns: minmax(0, 1fr); }
+  .create-account-body { overflow-y: auto; }
+  .create-account-body .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 440px) {
+  .create-role-picker .create-role-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .create-account-body .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .gender-field { gap: 12px; }
+  .create-account-dialog .modal-footer > button { flex: 1; }
+}
+

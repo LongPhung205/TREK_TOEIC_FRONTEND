@@ -327,6 +327,41 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'student',
+    loadComponent: () =>
+      import('./features/student/layout/student-layout.component').then(m => m.StudentLayoutComponent),
+    canActivate: [authGuard],
+    data: { roles: ['STUDENT'] },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/student/dashboard/student-dashboard.component').then(m => m.StudentDashboardComponent)
+      },
+      {
+        path: 'plan',
+        loadComponent: () => import('./features/student/plan/student-plan.component').then(m => m.StudentPlanComponent)
+      },
+      {
+        path: 'classes',
+        loadComponent: () => import('./features/student/classes/student-classes.component').then(m => m.StudentClassesComponent)
+      },
+      {
+        path: 'results',
+        loadComponent: () => import('./features/student/results/student-results.component').then(m => m.StudentResultsComponent)
+      },
+      {
+        path: 'courses',
+        loadComponent: () => import('./features/student/courses/student-courses.component').then(m => m.StudentCoursesComponent)
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/student/profile/student-profile.component').then(m => m.StudentProfileComponent)
+      }
+    ]
+  },
+  {
     path: '**',
     redirectTo: ''
   }

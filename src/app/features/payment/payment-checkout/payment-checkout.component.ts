@@ -3,9 +3,10 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { PaymentService } from '../../../core/services/payment.service';
-import { EnrollmentResponse } from '../../../core/models/enrollment.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+
+type PaymentMethod = 'SEPAY' | 'MOMO_SANDBOX' | 'PAYOS' | 'CASH';
 
 @Component({
   selector: 'app-payment-checkout',
@@ -22,106 +23,76 @@ export class PaymentCheckoutComponent implements OnInit {
   private readonly paymentService = inject(PaymentService);
   readonly translationService = inject(TranslationService);
 
-  readonly enrollment = signal<EnrollmentResponse | null>(null);
-  readonly isLoading = signal<boolean>(true);
-  readonly isProcessing = signal<boolean>(false);
+  readonly isLoading = signal(true);
+  readonly isProcessing = signal(false);
   readonly errorMsg = signal<string | null>(null);
-
-  readonly selectedMethod = signal<'SEPAY_SANDBOX' | 'CASH'>('SEPAY_SANDBOX');
-  readonly cashSuccess = signal<boolean>(false);
-  readonly cashTransactionCode = signal<string | null>(null);
+  private enrollmentCode = '';
+  private selectedMethod: PaymentMethod = 'SEPAY';
 
   ngOnInit(): void {
-    const code = this.route.snapshot.paramMap.get('enrollmentCode');
-    if (code) {
-      this.loadEnrollment(code);
-    } else {
-      this.errorMsg.set(this.translationService.translate('payment.checkout.errNotFound'));
-      this.isLoading.set(false);
+    this.enrollmentCode = this.route.snapshot.paramMap.get('enrollmentCode') || '';
+    const method = this.route.snapshot.queryParamMap.get('method');
+    if (method === 'SEPAY' || method === 'SEPAY_SANDBOX') {
+      this.selectedMethod = 'SEPAY';
+    } else if (method === 'PAYOS' || method === 'MOMO_SANDBOX' || method === 'CASH') {
+      this.selectedMethod = method;
     }
-  }
+    if (!this.enrollmentCode) {
+      this.isLoading.set(false);
+      this.errorMsg.set(this.translationService.translate('payment.checkout.errNotFound'));
+      return;
+    }
 
-  loadEnrollment(code: string): void {
-    this.isLoading.set(true);
-    this.errorMsg.set(null);
-
-    this.enrollmentService.getEnrollmentByCode(code).subscribe({
-      next: (res) => {
-        if (res.data) {
-          this.enrollment.set(res.data);
-          if (res.data.status === 'PAID') {
-            this.router.navigate(['/payment/result'], { queryParams: { orderCode: `TOEIC_${code}` } });
-          }
+    this.enrollmentService.getEnrollmentByCode(this.enrollmentCode).subscribe({
+      next: response => {
+        this.isLoading.set(false);
+        if (!response.data) {
+          this.errorMsg.set(this.translationService.translate('payment.checkout.errNotFound'));
+          return;
         }
-        this.isLoading.set(false);
+        if (response.data.status === 'PAID') {
+          this.router.navigate(['/payment/result'], { queryParams: { orderCode: `TOEIC_${this.enrollmentCode}` } });
+          return;
+        }
+        this.proceedPayment();
       },
-      error: (err) => {
-        this.errorMsg.set(err.error?.message || this.translationService.translate('payment.checkout.errLoadFailed'));
+      error: error => {
         this.isLoading.set(false);
+        this.errorMsg.set(error.error?.message || this.translationService.translate('payment.checkout.errLoadFailed'));
       }
     });
-  }
-
-  selectMethod(method: 'SEPAY_SANDBOX' | 'CASH'): void {
-    this.selectedMethod.set(method);
-    this.errorMsg.set(null);
   }
 
   proceedPayment(): void {
-    if (this.selectedMethod() === 'SEPAY_SANDBOX') {
-      this.proceedToSepay();
-    } else {
-      this.proceedCashPayment();
-    }
-  }
-
-  proceedToSepay(): void {
-    const enr = this.enrollment();
-    if (!enr || this.isProcessing()) return;
-
+    if (this.isProcessing() || !this.enrollmentCode) return;
     this.isProcessing.set(true);
     this.errorMsg.set(null);
+    const payment$ = this.selectedMethod === 'PAYOS'
+      ? this.paymentService.initPayosCheckout(this.enrollmentCode)
+      : this.selectedMethod === 'MOMO_SANDBOX'
+        ? this.paymentService.initMomoCheckout(this.enrollmentCode)
+        : this.selectedMethod === 'CASH'
+          ? this.paymentService.initCashCheckout(this.enrollmentCode)
+          : this.paymentService.initSepayCheckout(this.enrollmentCode);
 
-    this.paymentService.initSepayCheckout(enr.enrollmentCode).subscribe({
-      next: (res) => {
-        if (res.data && res.data.checkoutUrl) {
-          // Redirect to SePay Sandbox Gateway
-          window.location.href = res.data.checkoutUrl;
-        } else {
-          this.errorMsg.set(this.translationService.translate('payment.checkout.errNoLink'));
-          this.isProcessing.set(false);
+    payment$.subscribe({
+      next: response => {
+        if (this.selectedMethod === 'CASH' && response.data) {
+          this.router.navigate(['/enrollments/success', this.enrollmentCode]);
+          return;
         }
-      },
-      error: (err) => {
-        this.errorMsg.set(err.error?.message || this.translationService.translate('payment.checkout.errInitFailed'));
+        if (response.data?.checkoutUrl) {
+          window.location.assign(response.data.checkoutUrl);
+          return;
+        }
         this.isProcessing.set(false);
+        this.errorMsg.set(this.translationService.translate('payment.checkout.errNoLink'));
+      },
+      error: error => {
+        this.isProcessing.set(false);
+        this.errorMsg.set(error.error?.message || this.translationService.translate('payment.checkout.errInitFailed'));
       }
     });
   }
 
-  proceedCashPayment(): void {
-    const enr = this.enrollment();
-    if (!enr || this.isProcessing()) return;
-
-    this.isProcessing.set(true);
-    this.errorMsg.set(null);
-
-    this.paymentService.initCashCheckout(enr.enrollmentCode, 'Học viên chọn nộp tiền mặt tại quầy').subscribe({
-      next: (res) => {
-        this.isProcessing.set(false);
-        if (res.data) {
-          this.cashSuccess.set(true);
-          this.cashTransactionCode.set(res.data.transactionCode);
-        }
-      },
-      error: (err) => {
-        this.errorMsg.set(err.error?.message || 'Có lỗi khi tạo yêu cầu nộp tiền mặt. Vui lòng thử lại.');
-        this.isProcessing.set(false);
-      }
-    });
-  }
-
-  formatCurrency(amount?: number): string {
-    return this.translationService.formatCurrency(amount);
-  }
 }

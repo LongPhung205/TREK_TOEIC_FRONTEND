@@ -1,0 +1,67 @@
+<main class="results-page" *ngIf="!loading(); else loadingTpl">
+  <header class="page-heading">
+    <div class="heading-copy"><span class="heading-icon material-symbols-outlined" aria-hidden="true">bar_chart</span><div><h1>{{ 'student.resultsHeading' | translate }}</h1><p>{{ 'student.resultsIntro' | translate }}</p></div></div>
+    <a routerLink="/exam" class="primary-action"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>{{ 'student.startPractice' | translate }}</a>
+  </header>
+  <div class="alert" *ngIf="error()"><span>{{ 'student.loadError' | translate }}</span><button (click)="load(page())">{{ 'student.retry' | translate }}</button></div>
+
+  <nav class="result-tabs" [attr.aria-label]="'student.resultFilters' | translate">
+    <button type="button" [class.active]="category() === 'ALL'" (click)="setCategory('ALL')"><span class="material-symbols-outlined" aria-hidden="true">assignment</span>{{ 'student.allResults' | translate }}</button>
+    <button type="button" [class.active]="category() === 'TEST'" (click)="setCategory('TEST')"><span class="material-symbols-outlined" aria-hidden="true">description</span>{{ 'student.testResults' | translate }}</button>
+    <button type="button" [class.active]="category() === 'PRACTICE'" (click)="setCategory('PRACTICE')"><span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>{{ 'student.practiceResults' | translate }}</button>
+    <button type="button" [class.active]="category() === 'MOCK'" (click)="setCategory('MOCK')"><span class="material-symbols-outlined" aria-hidden="true">my_location</span>{{ 'student.mockResults' | translate }}</button>
+    <button type="button" (click)="showProgress()"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span>{{ 'student.progressTab' | translate }}</button>
+  </nav>
+
+  <section class="stats-grid">
+    <article class="stat-card"><span class="stat-icon blue material-symbols-outlined" aria-hidden="true">my_location</span><div><small>{{ 'student.highestScore' | translate }}</small><strong>{{ summary()?.highestScore ?? '—' }}<em *ngIf="summary()?.highestScore"> / 990</em></strong></div></article>
+    <article class="stat-card"><span class="stat-icon amber material-symbols-outlined" aria-hidden="true">workspace_premium</span><div><small>{{ 'student.latestFullTest' | translate }}</small><strong>{{ summary()?.latestScore ?? '—' }}<em *ngIf="summary()?.latestScore"> / 990</em></strong></div></article>
+    <article class="stat-card"><span class="stat-icon sky material-symbols-outlined" aria-hidden="true">bar_chart</span><div><small>{{ 'student.completedPractice' | translate }}</small><strong>{{ summary()?.totalAttempts ?? '—' }}</strong></div></article>
+    <article class="stat-card"><span class="stat-icon green material-symbols-outlined" aria-hidden="true">trending_up</span><div><small>{{ 'student.improvement' | translate }}</small><strong [class.negative]="(summary()?.improvement ?? 0) < 0">{{ summary()?.improvement == null ? '—' : ((summary()?.improvement ?? 0) > 0 ? '+' : '') + summary()?.improvement }}<em *ngIf="summary()?.improvement != null"> {{ 'student.points' | translate }}</em></strong></div></article>
+    <article class="stat-card accuracy-card"><span class="stat-icon mint material-symbols-outlined" aria-hidden="true">task_alt</span><div><small>{{ 'student.sectionScores' | translate }}</small><strong>{{ summary()?.listeningScore ?? '—' }} / {{ summary()?.readingScore ?? '—' }}</strong></div></article>
+  </section>
+  <div class="summary-warning" *ngIf="summaryError()">{{ 'student.summaryUnavailable' | translate }} <button (click)="loadSummary()">{{ 'student.retry' | translate }}</button></div>
+
+  <section class="analytics-grid">
+    <article class="panel chart-panel" #progressChart id="results-progress">
+      <header class="panel-title"><span class="heading-icon small material-symbols-outlined" aria-hidden="true">bar_chart</span><h2>{{ 'student.scoreTrend' | translate }}</h2><span class="chart-period">{{ 'student.latestFullTests' | translate }}</span></header>
+      <div class="chart-empty" *ngIf="!chartPoints.length"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span><p>{{ 'student.noScoreTrend' | translate }}</p></div>
+      <div class="line-chart" *ngIf="chartPoints.length">
+        <svg viewBox="0 0 420 145" role="img" [attr.aria-label]="'student.scoreTrend' | translate" preserveAspectRatio="none">
+          <line x1="34" y1="24" x2="400" y2="24" class="chart-gridline"/><line x1="34" y1="57" x2="400" y2="57" class="chart-gridline"/><line x1="34" y1="90" x2="400" y2="90" class="chart-gridline"/><line x1="34" y1="125" x2="400" y2="125" class="chart-axis"/>
+          <polygon [attr.points]="chartArea" class="chart-area"/><polyline [attr.points]="chartLine" class="chart-line"/>
+          <g *ngFor="let point of chartPoints"><circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.2" class="chart-point"/><text [attr.x]="point.x" [attr.y]="point.y - 9" text-anchor="middle" class="chart-score">{{ point.score }}</text></g>
+          <text x="2" y="27" class="chart-label">990</text><text x="2" y="60" class="chart-label">660</text><text x="2" y="93" class="chart-label">330</text><text x="12" y="128" class="chart-label">0</text>
+        </svg>
+        <div class="chart-dates"><span *ngFor="let point of chartPoints">{{ point.date }}</span></div>
+      </div>
+    </article>
+
+    <article class="panel section-panel">
+      <header class="panel-title"><span class="heading-icon small aqua material-symbols-outlined" aria-hidden="true">donut_small</span><h2>{{ 'student.sectionScores' | translate }}</h2></header>
+      <div class="section-score-layout">
+        <div class="section-ring" [style.--progress]="Math.round((listeningPercent + readingPercent) / 2) + '%'" role="img" [attr.aria-label]="Math.round((listeningPercent + readingPercent) / 2) + '%'"><div><strong>{{ Math.round((listeningPercent + readingPercent) / 2) }}%</strong><small>{{ 'student.average' | translate }}</small></div></div>
+        <div class="section-bars">
+          <div class="section-bar-row"><span class="bar-icon listening material-symbols-outlined" aria-hidden="true">headphones</span><div class="bar-main"><div><strong>{{ 'student.listening' | translate }}</strong><b>{{ summary()?.listeningScore ?? '—' }} / 495</b></div><div class="bar-track"><i [style.width.%]="listeningPercent"></i></div></div><span class="bar-pct">{{ summary()?.listeningScore == null ? '—' : listeningPercent + '%' }}</span></div>
+          <div class="section-bar-row"><span class="bar-icon reading material-symbols-outlined" aria-hidden="true">auto_stories</span><div class="bar-main"><div><strong>{{ 'student.reading' | translate }}</strong><b>{{ summary()?.readingScore ?? '—' }} / 495</b></div><div class="bar-track purple"><i [style.width.%]="readingPercent"></i></div></div><span class="bar-pct">{{ summary()?.readingScore == null ? '—' : readingPercent + '%' }}</span></div>
+        </div>
+      </div>
+      <p class="section-note">{{ 'student.sectionScoreNote' | translate }}</p>
+    </article>
+  </section>
+
+  <section class="panel history-panel">
+    <header class="history-heading"><div class="panel-title"><span class="heading-icon small material-symbols-outlined" aria-hidden="true">assignment</span><h2>{{ 'student.detailedHistory' | translate }}</h2><span class="result-count">{{ totalElements() }}</span></div>
+      <div class="filters"><label class="select-filter"><span class="sr-only">{{ 'student.resultFilters' | translate }}</span><select [value]="category()" (change)="setCategory($any($event.target).value)"><option value="ALL">{{ 'student.allTypes' | translate }}</option><option value="TEST">{{ 'student.testResults' | translate }}</option><option value="PRACTICE">{{ 'student.practiceResults' | translate }}</option><option value="MOCK">{{ 'student.mockResults' | translate }}</option></select><span class="material-symbols-outlined">expand_more</span></label>
+        <label class="select-filter date-filter"><span class="sr-only">{{ 'student.timeRange' | translate }}</span><span class="material-symbols-outlined prefix">calendar_month</span><select [value]="range()" (change)="setRange($any($event.target).value)"><option value="ALL">{{ 'student.allTime' | translate }}</option><option value="30">{{ 'student.last30Days' | translate }}</option><option value="90">{{ 'student.last90Days' | translate }}</option><option value="365">{{ 'student.lastYear' | translate }}</option></select><span class="material-symbols-outlined">expand_more</span></label>
+        <label class="search-filter"><span class="material-symbols-outlined" aria-hidden="true">search</span><input [value]="searchTerm()" (input)="search($any($event.target).value)" [placeholder]="'student.searchResults' | translate"></label>
+      </div>
+    </header>
+    <div class="table-scroll" *ngIf="attempts().length; else emptyResults"><table><thead><tr><th>#</th><th>{{ 'student.examName' | translate }}</th><th>{{ 'student.mode' | translate }}</th><th>{{ 'student.date' | translate }}</th><th>{{ 'student.score' | translate }}</th><th>{{ 'student.accuracy' | translate }}</th><th>{{ 'student.status' | translate }}</th><th>{{ 'student.action' | translate }}</th></tr></thead>
+      <tbody><tr *ngFor="let item of attempts(); let i = index; trackBy: trackAttempt"><td>{{ page() * 10 + i + 1 }}</td><td class="exam-cell"><strong>{{ item.testTitle }}</strong><small>{{ item.testCode }} · {{ formatTime(item.timeSpentSeconds) }}</small></td><td><span class="type-label" [class.practice]="resultType(item).includes('practice')"><span class="material-symbols-outlined" aria-hidden="true">{{ resultType(item).includes('practice') ? 'auto_stories' : item.testType === 'FULL_TEST' ? 'my_location' : 'track_changes' }}</span>{{ resultType(item) | translate }}</span></td><td>{{ formatDate(item.submittedAt) }}</td><td><strong class="row-score">{{ scoreDisplay(item) }}</strong></td><td><span class="accuracy-pill" [class.low]="accuracy(item) < 50">{{ accuracy(item) }}%</span></td><td><span class="status-pill"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ 'student.completed' | translate }}</span></td><td><a class="detail-link" [routerLink]="['/exam/result', item.attemptId]"><span class="material-symbols-outlined" aria-hidden="true">visibility</span>{{ 'student.viewDetails' | translate }}</a></td></tr></tbody>
+    </table></div>
+    <ng-template #emptyResults><div class="empty-results"><span class="material-symbols-outlined" aria-hidden="true">history</span><h3>{{ 'student.noResults' | translate }}</h3><p>{{ 'student.noFilteredResults' | translate }}</p><a routerLink="/exam" class="outline-action">{{ 'student.chooseFullTest' | translate }} <span class="material-symbols-outlined">arrow_forward</span></a></div></ng-template>
+    <footer class="pagination" *ngIf="totalPages() > 1"><button type="button" (click)="load(page()-1)" [disabled]="page() <= 0"><span class="material-symbols-outlined">chevron_left</span>{{ 'student.previous' | translate }}</button><span>{{ page()+1 }} / {{ totalPages() }}</span><button type="button" (click)="load(page()+1)" [disabled]="page()+1 >= totalPages()">{{ 'student.nextPage' | translate }}<span class="material-symbols-outlined">chevron_right</span></button></footer>
+  </section>
+</main>
+<ng-template #loadingTpl><div class="loading"><span class="spinner"></span>{{ 'student.loading' | translate }}</div></ng-template>

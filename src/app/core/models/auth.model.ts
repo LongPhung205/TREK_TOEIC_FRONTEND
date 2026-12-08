@@ -11,9 +11,6 @@ export interface UserInfo {
 }
 
 export interface AuthResponse {
-  accessToken: string;
-  refreshToken: string;
-  tokenType: string;
   user: UserInfo;
 }
 
@@ -56,11 +53,4 @@ export interface ResetPasswordPayload {
   confirmPassword: string;
 }
 
-export interface RefreshTokenPayload {
-  refreshToken: string;
-}
-
-export interface LogoutPayload {
-  refreshToken?: string | null;
-}
 

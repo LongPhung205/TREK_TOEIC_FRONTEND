@@ -330,9 +330,6 @@
 
         <div class="modal-footer">
           <button type="button" class="btn-dialog-outline" (click)="closeOnlinePayment()">{{ 'enrollment.paymentBtnClose' | translate }}</button>
-          <button type="button" class="btn-simulate-pay" [disabled]="isConfirmingPayment()" (click)="simulatePaymentSuccess()">
-            @if (isConfirmingPayment()) { {{ 'enrollment.paymentBtnProcessing' | translate }} } @else { {{ 'enrollment.paymentBtnSimulate' | translate }} }
-          </button>
         </div>
       </div>
     </div>
