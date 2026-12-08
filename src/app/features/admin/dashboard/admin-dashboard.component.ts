@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AdminDashboardService } from '../../../core/services/admin-dashboard.service';
 import { CourseService } from '../../../core/services/course.service';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
+import { PaymentService } from '../../../core/services/payment.service';
+import { PaymentStats } from '../../../core/models/payment.model';
 import {
   AdminClassCapacity,
   AdminDashboardStats,
@@ -37,9 +39,11 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminDashboardComponent implements OnInit {
+  readonly currentMonth = new Date();
   private readonly dashboardService = inject(AdminDashboardService);
   private readonly courseService = inject(CourseService);
   private readonly enrollmentService = inject(EnrollmentService);
+  private readonly paymentService = inject(PaymentService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly userState = inject(UserStateService);
@@ -51,13 +55,44 @@ export class AdminDashboardComponent implements OnInit {
   readonly classCapacities = signal<AdminClassCapacity[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
+  readonly selectedTargetScore = signal<number | null>(null);
+  readonly selectedTarget = computed(() =>
+    this.stats()?.targetScoreStats?.find(item => item.targetScore === this.selectedTargetScore()) ?? null
+  );
+  readonly targetSegments = computed(() => {
+    const items = this.stats()?.targetScoreStats ?? [];
+    const total = items.reduce((sum, item) => sum + item.studentCount, 0);
+    let offset = 0;
+    return items.map((item, index) => {
+      const length = total > 0 ? item.studentCount / total * 100 : 0;
+      const segment = { ...item, index, offset, length };
+      offset += length;
+      return segment;
+    }).filter(item => item.length > 0);
+  });
+  readonly paymentStats = signal<PaymentStats | null>(null);
+  readonly revenueRange = signal<'7d' | '30d' | '1y'>('7d');
+  readonly revenueLoading = signal(true);
+  readonly revenueError = signal(false);
+  readonly revenuePoints = computed(() => {
+    const data = this.paymentStats();
+    const range = this.revenueRange();
+    if (range === '1y') return (data?.monthlyRevenue ?? []).map(item => ({ key: item.month, revenue: item.revenue }));
+    const days = data?.dailyRevenue ?? [];
+    return (range === '7d' ? days.slice(-7) : days).map(item => ({ key: item.day, revenue: item.revenue }));
+  });
+  readonly revenueMax = computed(() => Math.max(0, ...this.revenuePoints().map(item => item.revenue)));
+  readonly selectedPeriodRevenue = computed(() => this.revenuePoints().reduce((sum, item) => sum + item.revenue, 0));
 
-  // Filter for enrollments table
-  readonly enrollmentStatusFilter = signal<string>('ALL');
-  readonly searchKeyword = signal<string>('');
+  revenueBarHeight(amount: number): number {
+    const max = this.revenueMax();
+    return max > 0 && amount > 0 ? Math.max(4, amount / max * 100) : 0;
+  }
 
-  // UI States
-  readonly copiedCode = signal<string | null>(null);
+  revenueLabel(key: string): string {
+    const parts = key.split('-');
+    return this.revenueRange() === '1y' ? `${parts[1]}/${parts[0].slice(2)}` : `${parts[2]}/${parts[1]}`;
+  }
 
   // Modal states for enrollment details & actions
   readonly selectedEnrollment = signal<AdminRecentEnrollment | null>(null);
@@ -131,6 +166,19 @@ export class AdminDashboardComponent implements OnInit {
   loadDashboardData(): void {
     this.isLoading.set(true);
     this.loadError.set(null);
+    this.revenueLoading.set(true);
+    this.revenueError.set(false);
+
+    this.paymentService.getPaymentStats().subscribe({
+      next: res => {
+        this.paymentStats.set(res.data ?? null);
+        this.revenueLoading.set(false);
+      },
+      error: () => {
+        this.revenueError.set(true);
+        this.revenueLoading.set(false);
+      }
+    });
 
     let completedRequests = 0;
     const checkAllLoaded = () => {
@@ -191,34 +239,6 @@ export class AdminDashboardComponent implements OnInit {
       error: err => {
         console.error('Lỗi khi tải danh sách khóa học:', err);
       }
-    });
-  }
-
-  setStatusFilter(status: string): void {
-    this.enrollmentStatusFilter.set(status);
-  }
-
-  filteredEnrollments(): AdminRecentEnrollment[] {
-    const list = this.recentEnrollments();
-    const filter = this.enrollmentStatusFilter();
-    const kw = this.searchKeyword().toLowerCase().trim();
-
-    return list.filter(item => {
-      const matchStatus = filter === 'ALL' || item.status === filter;
-      const matchKw = !kw ||
-        (item.enrollmentCode && item.enrollmentCode.toLowerCase().includes(kw)) ||
-        (item.studentName && item.studentName.toLowerCase().includes(kw)) ||
-        (item.studentPhone && item.studentPhone.includes(kw)) ||
-        (item.courseName && item.courseName.toLowerCase().includes(kw));
-      return matchStatus && matchKw;
-    });
-  }
-
-  copyCode(code: string): void {
-    if (!code) return;
-    navigator.clipboard.writeText(code).then(() => {
-      this.copiedCode.set(code);
-      setTimeout(() => this.copiedCode.set(null), 2000);
     });
   }
 
@@ -289,24 +309,6 @@ export class AdminDashboardComponent implements OnInit {
     this.selectedEnrollment.set(null);
     this.actionError.set(null);
     this.cancelReasonInput.set('');
-  }
-
-  onConfirmPayment(code: string): void {
-    if (!code) return;
-    this.isProcessingAction.set(true);
-    this.actionError.set(null);
-
-    this.dashboardService.confirmPayment(code).subscribe({
-      next: () => {
-        this.isProcessingAction.set(false);
-        this.closeEnrollmentModal();
-        this.loadDashboardData();
-      },
-      error: err => {
-        this.isProcessingAction.set(false);
-        this.actionError.set(err.error?.message || 'Không thể xác nhận thanh toán.');
-      }
-    });
   }
 
   onCancelEnrollment(code: string): void {

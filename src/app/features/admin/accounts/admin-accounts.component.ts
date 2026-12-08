@@ -7,6 +7,8 @@ import {
   AccountProfile,
   AccountStatusType,
   AdminAccountItem,
+  AdminAccountStats,
+  AdminCreateAccountRequest,
   AdminUpdateAccountRequest,
   AuditActionType,
   GenderType,
@@ -35,6 +37,8 @@ export class AdminAccountsComponent implements OnInit {
 
   // Accounts List & Pagination
   readonly accounts = signal<AdminAccountItem[]>([]);
+  readonly accountStats = signal<AdminAccountStats | null>(null);
+  readonly isStatsLoading = signal<boolean>(false);
   readonly currentPage = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly totalElements = signal<number>(0);
@@ -60,6 +64,26 @@ export class AdminAccountsComponent implements OnInit {
 
   // Edit Account Modal
   readonly isEditModalOpen = signal<boolean>(false);
+  readonly isCreateModalOpen = signal<boolean>(false);
+  readonly isSubmittingCreate = signal<boolean>(false);
+  readonly createAccountError = signal<string | null>(null);
+  createFullName = '';
+  createEmail = '';
+  createTeacherEmailLocalPart = '';
+  private createTeacherEmailCustomized = false;
+  createPhoneNumber = '';
+  createPassword = '';
+  createConfirmPassword = '';
+  createDateOfBirth = '';
+  createGender: GenderType = 'OTHER';
+  createRole: RoleType = 'STUDENT';
+  createStatus: AccountStatusType = 'ACTIVE';
+  createTargetScore: number | null = null;
+  createTeacherCode = '';
+  createSpecialization = '';
+  createToeicScore: number | null = null;
+  createExperienceYears: number | null = null;
+  createCertificateDetails = '';
   readonly isSubmittingEdit = signal<boolean>(false);
   readonly isUploadingAvatar = signal<boolean>(false);
   readonly showNewPassword = signal<boolean>(false);
@@ -99,6 +123,7 @@ export class AdminAccountsComponent implements OnInit {
       if (params['role']) {
         this.selectedRole = params['role'];
       }
+      this.loadAccountStats();
       this.loadAccounts();
     });
   }
@@ -137,6 +162,129 @@ export class AdminAccountsComponent implements OnInit {
           this.errorMessage.set(err.error?.message || 'Không thể tải danh sách tài khoản.');
         }
       });
+  }
+
+  loadAccountStats(): void {
+    this.isStatsLoading.set(true);
+    this.accountService.getAdminAccountStats().subscribe({
+      next: response => {
+        this.accountStats.set(response.data);
+        this.isStatsLoading.set(false);
+      },
+      error: () => {
+        this.accountStats.set(null);
+        this.isStatsLoading.set(false);
+      }
+    });
+  }
+
+  selectQuickFilter(role = '', status = ''): void {
+    this.selectedRole = role;
+    this.selectedStatus = status;
+    this.loadAccounts(0);
+  }
+
+  openCreateAccountModal(): void {
+    this.createFullName = '';
+    this.createEmail = '';
+    this.createTeacherEmailLocalPart = '';
+    this.createTeacherEmailCustomized = false;
+    this.createPhoneNumber = '';
+    this.createPassword = '';
+    this.createConfirmPassword = '';
+    this.createDateOfBirth = '';
+    this.createGender = 'OTHER';
+    this.createRole = 'STUDENT';
+    this.createStatus = 'ACTIVE';
+    this.createTargetScore = null;
+    this.createTeacherCode = '';
+    this.createSpecialization = '';
+    this.createToeicScore = null;
+    this.createExperienceYears = null;
+    this.createCertificateDetails = '';
+    this.createAccountError.set(null);
+    this.isCreateModalOpen.set(true);
+  }
+
+  setCreateRole(role: RoleType): void {
+    this.createRole = role;
+    if (role === 'TEACHER' && !this.createTeacherEmailCustomized) {
+      this.fillTeacherEmailFromName();
+    }
+  }
+
+  onCreateFullNameChange(): void {
+    if (this.createRole === 'TEACHER' && !this.createTeacherEmailCustomized) {
+      this.fillTeacherEmailFromName();
+    }
+  }
+
+  onTeacherEmailPrefixChange(): void {
+    this.createTeacherEmailCustomized = true;
+  }
+
+  fillTeacherEmailFromName(): void {
+    this.createTeacherEmailLocalPart = this.createFullName
+      .trim()
+      .toLocaleLowerCase()
+      .replace(/đ/g, 'd')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '.')
+      .replace(/^\.+|\.+$/g, '');
+    this.createTeacherEmailCustomized = false;
+  }
+
+  getCreateEmailAddress(): string {
+    return this.createRole === 'TEACHER'
+      ? `${this.createTeacherEmailLocalPart.trim().toLowerCase()}@trektoeic.teacher`
+      : this.createEmail.trim();
+  }
+
+  passwordsMatch(): boolean {
+    return this.createPassword.length > 0 && this.createPassword === this.createConfirmPassword;
+  }
+
+  closeCreateAccountModal(): void {
+    if (!this.isSubmittingCreate()) {
+      this.isCreateModalOpen.set(false);
+    }
+  }
+
+  submitCreateAccount(): void {
+    if (this.isSubmittingCreate()) return;
+    const payload: AdminCreateAccountRequest = {
+      fullName: this.createFullName.trim(),
+      email: this.getCreateEmailAddress(),
+      phoneNumber: this.createPhoneNumber.trim(),
+      password: this.createPassword,
+      role: this.createRole,
+      statusAccount: this.createStatus,
+      gender: this.createGender,
+      dateOfBirth: this.createDateOfBirth || null,
+      targetScore: this.createRole === 'STUDENT' ? this.createTargetScore : null,
+      teacherCode: this.createRole === 'TEACHER' ? this.createTeacherCode.trim() || null : null,
+      specialization: this.createRole === 'TEACHER' ? this.createSpecialization.trim() || null : null,
+      toeicScore: this.createRole === 'TEACHER' ? this.createToeicScore : null,
+      experienceYears: this.createRole === 'TEACHER' ? this.createExperienceYears : null,
+      certificateDetails: this.createRole === 'TEACHER' ? this.createCertificateDetails.trim() || null : null
+    };
+
+    this.isSubmittingCreate.set(true);
+    this.createAccountError.set(null);
+    this.accountService.createAdminAccount(payload).subscribe({
+      next: response => {
+        this.isSubmittingCreate.set(false);
+        this.isCreateModalOpen.set(false);
+        this.successMessage.set(`Đã tạo tài khoản ${response.data.email} thành công.`);
+        this.loadAccounts(0);
+        this.loadAccountStats();
+      },
+      error: error => {
+        this.isSubmittingCreate.set(false);
+        this.createAccountError.set(error.error?.message || 'Không thể tạo tài khoản. Vui lòng kiểm tra lại thông tin.');
+      }
+    });
   }
 
   onFilterChange(): void {
@@ -183,6 +331,7 @@ export class AdminAccountsComponent implements OnInit {
         this.successMessage.set(`Đã cập nhật trạng thái tài khoản ${acc.email} thành công.`);
         this.closeStatusModal();
         this.loadAccounts(this.currentPage());
+        this.loadAccountStats();
       },
       error: err => {
         this.errorMessage.set(err.error?.message || 'Cập nhật trạng thái thất bại.');
@@ -211,6 +360,7 @@ export class AdminAccountsComponent implements OnInit {
         this.successMessage.set(`Đã chuyển đổi vai trò của ${acc.email} thành ${this.targetRole}.`);
         this.closeRoleModal();
         this.loadAccounts(this.currentPage());
+        this.loadAccountStats();
       },
       error: err => {
         this.errorMessage.set(err.error?.message || 'Chuyển vai trò thất bại.');
@@ -363,6 +513,7 @@ export class AdminAccountsComponent implements OnInit {
         this.successMessage.set(`Đã cập nhật thông tin tài khoản #${this.editAccountId} (${payload.email}) thành công.`);
         this.closeEditModal();
         this.loadAccounts(this.currentPage());
+        this.loadAccountStats();
       },
       error: err => {
         this.isSubmittingEdit.set(false);
@@ -442,6 +593,8 @@ export class AdminAccountsComponent implements OnInit {
         return this.translationService.translate('account.actionAdminUnlockAccount');
       case 'ADMIN_CHANGE_ROLE':
         return this.translationService.translate('account.actionAdminChangeRole');
+      case 'ADMIN_CREATE_ACCOUNT':
+        return this.translationService.translate('account.actionAdminCreateAccount');
       default:
         return type;
     }

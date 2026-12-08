@@ -92,6 +92,8 @@ export class LoginComponent implements OnInit {
           this.router.navigate(['/admin']);
         } else if (role === 'TEACHER') {
           this.router.navigate(['/teacher']);
+        } else if (role === 'STUDENT') {
+          this.router.navigate(['/student']);
         } else {
           this.router.navigate(['/']);
         }

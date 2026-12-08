@@ -1,0 +1,44 @@
+<main class="courses-page" *ngIf="!loading(); else loadingTpl">
+  <header class="courses-heading">
+    <div class="heading-title"><span class="heading-icon material-symbols-outlined">bookmark</span><div><h1>{{ 'student.coursesHeading' | translate }} <span class="total-count">({{ enrollments().length }})</span></h1><p>{{ 'student.coursesIntro' | translate }}</p></div></div>
+    <a routerLink="/courses" class="primary find-course"><span class="material-symbols-outlined">add</span>{{ 'student.findCourse' | translate }}</a>
+  </header>
+
+  <nav class="course-filters" [attr.aria-label]="'student.courses' | translate">
+    <button (click)="setFilter('ALL')" [class.active]="filter() === 'ALL'">{{ 'student.courseFilterAll' | translate }} <b>{{ filterCount('ALL') }}</b></button>
+    <button (click)="setFilter('STUDYING')" [class.active]="filter() === 'STUDYING'">{{ 'student.courseFilterStudying' | translate }} <b>{{ filterCount('STUDYING') }}</b></button>
+    <button (click)="setFilter('COMPLETED')" [class.active]="filter() === 'COMPLETED'">{{ 'student.courseFilterCompleted' | translate }} <b>{{ filterCount('COMPLETED') }}</b></button>
+    <button (click)="setFilter('NOT_STARTED')" [class.active]="filter() === 'NOT_STARTED'">{{ 'student.courseFilterNotStarted' | translate }} <b>{{ filterCount('NOT_STARTED') }}</b></button>
+  </nav>
+
+  <div class="alert" *ngIf="error()">{{ 'student.loadError' | translate }} <button (click)="load()">{{ 'student.retry' | translate }}</button></div>
+  <section class="card empty" *ngIf="!enrollments().length"><div class="empty-mark material-symbols-outlined">school</div><h2>{{ 'student.noCourses' | translate }}</h2><p>{{ 'student.noCoursesHint' | translate }}</p><a routerLink="/courses" class="primary">{{ 'student.findCourse' | translate }}</a></section>
+  <section class="card empty filtered-empty" *ngIf="enrollments().length && !filteredEnrollments().length"><div class="empty-mark material-symbols-outlined">filter_list</div><p>{{ 'student.noCoursesInFilter' | translate }}</p></section>
+
+  <section class="course-list" *ngIf="filteredEnrollments().length">
+    <article class="course-card" *ngFor="let item of filteredEnrollments(); let index = index" [class.completed]="courseState(item) === 'COMPLETED'">
+      <div class="course-art" [class]="'course-art ' + courseTone(item)"><div class="art-copy"><strong>{{ item.courseName }}</strong><small>{{ item.className }}</small></div><span class="material-symbols-outlined">{{ courseArt(item) }}</span></div>
+      <div class="course-body">
+        <div class="course-main">
+          <div class="course-name"><div><h2>{{ item.courseName }}</h2><p>{{ item.classCode }} · {{ item.className }}</p></div><details class="course-menu"><summary aria-label="Course options"><span class="material-symbols-outlined">more_horiz</span></summary><div class="menu-popover"><a *ngIf="item.status === 'PAID'" routerLink="/student/classes">{{ 'student.onlineClasses' | translate }}</a><a *ngIf="item.status === 'PENDING_PAYMENT'" [routerLink]="['/payment/checkout', item.enrollmentCode]">{{ 'student.completePayment' | translate }}</a><a [routerLink]="['/student/courses']" (click)="$event.preventDefault(); $event.stopPropagation()">{{ 'student.enrollmentCode' | translate }}: {{ item.enrollmentCode }}</a></div></details></div>
+          <div class="course-meta">
+            <span class="status-chip" [class.studying]="courseState(item) === 'STUDYING'" [class.done]="courseState(item) === 'COMPLETED'" [class.waiting]="courseState(item) === 'NOT_STARTED'"><span class="material-symbols-outlined">{{ courseState(item) === 'COMPLETED' ? 'check_circle' : courseState(item) === 'STUDYING' ? 'school' : 'lock' }}</span>{{ stateKey(item) | translate }}</span>
+            <span *ngIf="courseState(item) === 'COMPLETED' && endDate(item) as date"><span class="material-symbols-outlined">event</span>{{ 'student.courseFinished' | translate }}: {{ date | date:'dd/MM/yyyy' }}</span>
+            <span *ngIf="courseState(item) !== 'COMPLETED'"><span class="material-symbols-outlined">event</span>{{ 'student.startDate' | translate }}: {{ item.startDate | date:'dd/MM/yyyy' }}</span>
+            <span *ngIf="endDate(item) as date"><span class="material-symbols-outlined">group</span>{{ completedSessionCount(item) }}/{{ details(item.classId)?.sessions?.length || 0 }} {{ 'student.sessions' | translate }}</span>
+          </div>
+          <div class="progress-label"><span>{{ 'student.courseProgress' | translate }}</span><strong>{{ progress(item) }}% <small>({{ completedSessionCount(item) }}/{{ details(item.classId)?.sessions?.length || 0 }} {{ 'student.sessions' | translate }})</small></strong></div>
+          <div class="progress-track"><i [class.done]="courseState(item) === 'COMPLETED'" [style.width.%]="progress(item)"></i></div>
+        </div>
+        <div class="course-actions">
+          <a *ngIf="item.status === 'PAID' && courseState(item) !== 'COMPLETED'" routerLink="/student/classes" class="primary"><span class="material-symbols-outlined">play_arrow</span>{{ 'student.continueCourse' | translate }}</a>
+          <a *ngIf="item.status === 'PAID' && courseState(item) === 'COMPLETED'" routerLink="/student/results" class="secondary"><span class="material-symbols-outlined">bar_chart</span>{{ 'student.results' | translate }}</a>
+          <a *ngIf="item.status === 'PENDING_PAYMENT'" [routerLink]="['/payment/checkout', item.enrollmentCode]" class="primary"><span class="material-symbols-outlined">calendar_month</span>{{ 'student.completePayment' | translate }}</a>
+          <a *ngIf="item.status === 'CANCELLED' || item.status === 'EXPIRED'" routerLink="/courses" class="secondary"><span class="material-symbols-outlined">search</span>{{ 'student.findCourse' | translate }}</a>
+        </div>
+      </div>
+      <details class="materials" *ngIf="item.status === 'PAID' && details(item.classId) as info"><summary><span class="material-symbols-outlined">menu_book</span>{{ 'student.courseMaterials' | translate }} <b>{{ info.lessons.length }}</b><span class="material-symbols-outlined expand-icon">expand_more</span></summary><p *ngIf="!info.lessons.length" class="muted">{{ 'student.noMaterials' | translate }}</p><article class="lesson" *ngFor="let lesson of info.lessons"><div><strong>{{ lesson.sessionOrder }}. {{ lesson.title }}</strong><small>{{ lesson.targetSkills }}</small></div><div class="lesson-links"><a *ngIf="lesson.materialsUrl" [href]="lesson.materialsUrl" target="_blank" rel="noopener noreferrer">{{ 'student.openMaterial' | translate }}</a><a *ngIf="lesson.audioMaterialsUrl" [href]="lesson.audioMaterialsUrl" target="_blank" rel="noopener noreferrer">{{ 'student.listenMaterial' | translate }}</a></div></article></details>
+    </article>
+  </section>
+</main>
+<ng-template #loadingTpl><div class="loading">{{ 'student.loading' | translate }}</div></ng-template>

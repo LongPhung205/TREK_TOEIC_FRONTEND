@@ -18,6 +18,10 @@ export class RemediationPlanService {
     return this.http.get<ApiResponse<RemediationPlanResponse>>(`${this.baseUrl}/${planId}`);
   }
 
+  getMyPlans(): Observable<ApiResponse<RemediationPlanResponse[]>> {
+    return this.http.get<ApiResponse<RemediationPlanResponse[]>>(`${this.baseUrl}/my`);
+  }
+
   startDay(planId: number, dayNumber: number): Observable<ApiResponse<PlanSessionStartResponse>> {
     return this.http.post<ApiResponse<PlanSessionStartResponse>>(
       `${this.baseUrl}/${planId}/days/${dayNumber}/start`, {}

@@ -589,7 +589,7 @@
       <!-- Question Bubbles Matrix -->
       <div class="matrix-modal-grid">
         <div
-          *ngFor="let q of allQuestions()"
+          *ngFor="let q of matrixQuestions()"
           class="matrix-bubble-item"
           [class.current]="isQuestionInCurrentCluster(q.questionId)"
           [class.correct]="q.isCorrect"
@@ -612,10 +612,10 @@
       <!-- Modal Footer Legend -->
       <div class="matrix-modal-footer">
         <div class="matrix-legend-items">
-          <div class="leg-item"><span class="leg-dot dot-correct"></span> Làm đúng ({{ correctCount() }})</div>
-          <div class="leg-item"><span class="leg-dot dot-wrong"></span> Làm sai ({{ wrongCount() }})</div>
-          <div class="leg-item"><span class="leg-dot dot-empty"></span> Bỏ trống ({{ unattemptedCount() }})</div>
-          <div class="leg-item"><span class="leg-dot dot-flag"></span> Có cờ ({{ flaggedCount() }})</div>
+          <div class="leg-item"><span class="leg-dot dot-correct"></span> Làm đúng ({{ matrixCorrectCount() }})</div>
+          <div class="leg-item"><span class="leg-dot dot-wrong"></span> Làm sai ({{ matrixWrongCount() }})</div>
+          <div class="leg-item"><span class="leg-dot dot-empty"></span> Bỏ trống ({{ matrixUnattemptedCount() }})</div>
+          <div class="leg-item"><span class="leg-dot dot-flag"></span> Có cờ ({{ matrixFlaggedCount() }})</div>
         </div>
 
         <button type="button" class="btn-done-modal" (click)="closeMatrixModal()">Đóng</button>

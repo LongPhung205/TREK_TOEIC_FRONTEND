@@ -1,0 +1,73 @@
+<main class="classes-page" *ngIf="!loading(); else loadingTpl">
+  <header class="page-heading">
+    <div><p class="eyebrow">{{ 'student.onlineClasses' | translate }}</p><h1>{{ 'student.classesHeading' | translate }}</h1><p>{{ 'student.classesIntro' | translate }}</p></div>
+    <a routerLink="/student/courses" class="outline-action"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>{{ 'student.myCourses' | translate }}</a>
+  </header>
+  <div class="alert" *ngIf="error()"><span>{{ 'student.loadError' | translate }}</span><button (click)="load()">{{ 'student.retry' | translate }}</button></div>
+
+  <section class="empty-state" *ngIf="!classes().length && !error()">
+    <span class="empty-icon material-symbols-outlined" aria-hidden="true">videocam_off</span>
+    <h2>{{ 'student.noOnlineClasses' | translate }}</h2><p>{{ 'student.noOnlineClassesHint' | translate }}</p>
+    <a routerLink="/courses" class="primary-action">{{ 'student.findCourse' | translate }} <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+  </section>
+
+  <ng-container *ngIf="selectedClass() as activeClass">
+    <section class="summary-grid">
+      <article class="summary-card"><span class="summary-icon blue material-symbols-outlined" aria-hidden="true">calendar_month</span><div><small>{{ 'student.totalSessions' | translate }}</small><strong>{{ totalSessions() }}</strong></div></article>
+      <article class="summary-card"><span class="summary-icon green material-symbols-outlined" aria-hidden="true">check_circle</span><div><small>{{ 'student.classStatus.attended' | translate }}</small><strong>{{ attendedSessions() }} <small>({{ attendancePercent() }}%)</small></strong></div></article>
+      <article class="summary-card"><span class="summary-icon amber material-symbols-outlined" aria-hidden="true">warning</span><div><small>{{ 'student.classStatus.absent' | translate }}</small><strong>{{ absentSessions() }}</strong></div></article>
+      <article class="summary-card"><span class="summary-icon red material-symbols-outlined" aria-hidden="true">schedule</span><div><small>{{ 'student.classStatus.scheduled' | translate }}</small><strong>{{ pendingSessions() }}</strong></div></article>
+      <aside class="legend-card"><strong>{{ 'student.classLegend' | translate }}</strong><span><i class="legend-dot scheduled"></i>{{ 'student.classStatus.scheduled' | translate }}</span><span><i class="legend-dot missed"></i>{{ 'student.classStatus.missed' | translate }}</span><span><i class="legend-dot attended"></i>{{ 'student.classStatus.attended' | translate }}</span><span><i class="legend-dot absent"></i>{{ 'student.classStatus.absent' | translate }}</span></aside>
+    </section>
+
+    <section class="workspace-grid">
+      <article class="panel timetable-panel">
+        <header class="panel-heading">
+          <div class="panel-title"><span class="heading-icon material-symbols-outlined" aria-hidden="true">calendar_month</span><h2>{{ 'student.timetableTitle' | translate }}</h2></div>
+          <label class="class-select"><span class="sr-only">{{ 'student.selectClass' | translate }}</span><select [value]="activeClass.classId" (change)="selectClass($any($event.target).value)"><option *ngFor="let item of classes(); trackBy: trackClass" [value]="item.classId">{{ item.courseName }} – {{ item.classCode }}</option></select><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></label>
+        </header>
+        <div class="week-controls"><button type="button" class="icon-button" (click)="moveWeek(-1)" [attr.aria-label]="'student.previousWeek' | translate"><span class="material-symbols-outlined">chevron_left</span></button><strong>{{ weekRange() }}</strong><button type="button" class="icon-button" (click)="moveWeek(1)" [attr.aria-label]="'student.nextWeek' | translate"><span class="material-symbols-outlined">chevron_right</span></button><button type="button" class="today-button" (click)="resetWeek()"><span class="material-symbols-outlined" aria-hidden="true">today</span>{{ 'student.today' | translate }}</button></div>
+        <div class="timetable-scroll">
+          <table class="timetable">
+            <thead><tr><th class="slot-column">{{ 'student.sessionLabel' | translate }}</th><th *ngFor="let day of weekDays()" [class.today-column]="day.isToday"><span>{{ day.weekday }}</span><small>{{ day.dateLabel }}</small></th></tr></thead>
+            <tbody>
+              <tr *ngFor="let slot of slots"><th class="slot-label"><strong>{{ ('student.slot.' + slot) | translate }}</strong></th>
+                <td *ngFor="let day of weekDays()" [class.today-column]="day.isToday">
+                  <ng-container *ngIf="sessionsForCell(day.key, slot).length; else emptyCell">
+                    <a *ngFor="let entry of sessionsForCell(day.key, slot); trackBy: trackSession" class="session-chip" [ngClass]="statusClass(entry)" [routerLink]="joinable(entry) ? ['/live/sessions', entry.session.id, 'lobby'] : null" [class.clickable]="joinable(entry)" [attr.aria-label]="entry.session.className + ', ' + entry.session.startTime + ' - ' + entry.session.endTime + ', ' + (statusKey(entry) | translate)">
+                      <strong>{{ entry.session.sessionNumber }}. {{ entry.session.className || activeClass.className }}</strong><small>{{ entry.session.startTime | slice:0:5 }} – {{ entry.session.endTime | slice:0:5 }}</small><span><span class="material-symbols-outlined" aria-hidden="true">{{ isAttended(entry) ? 'check_circle' : isAbsent(entry) ? 'warning' : isFinished(entry) ? 'cancel' : 'schedule' }}</span>{{ statusKey(entry) | translate }}</span>
+                    </a>
+                  </ng-container>
+                  <ng-template #emptyCell><span class="empty-cell">—</span></ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="schedule-hint" *ngIf="!classSessions().length">{{ 'student.noUpcomingSessions' | translate }}</p>
+      </article>
+
+      <aside class="side-column">
+        <article class="panel class-info">
+          <div class="panel-title"><span class="heading-icon grad-cap material-symbols-outlined" aria-hidden="true">school</span><h2>{{ 'student.classInfo' | translate }}</h2></div>
+          <p class="eyebrow">{{ activeClass.courseName }} · {{ activeClass.classCode }}</p><h3>{{ activeClass.className }}</h3>
+          <div class="info-line"><span class="material-symbols-outlined" aria-hidden="true">person</span><span>{{ upcomingTeacherName }}</span></div>
+          <div class="info-line"><span class="material-symbols-outlined" aria-hidden="true">event_available</span><span>{{ activeClass.sessions.length }} {{ 'student.totalSessions' | translate }}</span></div>
+          <div class="info-line"><span class="material-symbols-outlined" aria-hidden="true">library_books</span><span>{{ activeClass.lessons.length }} {{ 'student.courseMaterials' | translate }}</span></div>
+          <a routerLink="/student/courses" class="join-course"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>{{ 'student.courseMaterials' | translate }} <span class="material-symbols-outlined trailing" aria-hidden="true">arrow_forward</span></a>
+        </article>
+
+        <article class="panel upcoming-panel"><header class="panel-heading"><div class="panel-title"><span class="heading-icon material-symbols-outlined" aria-hidden="true">event</span><h2>{{ 'student.nextClasses' | translate }}</h2></div><span class="upcoming-count">{{ upcomingSessions().length }}</span></header>
+          <p class="muted" *ngIf="!upcomingSessions().length">{{ 'student.noUpcomingSessions' | translate }}</p>
+          <article class="upcoming-row" *ngFor="let entry of upcomingSessions(); trackBy: trackSession"><div class="date-badge"><strong>{{ entry.session.sessionDate | date:'dd' }}</strong><small>{{ entry.session.sessionDate | date:'MMM' }}</small></div><div class="upcoming-info"><strong>{{ entry.session.className || (('student.sessionLabel' | translate) + ' ' + entry.session.sessionNumber) }}</strong><small><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ entry.session.startTime | slice:0:5 }} – {{ entry.session.endTime | slice:0:5 }}</small></div><span class="state-pill" [class.open]="entry.roomOpen">{{ entry.roomOpen ? ('student.roomOpen' | translate) : ('student.waitingTeacher' | translate) }}</span></article>
+        </article>
+      </aside>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel attendance-panel"><div class="panel-title"><span class="heading-icon material-symbols-outlined" aria-hidden="true">monitoring</span><h2>{{ 'student.attendanceProgress' | translate }}</h2></div><div class="attendance-content"><div class="attendance-ring" [style.--progress]="attendancePercent() + '%'" role="img" [attr.aria-label]="attendancePercent() + '% ' + ('student.attendanceLabel' | translate)"><div><strong>{{ attendancePercent() }}%</strong><small>{{ attendedSessions() }} / {{ completedSessions() }}</small></div></div><div class="attendance-breakdown"><p><i class="legend-dot scheduled"></i><span>{{ 'student.classStatus.scheduled' | translate }}</span><strong>{{ pendingSessions() }}</strong></p><p><i class="legend-dot missed"></i><span>{{ 'student.classStatus.missed' | translate }}</span><strong>{{ missedSessions() }}</strong></p><p><i class="legend-dot attended"></i><span>{{ 'student.classStatus.attended' | translate }}</span><strong>{{ attendedSessions() }}</strong></p><p><i class="legend-dot absent"></i><span>{{ 'student.classStatus.absent' | translate }}</span><strong>{{ absentSessions() }}</strong></p></div></div></article>
+      <article class="panel recent-panel"><div class="panel-title"><span class="heading-icon material-symbols-outlined" aria-hidden="true">history</span><h2>{{ 'student.pastSessions' | translate }}</h2></div><p class="muted" *ngIf="!pastSessions().length">{{ 'student.noPastSessions' | translate }}</p><div class="recent-row" *ngFor="let entry of pastSessions(); trackBy: trackSession"><div><strong>{{ entry.session.className || (('student.sessionLabel' | translate) + ' ' + entry.session.sessionNumber) }}</strong><small>{{ entry.session.sessionDate | date:'dd/MM/yyyy' }} · {{ entry.session.startTime | slice:0:5 }}</small></div><span class="state-pill" [ngClass]="statusClass(entry)">{{ attendanceLabel(entry.attendanceStatus) | translate }}</span><a *ngFor="let recording of entry.recordings; let i = index" [href]="recording.fileUrl" target="_blank" rel="noopener noreferrer" class="recording-link">{{ 'student.recording' | translate }} {{ i + 1 }}</a></div></article>
+    </section>
+  </ng-container>
+</main>
+<ng-template #loadingTpl><div class="loading"><span class="spinner"></span>{{ 'student.loading' | translate }}</div></ng-template>

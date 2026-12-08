@@ -7,6 +7,8 @@ import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 import { RagChatLauncherService } from '../../services/rag-chat-launcher.service';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 interface RagSource {
   chunkId: number; document: string; page: number | null; category?: string | null; exam?: string | null;
@@ -74,18 +76,32 @@ export class RagChatComponent {
   private readonly i18n = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly launcher = inject(RagChatLauncherService);
+  private readonly router = inject(Router);
   @ViewChild('questionInput') private questionInput?: ElementRef<HTMLTextAreaElement>;
   readonly isOpen = signal(false);
+  readonly isOnLiveClassroom = signal(this.isLiveClassroomPath(this.router.url));
+  readonly isOnAdminPage = signal(this.isAdminPagePath(this.router.url));
   readonly question = signal('');
   readonly busy = signal(false);
   readonly messages = signal<RagMessage[]>([]);
   private readonly conversationId = signal<string | null>(null);
   readonly canUseChat = computed(() => {
     const role = this.userState.userRole();
-    return this.userState.isAuthenticated() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
+    return !this.isOnLiveClassroom() && !this.isOnAdminPage()
+      && this.userState.isAuthenticated() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
   });
 
   constructor() {
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
+      .subscribe(event => {
+        const liveClassroom = this.isLiveClassroomPath(event.urlAfterRedirects);
+        const adminPage = this.isAdminPagePath(event.urlAfterRedirects);
+        this.isOnLiveClassroom.set(liveClassroom);
+        this.isOnAdminPage.set(adminPage);
+        const suppressed = liveClassroom || adminPage;
+        if (suppressed) this.isOpen.set(false);
+      });
     this.launcher.prompts$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(prompt => this.openWithPrompt(prompt));
@@ -152,5 +168,14 @@ export class RagChatComponent {
       event.preventDefault();
       this.ask();
     } else if (event.key === 'Escape') this.close();
+  }
+
+  private isLiveClassroomPath(url: string): boolean {
+    return /^\/live\/sessions\/[^/?#]+\/classroom(?:[/?#]|$)/.test(url);
+  }
+
+  private isAdminPagePath(url: string): boolean {
+    const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return pathname === '/admin' || pathname.startsWith('/admin/');
   }
 }

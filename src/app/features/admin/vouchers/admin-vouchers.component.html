@@ -12,7 +12,7 @@
     </div>
 
     <div class="header-right">
-      <button type="button" class="btn-primary" (click)="openCreateModal()">
+          <button type="button" class="btn-primary" (click)="openCreateModal()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -73,30 +73,29 @@
     </div>
 
     <div class="kpi-card">
-      <div class="kpi-icon-box expired">
+      <div class="kpi-icon-box paused">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="15" y1="9" x2="9" y2="15"></line>
-          <line x1="9" y1="9" x2="15" y2="15"></line>
+          <path d="M5 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"></path>
+          <path d="M12 10v4M16 10v4"></path>
         </svg>
       </div>
       <div class="kpi-text">
-        <span class="kpi-num text-warning">{{ kpiMetrics().expired }}</span>
-        <span class="kpi-label">{{ 'voucher.kpiDepleted' | translate }}</span>
+        <span class="kpi-num text-warning">{{ kpiMetrics().disabled }}</span>
+        <span class="kpi-label">{{ 'voucher.kpiDisabled' | translate }}</span>
       </div>
     </div>
 
     <div class="kpi-card">
-      <div class="kpi-icon-box redeemed">
+      <div class="kpi-icon-box expired">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <path d="M16 10a4 4 0 0 1-8 0"></path>
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
         </svg>
       </div>
       <div class="kpi-text">
-        <span class="kpi-num text-primary">{{ kpiMetrics().redeemed }}</span>
-        <span class="kpi-label">{{ 'voucher.kpiRedeemed' | translate }}</span>
+        <span class="kpi-num text-danger">{{ kpiMetrics().expired }}</span>
+        <span class="kpi-label">{{ 'voucher.kpiExpired' | translate }}</span>
       </div>
     </div>
   </div>
@@ -112,11 +111,11 @@
         type="text"
         [placeholder]="'voucher.searchPlaceholder' | translate"
         [value]="searchKeyword()"
-        (input)="searchKeyword.set($any($event.target).value)"
+        (input)="searchKeyword.set($any($event.target).value); onFiltersChanged()"
         class="search-input"
       />
       @if (searchKeyword()) {
-        <button type="button" class="btn-clear" (click)="searchKeyword.set('')">&times;</button>
+        <button type="button" class="btn-clear" (click)="searchKeyword.set(''); onFiltersChanged()">&times;</button>
       }
     </div>
 
@@ -125,7 +124,7 @@
       <div class="select-wrapper">
         <select
           [value]="statusFilter()"
-          (change)="statusFilter.set($any($event.target).value)"
+          (change)="statusFilter.set($any($event.target).value); onFiltersChanged()"
           class="form-select"
         >
           <option value="ALL">{{ 'voucher.filterAllStatus' | translate }}</option>
@@ -139,7 +138,7 @@
       <div class="select-wrapper">
         <select
           [value]="discountTypeFilter()"
-          (change)="discountTypeFilter.set($any($event.target).value)"
+          (change)="discountTypeFilter.set($any($event.target).value); onFiltersChanged()"
           class="form-select"
         >
           <option value="ALL">{{ 'voucher.filterAllTypes' | translate }}</option>
@@ -184,24 +183,25 @@
         <table class="data-table">
           <thead>
             <tr>
+              <th class="number-column">#</th>
               <th>{{ 'voucher.colCode' | translate }}</th>
               <th>{{ 'voucher.colCampaign' | translate }}</th>
-              <th>{{ 'voucher.colDiscount' | translate }}</th>
+              <th>{{ 'voucher.colOffer' | translate }}</th>
               <th>{{ 'voucher.colConditions' | translate }}</th>
-              <th>{{ 'voucher.colValidity' | translate }}</th>
               <th>{{ 'voucher.colUsage' | translate }}</th>
-              <th class="text-center">{{ 'voucher.colStatus' | translate }}</th>
-              <th class="text-right">{{ 'voucher.colActions' | translate }}</th>
+              <th>{{ 'voucher.colValidity' | translate }}</th>
+              <th>{{ 'voucher.colStatus' | translate }}</th>
+              <th class="sticky-actions-heading">{{ 'voucher.colActions' | translate }}</th>
             </tr>
           </thead>
           <tbody>
-            @for (v of filteredVouchers(); track v.id) {
+            @for (v of pagedVouchers(); track v.id; let index = $index) {
               <tr [class.row-inactive]="!v.active || v.status === 'DISABLED'">
-                <!-- 1. Voucher Code (Coupon Chip) -->
+                <td class="number-column">{{ (currentPage() - 1) * pageSize() + index + 1 }}</td>
                 <td>
                   <div class="coupon-chip" (click)="copyCode(v.voucherCode, $event)" [title]="'voucher.clickToCopy' | translate">
                     <span class="code-text">{{ v.voucherCode }}</span>
-                    <button type="button" class="btn-copy">
+                    <button type="button" class="btn-copy" (click)="copyCode(v.voucherCode, $event)" [attr.aria-label]="'voucher.clickToCopy' | translate">
                       @if (copiedCode() === v.voucherCode) {
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5">
                           <polyline points="20 6 9 17 4 12"></polyline>
@@ -219,19 +219,18 @@
                   </div>
                 </td>
 
-                <!-- 2. Campaign Name & Type -->
                 <td>
                   <div class="campaign-cell">
                     <strong class="campaign-name">{{ v.voucherName }}</strong>
-                    <span class="type-pill" [class.percent]="v.discountType === 'PERCENT'" [class.fixed]="v.discountType === 'FIXED_AMOUNT'">
-                      {{ v.discountType === 'PERCENT' ? ('voucher.typePercent' | translate) : ('voucher.typeFixed' | translate) }}
-                    </span>
                   </div>
                 </td>
 
-                <!-- 3. Discount Value & Max Cap -->
                 <td>
-                  <div class="discount-cell">
+                  <div class="offer-cell">
+                    <span class="type-pill" [class.percent]="v.discountType === 'PERCENT'" [class.fixed]="v.discountType === 'FIXED_AMOUNT'">
+                      <span class="material-symbols-outlined" aria-hidden="true">{{ v.discountType === 'PERCENT' ? 'percent' : 'payments' }}</span>
+                      {{ v.discountType === 'PERCENT' ? ('voucher.typePercent' | translate) : ('voucher.typeFixed' | translate) }}
+                    </span>
                     <strong class="discount-main">
                       @if (v.discountType === 'PERCENT') {
                         -{{ v.discountValue }}%
@@ -247,7 +246,6 @@
                   </div>
                 </td>
 
-                <!-- 4. Conditions (Min Order) -->
                 <td>
                   <div class="cond-cell">
                     @if (v.minOrderValue && v.minOrderValue > 0) {
@@ -258,23 +256,6 @@
                   </div>
                 </td>
 
-                <!-- 5. Validity Window -->
-                <td>
-                  <div class="validity-cell">
-                    <span class="date-range">
-                      {{ formatDate(v.startDate) }} &rarr; {{ formatDate(v.endDate) }}
-                    </span>
-                    @if (v.status === 'DISABLED') {
-                      <span class="status-sub text-danger">{{ 'voucher.statusDisabled' | translate }}</span>
-                    } @else if (!v.active) {
-                      <span class="status-sub text-warning">{{ 'voucher.statusExpired' | translate }}</span>
-                    } @else {
-                      <span class="status-sub text-success">{{ 'voucher.statusActive' | translate }}</span>
-                    }
-                  </div>
-                </td>
-
-                <!-- 6. Usage Progress -->
                 <td>
                   <div class="usage-cell">
                     <div class="usage-text-row">
@@ -293,20 +274,20 @@
                   </div>
                 </td>
 
-                <!-- 7. Status Toggle Switch -->
-                <td class="text-center">
-                  <label class="switch" [title]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)">
-                    <input
-                      type="checkbox"
-                      [checked]="v.status === 'ACTIVE'"
-                      (change)="toggleStatus(v)"
-                    />
-                    <span class="slider"></span>
-                  </label>
+                <td>
+                  <div class="validity-cell"><span><b>{{ 'voucher.starts' | translate }}</b>{{ formatDate(v.startDate) }}</span><span><b>{{ 'voucher.ends' | translate }}</b>{{ formatDate(v.endDate) }}</span></div>
                 </td>
 
-                <!-- 8. Actions (Edit, Delete) -->
-                <td class="text-right">
+                <td>
+                  <button type="button" class="status-pill" [class.active]="v.status === 'ACTIVE' && v.active" [class.disabled]="v.status === 'DISABLED'" [class.expired]="v.status === 'EXPIRED' || (!v.active && v.status !== 'DISABLED')" (click)="toggleStatus(v)" [title]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)" [attr.aria-label]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)">
+                    <span class="status-dot"></span>
+                    @if (v.status === 'DISABLED') { {{ 'voucher.statusDisabled' | translate }} }
+                    @else if (v.status === 'EXPIRED' || !v.active) { {{ 'voucher.statusExpired' | translate }} }
+                    @else { {{ 'voucher.statusActive' | translate }} }
+                  </button>
+                </td>
+
+                <td class="sticky-actions-cell">
                   <div class="action-buttons">
                     <button
                       type="button"
@@ -340,6 +321,22 @@
           </tbody>
         </table>
       </div>
+    }
+    @if (!isLoading() && filteredVouchers().length > 0) {
+      <footer class="table-footer">
+        <span class="table-range">{{ 'voucher.showing' | translate:{ start: pageStart(), end: pageEnd(), total: filteredVouchers().length } }}</span>
+        <div class="pagination-controls">
+          <label class="page-size-label">{{ 'voucher.perPage' | translate }}
+            <select [value]="pageSize()" (change)="pageSize.set(+$any($event.target).value); onFiltersChanged()" [attr.aria-label]="'voucher.perPage' | translate"><option [value]="6">6</option><option [value]="10">10</option><option [value]="20">20</option></select>
+          </label>
+          <button type="button" class="page-nav" (click)="setPage(currentPage() - 1)" [disabled]="currentPage() <= 1" [attr.aria-label]="'voucher.previousPage' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+          @for (page of pageNumbers(); track $index) {
+            @if (page === -1) { <span class="page-ellipsis">…</span> }
+            @else { <button type="button" class="page-number" [class.current]="currentPage() === page" (click)="setPage(page)" [attr.aria-current]="currentPage() === page ? 'page' : null">{{ page }}</button> }
+          }
+          <button type="button" class="page-nav" (click)="setPage(currentPage() + 1)" [disabled]="currentPage() >= totalPages()" [attr.aria-label]="'voucher.nextPage' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+        </div>
+      </footer>
     }
   </div>
 

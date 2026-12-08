@@ -365,7 +365,7 @@
         </div>
 
         <div class="modal-body">
-          @if (!course()?.classes || course()!.classes.length === 0) {
+          @if (classesOpenForEnrollment().length === 0) {
             <div class="empty-classes">
               <p>{{ 'course.noClasses' | translate }}</p>
             </div>
@@ -374,7 +374,7 @@
               {{ 'course.modalInstruction' | translate }}
             </p>
             <div class="modal-classes-list">
-              @for (cls of course()!.classes; track cls.id) {
+              @for (cls of classesOpenForEnrollment(); track cls.id) {
                 <div class="class-modal-card" [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0">
                   <div class="card-top">
                     <span class="format-pill" [class.online]="cls.learningFormat === 'ONLINE'">

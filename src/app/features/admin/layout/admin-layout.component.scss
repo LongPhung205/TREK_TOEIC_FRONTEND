@@ -356,3 +356,120 @@
   }
 }
 
+/* Shared admin navigation restyled to match the light TREK TOEIC portal. */
+.admin-shell {
+  background: #f1f4f9;
+  color: #172033;
+  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', sans-serif;
+}
+
+.admin-sidebar {
+  width: 252px;
+  background: #fff;
+  color: #172033;
+  border-right: 1px solid #dce7f8;
+  box-shadow: 5px 0 20px rgb(28 67 117 / 5%);
+  scrollbar-width: thin;
+  scrollbar-color: #c7d9f1 #fff;
+  @media (max-width: 1024px) { width: 224px; }
+}
+
+.sidebar-brand {
+  padding: 16px 18px;
+  border-bottom-color: #e4ebf5;
+  .brand-link { justify-content: center; }
+  .brand-link .sidebar-logo-img { max-width: 150px; height: 42px; }
+  .brand-link .admin-tag {
+    margin-left: auto;
+    background: #fff1e9;
+    color: #f06b35;
+  }
+}
+
+.sidebar-user {
+  padding: 16px 18px;
+  background: #f8fafc;
+  border-bottom-color: #e4ebf5;
+  .user-avatar { background: #2867ee; }
+  .user-meta .user-name { color: #172033; }
+  .user-meta .user-role-badge { color: #2867ee; }
+}
+
+.sidebar-nav {
+  gap: 10px;
+  padding: 14px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d9f1 transparent;
+  .nav-group { gap: 3px; }
+  .nav-group .group-title {
+    padding: 7px 10px 4px;
+    margin: 0;
+    color: #71819b;
+    font-size: 10px;
+    letter-spacing: .075em;
+  }
+  .nav-group .nav-item {
+    min-height: 40px;
+    gap: 10px;
+    padding: 8px 11px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #52627a;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    transition: color .18s ease, background .18s ease, border-color .18s ease;
+    svg { width: 18px; height: 18px; color: #8798b1; }
+    &:hover { border-color: #e4edf9; background: #f7faff; color: #245ef5; }
+    &.active {
+      border-color: #dceaff;
+      background: #eef5ff;
+      color: #245ef5;
+      box-shadow: inset 3px 0 #2867ff;
+      svg { color: #2867ff; }
+      .pulse-indicator { right: 12px; box-shadow: 0 0 7px #38bdf8; }
+    }
+  }
+}
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #e4ebf5;
+  background: #fff;
+  .system-status .status-title { color: #30435f; }
+  .system-status .status-sub { color: #8190a8; }
+  .btn-sidebar-logout {
+    min-width: 34px;
+    min-height: 32px;
+    border: 1px solid #dce5f1;
+    color: #52627a;
+    &:hover { border-color: #c9ddfa; background: #eff6ff; color: #1769e8; }
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-shell { display: block; }
+  .admin-sidebar {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid #dce7f8;
+  }
+  .sidebar-brand { padding: 10px 16px; }
+  .sidebar-user { padding: 10px 16px; }
+  .sidebar-nav {
+    max-height: 180px;
+    padding: 8px 10px;
+    overflow-y: auto;
+    gap: 5px;
+    .nav-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-group .group-title { grid-column: 1 / -1; }
+    .nav-group .nav-item { min-width: 0; }
+  }
+  .sidebar-footer { padding: 8px 12px; }
+}
+

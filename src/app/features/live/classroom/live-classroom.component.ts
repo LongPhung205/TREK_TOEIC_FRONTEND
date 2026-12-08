@@ -3,6 +3,7 @@ import {
   OnInit,
   OnDestroy,
   signal,
+  computed,
   inject,
   ChangeDetectionStrategy,
   ChangeDetectorRef
@@ -23,7 +24,7 @@ import { ParticipantTileComponent } from './components/participant-tile/particip
 import { MediaToolbarComponent } from './components/media-toolbar/media-toolbar.component';
 import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
 import { InteractiveWhiteboardComponent } from './components/whiteboard/interactive-whiteboard.component';
-import { LiveToeicQuizComponent } from './components/toeic-quiz/live-toeic-quiz.component';
+import { LiveExamSessionComponent } from './components/live-exam/live-exam-session.component';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 
@@ -36,7 +37,7 @@ import { TranslationService } from '../../../core/services/translation.service';
     MediaToolbarComponent,
     ChatPanelComponent,
     InteractiveWhiteboardComponent,
-    LiveToeicQuizComponent,
+    LiveExamSessionComponent,
     TranslatePipe
   ],
   templateUrl: './live-classroom.component.html',
@@ -74,7 +75,21 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   readonly localParticipant = signal<LocalParticipant | null>(null);
   readonly remoteParticipants = signal<RemoteParticipant[]>([]);
   readonly allParticipants = signal<Participant[]>([]);
+  readonly screenShareParticipant = computed(
+    () => this.allParticipants().find((participant) => participant.isScreenShareEnabled) ?? null
+  );
+  readonly stageParticipant = computed(
+    () => this.screenShareParticipant() ?? this.localParticipant() ?? this.allParticipants()[0] ?? null
+  );
+  readonly visibleParticipants = computed(() => {
+    const stage = this.stageParticipant();
+    return this.allParticipants().filter((participant) => participant.identity !== stage?.identity).slice(0, 7);
+  });
+  readonly hiddenParticipantCount = computed(() =>
+    Math.max(0, this.allParticipants().length - 1 - this.visibleParticipants().length)
+  );
   readonly messages = signal<ChatMessage[]>([]);
+  readonly raisedHandIdentities = signal<Set<string>>(new Set());
 
   private room: Room | null = null;
   private token = '';
@@ -118,14 +133,27 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.liveRoomService.getToken(sId).subscribe({
         next: (res) => {
           if (res.data) {
-            this.token = res.data.token;
-            this.livekitUrl = res.data.livekitUrl;
-            this.roomName.set(res.data.roomName);
-            this.isHost.set(res.data.isHost);
-            this.participantIdentity.set(res.data.participantIdentity);
-            this.participantName.set(res.data.participantName);
-
-            this.initRoomConnection();
+            const connect = () => {
+              this.token = res.data.token;
+              this.livekitUrl = res.data.livekitUrl;
+              this.roomName.set(res.data.roomName);
+              this.isHost.set(res.data.isHost);
+              this.participantIdentity.set(res.data.participantIdentity);
+              this.participantName.set(res.data.participantName);
+              this.initRoomConnection();
+            };
+            if (res.data.isHost) {
+              this.liveRoomService.openSession(sId).subscribe({
+                next: connect,
+                error: (err) => {
+                  this.connectionError.set(err.error?.message || this.translationService.translate('live.classroom.authPermissionFailed'));
+                  this.isConnecting.set(false);
+                  this.cdr.markForCheck();
+                }
+              });
+            } else {
+              connect();
+            }
           }
         },
         error: (err) => {
@@ -284,7 +312,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.updateParticipantsList();
     });
 
-    room.on(RoomEvent.DataReceived, (payload: Uint8Array, _participant?: RemoteParticipant) => {
+    room.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant) => {
       try {
         const text = new TextDecoder().decode(payload);
         const data = JSON.parse(text);
@@ -293,7 +321,19 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
           this.messages.update((prev) => [...prev, data.message]);
           this.cdr.markForCheck();
         } else if (data.type === 'raise_hand') {
-          this.addSystemMessage(this.translationService.translate('live.classroom.participantRaisedHand', { name: data.name }));
+          if (participant?.identity && String(data.senderId) === participant.identity) {
+            this.raisedHandIdentities.update(current => new Set(current).add(participant.identity));
+            this.addSystemMessage(this.translationService.translate('live.classroom.participantRaisedHand', { name: participant.name || data.name }));
+          }
+        } else if (data.type === 'lower_hand') {
+          if (participant?.identity && String(data.senderId) === participant.identity) this.raisedHandIdentities.update(current => {
+            const next = new Set(current);
+            next.delete(participant.identity);
+            return next;
+          });
+        } else if (data.type === 'live_exam_start') {
+          this.activeFeature.set('QUIZ');
+          this.cdr.markForCheck();
         } else if (data.type === 'toeic_quiz_start') {
           // Automatically bring up the quiz for students
           this.activeFeature.set('QUIZ');
@@ -317,6 +357,8 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     }
     all.push(...remotes);
     this.allParticipants.set(all);
+    const activeIdentities = new Set(all.map(participant => participant.identity));
+    this.raisedHandIdentities.update(current => new Set([...current].filter(identity => activeIdentities.has(identity))));
 
     this.cdr.markForCheck();
   }
@@ -325,6 +367,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     if (!this.room?.localParticipant) return;
     this.isCameraOn.set(this.room.localParticipant.isCameraEnabled);
     this.isMicOn.set(this.room.localParticipant.isMicrophoneEnabled);
+    this.isScreenSharing.set(this.room.localParticipant.isScreenShareEnabled);
     this.cdr.markForCheck();
   }
 
@@ -373,12 +416,25 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     if (!this.room || !this.room.localParticipant || !this.isHost()) return;
     const next = !this.isScreenSharing();
     try {
-      await this.room.localParticipant.setScreenShareEnabled(next);
-      this.isScreenSharing.set(next);
+      const publication = await this.room.localParticipant.setScreenShareEnabled(next);
+      const isEnabled = this.room.localParticipant.isScreenShareEnabled;
+      // LiveKit can resolve without publishing when capture could not be started.
+      if (next && (!publication || !isEnabled)) {
+        throw new Error(this.translationService.translate('live.classroom.screenShareNoTrack'));
+      }
+      this.isScreenSharing.set(isEnabled);
       this.updateParticipantsList();
     } catch (e) {
-      console.warn('Screenshare cancelled or failed', e);
-      this.isScreenSharing.set(false);
+      const error = e as Error;
+      console.warn('Screen sharing failed', error);
+      this.isScreenSharing.set(this.room.localParticipant.isScreenShareEnabled);
+      if (error.name !== 'AbortError') {
+        const reason = error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError'
+          ? this.translationService.translate('live.classroom.screenSharePermissionDenied')
+          : error.message || this.translationService.translate('live.classroom.screenShareUnknownError');
+        alert(this.translationService.translate('live.classroom.screenShareFailed', { error: reason }));
+      }
+      this.updateParticipantsList();
     }
   }
 
@@ -387,16 +443,26 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     const next = !this.isHandRaised();
     this.isHandRaised.set(next);
 
+    const identity = this.participantIdentity();
+    this.raisedHandIdentities.update(current => {
+      const updated = new Set(current);
+      if (next) updated.add(identity);
+      else updated.delete(identity);
+      return updated;
+    });
+    const encoded = new TextEncoder().encode(JSON.stringify({
+      type: next ? 'raise_hand' : 'lower_hand',
+      senderId: identity,
+      name: this.participantName()
+    }));
+    void this.room.localParticipant.publishData(encoded, { reliable: true });
     if (next) {
-      const payload = {
-        type: 'raise_hand',
-        senderId: this.participantIdentity(),
-        name: this.participantName()
-      };
-      const encoded = new TextEncoder().encode(JSON.stringify(payload));
-      this.room.localParticipant.publishData(encoded, { reliable: true });
       this.addSystemMessage(this.translationService.translate('live.classroom.youRaisedHand'));
     }
+  }
+
+  isHandRaisedFor(identity: string): boolean {
+    return this.raisedHandIdentities().has(identity);
   }
 
   toggleChat(): void {

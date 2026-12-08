@@ -1,0 +1,93 @@
+<section class="dashboard" *ngIf="!loading(); else loadingState">
+  <div class="welcome-row">
+    <div>
+      <p class="eyebrow">{{ 'student.dashboardLabel' | translate }}</p>
+      <h1>{{ 'student.hello' | translate }}, {{ data()?.studentName || 'Long' }} <span aria-hidden="true">👋</span></h1>
+      <p>{{ 'student.subtitle' | translate }}</p>
+    </div>
+    <div class="dashboard-actions">
+      <a routerLink="/exam" class="primary-action"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>{{ 'student.startPractice' | translate }}</a>
+      <button type="button" class="class-alert-button" [class.has-active-classes]="activeClassSessions().length > 0" (click)="toggleClassAlerts()" [attr.aria-expanded]="showClassAlerts()" aria-controls="active-class-alerts">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ activeClassSessions().length ? 'notifications_active' : 'notifications' }}</span>
+        <span>{{ 'student.classAlertsButton' | translate }}</span>
+        <span class="class-alert-count" *ngIf="activeClassSessions().length">{{ activeClassSessions().length }}</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="active-class-alerts" id="active-class-alerts" *ngIf="showClassAlerts()" aria-live="polite">
+    <div class="alerts-heading"><span class="material-symbols-outlined" aria-hidden="true">campaign</span><strong>{{ activeClassSessions().length ? ('student.classInProgress' | translate) : ('student.noClassInProgress' | translate) }}</strong></div>
+    <a *ngFor="let entry of activeClassSessions()" class="active-class-item" [routerLink]="['/live/sessions', entry.session.id, 'lobby']">
+      <span><strong>{{ entry.session.className || entry.session.classCode }}</strong><small>{{ entry.session.startTime | slice:0:5 }} – {{ entry.session.endTime | slice:0:5 }}</small></span>
+      <span class="join-active-class">{{ 'student.joinClass' | translate }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+    </a>
+  </section>
+
+  <div class="error" *ngIf="error()"><span>{{ 'student.loadError' | translate }}</span><button (click)="load()">{{ 'student.retry' | translate }}</button></div>
+
+  <ng-container *ngIf="data() as d">
+    <section class="top-grid" [attr.aria-label]="'student.scoreTarget' | translate">
+      <article class="score-card">
+        <div class="score-main">
+          <div class="score-label"><span class="material-symbols-outlined" aria-hidden="true">school</span>{{ 'student.currentToeicScore' | translate }}</div>
+          <div class="score-line"><strong>{{ d.currentScore ?? '—' }}</strong><span>/ {{ d.targetScore ?? '990' }}</span></div>
+          <p class="score-gap" *ngIf="targetGap !== null">{{ targetGap > 0 ? ('student.pointsLeft' | translate:{count: targetGap}) : ('student.targetReached' | translate) }}</p>
+          <div class="score-progress" role="progressbar" [attr.aria-valuenow]="d.currentScore ?? 0" [attr.aria-valuemax]="d.targetScore ?? 990"><span [style.width.%]="scoreProgress"></span></div>
+        </div>
+        <div class="target-badge"><span>{{ 'student.scoreTarget' | translate }}</span><strong>🎯 {{ d.targetScore ?? ('student.noTarget' | translate) }}<small *ngIf="d.targetScore">+</small></strong></div>
+        <span class="score-decoration decoration-one"></span><span class="score-decoration decoration-two"></span>
+      </article>
+
+      <article class="metric-card streak-card"><span class="metric-illustration orange material-symbols-outlined" aria-hidden="true">local_fire_department</span><strong>{{ d.streakDays }} {{ 'student.days' | translate }}</strong><span>{{ 'student.streak' | translate }}</span></article>
+      <article class="metric-card"><span class="metric-illustration cyan material-symbols-outlined" aria-hidden="true">schedule</span><strong>{{ formatMinutes(d.practiceMinutes) }}</strong><span>{{ 'student.studyTime' | translate }}</span></article>
+      <article class="metric-card"><span class="metric-illustration green material-symbols-outlined" aria-hidden="true">task_alt</span><strong>{{ d.planTargetDays ? d.planProgressPercent + '%' : '—' }}</strong><span>{{ 'student.roadmap' | translate }}</span></article>
+      <article class="metric-card"><span class="metric-illustration violet material-symbols-outlined" aria-hidden="true">menu_book</span><strong>{{ d.completedPracticeCount }}</strong><span>{{ 'student.completedPractice' | translate }}</span></article>
+    </section>
+
+    <section class="middle-grid">
+      <article class="surface today-panel">
+        <div class="section-heading"><div><span class="heading-icon blue material-symbols-outlined" aria-hidden="true">calendar_month</span><div><p class="eyebrow">{{ 'student.today' | translate }}</p><h2>{{ 'student.planTitle' | translate }}</h2></div></div><span class="count-pill">{{ d.tasks.length }} {{ 'student.tasks' | translate }}</span></div>
+        <div class="task-list" *ngIf="d.tasks.length; else emptyTasks">
+          <a class="task-row" *ngFor="let task of d.tasks; let i = index" [routerLink]="task.route">
+            <span class="task-step" [class.done]="task.status === 'COMPLETED'" [class.current]="task.status === 'IN_PROGRESS'">{{ task.status === 'COMPLETED' ? '✓' : i + 1 }}</span>
+            <span class="task-copy"><strong>{{ task.title || ((task.status === 'IN_PROGRESS' ? 'student.taskContinueTitle' : task.status === 'PLANNED' ? 'student.taskPlanTitle' : 'student.taskStartTitle') | translate) }}</strong><small>{{ task.detail }}</small></span>
+            <span class="task-cta">{{ task.status === 'IN_PROGRESS' ? ('student.continue' | translate) : task.status === 'NEXT' ? ('student.next' | translate) : ('student.open' | translate) }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+          </a>
+        </div>
+        <ng-template #emptyTasks><div class="empty-tasks"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><p>{{ 'student.noPlan' | translate }}</p><a routerLink="/exam">{{ 'student.viewTests' | translate }} <span aria-hidden="true">→</span></a></div></ng-template>
+      </article>
+
+      <article class="surface roadmap-panel">
+        <div class="section-heading"><div><span class="heading-icon blue material-symbols-outlined" aria-hidden="true">route</span><div><p class="eyebrow">{{ 'student.learningPlan' | translate }}</p><h2>{{ 'student.roadmapTitle' | translate }}</h2></div></div><a routerLink="/student/plan" class="view-link">{{ 'student.viewPlan' | translate }} <span aria-hidden="true">→</span></a></div>
+        <div class="roadmap-content">
+          <div class="progress-ring" [style.--progress]="(d.planTargetDays ? d.planProgressPercent : 0) + '%'" role="img" [attr.aria-label]="(d.planTargetDays ? d.planProgressPercent : 0) + '% ' + ('student.roadmap' | translate)"><div><strong>{{ d.planTargetDays ? d.planProgressPercent : 0 }}%</strong><span>{{ 'student.completed' | translate }}</span></div></div>
+          <div class="roadmap-summary"><span>{{ 'student.targetDate' | translate }}</span><strong>{{ d.planTargetDays ? d.planTargetDays + ' ' + ('student.days' | translate) : ('student.noPlan' | translate) }}</strong><a routerLink="/student/plan">{{ d.planTargetDays ? ('student.continue' | translate) : ('student.createPlan' | translate) }} <span aria-hidden="true">→</span></a></div>
+        </div>
+        <div class="milestone-track"><span class="milestone active"><i></i><small>{{ 'student.roadmapFoundation' | translate }}</small></span><span class="milestone" [class.active]="d.planProgressPercent >= 34"><i></i><small>{{ 'student.roadmapListening' | translate }}</small></span><span class="milestone" [class.active]="d.planProgressPercent >= 67"><i></i><small>{{ 'student.roadmapReading' | translate }}</small></span><span class="milestone" [class.active]="d.planProgressPercent >= 100"><i></i><small>{{ 'student.roadmapReview' | translate }}</small></span></div>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="surface insight-panel">
+        <div class="section-heading compact"><div><span class="heading-icon blue material-symbols-outlined" aria-hidden="true">analytics</span><div><p class="eyebrow">{{ 'student.progressOverview' | translate }}</p><h2>{{ 'student.scoreTarget' | translate }}</h2></div></div><a routerLink="/student/results" class="view-link">{{ 'student.viewAnalysis' | translate }} →</a></div>
+        <div class="insight-score"><div><span>{{ 'student.latestScore' | translate }}</span><strong>{{ d.currentScore ?? '—' }}<small>/ 990</small></strong></div><div><span>{{ 'student.scoreTarget' | translate }}</span><strong>{{ d.targetScore ?? '—' }}<small *ngIf="d.targetScore">+</small></strong></div></div>
+        <div class="insight-bars" aria-hidden="true"><i [style.height.%]="scoreProgress || 10"></i><i [style.height.%]="Math.min(scoreProgress + 8, 100) || 15"></i><i [style.height.%]="Math.max(scoreProgress - 6, 8)"></i><i [style.height.%]="Math.min(scoreProgress + 16, 100) || 22"></i><i [style.height.%]="Math.max(scoreProgress - 2, 12)"></i><i [style.height.%]="Math.min(scoreProgress + 12, 100) || 18"></i></div>
+        <p class="insight-caption">{{ 'student.completedPractice' | translate }}: <strong>{{ d.completedPracticeCount }}</strong></p>
+      </article>
+
+      <article class="surface tutor-panel">
+        <div class="section-heading compact"><div><span class="heading-icon aqua material-symbols-outlined" aria-hidden="true">smart_toy</span><div><p class="eyebrow">{{ 'student.aiTutor' | translate }}</p><h2>{{ 'student.tutorTitle' | translate }}</h2></div></div><span class="sparkle material-symbols-outlined" aria-hidden="true">auto_awesome</span></div>
+        <div class="tutor-body"><div class="tutor-orb"><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span></div><div class="tutor-note"><p *ngIf="d.recommendation; else noRecommendation">{{ d.recommendation }}</p><ng-template #noRecommendation><p>{{ 'student.noRecommendation' | translate }}</p></ng-template></div></div>
+        <a routerLink="/exam" class="small-action">{{ 'student.startPractice' | translate }} <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+      </article>
+
+      <article class="surface classes-panel">
+        <div class="section-heading compact"><div><span class="heading-icon blue material-symbols-outlined" aria-hidden="true">videocam</span><div><p class="eyebrow">{{ 'student.onlineClasses' | translate }}</p><h2>{{ 'student.classesHeading' | translate }}</h2></div></div><a routerLink="/student/classes" class="view-link">{{ 'student.viewAll' | translate }} →</a></div>
+        <div class="class-teaser"><span class="class-avatar material-symbols-outlined" aria-hidden="true">video_camera_front</span><div><strong>{{ 'student.classDashboardTitle' | translate }}</strong><small>{{ 'student.classDashboardHint' | translate }}</small></div><a routerLink="/student/classes" class="class-arrow" [attr.aria-label]="'student.onlineClasses' | translate"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></div>
+        <a routerLink="/student/classes" class="class-cta">{{ 'student.viewClasses' | translate }} <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+        <div class="class-footer"><span>{{ 'student.learningPlan' | translate }}</span><a routerLink="/student/plan">{{ 'student.viewPlan' | translate }} →</a></div>
+      </article>
+    </section>
+  </ng-container>
+</section>
+<ng-template #loadingState><div class="loading"><span class="spinner"></span>{{ 'student.loading' | translate }}</div></ng-template>

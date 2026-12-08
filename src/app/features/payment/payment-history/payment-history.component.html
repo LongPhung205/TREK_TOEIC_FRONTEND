@@ -59,12 +59,13 @@
                     </span>
                   </td>
                   <td>
-                    <span class="status-badge" [class.success]="item.status === 'SUCCESS'" [class.pending]="item.status === 'PENDING'" [class.review]="item.status === 'MANUAL_REVIEW'" [class.failed]="item.status === 'FAILED'">
+                    <span class="status-badge" [class.success]="item.status === 'SUCCESS'" [class.pending]="item.status === 'PENDING'" [class.review]="item.status === 'MANUAL_REVIEW'" [class.failed]="item.status === 'FAILED' || item.status === 'CANCELLED'">
                       @switch (item.status) {
                         @case ('SUCCESS') { {{ 'payment.history.statusSuccess' | translate }} }
                         @case ('PENDING') { {{ 'payment.history.statusPending' | translate }} }
                         @case ('MANUAL_REVIEW') { {{ 'payment.history.statusReview' | translate }} }
                         @case ('FAILED') { {{ 'payment.history.statusFailed' | translate }} }
+                        @case ('CANCELLED') { {{ 'payment.history.statusCancelled' | translate }} }
                         @default { {{ item.status }} }
                       }
                     </span>

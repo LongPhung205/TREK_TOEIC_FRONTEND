@@ -14,7 +14,25 @@ export type AuditActionType =
   | 'UPDATE_NOTIFICATION_SETTING'
   | 'ADMIN_LOCK_ACCOUNT'
   | 'ADMIN_UNLOCK_ACCOUNT'
-  | 'ADMIN_CHANGE_ROLE';
+  | 'ADMIN_CHANGE_ROLE'
+  | 'ADMIN_CREATE_ACCOUNT';
+
+export interface AdminCreateAccountRequest {
+  email: string;
+  phoneNumber: string;
+  password: string;
+  fullName: string;
+  role: RoleType;
+  statusAccount: AccountStatusType;
+  gender?: GenderType | null;
+  dateOfBirth?: string | null;
+  targetScore?: number | null;
+  teacherCode?: string | null;
+  specialization?: string | null;
+  toeicScore?: number | null;
+  experienceYears?: number | null;
+  certificateDetails?: string | null;
+}
 
 export type AuditStatusType = 'SUCCESS' | 'FAILED';
 
@@ -121,6 +139,14 @@ export interface AdminAccountItem {
   lockUntil?: string | null;
   createdAt: string;
   updatedAt?: string | null;
+}
+
+export interface AdminAccountStats {
+  totalAccounts: number;
+  totalStudents: number;
+  totalTeachers: number;
+  totalAdmins: number;
+  totalBanned: number;
 }
 
 export interface AdminUpdateAccountRequest {

@@ -1,0 +1,43 @@
+<main class="profile-page" *ngIf="!loading(); else loadingTpl">
+  <header class="profile-heading"><span class="heading-icon material-symbols-outlined">person</span><div><h1>{{ 'student.profileHeading' | translate }}</h1><p>{{ 'student.profileIntro' | translate }}</p></div><span class="notification-button material-symbols-outlined" aria-hidden="true">notifications</span></header>
+  <div class="alert" *ngIf="error()">{{ 'student.profileError' | translate }}</div>
+  <div class="success" *ngIf="saved()">{{ 'student.profileSaved' | translate }}</div>
+
+  <section class="profile-hero" aria-label="Student profile summary">
+      <div class="hero-identity">
+      <div class="avatar-wrap"><img *ngIf="profile()?.avatarUrl" [src]="profile()?.avatarUrl" [alt]="profile()?.fullName"><span *ngIf="!profile()?.avatarUrl" class="avatar-fallback">{{ profile()?.fullName?.charAt(0) || 'S' }}</span><label class="avatar-upload" [class.busy]="avatarUploading()" [attr.aria-label]="'account.uploadAvatarBtn' | translate"><span class="material-symbols-outlined">{{ avatarUploading() ? 'progress_activity' : 'photo_camera' }}</span><input type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadAvatar($event)" [disabled]="avatarUploading()"></label></div>
+      <div class="hero-copy"><div class="name-line"><h2>{{ profile()?.fullName }}</h2><button type="button" class="edit-name material-symbols-outlined" (click)="editing() ? cancelEdit() : editing.set(true)" [attr.aria-label]="'student.editProfile' | translate">edit</button></div><p>{{ 'student.role' | translate }} · TREK TOEIC</p><div class="member-line"><span class="member-badge"><span class="material-symbols-outlined">workspace_premium</span>{{ 'student.studentProfile' | translate }}</span><span class="member-dot"></span><span>{{ 'student.memberSince' | translate }}: {{ profile()?.createdAt | date:'dd/MM/yyyy' }}</span></div></div>
+    </div>
+      <div class="hero-art" aria-hidden="true"><span class="mountain mountain-back"></span><span class="mountain mountain-front"></span><div><small>{{ 'student.profileGoalCaption' | translate }}</small><strong>TOEIC {{ profile()?.studentProfile?.targetScore || '—' }}+</strong></div></div>
+  </section>
+
+  <section class="information-card">
+    <header class="information-heading"><div><span class="info-icon material-symbols-outlined">info</span><h2>{{ 'account.personalInfoTitle' | translate }}</h2></div><button type="button" class="edit-button" (click)="editing() ? cancelEdit() : editing.set(true)"><span class="material-symbols-outlined">{{ editing() ? 'close' : 'edit' }}</span>{{ (editing() ? 'student.cancelEdit' : 'student.editProfile') | translate }}</button></header>
+    <form *ngIf="editing(); else profileDetails" [formGroup]="form" (ngSubmit)="save()" class="profile-form">
+      <div class="form-grid">
+        <label><span class="field-label"><span class="material-symbols-outlined">person</span>{{ 'student.fullName' | translate }}</span><input formControlName="fullName" autocomplete="name"><small class="field-error" *ngIf="form.controls.fullName.touched && form.controls.fullName.invalid">{{ 'student.requiredField' | translate }}</small></label>
+        <label><span class="field-label"><span class="material-symbols-outlined">calendar_month</span>{{ 'account.dob' | translate }}</span><input type="date" formControlName="dateOfBirth"></label>
+        <label><span class="field-label"><span class="material-symbols-outlined">mail</span>{{ 'student.email' | translate }}</span><input [value]="profile()?.email || ''" disabled><small>{{ 'account.emailNotice' | translate }}</small></label>
+        <label><span class="field-label"><span class="material-symbols-outlined">wc</span>{{ 'account.gender' | translate }}</span><select formControlName="gender"><option value="">—</option><option value="MALE">{{ 'account.male' | translate }}</option><option value="FEMALE">{{ 'account.female' | translate }}</option><option value="OTHER">{{ 'account.other' | translate }}</option></select></label>
+        <label><span class="field-label"><span class="material-symbols-outlined">call</span>{{ 'student.phone' | translate }}</span><input formControlName="phoneNumber" autocomplete="tel" inputmode="numeric"><small class="field-error" *ngIf="form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid">{{ 'student.phoneInvalid' | translate }}</small></label>
+        <label><span class="field-label"><span class="material-symbols-outlined">school</span>{{ 'student.targetScore' | translate }}</span><input type="number" min="10" max="990" step="5" formControlName="targetScore"><small>{{ 'student.targetScoreHint' | translate }}</small><small class="field-error" *ngIf="form.controls.targetScore.touched && form.controls.targetScore.invalid">{{ 'student.scoreRange' | translate }}</small></label>
+        <label><span class="field-label"><span class="material-symbols-outlined">location_on</span>{{ 'account.address' | translate }}</span><input formControlName="address" [placeholder]="'account.addressPlaceholder' | translate" autocomplete="street-address"></label>
+        <label class="bio-field"><span class="field-label"><span class="material-symbols-outlined">notes</span>{{ 'account.bio' | translate }}</span><textarea formControlName="bio" rows="3" [placeholder]="'account.bioPlaceholder' | translate"></textarea></label>
+      </div>
+      <div class="form-actions"><button class="secondary-button" type="button" (click)="cancelEdit()">{{ 'student.cancelEdit' | translate }}</button><button class="primary" type="submit" [disabled]="saving()"><span class="material-symbols-outlined">save</span>{{ (saving() ? 'student.saving' : 'student.saveProfile') | translate }}</button></div>
+    </form>
+    <ng-template #profileDetails>
+      <div class="detail-grid">
+        <div class="detail-item"><span class="material-symbols-outlined">person</span><span class="detail-label">{{ 'student.fullName' | translate }}</span><strong>{{ profile()?.fullName || '—' }}</strong></div>
+        <div class="detail-item"><span class="material-symbols-outlined">calendar_month</span><span class="detail-label">{{ 'account.dob' | translate }}</span><strong>{{ profile()?.dateOfBirth ? (profile()?.dateOfBirth | date:'dd/MM/yyyy') : '—' }}</strong></div>
+        <div class="detail-item"><span class="material-symbols-outlined">mail</span><span class="detail-label">{{ 'student.email' | translate }}</span><strong>{{ profile()?.email || '—' }}</strong></div>
+        <div class="detail-item"><span class="material-symbols-outlined">wc</span><span class="detail-label">{{ 'account.gender' | translate }}</span><strong>{{ profile()?.gender ? (('account.' + profile()?.gender?.toLowerCase()) | translate) : '—' }}</strong></div>
+        <div class="detail-item"><span class="material-symbols-outlined">call</span><span class="detail-label">{{ 'student.phone' | translate }}</span><strong>{{ profile()?.phoneNumber || '—' }}</strong></div>
+        <div class="detail-item"><span class="material-symbols-outlined">school</span><span class="detail-label">{{ 'student.targetScore' | translate }}</span><strong>{{ profile()?.studentProfile?.targetScore || '—' }}</strong></div>
+        <div class="detail-item"><span class="material-symbols-outlined">location_on</span><span class="detail-label">{{ 'account.address' | translate }}</span><strong>{{ profile()?.address || '—' }}</strong></div>
+        <div class="detail-item bio-detail"><span class="material-symbols-outlined">notes</span><span class="detail-label">{{ 'account.bio' | translate }}</span><strong>{{ profile()?.bio || '—' }}</strong></div>
+      </div>
+    </ng-template>
+  </section>
+</main>
+<ng-template #loadingTpl><div class="loading">{{ 'student.loading' | translate }}</div></ng-template>

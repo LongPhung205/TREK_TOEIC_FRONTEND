@@ -8,6 +8,15 @@
     </div>
   </div>
 
+  @if ((stats()?.paidEnrollmentWithoutTransactionCount ?? 0) > 0) {
+    <div class="unverified-enrollments-note" role="status">
+      <span class="material-symbols-outlined">info</span>
+      <span>{{ stats()?.paidEnrollmentWithoutTransactionCount }} đơn ghi danh đang mang trạng thái PAID
+        ({{ formatCurrency(stats()?.paidEnrollmentWithoutTransaction) }}) nhưng chưa có giao dịch SUCCESS.
+        Giá trị này chưa được tính vào doanh thu giao dịch và cần kiểm tra chứng từ trước khi đối soát.</span>
+    </div>
+  }
+
   <!-- KPI Cards -->
   <div class="kpi-grid">
     <!-- Card 1: Doanh thu thực thu -->
@@ -58,6 +67,13 @@
       </div>
     </div>
   </div>
+
+  @if (reconcileErrorMsg()) {
+    <div class="unverified-enrollments-note" role="alert">{{ reconcileErrorMsg() }}</div>
+  }
+  @if (cashActionErrorMsg()) {
+    <div class="unverified-enrollments-note" role="alert">{{ cashActionErrorMsg() }}</div>
+  }
 
   <section class="revenue-chart-grid" aria-label="Biểu đồ doanh thu">
     <article class="chart-card monthly-revenue-card">
@@ -247,6 +263,16 @@
                       <span class="material-symbols-outlined icon-xs">payments</span>
                       Tiền mặt tại quầy
                     </span>
+                  } @else if (t.methodCode === 'MOMO_SANDBOX') {
+                    <span class="method-tag tag-bank">
+                      <span class="material-symbols-outlined icon-xs">account_balance_wallet</span>
+                      MoMo Sandbox
+                    </span>
+                  } @else if (t.methodCode === 'PAYOS') {
+                    <span class="method-tag tag-bank">
+                      <span class="material-symbols-outlined icon-xs">account_balance</span>
+                      PayOS
+                    </span>
                   } @else {
                     <span class="method-tag tag-bank">
                       <span class="material-symbols-outlined icon-xs">account_balance</span>
@@ -261,7 +287,7 @@
                         <span class="material-symbols-outlined icon-sm">check_circle</span>
                         <span>Tự động đối soát</span>
                       </div>
-                      <div class="reconcile-sub text-muted">Qua Webhook SePay</div>
+                      <div class="reconcile-sub text-muted">{{ t.methodCode === 'MOMO_SANDBOX' ? 'IPN / API MoMo' : (t.methodCode === 'PAYOS' ? 'Webhook PayOS' : 'Webhook SePay') }}</div>
                     }
                     @case ('PENDING_MANUAL') {
                       <div class="reconcile-pill pill-pending">
@@ -295,31 +321,59 @@
                   }
                 </td>
                 <td>
-                  <span class="badge" [class.success]="t.status === 'SUCCESS'" [class.review]="t.status === 'MANUAL_REVIEW'" [class.pending]="t.status === 'PENDING'" [class.failed]="t.status === 'FAILED'">
+                  <span class="badge" [class.success]="t.status === 'SUCCESS'" [class.review]="t.status === 'MANUAL_REVIEW'" [class.pending]="t.status === 'PENDING'" [class.failed]="t.status === 'FAILED' || t.status === 'CANCELLED'">
                     @switch (t.status) {
-                      @case ('SUCCESS') { Hoàn tất }
+                      @case ('SUCCESS') {
+                        {{ t.reconciliationType === 'AUTO' || t.reconciliationType === 'MANUAL' ? 'Đã đối soát' : 'Đã thanh toán' }}
+                      }
                       @case ('MANUAL_REVIEW') { Chờ xử lý }
                       @case ('PENDING') { Chờ thanh toán }
                       @case ('FAILED') { Thất bại }
+                      @case ('CANCELLED') { Đã hủy }
                       @default { {{ t.status }} }
                     }
                   </span>
                 </td>
                 <td>
-                  @if (t.reconciliationType === 'AUTO') {
+                  @if (t.methodCode === 'MOMO_SANDBOX' && t.status === 'PENDING') {
+                    <button type="button" class="btn-action-review" [disabled]="reconcilingTransactionId() !== null" (click)="reconcileMomo(t)">
+                      <span class="material-symbols-outlined icon-xs">sync</span>
+                      <span>{{ reconcilingTransactionId() === t.id ? 'Đang truy vấn…' : 'Đối soát MoMo' }}</span>
+                    </button>
+                  } @else if (t.methodCode === 'MOMO_SANDBOX' && t.status === 'MANUAL_REVIEW') {
+                    <div class="momo-review-actions">
+                      <button type="button" class="btn-action-review" [disabled]="reconcilingTransactionId() !== null" (click)="reconcileMomo(t)">
+                        <span class="material-symbols-outlined icon-xs">sync</span><span>Truy vấn MoMo</span>
+                      </button>
+                      <button type="button" class="btn-action-cash" (click)="openConfirmModal(t)">
+                        <span class="material-symbols-outlined icon-xs">fact_check</span><span>Xác nhận sau rà soát</span>
+                      </button>
+                      <button type="button" class="btn-action-unpaid" title="Chỉ dùng sau khi kiểm tra MoMo Partner Portal"
+                        aria-label="Xác nhận MoMo chưa nhận được tiền" [disabled]="reconcilingTransactionId() !== null"
+                        (click)="closeUnpaidMomoAttempt(t)">
+                        <span class="material-symbols-outlined icon-xs">money_off</span><span>Xác nhận chưa nhận tiền</span>
+                      </button>
+                    </div>
+                  } @else if (t.reconciliationType === 'AUTO') {
                     <div class="auto-confirmed-label">
                       <span class="material-symbols-outlined icon-xs text-success">verified</span>
                       <span>Đã chốt tự động</span>
                     </div>
                   } @else if (t.reconciliationType === 'PENDING_MANUAL') {
-                    <button
-                      type="button"
-                      class="btn-action-cash"
-                      (click)="openConfirmModal(t)"
-                    >
-                      <span class="material-symbols-outlined icon-xs">point_of_sale</span>
-                      <span>Xác nhận đã thu</span>
-                    </button>
+                    <div class="cash-payment-actions">
+                      <button type="button" class="btn-action-cash-icon" title="Xác nhận đã thu tiền mặt"
+                        aria-label="Xác nhận đã thu tiền mặt" [disabled]="processingCashTransactionId() !== null"
+                        (click)="openConfirmModal(t)">
+                        <span class="material-symbols-outlined">point_of_sale</span>
+                      </button>
+                      <button type="button" class="btn-action-cash-cancel" title="Chưa nhận được tiền · Hủy đơn"
+                        aria-label="Chưa nhận được tiền, hủy đơn" [disabled]="processingCashTransactionId() !== null"
+                        (click)="cancelCashNotReceived(t)">
+                        <span class="material-symbols-outlined">
+                          {{ processingCashTransactionId() === t.id ? 'progress_activity' : 'money_off' }}
+                        </span>
+                      </button>
+                    </div>
                   } @else if (t.status === 'MANUAL_REVIEW' || t.reconciliationType === 'NEEDS_REVIEW') {
                     <button
                       type="button"
@@ -329,6 +383,11 @@
                       <span class="material-symbols-outlined icon-xs">done_all</span>
                       <span>Duyệt xử lý</span>
                     </button>
+                  } @else if (t.status === 'CANCELLED') {
+                    <div class="cancelled-payment-label">
+                      <span class="material-symbols-outlined icon-xs">cancel</span>
+                      <span>Đã hủy đơn</span>
+                    </div>
                   } @else {
                     <div class="manual-confirmed-label">
                       <span class="material-symbols-outlined icon-xs text-purple">task_alt</span>
@@ -378,10 +437,14 @@
             </span>
             <div>
               <h3>
-                {{ selectedTxForConfirm()?.methodCode === 'CASH' ? 'Xác nhận thu tiền mặt tại quầy' : 'Duyệt đối soát giao dịch' }}
+                {{ selectedTxForConfirm()?.methodCode === 'CASH' ? 'Xác nhận thu tiền mặt tại quầy' : (selectedTxForConfirm()?.methodCode === 'MOMO_SANDBOX' ? 'Xác nhận giao dịch MoMo đã rà soát' : 'Duyệt đối soát giao dịch') }}
               </h3>
               <p class="modal-sub">
-                Hành động này sẽ đánh dấu giao dịch ĐÃ THU ĐỦ và kích hoạt khóa học cho học viên.
+                @if (selectedTxForConfirm()?.methodCode === 'MOMO_SANDBOX') {
+                  Chỉ xác nhận sau khi đã kiểm tra giao dịch trên MoMo Partner Portal. Ghi lại căn cứ đối soát bên dưới.
+                } @else {
+                  Hành động này sẽ đánh dấu giao dịch ĐÃ THU ĐỦ và kích hoạt khóa học cho học viên.
+                }
               </p>
             </div>
           </div>
@@ -422,7 +485,7 @@
           </div>
 
           <div class="form-group">
-            <label for="confirmNote" class="form-label">Ghi chú đối soát (tùy chọn):</label>
+            <label for="confirmNote" class="form-label">{{ selectedTxForConfirm()?.methodCode === 'MOMO_SANDBOX' ? 'Căn cứ đối soát (bắt buộc)' : 'Ghi chú đối soát (tùy chọn)' }}:</label>
             <textarea
               id="confirmNote"
               class="form-control"

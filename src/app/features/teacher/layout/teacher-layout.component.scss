@@ -556,3 +556,37 @@
   .sidebar-footer .footer-btn,
   .teacher-header .header-action-btn { transition: none; }
 }
+
+/* Keep the brand and signed-in teacher visible while only the menu scrolls. */
+.teacher-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-brand,
+.sidebar-user,
+.sidebar-footer {
+  flex: 0 0 auto;
+}
+
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (max-width: 768px) {
+  .sidebar-nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}

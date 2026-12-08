@@ -1,4 +1,4 @@
-export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'EXPIRED' | 'MANUAL_REVIEW';
+export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'EXPIRED' | 'CANCELLED' | 'MANUAL_REVIEW';
 
 export type ReconciliationType = 'AUTO' | 'PENDING_MANUAL' | 'MANUAL' | 'NEEDS_REVIEW' | 'NONE';
 
@@ -13,6 +13,8 @@ export interface SepayInitResponse {
   className: string;
   studentName: string;
 }
+
+export type MomoInitResponse = SepayInitResponse;
 
 export interface PaymentTransactionResponse {
   id: number;
@@ -57,8 +59,15 @@ export interface MonthlyRevenuePoint {
   revenue: number;
 }
 
+export interface DailyRevenuePoint {
+  day: string;
+  revenue: number;
+}
+
 export interface PaymentStats {
   totalRevenue: number;
+  paidEnrollmentWithoutTransaction?: number;
+  paidEnrollmentWithoutTransactionCount?: number;
   successCount: number;
   pendingCount: number;
   reviewCount: number;
@@ -70,4 +79,5 @@ export interface PaymentStats {
   manualReconciledCount?: number;
   manualReconciledRevenue?: number;
   monthlyRevenue?: MonthlyRevenuePoint[];
+  dailyRevenue?: DailyRevenuePoint[];
 }

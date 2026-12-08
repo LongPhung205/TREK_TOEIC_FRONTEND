@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -10,6 +10,7 @@ import { AtRiskStudent } from '../../../core/models/attendance.model';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { ScheduledSession } from '../../../core/models/class-management.model';
 
 @Component({
   selector: 'app-teacher-dashboard',
@@ -19,7 +20,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
   styleUrl: './teacher-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TeacherDashboardComponent implements OnInit {
+export class TeacherDashboardComponent implements OnInit, OnDestroy {
   private readonly teacherService = inject(TeacherService);
   private readonly attendanceService = inject(AttendanceService);
   private readonly router = inject(Router);
@@ -30,9 +31,34 @@ export class TeacherDashboardComponent implements OnInit {
   readonly atRiskStudents = signal<AtRiskStudent[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
+  readonly showClassAlerts = signal(false);
+  private readonly clockTick = signal(Date.now());
+  readonly activeTeachingSessions = computed(() => {
+    this.clockTick();
+    const now = new Date();
+    return (this.overview()?.todaySessions ?? []).filter(session => this.isSessionInProgress(session, now));
+  });
+  private classAlertTimer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
     this.loadOverview();
+    this.classAlertTimer = setInterval(() => this.clockTick.set(Date.now()), 30_000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.classAlertTimer) clearInterval(this.classAlertTimer);
+  }
+
+  toggleClassAlerts(): void { this.showClassAlerts.update(open => !open); }
+
+  private isSessionInProgress(session: ScheduledSession, now: Date): boolean {
+    if (session.status === 'COMPLETED' || session.status === 'CANCELLED') return false;
+    const [year, month, day] = session.sessionDate.split('-').map(Number);
+    const [startHour, startMinute] = session.startTime.split(':').map(Number);
+    const [endHour, endMinute] = session.endTime.split(':').map(Number);
+    const start = new Date(year, month - 1, day, startHour, startMinute).getTime();
+    const end = new Date(year, month - 1, day, endHour, endMinute).getTime();
+    return now.getTime() >= start && now.getTime() < end;
   }
 
   loadOverview(): void {

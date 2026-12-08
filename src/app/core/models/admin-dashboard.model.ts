@@ -16,6 +16,8 @@ export interface AdminDashboardStats {
   paidEnrollments: number;
   expiredEnrollments: number;
   totalRevenue: number;
+  paidEnrollmentValue: number;
+  reconciledPaymentCount: number;
   totalVouchersUsed: number;
   classOccupancyRate: number;
   nearlyFullClassesCount?: number;

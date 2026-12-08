@@ -1,32 +1,5 @@
 <div class="enrollment-confirm-page">
-  <!-- Top Navigation Header -->
-  <header class="page-header">
-    <div class="header-container">
-      <div class="nav-left">
-        @if (courseClass()) {
-        <a [routerLink]="['/courses', courseClass()?.courseId]" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          {{ 'enrollment.backToCourseDetail' | translate }}
-        </a>
-        } @else {
-        <a routerLink="/courses" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          {{ 'enrollment.backToCourseList' | translate }}
-        </a>
-        }
-      </div>
-
-      <div class="brand">
-        <a routerLink="/" class="brand-link" title="TREK TOEIC">
-          <img src="logo.png" alt="TREK TOEIC Logo" class="brand-logo-img" />
-        </a>
-      </div>
-    </div>
-  </header>
+  <app-header />
 
   @if (isLoading()) {
   <div class="loading-state">
@@ -35,13 +8,38 @@
   </div>
   } @else {
   <main class="page-container">
-    <div class="page-title-group">
-      <span class="step-badge">{{ 'enrollment.step1Badge' | translate }}</span>
-      <h1 class="page-title">{{ 'enrollment.pageTitle' | translate }}</h1>
-      <p class="page-subtitle">
-        {{ 'enrollment.pageSubtitle' | translate }}
-      </p>
+    <div class="enrollment-breadcrumb">
+      @if (courseClass()) {
+      <a [routerLink]="['/courses', courseClass()?.courseId]" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        {{ 'enrollment.backToCourseDetail' | translate }}
+      </a>
+      } @else {
+      <a routerLink="/courses" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        {{ 'enrollment.backToCourseList' | translate }}
+      </a>
+      }
     </div>
+
+    <section class="enrollment-hero">
+      <div class="hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="7" y="10" width="31" height="31" rx="4"></rect>
+          <path d="M15 5v10M30 5v10M7 20h31M31 39l10-10-5-5-10 10-1 7z"></path>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <span class="step-badge">{{ 'enrollment.step1Badge' | translate }}</span>
+        <h1>{{ 'enrollment.pageTitle' | translate }}</h1>
+        <p>{{ 'enrollment.pageSubtitle' | translate }}</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span>TOEIC</span><strong>650+</strong></div>
+    </section>
 
     @if (submitError()) {
     <div class="error-banner">
@@ -59,7 +57,8 @@
       <div class="form-column">
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="enrollment-form">
           <!-- Student Information Section -->
-          <div class="form-card">
+          <div class="form-card student-card">
+            <div class="student-section-heading">
             <h2 class="card-title">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -78,7 +77,9 @@
               <span>{{ 'enrollment.autoFillNote' | translate }} <strong>{{ userState.userFullName() }}</strong></span>
             </div>
             }
+            </div>
 
+            <div class="student-fields">
             <div class="form-group">
               <label for="studentName">
                 {{ 'enrollment.studentNameLabel' | translate }} <span class="required">*</span>
@@ -134,53 +135,33 @@
               <textarea id="note" formControlName="note" rows="3"
                 [placeholder]="'enrollment.notePlaceholder' | translate" class="form-control"></textarea>
             </div>
+            </div>
           </div>
 
-          <!-- Promotion Voucher Card -->
-          <div class="form-card">
-            <h2 class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="19" y1="5" x2="5" y2="19"></line>
-                <circle cx="6.5" cy="6.5" r="2.5"></circle>
-                <circle cx="17.5" cy="17.5" r="2.5"></circle>
-              </svg>
-              {{ 'enrollment.voucherCardTitle' | translate }}
-            </h2>
-
-            @if (!appliedVoucher()) {
-            <div class="voucher-input-group">
-              <input type="text" formControlName="voucherCodeInput"
-                [placeholder]="'enrollment.voucherPlaceholder' | translate" class="form-control voucher-input"
-                [class.is-invalid]="voucherError()" />
-              <button type="button" class="btn-apply-voucher" [disabled]="isApplyingVoucher()"
-                (click)="onApplyVoucher()">
-                @if (isApplyingVoucher()) {
-                {{ 'enrollment.checkingVoucher' | translate }}
-                } @else {
-                {{ 'enrollment.applyVoucherBtn' | translate }}
-                }
-              </button>
-            </div>
-            @if (voucherError()) {
-            <span class="field-error voucher-err">{{ voucherError() }}</span>
+          <section class="payment-method-picker payment-method-card" aria-labelledby="payment-method-title">
+            <h3 id="payment-method-title">{{ 'enrollment.paymentMethodsTitle' | translate }}</h3>
+            @if (paymentMethod() === 'PAYOS') {
+            <p class="payment-method-note">{{ 'enrollment.payosLiveWarning' | translate }}</p>
             }
-            } @else {
-            <div class="voucher-applied-box">
-              <div class="voucher-info">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
-                <div>
-                  <strong>{{ appliedVoucher()?.voucherCode }}</strong> &bull; {{ appliedVoucher()?.voucherName }}
-                  <span class="discount-pill">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
-                </div>
-              </div>
-              <button type="button" class="btn-remove-voucher" (click)="onRemoveVoucher()">{{
-                'enrollment.removeVoucherBtn' | translate }}</button>
+            <div class="payment-options-grid">
+              <label class="payment-method-option" [class.selected]="paymentMethod() === 'PAYOS'">
+                <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'PAYOS'" (change)="paymentMethod.set('PAYOS')" />
+                <span class="payment-method-mark payos-mark">P</span><span><strong>PayOS</strong><small>{{ 'enrollment.payosDesc' | translate }}</small></span>
+              </label>
+              <label class="payment-method-option" [class.selected]="paymentMethod() === 'MOMO_SANDBOX'">
+                <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'MOMO_SANDBOX'" (change)="paymentMethod.set('MOMO_SANDBOX')" />
+                <span class="payment-method-mark momo-mark">mo<br>mo</span><span><strong>MoMo</strong><small>{{ 'enrollment.momoDesc' | translate }}</small></span>
+              </label>
+              <label class="payment-method-option" [class.selected]="paymentMethod() === 'SEPAY'">
+                <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'SEPAY'" (change)="paymentMethod.set('SEPAY')" />
+                <span class="payment-method-mark sepay-mark">S</span><span><strong>SePay</strong><small>{{ 'enrollment.sepayDesc' | translate }}</small></span>
+              </label>
+              <label class="payment-method-option" [class.selected]="paymentMethod() === 'CASH'">
+                <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'CASH'" (change)="paymentMethod.set('CASH')" />
+                <span class="payment-method-mark cash-mark material-symbols-outlined">payments</span><span><strong>{{ 'enrollment.cashTitle' | translate }}</strong><small>{{ 'enrollment.cashDesc' | translate }}</small></span>
+              </label>
             </div>
-            }
-          </div>
+          </section>
 
           <!-- Training Policy Checkbox -->
           <div class="form-card policy-card">
@@ -201,12 +182,12 @@
 
           <!-- Submit Button -->
           <button type="submit" class="btn-submit-enrollment"
-            [disabled]="isSubmitting() || isLoading() || !canReserve()">
+            [disabled]="isSubmitting() || isLoading() || (!createdEnrollmentCode() && !canReserve())">
             @if (isSubmitting()) {
             <span class="btn-spinner"></span>
             {{ 'enrollment.submittingHold' | translate }}
             } @else {
-            {{ 'enrollment.submitHoldBtn' | translate }}
+            {{ createdEnrollmentCode() ? ('student.completePayment' | translate) : ('enrollment.submitHoldBtn' | translate) }}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
@@ -218,12 +199,24 @@
       <!-- Right Column: Order & Class Summary -->
       <div class="summary-column">
         <div class="summary-card">
-          <h2 class="summary-title">{{ 'enrollment.summaryTitle' | translate }}</h2>
+          <h2 class="summary-title">
+            <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+            {{ 'enrollment.summaryTitle' | translate }}
+          </h2>
 
           <div class="summary-class-box">
-            <span class="class-badge">{{ courseClass()?.classCode }}</span>
-            <h3 class="class-title">{{ courseClass()?.className }}</h3>
-            <p class="course-sub">{{ courseClass()?.courseName }}</p>
+            <div class="course-identity">
+              @if (courseClass()?.courseBannerUrl) {
+              <img class="course-cover" [src]="courseClass()?.courseBannerUrl" [alt]="courseClass()?.courseName || ''" />
+              } @else {
+              <div class="course-cover course-cover-fallback" aria-hidden="true"><span class="material-symbols-outlined">school</span></div>
+              }
+              <div class="course-identity-copy">
+                <span class="class-badge">{{ courseClass()?.classCode }}</span>
+                <h3 class="class-title">{{ courseClass()?.className }}</h3>
+                <p class="course-sub">{{ courseClass()?.courseName }}</p>
+              </div>
+            </div>
 
             <div class="summary-details">
               <div class="detail-row">
@@ -247,6 +240,52 @@
                   {{ 'enrollment.seatsLeftCount' | translate:{ count: courseClass()?.remainingSeats } }}
                 </span>
               </div>
+            </div>
+
+            <!-- Promotion Voucher Card -->
+            <div class="form-card voucher-card">
+              <h2 class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="19" y1="5" x2="5" y2="19"></line>
+                  <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                  <circle cx="17.5" cy="17.5" r="2.5"></circle>
+                </svg>
+                {{ 'enrollment.voucherCardTitle' | translate }}
+              </h2>
+
+              @if (!appliedVoucher()) {
+              <div class="voucher-input-group">
+                <input type="text" [value]="form.get('voucherCodeInput')?.value || ''"
+                  (input)="onVoucherInput($event)" [placeholder]="'enrollment.voucherPlaceholder' | translate"
+                  class="form-control voucher-input" [class.is-invalid]="voucherError()" />
+                <button type="button" class="btn-apply-voucher" [disabled]="isApplyingVoucher()"
+                  (click)="onApplyVoucher()">
+                  @if (isApplyingVoucher()) {
+                  {{ 'enrollment.checkingVoucher' | translate }}
+                  } @else {
+                  {{ 'enrollment.applyVoucherBtn' | translate }}
+                  }
+                </button>
+              </div>
+              @if (voucherError()) {
+              <span class="field-error voucher-err">{{ voucherError() }}</span>
+              }
+              } @else {
+              <div class="voucher-applied-box">
+                <div class="voucher-info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                  <div>
+                    <strong>{{ appliedVoucher()?.voucherCode }}</strong> &bull; {{ appliedVoucher()?.voucherName }}
+                    <span class="discount-pill">-{{ formatCurrency(appliedVoucher()?.discountAmount) }}</span>
+                  </div>
+                </div>
+                <button type="button" class="btn-remove-voucher" (click)="onRemoveVoucher()">{{
+                  'enrollment.removeVoucherBtn' | translate }}</button>
+              </div>
+              }
             </div>
           </div>
 
@@ -360,4 +399,6 @@
     </div>
   </div>
   }
+
+  <app-footer />
 </div>

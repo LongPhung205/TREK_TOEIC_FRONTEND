@@ -7,6 +7,8 @@ import {
   AccountProfile,
   AccountSessionItem,
   AdminAccountItem,
+  AdminAccountStats,
+  AdminCreateAccountRequest,
   AdminUpdateAccountRequest,
   ChangePasswordPayload,
   NotificationSetting,
@@ -87,6 +89,14 @@ export class AccountService {
   }
 
   // ================= ADMIN APIS =================
+
+  getAdminAccountStats(): Observable<ApiResponse<AdminAccountStats>> {
+    return this.http.get<ApiResponse<AdminAccountStats>>(`${this.adminUrl}/stats`);
+  }
+
+  createAdminAccount(payload: AdminCreateAccountRequest): Observable<ApiResponse<AccountProfile>> {
+    return this.http.post<ApiResponse<AccountProfile>>(this.adminUrl, payload);
+  }
 
   getAdminAccounts(params: {
     keyword?: string;

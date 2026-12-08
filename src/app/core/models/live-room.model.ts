@@ -1,3 +1,5 @@
+import { AttemptMode, AttemptStatus } from './exam-attempt.model';
+
 export interface LiveTokenResponse {
   token: string;
   livekitUrl: string;
@@ -120,6 +122,41 @@ export interface LiveQuizPollResult {
   percentD: number;
   correctOption: string;
   quizStatus: string;
+}
+
+export interface CreateLiveExamSessionRequest {
+  testId: number;
+  mode: 'FULL_TEST' | 'PRACTICE_PART';
+  parts?: number[];
+}
+
+export interface LiveExamSession {
+  id: number;
+  roomId: number;
+  testId: number;
+  testTitle: string;
+  mode: AttemptMode;
+  parts: number[];
+  startedAt: string;
+  deadlineAt: string;
+  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+  myAttemptId?: number;
+  myAttemptStatus?: AttemptStatus;
+}
+
+export interface LiveExamLeaderboardEntry {
+  rank: number;
+  studentName: string;
+  totalCorrect: number;
+  totalQuestions: number;
+  accuracyPercentage: number;
+  timeSpentSeconds: number;
+}
+
+export interface LiveExamLeaderboard {
+  sessionId: number;
+  completedCount: number;
+  entries: LiveExamLeaderboardEntry[];
 }
 
 export interface RoomRecording {

@@ -2,14 +2,17 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal }
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PaymentService } from '../../../core/services/payment.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { PaymentReceiptResponse, PaymentTransactionResponse } from '../../../core/models/payment.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-payment-result',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe, HeaderComponent, FooterComponent],
   templateUrl: './payment-result.component.html',
   styleUrl: './payment-result.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,6 +20,7 @@ import { TranslationService } from '../../../core/services/translation.service';
 export class PaymentResultComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly paymentService = inject(PaymentService);
+  private readonly authService = inject(AuthService);
   private readonly translationService = inject(TranslationService);
 
   readonly transaction = signal<PaymentTransactionResponse | null>(null);
@@ -27,7 +31,7 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
 
   private pollInterval: any;
   private pollCount = 0;
-  private readonly maxPolls = 10; // max 30 seconds
+  private readonly maxPolls = 40; // max 2 minutes for delayed gateway IPN delivery
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParams;
@@ -131,6 +135,8 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
   }
 
   loadReceipt(txnCode: string): void {
+    // Refresh role claims and the in-memory user state after enrollment promotion.
+    this.authService.refreshToken().subscribe({ error: () => undefined });
     this.paymentService.getReceipt(txnCode).subscribe({
       next: (res) => {
         if (res.data) {

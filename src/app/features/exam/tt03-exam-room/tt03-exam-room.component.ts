@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, EventEmitter, Input, Output, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -28,7 +28,10 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly examAttemptService = inject(ExamAttemptService);
 
-  readonly attemptId = Number(this.route.snapshot.paramMap.get('attemptId'));
+  @Input() attemptId = 0;
+  @Input() embedded = false;
+  @Output() attemptCompleted = new EventEmitter<number>();
+  @Output() closeEmbedded = new EventEmitter<void>();
   private readonly planId = Number(this.route.snapshot.queryParamMap.get('planId')) || null;
   private readonly planDay = Number(this.route.snapshot.queryParamMap.get('day')) || null;
 
@@ -49,6 +52,7 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
   // Audio state
   readonly isAudioPlaying = signal<boolean>(false);
+  readonly audioAutoplayBlocked = signal<boolean>(false);
   readonly currentAudioTime = signal<number>(0);
   readonly audioDuration = signal<number>(0);
   readonly audioPlaybackRate = signal<number>(1.0);
@@ -196,8 +200,9 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   // ==========================================
 
   ngOnInit(): void {
+    if (!this.attemptId) this.attemptId = Number(this.route.snapshot.paramMap.get('attemptId'));
     if (!this.attemptId || isNaN(this.attemptId)) {
-      this.router.navigate(['/exam']);
+      this.leaveExamView();
       return;
     }
 
@@ -231,12 +236,14 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     }
 
     if (event.code === 'Space') {
+      if (this.embedded) return;
       event.preventDefault();
       this.toggleAudio();
       return;
     }
 
     if (event.key === 'ArrowLeft') {
+      if (this.embedded) return;
       event.preventDefault();
       const q = this.currentQuestion();
       if (q && q.partNumber <= 4 && this.audioElement) {
@@ -248,6 +255,7 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     }
 
     if (event.key === 'ArrowRight') {
+      if (this.embedded) return;
       event.preventDefault();
       const q = this.currentQuestion();
       if (q && q.partNumber <= 4 && this.audioElement) {
@@ -355,13 +363,13 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
           },
           error: () => {
             this.loading.set(false);
-            this.router.navigate(['/exam']);
+            this.leaveExamView();
           }
         });
       },
       error: () => {
         this.loading.set(false);
-        this.router.navigate(['/exam']);
+        this.leaveExamView();
       }
     });
   }
@@ -433,6 +441,12 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     this.answersVersion.update(v => v + 1);
 
     this.autoSaveTrigger$.next();
+    if (this.embedded && newOption && (this.currentQuestion()?.partNumber ?? 0) > 4) {
+      const selectedIndex = this.currentIndex();
+      window.setTimeout(() => {
+        if (this.currentIndex() === selectedIndex) this.goToQuestion(selectedIndex + 1);
+      }, 350);
+    }
   }
 
   toggleFlag(questionId: number): void {
@@ -523,6 +537,8 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
     if (q.passageId) {
       if (this.currentPlayingPassageId === q.passageId && this.audioElement) {
+        const audioUrl = q.passageAudioUrl || q.audioUrl;
+        if (this.embedded && this.audioElement.ended && audioUrl) this.playAudioUrl(audioUrl);
         return;
       }
 
@@ -541,6 +557,16 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
   private playAudioUrl(url: string): void {
     if (this.currentPlayingAudioUrl === url && this.audioElement) {
+      if (this.embedded && this.audioElement.ended) {
+        this.audioElement.currentTime = 0;
+        this.currentAudioTime.set(0);
+        this.audioElement.play()
+          .then(() => this.audioAutoplayBlocked.set(false))
+          .catch(() => {
+            this.isAudioPlaying.set(false);
+            this.audioAutoplayBlocked.set(true);
+          });
+      }
       return;
     }
 
@@ -559,10 +585,16 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
     this.audioElement.onplay = () => this.isAudioPlaying.set(true);
     this.audioElement.onpause = () => this.isAudioPlaying.set(false);
-    this.audioElement.onended = () => this.isAudioPlaying.set(false);
-
-    this.audioElement.play().catch(() => {
+    this.audioElement.onended = () => {
       this.isAudioPlaying.set(false);
+      if (!this.embedded) return;
+      const nextIndex = this.currentIndex() + 1;
+      if (nextIndex < this.questions().length) this.goToQuestion(nextIndex);
+    };
+
+    this.audioElement.play().then(() => this.audioAutoplayBlocked.set(false)).catch(() => {
+      this.isAudioPlaying.set(false);
+      this.audioAutoplayBlocked.set(this.embedded);
     });
   }
 
@@ -577,6 +609,15 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     } else {
       this.audioElement.play().catch(() => {});
     }
+  }
+
+  enableLiveAudio(): void {
+    if (!this.audioElement) {
+      this.playAudioForCurrentQuestion();
+      return;
+    }
+    this.audioElement.play().then(() => this.audioAutoplayBlocked.set(false))
+      .catch(() => this.audioAutoplayBlocked.set(true));
   }
 
   seekRelative(seconds: number): void {
@@ -668,7 +709,7 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   confirmExit(): void {
     this.stopAudio();
     this.stopTimer();
-    this.router.navigate(['/exam']);
+    this.leaveExamView();
   }
 
   openSubmitModal(): void {
@@ -715,11 +756,20 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   }
 
   private navigateAfterSubmit(attemptId: number): void {
+    if (this.embedded) {
+      this.attemptCompleted.emit(attemptId);
+      return;
+    }
     const context = { queryParams: { planId: this.planId, day: this.planDay } };
     if (this.planId && this.planDay && this.testInfo()?.mode === 'PRACTICE_REMEDIATION') {
       this.router.navigate(['/exam/learning-plan', this.planId], { queryParams: { day: this.planDay, updated: 1 } });
       return;
     }
     this.router.navigate(['/exam/result', attemptId], this.planId ? context : undefined);
+  }
+
+  private leaveExamView(): void {
+    if (this.embedded) this.closeEmbedded.emit();
+    else this.router.navigate(['/exam']);
   }
 }

@@ -1,504 +1,189 @@
 <div class="dashboard-viewport">
-  <!-- Top Header Bar -->
-  <header class="top-bar">
-      <div class="top-left">
-        <div class="breadcrumb">
-          <span>Quản Trị</span> &rsaquo; <span class="current">Dashboard Trung Tâm</span>
-        </div>
-        <h1 class="page-title">Bảng Điều Hành Trung Tâm TOEIC</h1>
+  <header class="overview-header">
+    <div class="overview-heading">
+      <h1>Tổng quan hệ thống</h1>
+      <p>Xin chào, {{ userState.currentUser()?.fullName || 'Admin' }}! Dưới đây là tình hình hoạt động của TREK TOEIC.</p>
+    </div>
+    <div class="overview-header-actions">
+      <span class="month-indicator"><span class="material-symbols-outlined">calendar_month</span> Tháng {{ currentMonth | date:'MM/yyyy' }}</span>
+      <button type="button" class="icon-refresh" (click)="loadDashboardData()" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
+        <span class="material-symbols-outlined">refresh</span>
+      </button>
+      <a routerLink="/" class="header-avatar" title="Về trang chủ" aria-label="Về trang chủ">
+        <span class="material-symbols-outlined">home</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="dashboard-body">
+    @if (isLoading()) {
+      <div class="overview-loading" role="status">Đang tải dữ liệu tổng quan...</div>
+    }
+    @if (loadError()) {
+      <div class="overview-error" role="alert">{{ loadError() }} <button type="button" (click)="loadDashboardData()">Thử lại</button></div>
+    }
+    <section class="overview-kpis" aria-label="Chỉ số hệ thống">
+      <a routerLink="/admin/accounts" class="overview-kpi blue">
+        <span class="metric-icon"><span class="material-symbols-outlined">groups</span></span>
+        <span class="metric-content"><span>Tổng học viên</span><strong>{{ stats()?.totalStudents ?? 0 | number }}</strong><small>{{ stats()?.totalAccounts ?? 0 | number }} tài khoản toàn hệ thống</small></span>
+      </a>
+      <a routerLink="/admin/courses" class="overview-kpi purple">
+        <span class="metric-icon"><span class="material-symbols-outlined">school</span></span>
+        <span class="metric-content"><span>Tổng khóa học</span><strong>{{ stats()?.totalCourses ?? 0 | number }}</strong><small>Khóa học trong hệ thống</small></span>
+      </a>
+      <a routerLink="/admin/classes" class="overview-kpi green">
+        <span class="metric-icon"><span class="material-symbols-outlined">meeting_room</span></span>
+        <span class="metric-content"><span>Lớp đang mở</span><strong>{{ stats()?.activeClasses ?? 0 | number }}</strong><small>Trên {{ stats()?.totalClasses ?? 0 | number }} lớp</small></span>
+      </a>
+      <a routerLink="/admin/accounts" class="overview-kpi orange">
+        <span class="metric-icon"><span class="material-symbols-outlined">co_present</span></span>
+        <span class="metric-content"><span>Tổng giảng viên</span><strong>{{ stats()?.totalTeachers ?? 0 | number }}</strong><small>Giảng viên đã đăng ký</small></span>
+      </a>
+      <div class="overview-kpi red">
+        <span class="metric-icon"><span class="material-symbols-outlined">payments</span></span>
+        <span class="metric-content"><span>Doanh thu giao dịch</span><strong class="revenue-value">{{ formatCurrency(stats()?.totalRevenue) }}</strong><small>{{ stats()?.reconciledPaymentCount ?? 0 | number }} giao dịch thành công</small></span>
       </div>
+    </section>
 
-      <div class="top-right">
-        <button type="button" class="btn-refresh-top" (click)="loadDashboardData()" title="Làm mới toàn bộ dữ liệu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-          <span>Làm mới dữ liệu</span>
-        </button>
-
-        <!-- Quick Back To Client -->
-        <a routerLink="/" class="btn-home-link" title="Xem giao diện người dùng">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
-          Trang chủ
-        </a>
-      </div>
-    </header>
-
-    <!-- Content Body -->
-    <div class="dashboard-body">
-      <!-- 1. EXECUTIVE KPI METRIC CARDS (5 Cards) -->
-      <section class="kpi-grid">
-        <!-- Card 1: Students -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">TỔNG HỌC VIÊN</span>
-            <div class="kpi-icon blue">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-              </svg>
-            </div>
-          </div>
-          <div class="kpi-body">
-            <span class="kpi-val">{{ stats()?.totalStudents ?? 0 }}</span>
-            <div class="kpi-subtitle">
-              <span>Học viên đăng ký chính thức</span>
-            </div>
-          </div>
-          <div class="kpi-footer">
-            <span>{{ stats()?.totalTeachers ?? 0 }} giảng viên &bull; {{ stats()?.totalAccounts ?? 0 }} tài khoản</span>
-          </div>
+    <section class="overview-grid-top">
+      <article class="overview-panel enrollment-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">monitoring</span> Tuyển sinh gần đây</h2></div>
+        <div class="enrollment-summary">
+          <div class="summary-count"><span>Đơn giữ chỗ đang chờ</span><strong>{{ stats()?.pendingEnrollments ?? 0 | number }}</strong><small>Giữ chỗ trong 24 giờ</small></div>
+          <div class="summary-count paid"><span>Đã thanh toán</span><strong>{{ stats()?.paidEnrollments ?? 0 | number }}</strong><small>Đơn đã hoàn tất</small></div>
+          <div class="summary-count expired"><span>Hủy / quá hạn</span><strong>{{ stats()?.expiredEnrollments ?? 0 | number }}</strong><small>Đơn đã giải phóng chỗ</small></div>
         </div>
-
-        <!-- Card 2: Active Classes & Occupancy -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">LỚP HỌC ĐANG MỞ</span>
-            <div class="kpi-icon green">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-              </svg>
-            </div>
-          </div>
-          <div class="kpi-body">
-            <div class="classes-count-row">
-              <span class="kpi-val">{{ stats()?.activeClasses ?? 0 }}</span>
-              <span class="kpi-denom">/ {{ stats()?.totalClasses ?? 0 }} lớp</span>
-            </div>
-            <div class="occupancy-progress">
-              <div class="progress-info">
-                <span>Tỷ lệ lấp đầy sĩ số:</span>
-                <strong>{{ stats()?.classOccupancyRate ?? 0 }}%</strong>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill" [style.width.%]="stats()?.classOccupancyRate ?? 0"></div>
-              </div>
-            </div>
-          </div>
-          <div class="kpi-footer">
-            @if ((stats()?.nearlyFullClassesCount ?? 0) > 0) {
-              <span class="highlight-green">&bull; {{ stats()?.nearlyFullClassesCount }} lớp sắp đủ sĩ số (&le;5 chỗ)</span>
-            } @else {
-              <span>Tất cả các lớp còn đủ chỉ tiêu</span>
-            }
-          </div>
-        </div>
-
-        <!-- Card 3: 24H Seat Reservations -->
-        <div class="kpi-card highlight-border">
-          <div class="kpi-header">
-            <span class="kpi-label">ĐƠN GIỮ CHỖ 24H ĐANG CHỜ</span>
-            <div class="kpi-icon amber">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </div>
-          </div>
-          <div class="kpi-body">
-            <span class="kpi-val text-amber">{{ stats()?.pendingEnrollments ?? 0 }}</span>
-            <div class="kpi-trend neutral">
-              <span class="badge-lock">Chờ hoàn tất thanh toán</span>
-            </div>
-          </div>
-          <div class="kpi-footer">
-            <span>{{ stats()?.paidEnrollments ?? 0 }} đơn đã hoàn tất &bull; {{ stats()?.expiredEnrollments ?? 0 }} đã hủy/quá hạn</span>
-          </div>
-        </div>
-
-        <!-- Card 4: Revenue -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">DOANH THU ĐÃ THU</span>
-            <div class="kpi-icon indigo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="1" x2="12" y2="23"></line>
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-              </svg>
-            </div>
-          </div>
-          <div class="kpi-body">
-            <span class="kpi-val text-indigo">{{ formatCurrency(stats()?.totalRevenue) }}</span>
-            <div class="kpi-subtitle">
-              <span class="trend-sub">Từ {{ stats()?.paidEnrollments ?? 0 }} đơn thành công</span>
-            </div>
-          </div>
-          <div class="kpi-footer">
-            <span>Doanh thu thực nhận từ các lớp học</span>
-          </div>
-        </div>
-
-        <!-- Card 5: Vouchers (Interactive) -->
-        <div class="kpi-card interactive" (click)="openVoucherModal()" title="Bấm để mở danh sách và quản lý mã giảm giá">
-          <div class="kpi-header">
-            <span class="kpi-label">VOUCHER ĐÃ SỬ DỤNG</span>
-            <div class="kpi-icon purple">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="19" y1="5" x2="5" y2="19"></line>
-                <circle cx="6.5" cy="6.5" r="2.5"></circle>
-                <circle cx="17.5" cy="17.5" r="2.5"></circle>
-              </svg>
-            </div>
-          </div>
-          <div class="kpi-body">
-            <span class="kpi-val">{{ stats()?.totalVouchersUsed ?? 0 }}</span>
-            <div class="kpi-subtitle purple-sub">
-              <span>Lượt áp dụng ưu đãi học phí</span>
-            </div>
-          </div>
-          <div class="kpi-footer voucher-footer">
-            <span>Quản lý chiến dịch & mã giảm &rarr;</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. QUICK ACTIONS TOOLBAR -->
-      <section class="quick-toolbar">
-        <div class="toolbar-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-          <span>Lối Tắt Thao Tác Nhanh:</span>
-        </div>
-        <div class="toolbar-actions">
-          <button type="button" class="btn-action primary" (click)="openCreateCourseClassModal('class')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            Tạo Khóa Học / Mở Lớp Mới
-          </button>
-          <button type="button" class="btn-action purple" (click)="openVoucherModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="19" y1="5" x2="5" y2="19"></line>
-              <circle cx="6.5" cy="6.5" r="2.5"></circle>
-              <circle cx="17.5" cy="17.5" r="2.5"></circle>
-            </svg>
-            Quản Lý Voucher
-          </button>
-          <a routerLink="/admin/accounts" class="btn-action">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="8.5" cy="7" r="4"></circle>
-            </svg>
-            Thêm Tài Khoản Học Viên / Giảng Viên
-          </a>
-          <button type="button" class="btn-action outline" (click)="loadDashboardData()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
-            Làm Mới Dữ Liệu
-          </button>
-        </div>
-      </section>
-
-      <!-- 3. VISUAL ANALYTICS SECTION (Two Columns) -->
-      <section class="analytics-grid">
-        <!-- Visual 1: Target Score Distribution -->
-        <div class="analytics-card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title">Phân Phối Học Viên Theo Mục Tiêu TOEIC</h3>
-              <p class="card-desc">Cơ cấu đăng ký học viên theo các dải điểm mục tiêu ETS chuẩn hóa từ các lớp học</p>
-            </div>
-            <span class="period-pill">Dữ liệu thực tế</span>
-          </div>
-
-          @if (stats()?.targetScoreStats && (stats()?.targetScoreStats)!.length > 0) {
-            <div class="bars-container">
-              @for (item of stats()!.targetScoreStats; track item.targetScore) {
-                <div class="bar-item">
-                  <div class="bar-labels">
-                    <span class="bar-name">{{ item.label }}</span>
-                    <span class="bar-stat"><strong>{{ item.studentCount }} học viên</strong> ({{ item.percentage }}%)</span>
-                  </div>
-                  <div class="bar-track">
-                    <div
-                      class="bar-fill"
-                      [class.purple]="item.targetScore >= 800"
-                      [class.blue]="item.targetScore >= 650 && item.targetScore < 800"
-                      [class.cyan]="item.targetScore < 650"
-                      [style.width.%]="item.percentage"
-                    ></div>
-                  </div>
-                </div>
-              }
-            </div>
-          } @else {
-            <div class="empty-analytics-state">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
-                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-              </svg>
-              <p>Chưa có dữ liệu học viên theo mục tiêu điểm</p>
-              <span>Dữ liệu sẽ được tự động tổng hợp khi có lớp học và học viên đăng ký trên hệ thống.</span>
-            </div>
+        <div class="mini-enrollments">
+          @for (item of recentEnrollments().slice(0, 3); track item.id) {
+            <button type="button" class="mini-enrollment" (click)="openEnrollmentModal(item)">
+              <span class="mini-avatar">{{ item.studentName.charAt(0) || '?' }}</span>
+              <span class="mini-info"><strong>{{ item.studentName }}</strong><small>{{ item.courseName }}</small></span>
+              <span class="mini-status" [class.paid]="item.status === 'PAID'">{{ item.status === 'PAID' ? 'Đã thanh toán' : item.status === 'PENDING_PAYMENT' ? 'Chờ thanh toán' : 'Đã đóng' }}</span>
+            </button>
+          } @empty {
+            <p class="panel-empty">Chưa có đơn đăng ký gần đây.</p>
           }
         </div>
+      </article>
 
-        <!-- Visual 2: Class Capacity & Alerts -->
-        <div class="analytics-card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title">Tình Trạng Sĩ Số & Sức Chứa Các Lớp Học</h3>
-              <p class="card-desc">Giám sát số lượng chỗ trống và cảnh báo lớp học sắp đóng đăng ký</p>
-            </div>
-            <span class="period-pill alert-theme">Thời gian thực</span>
-          </div>
-
-          <div class="capacity-list">
-            @if (classCapacities().length > 0) {
-              @for (cls of classCapacities(); track cls.id) {
-                <div class="class-cap-item">
-                  <div class="cap-top">
-                    <div class="code-and-title">
-                      <span class="class-code">{{ cls.classCode }}</span>
-                      <strong class="class-name">{{ cls.className }}</strong>
-                    </div>
-                    @if (cls.status === 'FULL' || cls.remainingSeats === 0) {
-                      <span class="status-pill full">ĐÃ ĐỦ SĨ SỐ (100%)</span>
-                    } @else if (cls.remainingSeats <= 5) {
-                      <span class="status-pill urgent">GẦN ĐẦY (Còn {{ cls.remainingSeats }} chỗ)</span>
-                    } @else {
-                      <span class="status-pill normal">Còn {{ cls.remainingSeats }} chỗ</span>
-                    }
-                  </div>
-
-                  <div class="cap-meta">
-                    <span>{{ cls.scheduleText }}</span> &bull; 
-                    <span>{{ cls.learningFormat === 'ONLINE' ? 'Trực tuyến' : 'Tại trung tâm' }}</span> &bull;
-                    <span>Khai giảng: {{ formatDate(cls.startDate) }}</span>
-                  </div>
-
-                  <div class="cap-progress-track">
-                    <div
-                      class="cap-progress-fill"
-                      [class.urgent]="cls.remainingSeats <= 5 && cls.remainingSeats > 0"
-                      [class.full]="cls.status === 'FULL' || cls.remainingSeats === 0"
-                      [style.width.%]="cls.occupancyRate"
-                    ></div>
-                  </div>
-                </div>
-              }
-            } @else {
-              <div class="empty-analytics-state">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                </svg>
-                <p>Chưa có lớp học nào trên hệ thống</p>
-                <span>Vui lòng tạo lớp học mới trong mục Học Vụ & Tuyển Sinh.</span>
-              </div>
-            }
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. LIVE ENROLLMENTS MANAGEMENT TABLE (DK03 - DK04 Feeds) -->
-      <section class="enrollments-section">
-        <div class="section-header">
-          <div class="header-left">
-            <h2 class="section-title">Danh Sách Đơn Đăng Ký Giữ Chỗ 24 Giờ Gần Nhất</h2>
-            <p class="section-desc">Theo dõi luồng tuyển sinh thời gian thực, quản lý hạn mức giữ chỗ và trạng thái thanh toán</p>
-          </div>
-
-          <div class="header-filters">
-            <!-- Search Input -->
-            <div class="search-mini">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                type="text"
-                placeholder="Tìm mã đơn, tên học viên, SĐT..."
-                [ngModel]="searchKeyword()"
-                (ngModelChange)="searchKeyword.set($event)"
-              />
-            </div>
-
-            <!-- Filter Buttons -->
-            <div class="filter-pills">
-              <button
-                type="button"
-                class="pill"
-                [class.active]="enrollmentStatusFilter() === 'ALL'"
-                (click)="setStatusFilter('ALL')"
-              >
-                Tất cả
-              </button>
-              <button
-                type="button"
-                class="pill"
-                [class.active]="enrollmentStatusFilter() === 'PENDING_PAYMENT'"
-                (click)="setStatusFilter('PENDING_PAYMENT')"
-              >
-                Chờ giữ chỗ 24h
-              </button>
-              <button
-                type="button"
-                class="pill"
-                [class.active]="enrollmentStatusFilter() === 'PAID'"
-                (click)="setStatusFilter('PAID')"
-              >
-                Đã thanh toán
-              </button>
-              <button
-                type="button"
-                class="pill"
-                [class.active]="enrollmentStatusFilter() === 'EXPIRED'"
-                (click)="setStatusFilter('EXPIRED')"
-              >
-                Đã quá hạn
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Enrollments Table -->
-        <div class="table-card">
-          @if (filteredEnrollments().length > 0) {
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>MÃ ĐƠN</th>
-                    <th>HỌC VIÊN</th>
-                    <th>KHÓA HỌC & LỚP</th>
-                    <th>HỌC PHÍ</th>
-                    <th>TRẠNG THÁI</th>
-                    <th>THỜI HẠN GIỮ CHỖ 24H</th>
-                    <th>NGÀY TẠO</th>
-                    <th class="text-right">THAO TÁC</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (item of filteredEnrollments(); track item.id) {
-                    <tr>
-                      <!-- Code -->
-                      <td>
-                        <div class="code-col">
-                          <span class="code-txt">{{ item.enrollmentCode }}</span>
-                          <button type="button" class="btn-copy-mini" (click)="copyCode(item.enrollmentCode)" title="Sao chép mã">
-                            @if (copiedCode() === item.enrollmentCode) {
-                              <span class="copied-tooltip">Đã copy!</span>
-                            } @else {
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                              </svg>
-                            }
-                          </button>
-                        </div>
-                      </td>
-
-                      <!-- Student -->
-                      <td>
-                        <div class="student-col">
-                          <strong class="student-name">{{ item.studentName }}</strong>
-                          <span class="student-sub">{{ item.studentPhone }} &bull; {{ item.studentEmail }}</span>
-                        </div>
-                      </td>
-
-                      <!-- Course & Class -->
-                      <td>
-                        <div class="course-col">
-                          <strong class="course-title">{{ item.courseName }}</strong>
-                          <span class="class-badge-mini">{{ item.className }}</span>
-                        </div>
-                      </td>
-
-                      <!-- Fee -->
-                      <td>
-                        <strong class="fee-val">{{ formatCurrency(item.finalFee) }}</strong>
-                      </td>
-
-                      <!-- Status -->
-                      <td>
-                        @if (item.status === 'PENDING_PAYMENT') {
-                          <span class="status-badge pending">
-                            <span class="dot-pulse"></span>
-                            Chờ thanh toán 24h
-                          </span>
-                        } @else if (item.status === 'PAID') {
-                          <span class="status-badge paid">Đã thanh toán</span>
-                        } @else if (item.status === 'EXPIRED') {
-                          <span class="status-badge expired">Đã quá hạn</span>
-                        } @else {
-                          <span class="status-badge cancelled">Đã hủy</span>
-                        }
-                      </td>
-
-                      <!-- 24h Hold Timer -->
-                      <td>
-                        @if (item.status === 'PENDING_PAYMENT') {
-                          <div class="hold-timer">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <circle cx="12" cy="12" r="10"></circle>
-                              <polyline points="12 6 12 12 16 14"></polyline>
-                            </svg>
-                            <span>{{ getHoldRemainingTime(item.holdExpiresAt) }}</span>
-                          </div>
-                        } @else if (item.status === 'PAID') {
-                          <span class="hold-done">Đã kích hoạt chỗ</span>
-                        } @else {
-                          <span class="hold-expired">Đã giải phóng chỗ</span>
-                        }
-                      </td>
-
-                      <!-- Created At -->
-                      <td>
-                        <span class="created-txt">{{ formatDateTime(item.createdAt) }}</span>
-                      </td>
-
-                      <!-- Actions -->
-                      <td class="text-right">
-                        <button type="button" class="btn-table-action" (click)="openEnrollmentModal(item)" title="Xem chi tiết & thao tác đơn">
-                          Xử lý đơn
-                        </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          } @else {
-            <div class="empty-table-state">
-              <div class="empty-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                  <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-              </div>
-              <h4 class="empty-title">Không có đơn đăng ký nào</h4>
-              <p class="empty-sub">
-                @if (searchKeyword() || enrollmentStatusFilter() !== 'ALL') {
-                  Không tìm thấy đơn đăng ký nào khớp với bộ lọc "{{ searchKeyword() }}" hoặc trạng thái đã chọn.
-                } @else {
-                  Hiện chưa có học viên nào đăng ký giữ chỗ khóa học trên hệ thống. Dữ liệu sẽ tự động xuất hiện thời gian thực khi có lượt đăng ký mới.
+      <article class="overview-panel target-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">donut_large</span> Mục tiêu TOEIC của học viên</h2></div>
+        @if ((stats()?.targetScoreStats?.length ?? 0) > 0) {
+          <div class="donut-layout">
+            <div class="target-donut" aria-label="Chọn một phần biểu đồ để xem chi tiết">
+              <svg viewBox="0 0 120 120" role="img" aria-label="Phân bố mục tiêu TOEIC">
+                <circle class="donut-track" cx="60" cy="60" r="45"></circle>
+                @for (segment of targetSegments(); track segment.targetScore) {
+                  <circle class="donut-segment" [class.selected]="selectedTargetScore() === segment.targetScore"
+                    [attr.data-tone]="segment.index % 5" cx="60" cy="60" r="45" pathLength="100"
+                    [attr.stroke-dasharray]="segment.length + ' ' + (100 - segment.length)"
+                    [attr.stroke-dashoffset]="-segment.offset"
+                    [attr.aria-label]="segment.label + ': ' + segment.studentCount + ' học viên, ' + segment.percentage + '%'"
+                    tabindex="0" role="button" (click)="selectedTargetScore.set(segment.targetScore)"
+                    (keydown.enter)="selectedTargetScore.set(segment.targetScore)"
+                    (keydown.space)="$event.preventDefault(); selectedTargetScore.set(segment.targetScore)">
+                    <title>{{ segment.label }}: {{ segment.studentCount }} học viên ({{ segment.percentage }}%)</title>
+                  </circle>
                 }
-              </p>
-              @if (searchKeyword() || enrollmentStatusFilter() !== 'ALL') {
-                <button type="button" class="btn-clear-filter" (click)="searchKeyword.set(''); setStatusFilter('ALL')">
-                  Đặt lại bộ lọc
+              </svg>
+              <div class="donut-center"><strong>{{ selectedTarget()?.studentCount ?? stats()?.totalStudents ?? 0 | number }}</strong><small>{{ selectedTarget() ? 'học viên nhóm này' : 'học viên' }}</small></div>
+            </div>
+            <div class="donut-legend">
+              @for (item of stats()!.targetScoreStats; track item.targetScore; let i = $index) {
+                <button type="button" [class.selected]="selectedTargetScore() === item.targetScore" (click)="selectedTargetScore.set(item.targetScore)"
+                  [attr.aria-label]="'Xem ' + item.label + ': ' + item.studentCount + ' học viên'">
+                  <span class="legend-dot" [class.dot-1]="i % 5 === 0" [class.dot-2]="i % 5 === 1" [class.dot-3]="i % 5 === 2" [class.dot-4]="i % 5 === 3" [class.dot-5]="i % 5 === 4"></span>
+                  <span class="legend-label">{{ item.targetScore }}+</span><strong>{{ item.percentage | number:'1.0-1' }}%</strong>
                 </button>
               }
             </div>
+          </div>
+          @if (selectedTarget(); as target) {
+            <div class="target-detail"><strong>{{ target.label }}</strong><span>{{ target.studentCount | number }} học viên · {{ target.percentage | number:'1.0-1' }}%</span><button type="button" (click)="selectedTargetScore.set(null)" aria-label="Đóng chi tiết">×</button></div>
+          } @else {
+            <p class="target-hint">Chọn một phần biểu đồ hoặc nhóm điểm để xem chi tiết.</p>
           }
+        } @else {
+          <p class="panel-empty">Chưa có dữ liệu mục tiêu TOEIC.</p>
+        }
+      </article>
+
+      <article class="overview-panel quick-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">bolt</span> Thao tác nhanh</h2></div>
+        <div class="quick-actions">
+          <button type="button" (click)="openCreateCourseClassModal('course')"><span class="quick-icon blue"><span class="material-symbols-outlined">add</span></span>Tạo khóa học</button>
+          <button type="button" (click)="openCreateCourseClassModal('class')"><span class="quick-icon purple"><span class="material-symbols-outlined">groups</span></span>Tạo lớp học</button>
+          <a routerLink="/admin/tests"><span class="quick-icon green"><span class="material-symbols-outlined">description</span></span>Quản lý đề thi</a>
+          <button type="button" (click)="openVoucherModal()"><span class="quick-icon orange"><span class="material-symbols-outlined">sell</span></span>Tạo voucher</button>
         </div>
-      </section>
+      </article>
+    </section>
+
+    <section class="overview-grid-middle">
+      <article class="overview-panel revenue-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">payments</span> Doanh thu và ưu đãi</h2></div>
+        <div class="revenue-filters" role="group" aria-label="Khoảng thời gian doanh thu">
+          <button type="button" [class.active]="revenueRange() === '7d'" (click)="revenueRange.set('7d')">7 ngày</button>
+          <button type="button" [class.active]="revenueRange() === '30d'" (click)="revenueRange.set('30d')">30 ngày</button>
+          <button type="button" [class.active]="revenueRange() === '1y'" (click)="revenueRange.set('1y')">1 năm</button>
+        </div>
+        <strong class="panel-big-number">{{ formatCurrency(selectedPeriodRevenue()) }}</strong>
+        <p>Doanh thu giao dịch thành công trong {{ revenueRange() === '7d' ? '7 ngày' : revenueRange() === '30d' ? '30 ngày' : '12 tháng' }} gần nhất.</p>
+        @if (revenueLoading()) {
+          <p class="revenue-state" role="status">Đang tải biểu đồ doanh thu...</p>
+        } @else if (revenueError()) {
+          <p class="revenue-state error" role="alert">Chưa tải được doanh thu. <button type="button" (click)="loadDashboardData()">Thử lại</button></p>
+        } @else if (revenuePoints().length) {
+          <div class="revenue-chart" role="img" [attr.aria-label]="'Biểu đồ doanh thu ' + (revenueRange() === '1y' ? '12 tháng' : revenueRange() === '7d' ? '7 ngày' : '30 ngày')">
+            @for (point of revenuePoints(); track point.key; let i = $index) {
+              <div class="revenue-column" [title]="revenueLabel(point.key) + ': ' + formatCurrency(point.revenue)">
+                <div class="bar-area"><span class="revenue-bar" [style.height.%]="revenueBarHeight(point.revenue)" [class.empty]="point.revenue === 0"></span></div>
+                <small>{{ revenueRange() === '30d' && i % 5 !== 0 && i !== revenuePoints().length - 1 ? '' : revenueLabel(point.key) }}</small>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="revenue-state">Chưa có dữ liệu doanh thu trong khoảng thời gian này.</p>
+        }
+        <div class="revenue-details"><span><span class="material-symbols-outlined">receipt_long</span> Đơn PAID: {{ formatCurrency(stats()?.paidEnrollmentValue) }}</span><button type="button" (click)="openVoucherModal()">Voucher →</button></div>
+      </article>
+      <article class="overview-panel capacity-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">target</span> Sĩ số lớp học</h2></div>
+        <strong class="panel-big-number">{{ stats()?.classOccupancyRate ?? 0 | number:'1.0-1' }}%</strong>
+        <p>Tỷ lệ lấp đầy trung bình của các lớp học.</p>
+        <div class="overview-progress"><span [style.width.%]="stats()?.classOccupancyRate ?? 0"></span></div>
+        <div class="capacity-detail"><span>{{ stats()?.activeClasses ?? 0 }} lớp đang mở</span><span>{{ stats()?.nearlyFullClassesCount ?? 0 }} lớp gần đủ sĩ số</span></div>
+      </article>
+      <article class="overview-panel class-list-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">layers</span> Lớp học cần theo dõi</h2><a routerLink="/admin/classes">Xem tất cả →</a></div>
+        @for (cls of classCapacities().slice(0, 3); track cls.id) {
+          <div class="capacity-row"><span class="material-symbols-outlined">cast_for_education</span><div><strong>{{ cls.className }}</strong><small>{{ cls.teacherName || 'Chưa phân công giảng viên' }}</small></div><span>{{ cls.currentStudents }}/{{ cls.maxStudents }}</span></div>
+        } @empty {
+          <p class="panel-empty">Chưa có lớp học để theo dõi.</p>
+        }
+      </article>
+    </section>
+
+    <section class="overview-grid-bottom">
+      <article class="overview-panel compact-classes">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">calendar_today</span> Lớp học đang mở</h2><a routerLink="/admin/classes">Xem tất cả →</a></div>
+        @for (cls of classCapacities().slice(0, 4); track cls.id) {
+          <div class="bottom-row"><span class="material-symbols-outlined">videocam</span><strong>{{ cls.classCode }}</strong><span>{{ cls.teacherName || 'Chưa phân công' }}</span><small>{{ cls.currentStudents }}/{{ cls.maxStudents }}</small></div>
+        } @empty { <p class="panel-empty">Chưa có lớp đang mở.</p> }
+      </article>
+      <article class="overview-panel compact-activity">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">timeline</span> Hoạt động gần đây</h2></div>
+        @for (item of recentEnrollments().slice(0, 4); track item.id) {
+          <button type="button" class="bottom-row activity-row" (click)="openEnrollmentModal(item)"><span class="material-symbols-outlined">person_add</span><strong>{{ item.studentName }}</strong><span>{{ item.courseName }}</span><small>{{ formatDate(item.createdAt) }}</small></button>
+        } @empty { <p class="panel-empty">Chưa có hoạt động gần đây.</p> }
+      </article>
+      <article class="overview-panel compact-alerts">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">warning</span> Cảnh báo & cần xử lý</h2><span class="alert-count">{{ (stats()?.pendingEnrollments ?? 0) + (stats()?.nearlyFullClassesCount ?? 0) }}</span></div>
+        <div class="alert-row"><span class="material-symbols-outlined">pending_actions</span><span>{{ stats()?.pendingEnrollments ?? 0 }} đơn giữ chỗ chờ thanh toán</span></div>
+        <a routerLink="/admin/classes" class="alert-row"><span class="material-symbols-outlined">group_add</span><span>{{ stats()?.nearlyFullClassesCount ?? 0 }} lớp gần đủ sĩ số</span><span>›</span></a>
+        <button type="button" class="alert-row" (click)="openVoucherModal()"><span class="material-symbols-outlined">sell</span><span>{{ stats()?.totalVouchersUsed ?? 0 }} lượt voucher đã dùng</span><span>›</span></button>
+      </article>
+    </section>
     </div>
 
   <!-- ENROLLMENT ACTION MODAL -->
@@ -610,18 +295,7 @@
               Hủy Giữ Chỗ (Thu Hồi Chỗ)
             </button>
 
-            <button
-              type="button"
-              class="btn-modal-primary"
-              [disabled]="isProcessingAction()"
-              (click)="onConfirmPayment(selectedEnrollment()!.enrollmentCode)"
-            >
-              @if (isProcessingAction()) {
-                Đang xử lý...
-              } @else {
-                Xác Nhận Đã Thanh Toán
-              }
-            </button>
+            <a routerLink="/admin/payments" class="btn-modal-primary" (click)="closeEnrollmentModal()">Đến trang đối soát thanh toán</a>
           }
         </div>
       </div>

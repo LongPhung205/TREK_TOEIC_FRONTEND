@@ -35,6 +35,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
   readonly sessionId = signal<number>(0);
   readonly tokenResponse = signal<LiveTokenResponse | null>(null);
   readonly isLoading = signal<boolean>(true);
+  readonly isJoining = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
   readonly isCameraOn = signal<boolean>(true);
@@ -88,6 +89,10 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       }
     });
+  }
+
+  retryLoadToken(): void {
+    if (this.sessionId() > 0) this.loadToken(this.sessionId());
   }
 
   async initMediaPreview(): Promise<void> {
@@ -263,22 +268,37 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
 
   joinClassroom(): void {
     const token = this.tokenResponse();
-    if (!token) return;
+    if (!token || this.isJoining()) return;
 
-    this.stopMediaPreview();
+    this.isJoining.set(true);
+    const enterRoom = () => {
+      this.stopMediaPreview();
+      this.router.navigate(['/live/sessions', this.sessionId(), 'classroom'], {
+        state: {
+          token: token.token,
+          livekitUrl: token.livekitUrl,
+          roomName: token.roomName,
+          isHost: token.isHost,
+          participantIdentity: token.participantIdentity,
+          participantName: token.participantName,
+          initialCamera: this.isCameraOn(),
+          initialMic: this.isMicOn(),
+          videoDeviceId: this.selectedVideoDeviceId,
+          audioDeviceId: this.selectedAudioDeviceId
+        }
+      });
+    };
 
-    this.router.navigate(['/live/sessions', this.sessionId(), 'classroom'], {
-      state: {
-        token: token.token,
-        livekitUrl: token.livekitUrl,
-        roomName: token.roomName,
-        isHost: token.isHost,
-        participantIdentity: token.participantIdentity,
-        participantName: token.participantName,
-        initialCamera: this.isCameraOn(),
-        initialMic: this.isMicOn(),
-        videoDeviceId: this.selectedVideoDeviceId,
-        audioDeviceId: this.selectedAudioDeviceId
+    if (!token.isHost) {
+      enterRoom();
+      return;
+    }
+
+    this.liveRoomService.openSession(this.sessionId()).subscribe({
+      next: () => enterRoom(),
+      error: err => {
+        this.isJoining.set(false);
+        this.errorMessage.set(err.error?.message || this.translationService.translate('live.lobby.authError'));
       }
     });
   }

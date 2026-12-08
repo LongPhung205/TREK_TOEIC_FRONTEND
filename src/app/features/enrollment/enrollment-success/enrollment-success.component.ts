@@ -35,7 +35,6 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
   readonly showCancelDialog = signal<boolean>(false);
   readonly isCancelling = signal<boolean>(false);
   readonly showOnlinePaymentModal = signal<boolean>(false);
-  readonly isConfirmingPayment = signal<boolean>(false);
 
   private timerInterval: any;
 
@@ -138,27 +137,6 @@ export class EnrollmentSuccessComponent implements OnInit, OnDestroy {
 
   closeOnlinePayment(): void {
     this.showOnlinePaymentModal.set(false);
-  }
-
-  simulatePaymentSuccess(): void {
-    const code = this.enrollment()?.enrollmentCode;
-    if (!code) return;
-
-    this.isConfirmingPayment.set(true);
-    this.enrollmentService.confirmPayment(code).subscribe({
-      next: res => {
-        this.isConfirmingPayment.set(false);
-        this.showOnlinePaymentModal.set(false);
-        if (res.data) {
-          this.enrollment.set(res.data);
-          if (this.timerInterval) clearInterval(this.timerInterval);
-        }
-      },
-      error: err => {
-        this.isConfirmingPayment.set(false);
-        alert(err.error?.message || this.translationService.translate('enrollment.errConfirmPayment'));
-      }
-    });
   }
 
   openCancelDialog(): void {

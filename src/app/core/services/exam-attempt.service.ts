@@ -12,6 +12,7 @@ import {
   AttemptReviewResponse,
   AttemptStartResponse,
   MyAttemptItem,
+  StudentResultsSummary,
   SaveProgressRequest,
   StartPracticeRequest,
   StartTestRequest,
@@ -124,8 +125,15 @@ export class ExamAttemptService {
   /**
    * Lấy lịch sử các lượt thi đã nộp của học viên.
    */
-  getMyAttempts(page = 0, size = 10): Observable<ApiResponse<SpringPageResponse<MyAttemptItem>>> {
-    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+  getMyAttempts(page = 0, size = 10, filters: { category?: string; fromDate?: string; toDate?: string; keyword?: string } = {}): Observable<ApiResponse<SpringPageResponse<MyAttemptItem>>> {
+    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) params = params.set(key, value);
+    });
     return this.http.get<ApiResponse<SpringPageResponse<MyAttemptItem>>>(`${this.baseUrl}/my-attempts`, { params });
+  }
+
+  getMyResultsSummary(): Observable<ApiResponse<StudentResultsSummary>> {
+    return this.http.get<ApiResponse<StudentResultsSummary>>(`${this.baseUrl}/my-attempts/summary`);
   }
 }

@@ -626,7 +626,8 @@
   }
 
   .auto-confirmed-label,
-  .manual-confirmed-label {
+  .manual-confirmed-label,
+  .cancelled-payment-label {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -641,6 +642,8 @@
     .text-success { color: #16a34a; }
     .text-purple { color: #7c3aed; }
   }
+
+  .cancelled-payment-label { color: #dc2626; }
 
   .btn-action-cash {
     display: inline-flex;
@@ -666,6 +669,44 @@
     }
   }
 
+  .cash-payment-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-action-cash-icon,
+  .btn-action-cash-cancel {
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+    .material-symbols-outlined { font-size: 19px; }
+    &:hover:not(:disabled) { transform: translateY(-1px); }
+    &:disabled { opacity: 0.55; cursor: wait; }
+  }
+
+  .btn-action-cash-icon {
+    color: #047857;
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    &:hover:not(:disabled) { background: #d1fae5; border-color: #6ee7b7; }
+  }
+
+  .btn-action-cash-cancel {
+    color: #dc2626;
+    border-color: #fecaca;
+    background: #fff5f5;
+    &:hover:not(:disabled) { background: #fee2e2; border-color: #fca5a5; }
+    .material-symbols-outlined { font-size: 18px; }
+  }
+
   .btn-action-review {
     display: inline-flex;
     align-items: center;
@@ -687,6 +728,36 @@
 
     .icon-xs {
       font-size: 1.1rem;
+    }
+  }
+
+  .btn-action-unpaid {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: #fff7f7;
+    color: #b42318;
+    font-size: 0.76rem;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover:not(:disabled) { background: #fee2e2; border-color: #fca5a5; }
+    &:disabled { opacity: 0.55; cursor: wait; }
+  }
+
+  .momo-review-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
     }
   }
 }
@@ -955,4 +1026,18 @@
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+.unverified-enrollments-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #f4d7a5;
+  border-radius: 9px;
+  background: #fff9ed;
+  color: #7c4b12;
+  font-size: .78rem;
+  line-height: 1.5;
+  .material-symbols-outlined { flex: none; font-size: 19px; }
 }
