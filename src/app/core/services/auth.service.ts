@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import {
@@ -44,7 +44,8 @@ export class AuthService {
   }
 
   login(payload: LoginPayload): Observable<ApiResponse<AuthResponse>> {
-    return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/login`, payload).pipe(
+    return this.http.get<ApiResponse<string>>(`${this.baseUrl}/csrf`).pipe(
+      switchMap(() => this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/login`, payload)),
       tap(response => {
         if (response.data) {
           const { accessToken, refreshToken, user } = response.data;
