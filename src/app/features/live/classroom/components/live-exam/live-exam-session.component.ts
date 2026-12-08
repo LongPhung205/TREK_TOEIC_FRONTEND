@@ -73,7 +73,11 @@ export class LiveExamSessionComponent implements OnInit, OnChanges, OnDestroy {
   togglePart(part: number): void {
     this.selectedParts.update(current => {
       const next = new Set(current);
-      next.has(part) ? next.delete(part) : next.add(part);
+      if (next.has(part)) {
+        next.delete(part);
+      } else {
+        next.add(part);
+      }
       return next;
     });
   }
