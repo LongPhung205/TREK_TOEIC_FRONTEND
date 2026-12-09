@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { StudentExamTestItem, StartTestRequest } from '../../../core/models/exam-attempt.model';
+import { environment } from '../../../../environments/environment';
 
 export interface PartMetaOption {
   part: number;
@@ -72,7 +73,7 @@ export class Tt02DeviceCheckComponent implements OnInit, OnDestroy {
 
   // Sample audio player
   private audioElement: HTMLAudioElement | null = null;
-  private readonly sampleAudioUrl = 'http://localhost:9000/trek-toeic/questions/audios/ets-2026/test-1/part-1/zenlish-test-01-01.mp3';
+  private readonly sampleAudioUrl = `${environment.minioUrl}/questions/audios/ets-2026/test-1/part-1/zenlish-test-01-01.mp3`;
 
   ngOnInit(): void {
     const testId = Number(this.route.snapshot.paramMap.get('testId'));

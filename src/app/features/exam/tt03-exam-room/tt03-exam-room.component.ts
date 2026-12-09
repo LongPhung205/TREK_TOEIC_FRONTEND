@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { interval, Subject, Subscription } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url.util';
 import {
   AttemptStartResponse,
   ExamQuestionItem,
@@ -537,20 +538,21 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
 
     if (q.passageId) {
       if (this.currentPlayingPassageId === q.passageId && this.audioElement) {
-        const audioUrl = q.passageAudioUrl || q.audioUrl;
+        const audioUrl = resolveMediaUrl(q.passageAudioUrl || q.audioUrl);
         if (this.embedded && this.audioElement.ended && audioUrl) this.playAudioUrl(audioUrl);
         return;
       }
 
       this.currentPlayingPassageId = q.passageId;
-      const audioUrl = q.passageAudioUrl || q.audioUrl;
+      const audioUrl = resolveMediaUrl(q.passageAudioUrl || q.audioUrl);
       if (audioUrl) {
         this.playAudioUrl(audioUrl);
       }
     } else {
       this.currentPlayingPassageId = null;
-      if (q.audioUrl) {
-        this.playAudioUrl(q.audioUrl);
+      const audioUrl = resolveMediaUrl(q.audioUrl);
+      if (audioUrl) {
+        this.playAudioUrl(audioUrl);
       }
     }
   }
