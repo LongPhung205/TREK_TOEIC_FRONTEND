@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
+import { resolveMediaUrl } from '../../../core/utils/media-url.util';
 import { AttemptReviewResponse, QuestionReviewItem } from '../../../core/models/exam-attempt.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { RagChatLauncherService } from '../../../shared/services/rag-chat-launcher.service';
@@ -525,7 +526,8 @@ export class Tt05ExamReviewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const audioUrl = cluster.audioUrl;
+    const audioUrl = resolveMediaUrl(cluster.audioUrl);
+    if (!audioUrl) return;
 
     // If same audio is ALREADY playing or loaded, don't restart from 0
     if (this.currentPlayingAudioUrl === audioUrl && this.audioElement) {
