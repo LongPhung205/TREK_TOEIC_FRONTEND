@@ -8,6 +8,8 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { LoginPayload } from '../../../core/models/auth.model';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { GoogleSignInButtonComponent } from '../../../shared/components/google-sign-in-button/google-sign-in-button.component';
+import { navigateForRole, safeInternalRedirect } from '../auth-navigation';
 
 @Component({
   selector: 'app-login',
@@ -18,7 +20,8 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
     RouterLink,
     TranslatePipe,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    GoogleSignInButtonComponent
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
@@ -61,6 +64,38 @@ export class LoginComponent implements OnInit {
     this.socialNotice.set(msg);
   }
 
+  onGoogleCredential(credential: string): void {
+    if (this.isLoading()) return;
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.socialNotice.set(null);
+    this.authService.loginWithGoogle(credential, Boolean(this.form.get('rememberMe')?.value)).subscribe({
+      next: response => {
+        this.isLoading.set(false);
+        const result = response.data;
+        const params = this.route.snapshot.queryParams;
+        const redirect = safeInternalRedirect(params['redirectUrl'] ?? params['returnUrl']);
+        if (result?.state === 'LINK_REQUIRED' && result.challengeId) {
+          void this.router.navigate(['/auth/google/link'], { queryParams: {
+            challengeId: result.challengeId,
+            maskedEmail: result.maskedEmail,
+            redirectUrl: redirect ?? undefined
+          } });
+          return;
+        }
+        navigateForRole(this.router, result?.user?.role, redirect);
+      },
+      error: err => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.message || this.translationService.translate('auth.googleSignInFailed'));
+      }
+    });
+  }
+
+  onGoogleFailure(): void {
+    this.errorMessage.set(this.translationService.translate('auth.googleUnavailable'));
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -81,22 +116,9 @@ export class LoginComponent implements OnInit {
     this.authService.login(payload).subscribe({
       next: response => {
         this.isLoading.set(false);
-        const targetUrl = this.route.snapshot.queryParams['redirectUrl'] || this.route.snapshot.queryParams['returnUrl'];
-        if (targetUrl) {
-          this.router.navigateByUrl(targetUrl);
-          return;
-        }
-
         const role = response.data?.user?.role;
-        if (role === 'ADMIN') {
-          this.router.navigate(['/admin']);
-        } else if (role === 'TEACHER') {
-          this.router.navigate(['/teacher']);
-        } else if (role === 'STUDENT') {
-          this.router.navigate(['/student']);
-        } else {
-          this.router.navigate(['/']);
-        }
+        const params = this.route.snapshot.queryParams;
+        navigateForRole(this.router, role, safeInternalRedirect(params['redirectUrl'] ?? params['returnUrl']));
       },
       error: err => {
         this.isLoading.set(false);

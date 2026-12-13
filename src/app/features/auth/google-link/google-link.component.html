@@ -1,0 +1,31 @@
+<app-header />
+<main class="google-link-page">
+  <section class="google-link-card">
+    <span class="material-symbols-outlined google-link-icon" aria-hidden="true">mark_email_read</span>
+    <h1>{{ 'auth.googleLinkTitle' | translate }}</h1>
+    <p>{{ 'auth.googleLinkInstructions' | translate }}</p>
+    @if (maskedEmail()) {
+      <p class="masked-email">{{ maskedEmail() }}</p>
+    }
+    @if (errorMessage()) {
+      <div class="link-error" role="alert">{{ errorMessage() }}</div>
+    }
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label for="google-link-otp">{{ 'auth.otpCode' | translate }}</label>
+      <input id="google-link-otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+        maxlength="6" formControlName="otp" [placeholder]="'auth.otpPlaceholder' | translate" />
+      @if (form.controls.otp.touched && form.controls.otp.invalid) {
+        <small class="field-error">{{ 'auth.googleOtpFormat' | translate }}</small>
+      }
+      <label class="remember-row">
+        <input type="checkbox" formControlName="rememberMe" />
+        <span>{{ 'auth.rememberMe' | translate }}</span>
+      </label>
+      <button type="submit" [disabled]="isLoading()">
+        {{ (isLoading() ? 'auth.googleLinkVerifying' : 'auth.googleLinkConfirm') | translate }}
+      </button>
+    </form>
+    <a routerLink="/auth/login">{{ 'auth.backToLogin' | translate }}</a>
+  </section>
+</main>
+<app-footer />

@@ -9,13 +9,15 @@ import {
   ValidatorFn,
   Validators
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { RegisterPayload } from '../../../core/models/auth.model';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { GoogleSignInButtonComponent } from '../../../shared/components/google-sign-in-button/google-sign-in-button.component';
+import { navigateForRole, safeInternalRedirect } from '../auth-navigation';
 
 export const targetScoreValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const score = control.value;
@@ -38,7 +40,8 @@ export const targetScoreValidator: ValidatorFn = (control: AbstractControl): Val
     RouterLink,
     TranslatePipe,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    GoogleSignInButtonComponent
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
@@ -49,6 +52,7 @@ export class RegisterComponent {
   private readonly authService = inject(AuthService);
   private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
@@ -99,6 +103,37 @@ export class RegisterComponent {
   onSocialLogin(provider: string): void {
     const msg = this.translationService.translate('auth.socialComingSoon', { provider });
     this.socialNotice.set(msg);
+  }
+
+  onGoogleCredential(credential: string): void {
+    if (this.isLoading()) return;
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.authService.loginWithGoogle(credential, true).subscribe({
+      next: response => {
+        this.isLoading.set(false);
+        const result = response.data;
+        const params = this.route.snapshot.queryParams;
+        const redirect = safeInternalRedirect(params['redirectUrl'] ?? params['returnUrl']);
+        if (result?.state === 'LINK_REQUIRED' && result.challengeId) {
+          void this.router.navigate(['/auth/google/link'], { queryParams: {
+            challengeId: result.challengeId,
+            maskedEmail: result.maskedEmail,
+            redirectUrl: redirect ?? undefined
+          } });
+          return;
+        }
+        navigateForRole(this.router, result?.user?.role, redirect);
+      },
+      error: err => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.error?.message || this.translationService.translate('auth.googleSignInFailed'));
+      }
+    });
+  }
+
+  onGoogleFailure(): void {
+    this.errorMessage.set(this.translationService.translate('auth.googleUnavailable'));
   }
 
   onSubmit(): void {

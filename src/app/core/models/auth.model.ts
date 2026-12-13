@@ -3,7 +3,7 @@ export type RoleType = 'USER' | 'STUDENT' | 'TEACHER' | 'ADMIN';
 export interface UserInfo {
   id: number;
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   role: RoleType;
   fullName: string;
   avatarUrl?: string | null;
@@ -12,6 +12,17 @@ export interface UserInfo {
 
 export interface AuthResponse {
   user: UserInfo;
+}
+
+export interface GoogleLoginResult {
+  state: 'AUTHENTICATED' | 'LINK_REQUIRED';
+  user?: UserInfo;
+  challengeId?: string;
+  maskedEmail?: string;
+}
+
+export interface GoogleClientConfig {
+  clientId: string;
 }
 
 export interface RegisterPayload {

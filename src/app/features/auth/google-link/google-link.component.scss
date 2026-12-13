@@ -1,0 +1,8 @@
+.google-link-page{min-height:60vh;display:grid;place-items:center;padding:48px 20px;background:linear-gradient(145deg,#eef5ff,#f8fbff)}
+.google-link-card{width:min(100%,480px);padding:36px;border:1px solid #dbe7f7;border-radius:20px;background:#fff;box-shadow:0 18px 50px #1b42711a;color:#15233e}
+.google-link-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#e8f1ff;color:#1473e6;font-size:30px}
+.google-link-card h1{margin:20px 0 8px;font-size:26px}.google-link-card p{color:#52627c}.masked-email{font-weight:700;color:#1473e6!important}
+.google-link-card form{display:grid;gap:12px;margin:24px 0}.google-link-card label{font-weight:600}.google-link-card input[type=text]{width:100%;padding:13px 14px;border:1px solid #cbd8e9;border-radius:10px;font-size:20px;letter-spacing:5px}
+.remember-row{display:flex;align-items:center;gap:10px}.remember-row input{accent-color:#1473e6}.google-link-card button{padding:13px;border:0;border-radius:10px;background:#1473e6;color:white;font-weight:700;cursor:pointer}.google-link-card button:disabled{opacity:.6;cursor:wait}
+.google-link-card>a{color:#176bd1}.link-error,.field-error{color:#b4233b}.link-error{margin:12px 0;padding:12px;border-radius:9px;background:#fff0f2}
+@media(max-width:520px){.google-link-card{padding:26px 20px}}

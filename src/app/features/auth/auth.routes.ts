@@ -18,6 +18,11 @@ export const AUTH_ROUTES: Routes = [
     loadComponent: () => import('./register/register.component').then(m => m.RegisterComponent)
   },
   {
+    path: 'google/link',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./google-link/google-link.component').then(m => m.GoogleLinkComponent)
+  },
+  {
     path: 'verify-otp',
     loadComponent: () => import('./verify-otp/verify-otp.component').then(m => m.VerifyOtpComponent)
   },
