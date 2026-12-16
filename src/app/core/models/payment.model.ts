@@ -14,8 +14,6 @@ export interface SepayInitResponse {
   studentName: string;
 }
 
-export type MomoInitResponse = SepayInitResponse;
-
 export interface PaymentTransactionResponse {
   id: number;
   transactionCode: string;

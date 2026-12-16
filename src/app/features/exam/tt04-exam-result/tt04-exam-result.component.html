@@ -254,17 +254,17 @@
               </div>
               <div class="legend-pill benchmark-pill">
                 <span class="line-legend dashed-amber"></span>
-                <span>{{ 'exam.result.standardBenchmark' | translate }}</span>
+                <span>{{ (studentTargetScore() !== null ? 'exam.result.studentTargetBenchmark' : 'exam.result.standardBenchmark') | translate: { score: studentTargetScore(), percent: benchmarkPercent() } }}</span>
               </div>
             </div>
           </div>
 
           <!-- Visual Bar Chart Container -->
           <div class="visual-chart-wrap">
-            <!-- 80% Benchmark Line -->
-            <div class="benchmark-line-wrap" style="bottom: 80%;">
+            <!-- Benchmark is mapped to the student's target score on the 0-990 scale. -->
+            <div class="benchmark-line-wrap" [style.bottom.%]="benchmarkPercent()">
               <div class="benchmark-dashed-line"></div>
-              <span class="benchmark-tag">{{ 'exam.result.benchmark80' | translate }}</span>
+              <span class="benchmark-tag">{{ (studentTargetScore() !== null ? 'exam.result.studentTargetBenchmark' : 'exam.result.benchmark80') | translate: { score: studentTargetScore(), percent: benchmarkPercent() } }}</span>
             </div>
 
             <!-- Scale Grid Lines (0%, 25%, 50%, 75%, 100%) -->
@@ -457,15 +457,28 @@
                 <div *ngIf="!planFormOpen()">
                   <h4>{{ 'learningPlan.createTitle' | translate }}</h4>
                   <p>{{ 'learningPlan.createDescription' | translate }}</p>
-                  <button type="button" class="btn-action btn-primary" (click)="planFormOpen.set(true)">{{ 'learningPlan.useAsBaseline' | translate }}</button>
+                  <button type="button" class="btn-action btn-primary current-level-cta" (click)="planFormOpen.set(true)">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 3v18h18"></path>
+                      <path d="m19 9-5 5-4-4-3 3"></path>
+                      <path d="M15 9h4v4"></path>
+                    </svg>
+                    <span>{{ 'learningPlan.useAsBaseline' | translate }}</span>
+                    <span class="cta-arrow" aria-hidden="true">→</span>
+                  </button>
                 </div>
                 <form *ngIf="planFormOpen()" (ngSubmit)="createPlan()" class="plan-form">
                   <label for="target-days">{{ 'learningPlan.targetDays' | translate }}</label>
                   <div class="plan-form-row">
                     <input id="target-days" name="targetDays" type="number" min="1" max="90" required [ngModel]="targetDays()" (ngModelChange)="targetDays.set($event)">
                     <span>{{ 'learningPlan.daysUnit' | translate }}</span>
-                    <button type="submit" class="btn-action btn-primary" [disabled]="creatingPlan() || targetDays() < 1 || targetDays() > 90">
-                      {{ (creatingPlan() ? 'learningPlan.creating' : 'learningPlan.create') | translate }}
+                    <button type="submit" class="btn-action btn-primary current-level-cta create-plan-cta" [disabled]="creatingPlan() || targetDays() < 1 || targetDays() > 90" [attr.aria-busy]="creatingPlan()">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                      </svg>
+                      <span>{{ (creatingPlan() ? 'learningPlan.creating' : 'learningPlan.create') | translate }}</span>
+                      <span class="cta-arrow" aria-hidden="true">→</span>
                     </button>
                   </div>
                   <p class="form-hint">{{ 'learningPlan.planHint' | translate }}</p>

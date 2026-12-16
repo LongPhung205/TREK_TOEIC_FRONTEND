@@ -1,11 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { AdminVoucherService } from '../../../core/services/admin-voucher.service';
-import { AdminVoucher, CreateVoucherRequest, DiscountType, UpdateVoucherRequest } from '../../../core/models/voucher.model';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import {ChangeDetectionStrategy, Component, OnInit, computed, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
+import {AdminVoucherService} from '../../../core/services/admin-voucher.service';
+import {
+  AdminVoucher,
+  CreateVoucherRequest,
+  DiscountType,
+  UpdateVoucherRequest
+} from '../../../core/models/voucher.model';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-vouchers',
@@ -114,13 +119,15 @@ export class AdminVouchersComponent implements OnInit {
   readonly pageNumbers = computed(() => {
     const total = this.totalPages();
     const current = this.currentPage();
-    if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+    if (total <= 7) return Array.from({length: total}, (_, index) => index + 1);
     if (current <= 4) return [1, 2, 3, 4, 5, -1, total];
     if (current >= total - 3) return [1, -1, total - 4, total - 3, total - 2, total - 1, total];
     return [1, -1, current - 1, current, current + 1, -1, total];
   });
 
-  onFiltersChanged(): void { this.currentPage.set(1); }
+  onFiltersChanged(): void {
+    this.currentPage.set(1);
+  }
 
   setPage(page: number): void {
     this.currentPage.set(Math.min(Math.max(page, 1), this.totalPages()));
@@ -140,7 +147,7 @@ export class AdminVouchersComponent implements OnInit {
       },
       error: err => {
         this.isLoading.set(false);
-        this.errorMessage.set(err?.error?.message || 'Không thể tải danh sách voucher.');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.voucherManagement.loadError'));
       }
     });
   }
@@ -171,10 +178,10 @@ export class AdminVouchersComponent implements OnInit {
         const updated = res.data;
         this.vouchers.update(list => list.map(v => v.id === voucher.id ? updated : v));
         this.ensurePageInRange();
-        this.showSuccess('Cập nhật trạng thái voucher thành công.');
+        this.showSuccess(this.translationService.translate('admin.voucherManagement.toggleSuccess'));
       },
       error: err => {
-        this.showError(err?.error?.message || 'Lỗi khi thay đổi trạng thái voucher.');
+        this.showError(err?.error?.message || this.translationService.translate('admin.voucherManagement.toggleError'));
       }
     });
   }
@@ -239,42 +246,45 @@ export class AdminVouchersComponent implements OnInit {
 
     // Validation
     if (!this.formName.trim()) {
-      this.modalError.set('Vui lòng nhập tên chương trình mã giảm giá.');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.nameRequired'));
       return;
     }
 
     if (!this.isEditing() && !this.formCode.trim()) {
-      this.modalError.set('Vui lòng nhập mã voucher (ví dụ: TOEIC2026).');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.codeRequired'));
       return;
     }
 
     if (this.formDiscountValue <= 0) {
-      this.modalError.set('Mức giảm giá phải lớn hơn 0.');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.positiveDiscount'));
       return;
     }
 
     if (this.formDiscountType === 'PERCENT' && this.formDiscountValue > 100) {
-      this.modalError.set('Mức giảm theo phần trăm không được vượt quá 100%.');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.percentLimit'));
       return;
     }
 
     if (!this.formStartDate || !this.formEndDate) {
-      this.modalError.set('Vui lòng chọn thời gian bắt đầu và kết thúc áp dụng.');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.datesRequired'));
       return;
     }
 
     if (new Date(this.formEndDate) <= new Date(this.formStartDate)) {
-      this.modalError.set('Thời gian kết thúc phải sau thời gian bắt đầu.');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.endAfterStart'));
       return;
     }
 
     if (this.formUsageLimit < 1) {
-      this.modalError.set('Giới hạn lượt sử dụng phải ít nhất là 1.');
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.usageMin'));
       return;
     }
 
     if (this.isEditing() && this.formUsageLimit < this.currentUsedCount) {
-      this.modalError.set(`Giới hạn lượt dùng (${this.formUsageLimit}) không thể nhỏ hơn số lượt đã dùng (${this.currentUsedCount}).`);
+      this.modalError.set(this.translationService.translate('admin.voucherManagement.usageBelowUsed', {
+        limit: this.formUsageLimit,
+        used: this.currentUsedCount
+      }));
       return;
     }
 
@@ -298,11 +308,11 @@ export class AdminVouchersComponent implements OnInit {
           this.vouchers.update(list => list.map(v => v.id === res.data.id ? res.data : v));
           this.ensurePageInRange();
           this.closeModal();
-          this.showSuccess('Cập nhật mã giảm giá thành công.');
+          this.showSuccess(this.translationService.translate('admin.voucherManagement.updateSuccess'));
         },
         error: err => {
           this.isSubmitting.set(false);
-          this.modalError.set(err?.error?.message || 'Lỗi khi cập nhật mã giảm giá.');
+          this.modalError.set(err?.error?.message || this.translationService.translate('admin.voucherManagement.updateError'));
         }
       });
     } else {
@@ -324,11 +334,11 @@ export class AdminVouchersComponent implements OnInit {
           this.vouchers.update(list => [res.data, ...list]);
           this.currentPage.set(1);
           this.closeModal();
-          this.showSuccess('Tạo mã giảm giá mới thành công.');
+          this.showSuccess(this.translationService.translate('admin.voucherManagement.createSuccess'));
         },
         error: err => {
           this.isSubmitting.set(false);
-          this.modalError.set(err?.error?.message || 'Lỗi khi tạo mã giảm giá.');
+          this.modalError.set(err?.error?.message || this.translationService.translate('admin.voucherManagement.createError'));
         }
       });
     }
@@ -358,12 +368,12 @@ export class AdminVouchersComponent implements OnInit {
         this.vouchers.update(list => list.filter(item => item.id !== v.id));
         this.ensurePageInRange();
         this.closeDeleteModal();
-        this.showSuccess(`Đã xóa mã giảm giá "${v.voucherCode}" thành công.`);
+        this.showSuccess(this.translationService.translate('admin.voucherManagement.deleteSuccess', {code: v.voucherCode}));
       },
       error: err => {
         this.isDeleting.set(false);
         this.closeDeleteModal();
-        this.showError(err?.error?.message || 'Lỗi khi xóa mã giảm giá.');
+        this.showError(err?.error?.message || this.translationService.translate('admin.voucherManagement.deleteError'));
       }
     });
   }
@@ -373,13 +383,13 @@ export class AdminVouchersComponent implements OnInit {
   // ==========================================
   formatCurrency(val?: number | null): string {
     if (val === undefined || val === null) return '0 ₫';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
+    return new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(val);
   }
 
   formatDate(dateStr: string): string {
     if (!dateStr) return '';
     const d = new Date(dateStr);
-    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return d.toLocaleDateString('vi-VN', {day: '2-digit', month: '2-digit', year: 'numeric'});
   }
 
   getUsagePercent(used: number, limit: number): number {

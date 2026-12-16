@@ -121,22 +121,32 @@ export class StudentResultsComponent implements OnDestroy {
     return 'student.resultTypes.test';
   }
 
-  get chartPoints(): { x: number; y: number; date: string; score: number; title: string }[] {
-    const trend = this.summary()?.scoreTrend ?? [];
-    if (!trend.length) return [];
-    return trend.map((item, index) => ({
-      x: trend.length === 1 ? 210 : 34 + index * (350 / (trend.length - 1)),
-      y: 119 - (Math.max(0, Math.min(990, item.totalScore)) / 990) * 95,
-      date: this.formatDate(item.submittedAt).split(',')[0],
-      score: item.totalScore,
-      title: item.testTitle
-    }));
+  get chartScaleMax(): number {
+    const scores = this.summary()?.scoreTrend.map(point => point.totalScore) ?? [];
+    const maxScore = Math.max(0, ...scores);
+    return Math.min(990, Math.max(20, Math.ceil(maxScore * 1.25 / 10) * 10));
   }
 
-  get chartLine(): string { return this.chartPoints.map(point => `${point.x},${point.y}`).join(' '); }
-  get chartArea(): string {
-    const points = this.chartPoints;
-    return points.length ? `${points[0].x},125 ${points.map(point => `${point.x},${point.y}`).join(' ')} ${points[points.length - 1].x},125` : '';
+  accuracyPercent(point: { totalCorrect: number; totalQuestions: number }): number {
+    return point.totalQuestions ? Math.round(point.totalCorrect * 100 / point.totalQuestions) : 0;
+  }
+
+  get chartPoints(): { x: number; y: number; width: number; date: string; score: number; title: string; totalCorrect: number; totalQuestions: number }[] {
+    const trend = this.summary()?.scoreTrend ?? [];
+    if (!trend.length) return [];
+    const plotWidth = 366;
+    const slotWidth = plotWidth / trend.length;
+    const barWidth = Math.min(42, slotWidth * 0.58);
+    return trend.map((item, index) => ({
+      x: 34 + slotWidth * (index + 0.5),
+      y: 125 - Math.max(3, (Math.max(0, Math.min(990, item.totalScore)) / this.chartScaleMax) * 101),
+      width: barWidth,
+      date: this.formatDate(item.submittedAt).split(',')[0],
+      score: item.totalScore,
+      title: item.testTitle,
+      totalCorrect: item.totalCorrect,
+      totalQuestions: item.totalQuestions
+    }));
   }
   get listeningPercent(): number { return Math.max(0, Math.min(100, Math.round((this.summary()?.listeningScore ?? 0) * 100 / 495))); }
   get readingPercent(): number { return Math.max(0, Math.min(100, Math.round((this.summary()?.readingScore ?? 0) * 100 / 495))); }

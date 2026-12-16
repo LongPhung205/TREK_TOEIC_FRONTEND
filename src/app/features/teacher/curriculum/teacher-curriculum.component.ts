@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CurriculumService } from '../../../core/services/curriculum.service';
-import { TeacherService } from '../../../core/services/teacher.service';
-import { UserStateService } from '../../../core/services/user-state.service';
-import { CurriculumLesson, CreateLessonRequest, UpdateLessonRequest } from '../../../core/models/curriculum.model';
-import { TeacherClassSummary } from '../../../core/models/teacher.model';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal, computed} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray} from '@angular/forms';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {CurriculumService} from '../../../core/services/curriculum.service';
+import {TeacherService} from '../../../core/services/teacher.service';
+import {UserStateService} from '../../../core/services/user-state.service';
+import {CurriculumLesson, CreateLessonRequest, UpdateLessonRequest} from '../../../core/models/curriculum.model';
+import {TeacherClassSummary} from '../../../core/models/teacher.model';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-teacher-curriculum',
@@ -18,11 +19,13 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TeacherCurriculumComponent implements OnInit {
+  readonly activeClassTab: string = 'curriculum';
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly curriculumService = inject(CurriculumService);
   private readonly teacherService = inject(TeacherService);
   private readonly userState = inject(UserStateService);
+  private readonly translationService = inject(TranslationService);
   private readonly fb = inject(FormBuilder);
 
   readonly isAdmin = computed(() => this.userState.currentUser()?.role === 'ADMIN');
@@ -31,6 +34,8 @@ export class TeacherCurriculumComponent implements OnInit {
   readonly lessons = signal<CurriculumLesson[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly isSaving = signal<boolean>(false);
+  readonly isUploadingFile = signal<boolean>(false);
+  readonly selectedFileName = signal<string>('');
   readonly isDownloadingZip = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly toastMessage = signal<string | null>(null);
@@ -122,7 +127,8 @@ export class TeacherCurriculumComponent implements OnInit {
           this.currentClass.set(found);
         }
       },
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
@@ -145,6 +151,7 @@ export class TeacherCurriculumComponent implements OnInit {
 
   openCreateModal(): void {
     this.editingLessonId.set(null);
+    this.selectedFileName.set('');
     this.lessonForm.reset({
       lessonNumber: this.lessons().length + 1 <= 24 ? this.lessons().length + 1 : 1,
       title: '',
@@ -161,6 +168,7 @@ export class TeacherCurriculumComponent implements OnInit {
 
   openEditModal(lesson: CurriculumLesson): void {
     this.editingLessonId.set(lesson.id);
+    this.selectedFileName.set(lesson.documentUrls?.[0] ? this.fileNameFromUrl(lesson.documentUrls[0]) : '');
     this.documentUrlsArray.clear();
     if (lesson.documentUrls && lesson.documentUrls.length > 0) {
       lesson.documentUrls.forEach((url) => this.addDocumentUrl(url));
@@ -182,9 +190,44 @@ export class TeacherCurriculumComponent implements OnInit {
   closeModal(): void {
     this.isModalOpen.set(false);
     this.editingLessonId.set(null);
+    this.selectedFileName.set('');
+  }
+
+  onLessonFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.isUploadingFile.set(true);
+    this.curriculumService.uploadMaterial(this.classId(), file).subscribe({
+      next: (res) => {
+        this.documentUrlsArray.clear();
+        if (res.data) this.addDocumentUrl(res.data);
+        this.selectedFileName.set(file.name);
+        this.isUploadingFile.set(false);
+      },
+      error: (err) => {
+        this.isUploadingFile.set(false);
+        this.showToast(err.error?.message || this.translationService.translate('teacher.materialUploadFailed'));
+      }
+    });
+    input.value = '';
+  }
+
+  private fileNameFromUrl(url: string): string {
+    try {
+      return decodeURIComponent(url.split('/').pop()?.split('?')[0] || url);
+    } catch {
+      return url;
+    }
   }
 
   saveLesson(): void {
+    if (!this.editingLessonId() && this.documentUrlsArray.length === 0) {
+      this.showToast(this.translationService.translate('teacher.materialFileRequired'));
+      return;
+    }
+    if (this.isUploadingFile()) return;
     if (this.lessonForm.invalid) {
       this.lessonForm.markAllAsTouched();
       return;
@@ -199,6 +242,7 @@ export class TeacherCurriculumComponent implements OnInit {
 
     if (editingId) {
       const updateReq: UpdateLessonRequest = {
+        lessonNumber: formVal.lessonNumber,
         title: formVal.title,
         sessionObjective: formVal.sessionObjective,
         grammarFocus: formVal.grammarFocus,

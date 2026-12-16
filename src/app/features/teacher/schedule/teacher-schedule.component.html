@@ -1,25 +1,12 @@
 <div class="teacher-schedule-page">
-  <!-- Header -->
-  <header class="schedule-header">
-    <div class="header-inner">
-      <div class="header-title-box">
-        <div class="breadcrumb">
-          <a routerLink="/teacher" class="crumb-link">{{ 'teacher.dashboard' | translate }}</a>
-          <span class="crumb-sep">&rsaquo;</span>
-          <span class="current">{{ 'teacher.weekScheduleTitle' | translate }}</span>
-        </div>
-        <h1>{{ 'teacher.weekScheduleTitle' | translate }}</h1>
-        <p class="subtitle">{{ 'teacher.weekScheduleSubtitle' | translate }}</p>
-      </div>
-
-      <div class="header-actions">
-        <a routerLink="/teacher" class="btn-top-action back">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          <span>{{ 'teacher.dashboard' | translate }}</span>
-        </a>
-      </div>
+  <header class="schedule-hero">
+    <div class="hero-copy">
+      <span class="material-symbols-outlined hero-icon" aria-hidden="true">calendar_month</span>
+      <div><h1>{{ 'teacher.weekScheduleTitle' | translate }}</h1>
+        <p>{{ 'teacher.weekScheduleSubtitle' | translate }}</p></div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span class="material-symbols-outlined">event_available</span><span
+      class="material-symbols-outlined">menu_book</span><span class="material-symbols-outlined">workspace_premium</span>
     </div>
   </header>
 
@@ -32,132 +19,59 @@
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        <span>{{ errorMessage() }}</span>
+        <span>{{ (errorMessage() ?? '') | translate }}</span>
       </div>
     }
 
-    <!-- 4 KPI Cards -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon-wrapper primary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Tổng Ca Dạy Tuần Này</span>
-          <span class="stat-value text-primary">{{ totalSessionsInWeek() }} <small>ca học</small></span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon-wrapper success">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Lớp Giảng Dạy Trong Tuần</span>
-          <span class="stat-value text-success">{{ totalClassesInWeek() }} <small>lớp học</small></span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon-wrapper warning">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Ca Dạy Ngày Hôm Nay</span>
-          <span class="stat-value text-warning">{{ todaySessionsCount() }} <small>ca học</small></span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon-wrapper info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">Tổng Số Giờ Giảng Dạy</span>
-          <span class="stat-value text-info">{{ totalTeachingHours() }} <small>giờ</small></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Controls Bar -->
-    <section class="controls-bar">
-      <!-- Mode Toggle -->
-      <div class="mode-toggle">
-        <button
-          type="button"
-          class="mode-btn"
-          [class.active]="viewMode() === 'BY_SHIFT'"
-          (click)="setMode('BY_SHIFT')"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          Theo Ca Học (Sáng/Chiều/Tối)
+    <section class="schedule-controls">
+      <div class="schedule-tabs" role="tablist" [attr.aria-label]="'teacher.weekScheduleTitle' | translate">
+        <button type="button" class="schedule-tab" [class.active]="viewMode() === 'BY_SHIFT'"
+                (click)="setMode('BY_SHIFT')"><span class="material-symbols-outlined" aria-hidden="true">calendar_view_week</span>{{ 'teacher.scheduleViewByShift' | translate }}
         </button>
-        <button
-          type="button"
-          class="mode-btn"
-          [class.active]="viewMode() === 'BY_CLASS'"
-          (click)="setMode('BY_CLASS')"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          Theo Lớp Học Phụ Trách
+        <button type="button" class="schedule-tab" [class.active]="viewMode() === 'BY_CLASS'"
+                (click)="setMode('BY_CLASS')"><span class="material-symbols-outlined"
+                                                    aria-hidden="true">view_list</span>{{ 'teacher.scheduleViewByClass' | translate }}
         </button>
       </div>
-
-      <!-- Week Navigator -->
-      <div class="week-navigator">
-        <button type="button" class="btn-nav" (click)="prevWeek()" title="Tuần trước">
-          &lsaquo; {{ 'teacher.prevWeek' | translate }}
-        </button>
-        <button type="button" class="btn-today" (click)="resetToToday()" title="Trở về tuần hiện tại">
-          {{ 'teacher.thisWeek' | translate }}
-        </button>
-        <button type="button" class="btn-nav" (click)="nextWeek()" title="Tuần sau">
-          {{ 'teacher.nextWeek' | translate }} &rsaquo;
-        </button>
-        <div class="date-picker-box">
-          <input
-            type="date"
-            [value]="currentDate()"
-            (change)="onDatePick($event)"
-            title="Chọn ngày bất kỳ để nhảy đến tuần tương ứng"
-          />
+      <div class="schedule-toolbar">
+        <div class="week-navigator">
+          <button type="button" class="btn-nav icon-nav" (click)="prevWeek()" [title]="'teacher.prevWeek' | translate"
+                  [attr.aria-label]="'teacher.prevWeek' | translate"><span class="material-symbols-outlined"
+                                                                           aria-hidden="true">chevron_left</span>
+          </button>
+          <span class="week-range-label"><span class="material-symbols-outlined"
+                                               aria-hidden="true">calendar_month</span>{{ 'teacher.weekLabel' | translate }} {{ formatShortDate(weekRange().startDate) }}
+            &middot; {{ formatShortDate(weekRange().endDate) }}</span>
+          <button type="button" class="btn-nav icon-nav" (click)="nextWeek()" [title]="'teacher.nextWeek' | translate"
+                  [attr.aria-label]="'teacher.nextWeek' | translate"><span class="material-symbols-outlined"
+                                                                           aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn-today" (click)="resetToToday()"><span class="material-symbols-outlined"
+                                                                                 aria-hidden="true">today</span>{{ 'teacher.scheduleToday' | translate }}
+          </button>
+          <label class="date-picker-box"><span class="sr-only">{{ 'teacher.schedulePickDate' | translate }}</span><input
+            type="date" [value]="currentDate()" (change)="onDatePick($event)"
+            [title]="'teacher.schedulePickDate' | translate"/></label>
         </div>
       </div>
     </section>
 
     <!-- Master Timetable Grid -->
-    <section class="grid-card">
-      <div class="grid-table-responsive">
-        <table class="timetable-matrix-table">
-          <thead>
+    <div class="schedule-board-layout">
+      <section class="grid-card">
+        <div class="grid-table-responsive">
+          <table class="timetable-matrix-table">
+            <thead>
             <tr>
               <th class="col-room-header">
                 <div class="room-header-title">
-                  {{ viewMode() === 'BY_SHIFT' ? 'Khung Giờ / Ca Học' : 'Lớp Học Phụ Trách' }}
+                  {{ (viewMode() === 'BY_SHIFT' ? 'teacher.scheduleTimeSlot' : 'teacher.scheduleAssignedClass') | translate }}
                 </div>
                 <div class="room-header-sub">
-                  Tuần {{ formatShortDate(weekRange().startDate) }} - {{ formatShortDate(weekRange().endDate) }}
+                  {{ 'teacher.weekLabel' | translate }} {{ formatShortDate(weekRange().startDate) }}
+                  - {{ formatShortDate(weekRange().endDate) }}
                 </div>
               </th>
               @for (dateStr of weekRange().dates; track dateStr; let i = $index) {
@@ -166,115 +80,198 @@
                   [class.today-header]="isToday(dateStr)"
                 >
                   <div class="day-name">
-                    @if (i === 0) { Thứ 2 }
-                    @else if (i === 1) { Thứ 3 }
-                    @else if (i === 2) { Thứ 4 }
-                    @else if (i === 3) { Thứ 5 }
-                    @else if (i === 4) { Thứ 6 }
-                    @else if (i === 5) { Thứ 7 }
-                    @else { Chủ Nhật }
+                    {{ dayLabelKey(i) | translate }}
                   </div>
                   <div class="day-date">{{ formatShortDate(dateStr) }}</div>
                   @if (isToday(dateStr)) {
-                    <span class="badge-today-pill">Hôm nay</span>
+                    <span class="badge-today-pill">{{ 'teacher.scheduleToday' | translate }}</span>
                   }
                 </th>
               }
             </tr>
-          </thead>
-          <tbody>
-            @if (isLoading()) {
-              <tr>
-                <td colspan="8" class="grid-loading">
-                  <div class="spinner"></div>
-                  <span>Đang tải ma trận thời khóa biểu tuần...</span>
-                </td>
-              </tr>
-            } @else if (matrixRows().length === 0) {
-              <tr>
-                <td colspan="8" class="grid-empty">
-                  <p>Không có ca giảng dạy nào trong tuần được chọn.</p>
-                </td>
-              </tr>
-            } @else {
-              @for (row of matrixRows(); track row.rowId) {
+            </thead>
+            <tbody>
+              @if (isLoading()) {
                 <tr>
-                  <!-- Row Info Column -->
-                  <td class="cell-room-info">
-                    <div class="room-badge-row">
-                      <span class="room-code-badge">{{ row.title }}</span>
-                      @if (row.tag) {
-                        <span class="room-campus-tag" [class.online]="row.tag === 'ONLINE'">{{ row.tag }}</span>
-                      }
-                    </div>
-                    <div class="room-capacity-meta">
-                      {{ row.subtitle }}
-                    </div>
-                    <div class="room-util-meta">
-                      <span class="total-sessions-badge">{{ row.totalSessions }} ca dạy</span>
-                    </div>
+                  <td colspan="8" class="grid-loading">
+                    <div class="spinner"></div>
+                    <span>{{ 'teacher.scheduleLoading' | translate }}</span>
                   </td>
+                </tr>
+              } @else if (matrixRows().length === 0) {
+                <tr>
+                  <td colspan="8" class="grid-empty">
+                    <p>{{ 'teacher.scheduleEmpty' | translate }}</p>
+                  </td>
+                </tr>
+              } @else {
+                @for (row of matrixRows(); track row.rowId) {
+                  <tr>
+                    <!-- Row Info Column -->
+                    <td class="cell-room-info">
+                      <div class="room-badge-row">
+                        <span class="room-code-badge">{{ row.title }}</span>
+                        @if (row.tag) {
+                          <span class="room-campus-tag"
+                                [class.online]="row.tag === 'ONLINE'">{{ learningFormatKey(row.tag) | translate }}</span>
+                        }
+                      </div>
+                      <div class="room-capacity-meta">
+                        {{ row.subtitle }}
+                      </div>
+                      <div class="room-util-meta">
+                        <span
+                          class="total-sessions-badge">{{ row.totalSessions }} {{ 'teacher.scheduleSessionUnit' | translate }}</span>
+                      </div>
+                    </td>
 
-                  <!-- 7 Daily Cells -->
-                  @for (cell of row.cells; track cell.date) {
-                    <td
-                      class="cell-daily-slot"
-                      [class.today-cell]="isToday(cell.date)"
-                    >
-                      @if (cell.sessions.length === 0) {
-                        <div class="empty-slot-label">Trống</div>
-                      } @else {
-                        <div class="sessions-stack">
-                          @for (session of cell.sessions; track session.id) {
-                            <div
-                              class="session-box"
-                              (click)="openSessionDetail(session)"
-                              [class.substitute]="session.isSubstitute"
-                              [class.makeup]="session.sessionType === 'MAKEUP'"
-                              [title]="'Xem chi tiết ca học: ' + session.classCode"
-                            >
-                              <div class="session-box-header">
+                    <!-- 7 Daily Cells -->
+                    @for (cell of row.cells; track cell.date) {
+                      <td
+                        class="cell-daily-slot"
+                        [class.today-cell]="isToday(cell.date)"
+                      >
+                        @if (cell.sessions.length === 0) {
+                          <div class="empty-slot-label">{{ 'teacher.scheduleEmptySlot' | translate }}</div>
+                        } @else {
+                          <div class="sessions-stack">
+                            @for (session of cell.sessions; track session.id) {
+                              <div
+                                class="session-box"
+                                [ngClass]="'class-color-' + classColorIndex(session.classCode)"
+                                (click)="openSessionDetail(session)"
+                                [class.substitute]="session.isSubstitute"
+                                [class.makeup]="session.sessionType === 'MAKEUP'"
+                                [class.started-session]="hasSessionStarted(session.sessionDate, session.startTime) && session.status !== 'COMPLETED' && session.status !== 'CANCELLED'"
+                                [class.upcoming-session]="!hasSessionStarted(session.sessionDate, session.startTime) && session.status !== 'COMPLETED' && session.status !== 'CANCELLED'"
+                                [title]="('teacher.scheduleViewSession' | translate) + ': ' + session.classCode"
+                              >
+                                <div class="session-box-header">
                                 <span class="session-shift-time">
                                   {{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }}
                                 </span>
-                                @if (session.isSubstitute) {
-                                  <span class="substitute-pill" title="Giảng viên dạy thay">[DT]</span>
-                                }
-                                @if (session.sessionType === 'MAKEUP') {
-                                  <span class="makeup-pill" title="Ca học bù">[HB]</span>
-                                }
-                              </div>
-                              <div class="session-class-code">{{ session.classCode }}</div>
-                              <div class="session-meta-row">
-                                <span class="session-number-tag">{{ 'teacher.session' | translate }} {{ session.sessionNumber }}</span>
-                                <span class="session-loc">
-                                  {{ session.classroomCode || (session.classroomCampus === 'CAU_GIAY' ? 'P.Cầu Giấy' : (session.classroomCampus === 'BACH_KHOA' ? 'P.Bách Khoa' : 'Online')) }}
+                                  @if (session.isSubstitute) {
+                                    <span class="substitute-pill"
+                                          [title]="'teacher.scheduleSubstituteTitle' | translate">[{{ 'teacher.scheduleSubstituteShort' | translate }}
+                                      ]</span>
+                                  }
+                                  @if (session.sessionType === 'MAKEUP') {
+                                    <span class="makeup-pill"
+                                          [title]="'teacher.scheduleMakeupTitle' | translate">[{{ 'teacher.scheduleMakeupShort' | translate }}
+                                      ]</span>
+                                  }
+                                </div>
+                                <div class="session-class-code">{{ session.classCode }}</div>
+                                <div class="session-meta-row">
+                                  <span
+                                    class="session-number-tag">{{ 'teacher.session' | translate }} {{ session.sessionNumber }}</span>
+                                  <span class="session-loc">
+                                  {{ session.classroomCode || ((session.classroomCampus === 'CAU_GIAY' ? 'teacher.scheduleCampusShortCauGiay' : session.classroomCampus === 'BACH_KHOA' ? 'teacher.scheduleCampusShortBachKhoa' : 'teacher.scheduleFormatOnline') | translate) }}
                                 </span>
+                                </div>
+                                <div class="session-footer-meta">
+                                  @if (session.status === 'COMPLETED') {
+                                    <span
+                                      class="status-indicator completed">{{ 'teacher.scheduleStatusCompleted' | translate }}</span>
+                                  } @else if (session.status === 'CANCELLED') {
+                                    <span
+                                      class="status-indicator cancelled">{{ 'teacher.scheduleStatusCancelled' | translate }}</span>
+                                  } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
+                                    <span
+                                      class="status-indicator started">{{ 'teacher.scheduleStatusStarted' | translate }}</span>
+                                  } @else {
+                                    <span
+                                      class="status-indicator scheduled">{{ 'teacher.scheduleStatusUpcoming' | translate }}</span>
+                                  }
+                                </div>
                               </div>
-                              <div class="session-footer-meta">
-                                @if (session.status === 'COMPLETED') {
-                                  <span class="status-indicator completed">Đã dạy</span>
-                                } @else if (session.status === 'CANCELLED') {
-                                  <span class="status-indicator cancelled">Nghỉ</span>
-                                } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
-                                  <span class="status-indicator started">Đã bắt đầu</span>
-                                } @else {
-                                  <span class="status-indicator scheduled">Sắp tới</span>
-                                }
-                              </div>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </td>
-                  }
-                </tr>
+                            }
+                          </div>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
               }
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="schedule-sidebar">
+        <section class="side-panel today-panel">
+          <header class="side-panel-heading"><span class="material-symbols-outlined" aria-hidden="true">today</span>
+            <div><h2>{{ 'teacher.scheduleTodayPanel' | translate }}</h2>
+              <p>{{ 'teacher.scheduleToday' | translate }} &middot; {{ formatShortDate(todayDateString()) }}</p></div>
+          </header>
+          @if (todaySessions().length === 0) {
+            <div class="side-empty">{{ 'teacher.scheduleNoTodaySessions' | translate }}</div>
+          } @else {
+            <div class="side-session-list">@for (session of todaySessions(); track session.id) {
+              <button type="button" class="side-session" [ngClass]="'class-color-' + classColorIndex(session.classCode)"
+                      (click)="openSessionDetail(session)"
+                      [class.started-session]="hasSessionStarted(session.sessionDate, session.startTime) && session.status !== 'COMPLETED' && session.status !== 'CANCELLED'"
+                      [class.upcoming-session]="!hasSessionStarted(session.sessionDate, session.startTime) && session.status !== 'COMPLETED' && session.status !== 'CANCELLED'">
+                <span class="side-session-time">{{ session.startTime.substring(0, 5) }}
+                  &middot; {{ session.endTime.substring(0, 5) }}</span>
+                <span class="side-session-color"></span><span class="side-session-info"><strong>{{ session.classCode }}
+                &middot; {{ session.className || session.courseName || '' }}</strong><small>{{ 'teacher.session' | translate }} {{ session.sessionNumber }}
+                &middot; {{ session.classroomCode || (learningFormatKey(session.learningFormat) | translate) }}</small><em>{{ sessionStateKey(session) | translate }}</em></span>
+                @if (session.learningFormat === 'ONLINE' && session.status !== 'COMPLETED' && session.status !== 'CANCELLED') {
+                  <span class="join-session" aria-hidden="true"><span class="material-symbols-outlined">videocam</span></span>
+                }
+              </button>
+            }</div>
+          }
+        </section>
+
+        <section class="side-panel next-panel">
+          <header class="side-panel-heading"><span class="material-symbols-outlined"
+                                                   aria-hidden="true">play_circle</span>
+            <div><h2>{{ 'teacher.scheduleNextSession' | translate }}</h2></div>
+          </header>
+          @if (nextSession(); as next) {
+            <button type="button" class="next-session-card" (click)="openSessionDetail(next)"><span
+              class="next-icon material-symbols-outlined"
+              aria-hidden="true">groups</span><span><strong>{{ next.classCode }}
+              &middot; {{ next.className || next.courseName || '' }}</strong><small>{{ formatShortDate(next.sessionDate) }}
+              &middot; {{ next.startTime.substring(0, 5) }}
+              &middot; {{ next.endTime.substring(0, 5) }}</small><small>{{ 'teacher.session' | translate }} {{ next.sessionNumber }}</small></span><span
+              class="material-symbols-outlined next-arrow" aria-hidden="true">chevron_right</span></button>
+          } @else {
+            <div class="side-empty">{{ 'teacher.scheduleNoNextSession' | translate }}</div>
+          }
+        </section>
+
+        <section class="side-panel summary-panel">
+          <header class="side-panel-heading"><span class="material-symbols-outlined"
+                                                   aria-hidden="true">monitoring</span>
+            <div><h2>{{ 'teacher.scheduleWeekSummary' | translate }}</h2></div>
+          </header>
+          <div class="summary-metrics">
+            <div><span
+              class="material-symbols-outlined">event</span><strong>{{ totalSessionsInWeek() }}</strong><small>{{ 'teacher.scheduleTotalSessions' | translate }}</small>
+            </div>
+            <div><span
+              class="material-symbols-outlined">groups</span><strong>{{ totalClassesInWeek() }}</strong><small>{{ 'teacher.scheduleTotalClasses' | translate }}</small>
+            </div>
+            <div><span
+              class="material-symbols-outlined">schedule</span><strong>{{ totalTeachingHours() }}</strong><small>{{ 'teacher.scheduleTeachingHours' | translate }}</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-panel legend-panel">
+          <header class="side-panel-heading"><span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <div><h2>{{ 'teacher.scheduleLegend' | translate }}</h2></div>
+          </header>
+          <div class="legend-list">@for (session of classLegend(); track session.classCode; let i = $index) {
+            <span><i
+              [class]="'legend-color color-' + (i % 6)"></i><strong>{{ session.classCode }}</strong><small>{{ learningFormatKey(session.learningFormat) | translate }}</small></span>
+          }</div>
+        </section>
+      </aside>
+    </div>
   </div>
 
   <!-- SESSION DETAIL MODAL -->
@@ -283,7 +280,9 @@
       <div class="modal-container modal-md" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div>
-            <div class="modal-sub">{{ 'teacher.session' | translate }} #{{ s.sessionNumber }} &bull; {{ s.sessionDate }}</div>
+            <div class="modal-sub">{{ 'teacher.session' | translate }} #{{ s.sessionNumber }}
+              &bull; {{ s.sessionDate }}
+            </div>
             <h3>{{ s.classCode }} - {{ s.className || s.classCode }}</h3>
           </div>
           <button type="button" class="close-btn" (click)="closeSessionDetail()">&times;</button>
@@ -292,53 +291,61 @@
         <div class="modal-body">
           <div class="session-detail-grid">
             <div class="detail-item">
-              <label>Khóa Học</label>
-              <div class="detail-val font-semibold">{{ s.courseName || 'Khóa luyện thi TOEIC' }}</div>
+              <label>{{ 'teacher.scheduleCourse' | translate }}</label>
+              <div
+                class="detail-val font-semibold">{{ s.courseName || ('teacher.scheduleDefaultCourse' | translate) }}
+              </div>
             </div>
 
             <div class="detail-item">
-              <label>Thời Gian Giảng Dạy</label>
+              <label>{{ 'teacher.scheduleTeachingTime' | translate }}</label>
               <div class="detail-val font-bold text-primary">
                 {{ s.startTime.substring(0, 5) }} - {{ s.endTime.substring(0, 5) }} ({{ s.sessionDate }})
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Hình Thức & Địa Điểm</label>
+              <label>{{ 'teacher.scheduleFormatLocation' | translate }}</label>
               <div class="detail-val">
                 @if (s.classroomCampus) {
-                  <span>{{ s.classroomCampus === 'CAU_GIAY' ? 'Cơ sở Cầu Giấy' : 'Cơ sở Bách Khoa' }} - {{ s.classroomCode || 'Phòng học' }}</span>
+                  <span>{{ (s.classroomCampus === 'CAU_GIAY' ? 'teacher.scheduleCampusCauGiay' : 'teacher.scheduleCampusBachKhoa') | translate }}
+                    - {{ s.classroomCode || ('teacher.scheduleRoom' | translate) }}</span>
                 } @else {
-                  <span class="badge-online">{{ 'teacher.onlineLivekit' | translate }} ({{ s.livekitRoomName || 'Live Room' }})</span>
+                  <span class="badge-online">{{ 'teacher.onlineLivekit' | translate }}
+                    ({{ s.livekitRoomName || 'Live Room' }})</span>
                 }
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Loại Ca Học</label>
+              <label>{{ 'teacher.scheduleSessionType' | translate }}</label>
               <div class="detail-val">
                 @if (s.isSubstitute) {
-                  <span class="badge-sub">[Dạy Thay] Cho {{ s.originalTeacherName || 'GV chính' }}</span>
+                  <span class="badge-sub">[{{ 'teacher.scheduleSubstituteLabel' | translate }}
+                    ] {{ 'teacher.scheduleFor' | translate }} {{ s.originalTeacherName || ('teacher.scheduleMainTeacher' | translate) }}</span>
                 } @else if (s.sessionType === 'MAKEUP') {
-                  <span class="badge-makeup">[Học Bù] Buổi học bù</span>
+                  <span class="badge-makeup">[{{ 'teacher.scheduleMakeupLabel' | translate }}
+                    ] {{ 'teacher.scheduleMakeupDescription' | translate }}</span>
                 } @else {
-                  <span class="badge-reg">[Chính Thức] Ca giảng dạy định kỳ</span>
+                  <span class="badge-reg">[{{ 'teacher.scheduleRegularLabel' | translate }}
+                    ] {{ 'teacher.scheduleRegularDescription' | translate }}</span>
                 }
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Trạng Thái Buổi Học</label>
+              <label>{{ 'teacher.scheduleSessionStatus' | translate }}</label>
               <div class="detail-val">
-                <span class="status-badge" [class.scheduled]="s.status === 'SCHEDULED'" [class.completed]="s.status === 'COMPLETED'">
-                  {{ s.status }}
+                <span class="status-badge" [class.scheduled]="s.status === 'SCHEDULED'"
+                      [class.completed]="s.status === 'COMPLETED'">
+                  {{ sessionStatusKey(s.status) | translate }}
                 </span>
               </div>
             </div>
 
             @if (s.note) {
               <div class="detail-item full-width">
-                <label>Ghi Chú</label>
+                <label>{{ 'teacher.scheduleNote' | translate }}</label>
                 <div class="detail-val note-box">{{ s.note }}</div>
               </div>
             }
@@ -350,14 +357,15 @@
             {{ 'common.close' | translate }}
           </button>
           @if (s.status === 'COMPLETED') {
-            <a [routerLink]="['/live/sessions', s.id, 'summary']" class="btn btn-summary" (click)="closeSessionDetail()">
+            <a [routerLink]="['/live/sessions', s.id, 'summary']" class="btn btn-summary"
+               (click)="closeSessionDetail()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="16" y1="13" x2="8" y2="13"></line>
                 <line x1="16" y1="17" x2="8" y2="17"></line>
               </svg>
-              <span>Báo Cáo Điểm Danh</span>
+              <span>{{ 'teacher.scheduleAttendanceReport' | translate }}</span>
             </a>
           } @else {
             <a [routerLink]="['/live/sessions', s.id, 'lobby']" class="btn btn-enter" (click)="closeSessionDetail()">
@@ -372,4 +380,3 @@
     </div>
   }
 </div>
-

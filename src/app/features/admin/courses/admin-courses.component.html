@@ -4,12 +4,12 @@
     <div class="header-inner">
       <div class="header-title-box">
         <div class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">Bảng Điều Hành</a>
+          <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
           <span class="crumb-sep">&rsaquo;</span>
-          <span class="current">Quản Trị Khóa Học</span>
+          <span class="current">{{ 'admin.courseManagement.crumb' | translate }}</span>
         </div>
-        <h1>Quản Trị Khóa Học (Course Catalog)</h1>
-        <p class="subtitle">Quản lý danh mục khóa học TOEIC, mục tiêu điểm số, thời lượng, học phí, đề cương và banner giáo trình.</p>
+        <h1>{{ 'admin.courseManagement.crumb' | translate }} (Course Catalog)</h1>
+        <p class="subtitle">{{ 'admin.courseManagement.subtitle' | translate }}</p>
       </div>
 
       <div class="header-controls">
@@ -19,7 +19,7 @@
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            <span>+ Tạo Khóa Học Mới</span>
+            <span>{{ 'admin.courseManagement.create' | translate }}</span>
           </button>
         </div>
       </div>
@@ -68,21 +68,21 @@
         </div>
 
         <div class="filter-actions">
-          <label class="filter-label" for="targetSelect">Mục tiêu ETS:</label>
+          <label class="filter-label" for="targetSelect">{{ 'admin.courseManagement.ets' | translate }}</label>
           <select
             id="targetSelect"
             class="filter-select"
             [ngModel]="targetFilter()"
             (ngModelChange)="targetFilter.set($event)"
           >
-            <option value="ALL">Tất cả mục tiêu điểm</option>
-            <option [value]="450">Khóa 450+ Điểm</option>
-            <option [value]="650">Khóa 650+ Điểm</option>
-            <option [value]="800">Khóa 800+ Điểm</option>
+            <option value="ALL">{{ 'admin.courseManagement.allScores' | translate }}</option>
+            <option [value]="450">{{ 'admin.courseManagement.score450' | translate }}</option>
+            <option [value]="650">{{ 'admin.courseManagement.score650' | translate }}</option>
+            <option [value]="800">{{ 'admin.courseManagement.score800' | translate }}</option>
           </select>
 
           <button type="button" class="btn-create-item" (click)="openCreateModal()">
-            + Tạo Khóa Học Mới
+            {{ 'admin.courseManagement.create' | translate }}
           </button>
         </div>
       </div>
@@ -92,16 +92,16 @@
         <div class="table-responsive">
           <table class="data-table">
             <thead>
-              <tr>
-                <th>ẢNH</th>
-                <th>TÊN KHÓA HỌC & LỘ TRÌNH</th>
-                <th>THỜI LƯỢNG</th>
-                <th>HỌC PHÍ GỐC</th>
-                <th>HỌC PHÍ ƯU ĐÃI</th>
-                <th>LỚP ĐANG MỞ</th>
-                <th>TRẠNG THÁI</th>
-                <th class="text-right">THAO TÁC</th>
-              </tr>
+            <tr>
+              <th>{{ 'admin.courseManagement.image' | translate }}</th>
+              <th>{{ 'admin.courseManagement.coursePath' | translate }}</th>
+              <th>{{ 'admin.courseManagement.duration' | translate }}</th>
+              <th>{{ 'admin.courseManagement.originalFee' | translate }}</th>
+              <th>{{ 'admin.courseManagement.discountFee' | translate }}</th>
+              <th>{{ 'admin.courseManagement.openClasses' | translate }}</th>
+              <th>{{ 'admin.courseManagement.status' | translate }}</th>
+              <th class="text-right">{{ 'admin.courseManagement.actions' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
               @for (c of filteredCourses(); track c.id) {
@@ -110,7 +110,7 @@
                     <div class="code-col banner-only">
                       @if (c.bannerUrl) {
                         <a [href]="c.bannerUrl" target="_blank" class="thumb-wrapper" title="Bấm để xem ảnh gốc">
-                          <img [src]="c.bannerUrl" [alt]="c.courseName" class="course-thumb-img" />
+                          <img [src]="c.bannerUrl" [alt]="c.courseName" class="course-thumb-img"/>
                         </a>
                       } @else {
                         <div class="thumb-wrapper placeholder" title="Chưa có ảnh banner">
@@ -127,7 +127,8 @@
                     <strong class="item-title">{{ c.courseName }}</strong>
                     <div class="course-meta">
                       <span class="course-code-pill">{{ c.courseCode }}</span>
-                      <span class="target-chip" [class.high]="c.targetScore >= 800" [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
+                      <span class="target-chip" [class.high]="c.targetScore >= 800"
+                            [class.mid]="c.targetScore >= 650 && c.targetScore < 800">
                         {{ c.targetScore }}+ Điểm
                       </span>
                       <span class="bullet">&bull;</span>
@@ -135,7 +136,8 @@
                     </div>
                   </td>
                   <td>
-                    <span class="duration-text">{{ c.durationWeeks }} tuần &bull; {{ c.totalSessions }} buổi</span>
+                    <span class="duration-text">{{ c.durationWeeks }}
+                      tuần &bull; {{ c.totalSessions }} {{ 'student.sessions' | translate }}</span>
                   </td>
                   <td>
                     <span class="fee-base">{{ formatCurrency(c.originalFee) }}</span>
@@ -165,12 +167,12 @@
                         class="classes-badge empty clickable"
                         title="Bấm để chuyển sang quản lý lớp"
                       >
-                        0 lớp
+                        {{ 'admin.courseManagement.noClasses' | translate }}
                       </a>
                     }
                   </td>
                   <td>
-                    <span class="status-pill active">Đang tuyển sinh</span>
+                    <span class="status-pill active">{{ 'admin.courseManagement.enrolling' | translate }}</span>
                   </td>
                   <td class="text-right">
                     <div class="actions-group">
@@ -185,21 +187,24 @@
                           <line x1="8" y1="21" x2="16" y2="21"></line>
                           <line x1="12" y1="17" x2="12" y2="21"></line>
                         </svg>
-                        Xem Lớp
+                        {{ 'admin.courseManagement.viewClasses' | translate }}
                       </a>
-                      <button type="button" class="btn-action-sm edit" (click)="openEditCourseModal(c)" title="Sửa thông tin khóa học">
+                      <button type="button" class="btn-action-sm edit" (click)="openEditCourseModal(c)"
+                              title="Sửa thông tin khóa học">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                         </svg>
-                        Sửa
+                        {{ 'admin.courseManagement.edit' | translate }}
                       </button>
-                      <button type="button" class="btn-action-sm danger" (click)="openDeleteCourseModal(c)" title="Xóa khóa học">
+                      <button type="button" class="btn-action-sm danger" (click)="openDeleteCourseModal(c)"
+                              title="Xóa khóa học">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <polyline points="3 6 5 6 21 6"></polyline>
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          <path
+                            d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         </svg>
-                        Xóa
+                        {{ 'admin.courseManagement.delete' | translate }}
                       </button>
                     </div>
                   </td>
@@ -214,8 +219,9 @@
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
-          <h3>Không tìm thấy khóa học nào</h3>
-          <p>Vui lòng thay đổi từ khóa tìm kiếm hoặc nhấn nút Tạo khóa học mới.</p>
+          <h3>{{ 'admin.courseManagement.empty' | translate }}</h3>
+          <p>Vui lòng thay đổi từ khóa tìm kiếm hoặc nhấn nút {{ 'admin.dashboardPage.createCourse' | translate }}
+            mới.</p>
         </div>
       }
     </div>
@@ -233,8 +239,8 @@
               </svg>
             </div>
             <div>
-              <h3>Tạo Khóa Học Mới</h3>
-              <p>Khởi tạo cấu hình khóa học TOEIC trong danh mục đào tạo</p>
+              <h3>{{ 'admin.courseManagement.newTitle' | translate }}</h3>
+              <p>{{ 'admin.courseManagement.newSubtitle' | translate }}</p>
             </div>
           </div>
           <button type="button" class="btn-close-modal" (click)="closeCreateModal()">&times;</button>
@@ -254,7 +260,7 @@
 
           <form (ngSubmit)="submitCreateCourse()" class="form-grid">
             <div class="form-group col-half">
-              <label class="form-label" for="courseCat">Danh mục đào tạo *</label>
+              <label class="form-label" for="courseCat">{{ 'admin.courseManagement.category' | translate }}</label>
               <select id="courseCat" class="form-select" [(ngModel)]="newCourseCategoryId" name="courseCat" required>
                 @for (cat of categories(); track cat.id) {
                   <option [value]="cat.id">{{ cat.categoryName }} ({{ cat.categoryCode }})</option>
@@ -263,47 +269,55 @@
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="cCode">Mã khóa học *</label>
-              <input id="cCode" type="text" class="form-input" placeholder="VD: TOEIC-650-FAST" [(ngModel)]="newCourseCode" name="cCode" required />
+              <label class="form-label" for="cCode">{{ 'admin.courseCodeLabel' | translate }}</label>
+              <input id="cCode" type="text" class="form-input" placeholder="VD: TOEIC-650-FAST"
+                     [(ngModel)]="newCourseCode" name="cCode" required/>
             </div>
 
             <div class="form-group col-full">
-              <label class="form-label" for="cName">Tên khóa học (Tiếng Việt) *</label>
-              <input id="cName" type="text" class="form-input" placeholder="VD: Khóa Luyện Thi TOEIC 650+ Bứt Phá" [(ngModel)]="newCourseName" name="cName" required />
+              <label class="form-label" for="cName">{{ 'admin.courseManagement.courseNameVi' | translate }}</label>
+              <input id="cName" type="text" class="form-input" placeholder="VD: Khóa Luyện Thi TOEIC 650+ Bứt Phá"
+                     [(ngModel)]="newCourseName" name="cName" required/>
             </div>
 
             <div class="form-group col-full">
-              <label class="form-label" for="cNameEn">Tên khóa học (Tiếng Anh)</label>
-              <input id="cNameEn" type="text" class="form-input" placeholder="VD: TOEIC 650+ Breakthrough Course" [(ngModel)]="newCourseNameEn" name="cNameEn" />
+              <label class="form-label" for="cNameEn">{{ 'admin.courseManagement.courseNameEn' | translate }}</label>
+              <input id="cNameEn" type="text" class="form-input" placeholder="VD: TOEIC 650+ Breakthrough Course"
+                     [(ngModel)]="newCourseNameEn" name="cNameEn"/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="cTarget">Mục tiêu ETS (Score) *</label>
-              <input id="cTarget" type="number" class="form-input" min="0" max="990" [(ngModel)]="newCourseTargetScore" name="cTarget" required />
+              <label class="form-label" for="cTarget">{{ 'admin.courseManagement.target' | translate }}</label>
+              <input id="cTarget" type="number" class="form-input" min="0" max="990" [(ngModel)]="newCourseTargetScore"
+                     name="cTarget" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="cWeeks">Thời lượng học (tuần) *</label>
-              <input id="cWeeks" type="number" class="form-input" min="1" max="52" [(ngModel)]="newCourseDurationWeeks" name="cWeeks" required />
+              <label class="form-label" for="cWeeks">{{ 'admin.courseManagement.durationWeeks' | translate }}</label>
+              <input id="cWeeks" type="number" class="form-input" min="1" max="52" [(ngModel)]="newCourseDurationWeeks"
+                     name="cWeeks" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="cTotal">Tổng số buổi học *</label>
-              <input id="cTotal" type="number" class="form-input" min="1" max="200" [(ngModel)]="newCourseTotalSessions" name="cTotal" required />
+              <label class="form-label" for="cTotal">{{ 'admin.totalSessionsLabel' | translate }}</label>
+              <input id="cTotal" type="number" class="form-input" min="1" max="200" [(ngModel)]="newCourseTotalSessions"
+                     name="cTotal" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="cFee">Học phí gốc (VNĐ) *</label>
-              <input id="cFee" type="number" class="form-input" placeholder="VD: 4500000" [(ngModel)]="newCourseOriginalFee" name="cFee" required />
+              <label class="form-label" for="cFee">{{ 'admin.originalFeeLabel' | translate }}</label>
+              <input id="cFee" type="number" class="form-input" placeholder="VD: 4500000"
+                     [(ngModel)]="newCourseOriginalFee" name="cFee" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="cDiscount">Học phí ưu đãi (nếu có)</label>
-              <input id="cDiscount" type="number" class="form-input" placeholder="VD: 3990000" [(ngModel)]="newCourseDiscountedFee" name="cDiscount" />
+              <label class="form-label" for="cDiscount">{{ 'admin.colFee' | translate }} ưu đãi (nếu có)</label>
+              <input id="cDiscount" type="number" class="form-input" placeholder="VD: 3990000"
+                     [(ngModel)]="newCourseDiscountedFee" name="cDiscount"/>
             </div>
 
             <div class="form-group col-full banner-upload-group">
-              <label class="form-label">Ảnh Banner Khóa Học (Lưu trên MinIO S3)</label>
+              <label class="form-label">{{ 'admin.courseManagement.banner' | translate }}</label>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -314,7 +328,7 @@
 
               @if (newCourseBannerUrl) {
                 <div class="banner-preview-box">
-                  <img [src]="newCourseBannerUrl" alt="Course Banner Preview" class="banner-thumb" />
+                  <img [src]="newCourseBannerUrl" alt="Course Banner Preview" class="banner-thumb"/>
                   <div class="banner-meta">
                     <span class="banner-url-txt" [title]="newCourseBannerUrl">{{ newCourseBannerUrl }}</span>
                     <span class="minio-tag">
@@ -324,14 +338,14 @@
                         <line x1="6" y1="6" x2="6.01" y2="6"></line>
                         <line x1="6" y1="18" x2="6.01" y2="18"></line>
                       </svg>
-                      Lưu trữ MinIO S3
+                      {{ 'admin.courseManagement.minio' | translate }}
                     </span>
                     <div class="banner-actions">
                       <button type="button" class="btn-change-banner" (click)="createBannerFileInput.click()">
-                        Đổi ảnh khác
+                        {{ 'admin.courseManagement.changeImage' | translate }}
                       </button>
                       <button type="button" class="btn-remove-banner" (click)="removeBanner('create')">
-                        Xóa ảnh
+                        {{ 'admin.courseManagement.delete' | translate }} ảnh
                       </button>
                     </div>
                   </div>
@@ -341,7 +355,7 @@
                   @if (isUploadingBanner() && bannerUploadTarget() === 'create') {
                     <div class="upload-loading">
                       <div class="spinner-small"></div>
-                      <span>Đang tải tệp lên MinIO S3 Storage...</span>
+                      <span>{{ 'admin.courseManagement.uploading' | translate }}</span>
                     </div>
                   } @else {
                     <div class="upload-idle">
@@ -353,8 +367,8 @@
                         </svg>
                       </div>
                       <div class="upload-txt">
-                        <strong>Bấm vào đây để chọn ảnh từ máy tính (Folder)</strong>
-                        <span>Hỗ trợ tệp JPG, PNG, WEBP tối đa 10MB (Tự động tải lên MinIO)</span>
+                        <strong>{{ 'admin.courseManagement.chooseImage' | translate }}</strong>
+                        <span>{{ 'admin.courseManagement.fileHint' | translate }}</span>
                       </div>
                     </div>
                   }
@@ -363,14 +377,21 @@
             </div>
 
             <div class="form-group col-full">
-              <label class="form-label" for="cSyllabus">Lộ trình đào tạo (JSON hoặc mô tả tóm tắt)</label>
-              <textarea id="cSyllabus" class="form-textarea" rows="3" placeholder="Chi tiết các tuần học..." [(ngModel)]="newCourseSyllabus" name="cSyllabus"></textarea>
+              <label class="form-label" for="cSyllabus">{{ 'admin.courseManagement.curriculum' | translate }}</label>
+              <textarea id="cSyllabus" class="form-textarea" rows="3" placeholder="Chi tiết các tuần học..."
+                        [(ngModel)]="newCourseSyllabus" name="cSyllabus"></textarea>
             </div>
 
             <div class="form-actions col-full">
-              <button type="button" class="btn-cancel" (click)="closeCreateModal()">Hủy</button>
+              <button type="button" class="btn-cancel"
+                      (click)="closeCreateModal()">{{ 'admin.btnCancel' | translate }}
+              </button>
               <button type="submit" class="btn-submit" [disabled]="isSubmitting()">
-                @if (isSubmitting()) { Đang lưu... } @else { Xác Nhận Tạo Khóa Học }
+                @if (isSubmitting()) {
+                  Đang lưu...
+                } @else {
+                  {{ 'admin.btnConfirm' | translate }} Tạo Khóa Học
+                }
               </button>
             </div>
           </form>
@@ -392,8 +413,8 @@
               </svg>
             </div>
             <div>
-              <h3>Chỉnh Sửa Khóa Học</h3>
-              <p>Mã khóa học: <strong>{{ editCourseCode }}</strong></p>
+              <h3>Chỉnh {{ 'admin.courseManagement.edit' | translate }} Khóa Học</h3>
+              <p>{{ 'admin.courseManagement.courseCode' | translate }} <strong>{{ editCourseCode }}</strong></p>
             </div>
           </div>
           <button type="button" class="btn-close-modal" (click)="closeEditCourseModal()">&times;</button>
@@ -413,31 +434,37 @@
 
           <form class="form-grid" (ngSubmit)="submitUpdateCourse()">
             <div class="form-group col-half">
-              <label class="form-label">Mã khóa học (Không thể sửa)</label>
-              <input type="text" class="form-input readonly" [value]="editCourseCode" disabled />
+              <label class="form-label">{{ 'admin.courseManagement.fixedCode' | translate }}</label>
+              <input type="text" class="form-input readonly" [value]="editCourseCode" disabled/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editCourseStatus">Trạng thái khóa học *</label>
+              <label class="form-label" for="editCourseStatus">{{ 'admin.colStatus' | translate }} khóa học *</label>
               <select id="editCourseStatus" class="form-select" [(ngModel)]="editCourseStatus" name="editCourseStatus">
-                <option value="ACTIVE">Đang tuyển sinh (ACTIVE)</option>
-                <option value="INACTIVE">Tạm dừng tuyển sinh (INACTIVE)</option>
+                <option value="ACTIVE">{{ 'admin.courseManagement.enrolling' | translate }} (ACTIVE)</option>
+                <option value="INACTIVE">{{ 'admin.inactive' | translate }} tuyển sinh (INACTIVE)</option>
               </select>
             </div>
 
             <div class="form-group col-full">
-              <label class="form-label" for="editCourseName">Tên khóa học *</label>
-              <input id="editCourseName" type="text" class="form-input" [(ngModel)]="editCourseName" name="editCourseName" required />
+              <label class="form-label" for="editCourseName">{{ 'admin.courseNameLabel' | translate }}</label>
+              <input id="editCourseName" type="text" class="form-input" [(ngModel)]="editCourseName"
+                     name="editCourseName" required/>
             </div>
 
             <div class="form-group col-full">
-              <label class="form-label" for="editCourseNameEn">Tên khóa học (Tiếng Anh)</label>
-              <input id="editCourseNameEn" type="text" class="form-input" placeholder="VD: TOEIC 750+ Fast-Track Mastery" [(ngModel)]="editCourseNameEn" name="editCourseNameEn" />
+              <label class="form-label"
+                     for="editCourseNameEn">{{ 'admin.courseManagement.courseNameEn' | translate }}</label>
+              <input id="editCourseNameEn" type="text" class="form-input"
+                     placeholder="VD: TOEIC 750+ Fast-Track Mastery" [(ngModel)]="editCourseNameEn"
+                     name="editCourseNameEn"/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editCourseCat">Danh mục phân loại *</label>
-              <select id="editCourseCat" class="form-select" [(ngModel)]="editCourseCategoryId" name="editCourseCat" required>
+              <label class="form-label"
+                     for="editCourseCat">{{ 'admin.courseManagement.categoryRequired' | translate }}</label>
+              <select id="editCourseCat" class="form-select" [(ngModel)]="editCourseCategoryId" name="editCourseCat"
+                      required>
                 @for (cat of categories(); track cat.id) {
                   <option [value]="cat.id">{{ cat.categoryName }} ({{ cat.categoryCode }})</option>
                 }
@@ -445,33 +472,39 @@
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editTargetScore">Mục tiêu đầu ra (Score: 0-990) *</label>
-              <input id="editTargetScore" type="number" class="form-input" min="0" max="990" [(ngModel)]="editCourseTargetScore" name="editTargetScore" required />
+              <label class="form-label" for="editTargetScore">{{ 'admin.courseManagement.outcome' | translate }}</label>
+              <input id="editTargetScore" type="number" class="form-input" min="0" max="990"
+                     [(ngModel)]="editCourseTargetScore" name="editTargetScore" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editDurationWeeks">Thời lượng học (tuần) *</label>
-              <input id="editDurationWeeks" type="number" class="form-input" min="1" max="52" [(ngModel)]="editCourseDurationWeeks" name="editDurationWeeks" required />
+              <label class="form-label"
+                     for="editDurationWeeks">{{ 'admin.courseManagement.durationWeeks' | translate }}</label>
+              <input id="editDurationWeeks" type="number" class="form-input" min="1" max="52"
+                     [(ngModel)]="editCourseDurationWeeks" name="editDurationWeeks" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editTotalSessions">Tổng số buổi học *</label>
-              <input id="editTotalSessions" type="number" class="form-input" min="1" max="200" [(ngModel)]="editCourseTotalSessions" name="editTotalSessions" required />
+              <label class="form-label" for="editTotalSessions">{{ 'admin.totalSessionsLabel' | translate }}</label>
+              <input id="editTotalSessions" type="number" class="form-input" min="1" max="200"
+                     [(ngModel)]="editCourseTotalSessions" name="editTotalSessions" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editOriginalFee">Học phí gốc (VNĐ) *</label>
-              <input id="editOriginalFee" type="number" class="form-input" [(ngModel)]="editCourseOriginalFee" name="editOriginalFee" required />
+              <label class="form-label" for="editOriginalFee">{{ 'admin.originalFeeLabel' | translate }}</label>
+              <input id="editOriginalFee" type="number" class="form-input" [(ngModel)]="editCourseOriginalFee"
+                     name="editOriginalFee" required/>
             </div>
 
             <div class="form-group col-half">
-              <label class="form-label" for="editDiscountedFee">Học phí ưu đãi (nếu có)</label>
-              <input id="editDiscountedFee" type="number" class="form-input" [(ngModel)]="editCourseDiscountedFee" name="editDiscountedFee" />
+              <label class="form-label" for="editDiscountedFee">{{ 'admin.colFee' | translate }} ưu đãi (nếu có)</label>
+              <input id="editDiscountedFee" type="number" class="form-input" [(ngModel)]="editCourseDiscountedFee"
+                     name="editDiscountedFee"/>
             </div>
 
             <div class="form-group col-full banner-upload-group">
-              <label class="form-label">Ảnh Banner / Đại diện khóa học (Lưu trên MinIO S3)</label>
-              
+              <label class="form-label">{{ 'admin.courseManagement.editBanner' | translate }}</label>
+
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -482,7 +515,7 @@
 
               @if (editCourseBannerUrl) {
                 <div class="banner-preview-box">
-                  <img [src]="editCourseBannerUrl" alt="Course Banner Preview" class="banner-thumb" />
+                  <img [src]="editCourseBannerUrl" alt="Course Banner Preview" class="banner-thumb"/>
                   <div class="banner-meta">
                     <span class="banner-url-txt" [title]="editCourseBannerUrl">{{ editCourseBannerUrl }}</span>
                     <span class="minio-tag">
@@ -492,14 +525,14 @@
                         <line x1="6" y1="6" x2="6.01" y2="6"></line>
                         <line x1="6" y1="18" x2="6.01" y2="18"></line>
                       </svg>
-                      Lưu trữ MinIO S3
+                      {{ 'admin.courseManagement.minio' | translate }}
                     </span>
                     <div class="banner-actions">
                       <button type="button" class="btn-change-banner" (click)="editBannerFileInput.click()">
-                        Đổi ảnh khác
+                        {{ 'admin.courseManagement.changeImage' | translate }}
                       </button>
                       <button type="button" class="btn-remove-banner" (click)="removeBanner('edit')">
-                        Xóa ảnh
+                        {{ 'admin.courseManagement.delete' | translate }} ảnh
                       </button>
                     </div>
                   </div>
@@ -509,7 +542,7 @@
                   @if (isUploadingBanner() && bannerUploadTarget() === 'edit') {
                     <div class="upload-loading">
                       <div class="spinner-small"></div>
-                      <span>Đang tải tệp lên MinIO S3 Storage...</span>
+                      <span>{{ 'admin.courseManagement.uploading' | translate }}</span>
                     </div>
                   } @else {
                     <div class="upload-idle">
@@ -521,8 +554,8 @@
                         </svg>
                       </div>
                       <div class="upload-txt">
-                        <strong>Bấm vào đây để chọn ảnh từ máy tính (Folder)</strong>
-                        <span>Hỗ trợ tệp JPG, PNG, WEBP tối đa 10MB (Tự động tải lên MinIO)</span>
+                        <strong>{{ 'admin.courseManagement.chooseImage' | translate }}</strong>
+                        <span>{{ 'admin.courseManagement.fileHint' | translate }}</span>
                       </div>
                     </div>
                   }
@@ -531,14 +564,22 @@
             </div>
 
             <div class="form-group col-full">
-              <label class="form-label" for="editSyllabus">Lộ trình & Đề cương đào tạo (tóm tắt / JSON)</label>
-              <textarea id="editSyllabus" class="form-textarea" rows="3" [(ngModel)]="editCourseSyllabus" name="editSyllabus"></textarea>
+              <label class="form-label"
+                     for="editSyllabus">{{ 'admin.courseManagement.curriculumEdit' | translate }}</label>
+              <textarea id="editSyllabus" class="form-textarea" rows="3" [(ngModel)]="editCourseSyllabus"
+                        name="editSyllabus"></textarea>
             </div>
 
             <div class="form-actions col-full">
-              <button type="button" class="btn-cancel" (click)="closeEditCourseModal()">Hủy</button>
+              <button type="button" class="btn-cancel"
+                      (click)="closeEditCourseModal()">{{ 'admin.btnCancel' | translate }}
+              </button>
               <button type="submit" class="btn-submit" [disabled]="isUpdatingCourse()">
-                @if (isUpdatingCourse()) { Đang lưu... } @else { Lưu Thay Đổi }
+                @if (isUpdatingCourse()) {
+                  Đang lưu...
+                } @else {
+                  {{ 'admin.btnSave' | translate }}
+                }
               </button>
             </div>
           </form>
@@ -561,19 +602,23 @@
             </svg>
           </div>
 
-          <h3 class="delete-title">Xác Nhận Xóa Khóa Học</h3>
+          <h3
+            class="delete-title">{{ 'admin.btnConfirm' | translate }} {{ 'admin.courseManagement.delete' | translate }}
+            Khóa Học</h3>
           <p class="delete-desc">
-            Bạn có chắc chắn muốn xóa khóa học <strong>{{ deletingCourse()!.courseName }}</strong> (Mã: <code>{{ deletingCourse()!.courseCode }}</code>)?
+            {{ 'admin.courseManagement.deleteConfirm' | translate }}
+            <strong>{{ deletingCourse()!.courseName }}</strong> {{ 'admin.courseManagement.code' | translate }}
+            <code>{{ deletingCourse()!.courseCode }}</code>)?
           </p>
 
           <div class="delete-info-card">
             <div class="info-row">
-              <span>Học phí:</span>
+              <span>{{ 'admin.colFee' | translate }}:</span>
               <strong>{{ formatCurrency(deletingCourse()!.originalFee) }}</strong>
             </div>
             <div class="info-row">
-              <span>Số lớp đang mở:</span>
-              <strong>{{ deletingCourse()!.openClassesCount }} lớp</strong>
+              <span>{{ 'admin.courseManagement.openClassCount' | translate }}</span>
+              <strong>{{ deletingCourse()!.openClassesCount }} {{ 'teacher.classesTabCount' | translate }}</strong>
             </div>
           </div>
 
@@ -589,9 +634,16 @@
           }
 
           <div class="delete-actions">
-            <button type="button" class="btn-cancel" (click)="closeDeleteCourseModal()">Hủy Bỏ</button>
-            <button type="button" class="btn-danger-confirm" [disabled]="isDeletingCourse()" (click)="confirmDeleteCourse()">
-              @if (isDeletingCourse()) { Đang xóa... } @else { Xác Nhận Xóa }
+            <button type="button" class="btn-cancel"
+                    (click)="closeDeleteCourseModal()">{{ 'admin.logoutModalCancel' | translate }}
+            </button>
+            <button type="button" class="btn-danger-confirm" [disabled]="isDeletingCourse()"
+                    (click)="confirmDeleteCourse()">
+              @if (isDeletingCourse()) {
+                Đang xóa...
+              } @else {
+                {{ 'admin.btnConfirm' | translate }} {{ 'admin.courseManagement.delete' | translate }}
+              }
             </button>
           </div>
         </div>

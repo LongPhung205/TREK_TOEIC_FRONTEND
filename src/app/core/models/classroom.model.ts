@@ -8,6 +8,7 @@ export interface CampusItem {
   name: string;
   address?: string;
   phone?: string;
+  imageUrl?: string;
   status: 'ACTIVE' | 'INACTIVE';
   classroomCount?: number;
   createdAt?: string;
@@ -19,6 +20,7 @@ export interface CreateCampusRequest {
   name: string;
   address?: string;
   phone?: string;
+  imageUrl?: string;
   status: 'ACTIVE' | 'INACTIVE';
 }
 
@@ -26,6 +28,7 @@ export interface UpdateCampusRequest {
   name: string;
   address?: string;
   phone?: string;
+  imageUrl?: string;
   status: 'ACTIVE' | 'INACTIVE';
 }
 

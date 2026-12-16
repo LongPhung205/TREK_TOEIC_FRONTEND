@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { guestGuard } from '../../core/guards/guest.guard';
+import { pendingOtpGuard } from './pending-otp.guard';
 
 export const AUTH_ROUTES: Routes = [
   {
@@ -24,6 +25,7 @@ export const AUTH_ROUTES: Routes = [
   },
   {
     path: 'verify-otp',
+    canActivate: [pendingOtpGuard],
     loadComponent: () => import('./verify-otp/verify-otp.component').then(m => m.VerifyOtpComponent)
   },
   {

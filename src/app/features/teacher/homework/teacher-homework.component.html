@@ -15,10 +15,28 @@
       <span>{{ 'teacher.classes' | translate }}</span>
     </a>
     <span class="crumb-sep">/</span>
-    <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }} ({{ currentClass()?.classCode }})</span>
+    <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }}
+      ({{ currentClass()?.classCode }})</span>
     <span class="crumb-sep">/</span>
     <span class="crumb-tag">{{ 'teacher.homework.title' | translate }}</span>
   </div>
+
+  <nav class="class-work-tabs" [attr.aria-label]="'teacher.classWorkspace' | translate">
+    <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']"
+       [class.active]="activeClassTab === 'roster'"
+       [attr.aria-current]="activeClassTab === 'roster' ? 'page' : null"><span class="material-symbols-outlined"
+                                                                               aria-hidden="true">groups</span>{{ 'teacher.viewStudents' | translate }}</a>
+    <a
+      [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'curriculum'] : ['/teacher/classes', classId(), 'curriculum']"
+      [class.active]="activeClassTab === 'curriculum'"
+      [attr.aria-current]="activeClassTab === 'curriculum' ? 'page' : null"><span class="material-symbols-outlined"
+                                                                                  aria-hidden="true">menu_book</span>{{ 'teacher.curriculum.title' | translate: {count: currentClass()?.totalSessions || 24} }}</a>
+    <a
+      [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'homework'] : ['/teacher/classes', classId(), 'homework']"
+      [class.active]="activeClassTab === 'homework'"
+      [attr.aria-current]="activeClassTab === 'homework' ? 'page' : null"><span class="material-symbols-outlined"
+                                                                                aria-hidden="true">assignment</span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</a>
+  </nav>
 
   <!-- 2. CLASS SUMMARY HEADER -->
   <div class="class-hero-card">
@@ -32,24 +50,12 @@
           </span>
         </div>
         <h1 class="class-name-heading">{{ currentClass()?.className || 'Quản Lý Bài Tập & Bàn Chấm Điểm' }}</h1>
-        <p class="class-code-sub">{{ currentClass()?.classCode }} • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
+        <p class="class-code-sub">{{ currentClass()?.classCode }}
+          • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
       </div>
 
       <div class="hero-actions">
-        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'curriculum'] : ['/teacher/classes', classId(), 'curriculum']" class="btn btn-secondary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-          <span>{{ 'teacher.curriculum.title' | translate }}</span>
-        </a>
-        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']" class="btn btn-secondary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-          </svg>
-          <span>{{ 'teacher.viewStudents' | translate }}</span>
-        </a>
+
         <button type="button" class="btn btn-primary" (click)="openCreateAssignmentModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -60,6 +66,7 @@
       </div>
     </div>
   </div>
+
 
   <!-- 3. ASSIGNMENTS TIMELINE CAROUSEL -->
   <div class="assignments-section">
@@ -249,7 +256,8 @@
                     <span class="ins-email">{{ activeSub.studentEmail }}</span>
                   </div>
                   <div class="ins-date-pill">
-                    {{ 'teacher.homework.submittedAt' | translate }}: {{ activeSub.submittedAt | date: 'dd/MM/yyyy HH:mm' }}
+                    {{ 'teacher.homework.submittedAt' | translate }}
+                    : {{ activeSub.submittedAt | date: 'dd/MM/yyyy HH:mm' }}
                   </div>
                 </div>
 
@@ -310,7 +318,8 @@
               <div class="score-input-section">
                 <div class="score-label-row">
                   <label class="desk-label required">{{ 'teacher.homework.score' | translate }}</label>
-                  <span class="max-score-hint">/ {{ curAssign.maxScore }} {{ 'teacher.homework.maxScore' | translate }}</span>
+                  <span
+                    class="max-score-hint">/ {{ curAssign.maxScore }} {{ 'teacher.homework.maxScore' | translate }}</span>
                 </div>
 
                 <div class="score-field-row">
@@ -326,10 +335,12 @@
                     <button type="button" class="btn-q-score" (click)="setQuickScore(curAssign.maxScore)">
                       {{ curAssign.maxScore }}
                     </button>
-                    <button type="button" class="btn-q-score" (click)="setQuickScore(Math.round(curAssign.maxScore * 0.8))">
+                    <button type="button" class="btn-q-score"
+                            (click)="setQuickScore(Math.round(curAssign.maxScore * 0.8))">
                       80%
                     </button>
-                    <button type="button" class="btn-q-score" (click)="setQuickScore(Math.round(curAssign.maxScore * 0.5))">
+                    <button type="button" class="btn-q-score"
+                            (click)="setQuickScore(Math.round(curAssign.maxScore * 0.5))">
                       50%
                     </button>
                   </div>
@@ -389,83 +400,62 @@
           </button>
         </div>
 
-        <form [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()" class="modal-body">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label required">{{ 'teacher.homework.lessonNo' | translate }} (1 - 24)</label>
-              <input type="number" formControlName="lessonNumber" min="1" max="24" class="form-input" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label required">{{ 'teacher.homework.assignmentType' | translate }}</label>
-              <select formControlName="assignmentType" class="form-select">
-                <option value="QUIZ">Trắc nghiệm (Quiz)</option>
-                <option value="ESSAY">Tự luận (Essay)</option>
-                <option value="AUDIO_RECORDING">Thu âm Speaking (Audio)</option>
-                <option value="MIXED">Hỗn hợp (Mixed)</option>
-              </select>
-            </div>
-          </div>
-
+        <form [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()" class="modal-body compact-material-form">
           <div class="form-group">
             <label class="form-label required">{{ 'teacher.homework.assignmentTitle' | translate }}</label>
-            <input
-              type="text"
-              formControlName="title"
-              class="form-input"
-              placeholder="VD: Bài tập về nhà Buổi 01: Luyện nghe Part 1 & Trắc nghiệm từ vựng"
-            />
+            <input type="text" formControlName="title" class="form-input" maxlength="255"
+                   [placeholder]="'teacher.homework.assignmentTitle' | translate"/>
           </div>
-
+          <div class="form-group test-parts-group">
+            <div class="test-parts-heading"><label class="form-label">Chọn Part từ thư viện đề</label>
+              <button type="button" class="btn-add-test-part" (click)="addTestPart()"><span
+                class="material-symbols-outlined">add</span>Thêm Part
+              </button>
+            </div>
+            <small class="form-hint">Có thể ghép các Part từ nhiều bộ đề đã xuất bản.</small>
+            <div formArrayName="testParts" class="test-part-list">
+              @for (partControl of testPartsArray.controls; track $index; let i = $index) {
+                <div class="test-part-row" [formGroupName]="i">
+                  <select class="form-select" formControlName="testId" aria-label="Bộ đề"
+                          (change)="onTestPartTestChanged(i, $any($event.target).value)">
+                    <option [ngValue]="null">Chọn bộ đề</option>
+                    @for (test of availableTests(); track test.id) {
+                      <option [ngValue]="test.id">{{ test.titleVi || test.title }} · {{ test.testCode }}</option>
+                    }
+                  </select>
+                  <select class="form-select" formControlName="partNumber" aria-label="Part"
+                          [disabled]="!partControl.get('testId')?.value || !partsForTest(partControl.get('testId')?.value).length">
+                    <option [ngValue]="null">Chọn Part</option>
+                    @for (part of partsForTest(partControl.get('testId')?.value); track part) {
+                      <option [ngValue]="part">Part {{ part }}</option>
+                    }
+                  </select>
+                  <button type="button" class="btn-remove-test-part" (click)="removeTestPart(i)" aria-label="Xóa Part">
+                    <span class="material-symbols-outlined">delete</span></button>
+                </div>
+              }
+            </div>
+          </div>
           <div class="form-group">
-            <label class="form-label">{{ 'teacher.homework.instructions' | translate }}</label>
-            <textarea
-              formControlName="description"
-              rows="3"
-              class="form-textarea"
-              placeholder="Hướng dẫn học viên làm bài tập, lưu ý thời gian nộp bài..."
-            ></textarea>
+            <label class="form-label" for="homework-material-file">{{ 'teacher.materialFileLabel' | translate }} <span
+              class="optional-label">(không bắt buộc nếu đã chọn bộ đề)</span></label>
+            <label class="material-file-picker" for="homework-material-file">
+              <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+              <span>{{ isUploadingFile() ? ('teacher.materialUploading' | translate) : (selectedFileName() || ('teacher.materialChooseFile' | translate)) }}</span>
+              <span class="material-file-action">{{ 'teacher.materialBrowse' | translate }}</span>
+            </label>
+            <input id="homework-material-file" class="native-file-input" type="file"
+                   accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" (change)="onAssignmentFileSelected($event)"
+                   [disabled]="isUploadingFile()"/>
+            <small
+              class="form-hint">{{ editingAssignmentId() ? ('teacher.materialReplaceHint' | translate) : 'Tệp đính kèm không bắt buộc nếu đã chọn Part từ thư viện.' }}</small>
           </div>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label">{{ 'teacher.homework.deadline' | translate }}</label>
-              <input type="datetime-local" formControlName="deadline" class="form-input" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label required">{{ 'teacher.homework.maxScore' | translate }}</label>
-              <input type="number" formControlName="maxScore" min="1" class="form-input" />
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label required">{{ 'teacher.homework.status' | translate }}</label>
-              <select formControlName="status" class="form-select">
-                <option value="DRAFT">Bản nháp (Draft)</option>
-                <option value="PUBLISHED">Đã xuất bản (Published)</option>
-                <option value="CLOSED">Đã đóng (Closed)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">{{ 'teacher.homework.resourceUrls' | translate }}</label>
-              <input
-                type="text"
-                formControlName="resourceUrls"
-                class="form-input"
-                placeholder="https://.../handout-hw1.pdf"
-              />
-            </div>
-          </div>
-
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="closeAssignmentModal()" [disabled]="isSavingAssignment()">
-              {{ 'common.cancel' | translate }}
+            <button type="button" class="btn btn-secondary" (click)="closeAssignmentModal()"
+                    [disabled]="isSavingAssignment() || isUploadingFile()">{{ 'common.cancel' | translate }}
             </button>
-            <button type="submit" class="btn btn-primary" [disabled]="isSavingAssignment() || assignmentForm.invalid">
-              {{ isSavingAssignment() ? ('common.loading' | translate) : ('common.save' | translate) }}
+            <button type="submit" class="btn btn-primary"
+                    [disabled]="isSavingAssignment() || isUploadingFile() || assignmentForm.get('title')?.invalid || (!editingAssignmentId() && !assignmentForm.value.resourceUrls && !hasValidSelectedTestParts())">{{ isSavingAssignment() ? ('common.loading' | translate) : ('common.save' | translate) }}
             </button>
           </div>
         </form>

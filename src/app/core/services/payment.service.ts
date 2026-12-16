@@ -8,8 +8,7 @@ import {
   PaymentReceiptResponse,
   PaymentStats,
   PaymentTransactionResponse,
-  SepayInitResponse,
-  MomoInitResponse
+  SepayInitResponse
 } from '../models/payment.model';
 
 @Injectable({
@@ -27,24 +26,11 @@ export class PaymentService {
     });
   }
 
-  initMomoCheckout(enrollmentCode: string, note?: string): Observable<ApiResponse<MomoInitResponse>> {
-    return this.http.post<ApiResponse<MomoInitResponse>>(`${this.baseUrl}/momo/init`, {
-      enrollmentCode,
-      note
-    });
-  }
-
   initPayosCheckout(enrollmentCode: string, note?: string): Observable<ApiResponse<SepayInitResponse>> {
     return this.http.post<ApiResponse<SepayInitResponse>>(`${this.baseUrl}/payos/init`, {
       enrollmentCode,
       note
     });
-  }
-
-  reconcileMomoTransaction(transactionId: number): Observable<ApiResponse<PaymentTransactionResponse>> {
-    return this.http.post<ApiResponse<PaymentTransactionResponse>>(
-      `${this.adminUrl}/${transactionId}/momo-reconcile`, {}
-    );
   }
 
   initCashCheckout(enrollmentCode: string, note?: string): Observable<ApiResponse<SepayInitResponse>> {
@@ -113,9 +99,4 @@ export class PaymentService {
     );
   }
 
-  cancelUnpaidMomoTransaction(transactionId: number): Observable<ApiResponse<PaymentTransactionResponse>> {
-    return this.http.post<ApiResponse<PaymentTransactionResponse>>(
-      `${this.adminUrl}/${transactionId}/momo-not-received`, {}
-    );
-  }
 }

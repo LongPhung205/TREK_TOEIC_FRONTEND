@@ -217,3 +217,160 @@ h2 { margin-bottom: 0; color: #17294c; font-size: 12px; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+// Use the same readable type scale as the rest of the admin dashboard.
+.rag-page h1 { font-size: 24px; }
+.rag-page h2, .rag-page .section-intro h2,
+.rag-page .library-title h2 { font-size: 15px; }
+.rag-page .eyebrow, .rag-page .library-title .eyebrow,
+.rag-page .page-description, .rag-page .header-total div span,
+.rag-page .stat-label, .rag-page .notice,
+.rag-page .section-intro p, .rag-page .file-zone strong,
+.rag-page .reindex-toggle, .rag-page .upload-button,
+.rag-page .refresh-button { font-size: 12px; }
+.rag-page .stat-label { white-space: normal; }
+.rag-page .stat-card { min-height: 76px; }
+.rag-page .document-table { min-width: 920px; }
+.rag-page .document-table th, .rag-page .document-table td,
+.rag-page .document-info strong, .rag-page .document-info small,
+.rag-page .file-type, .rag-page .category-pill,
+.rag-page .index-badge, .rag-page .edit-fields label,
+.rag-page .edit-fields input, .rag-page .edit-fields select,
+.rag-page .edit-fields .row-actions button,
+.rag-page .state-panel p, .rag-page .pagination { font-size: 11px; }
+.rag-page .state-panel strong { font-size: 13px; }
+.rag-page .page-arrow { width: 32px; height: 32px; }
+
+@media (max-width: 600px) {
+  .rag-page h1 { font-size: 20px; }
+}
+
+/* Refined admin workspace layout */
+.rag-page {
+  gap: 14px;
+  color: #14213d;
+}
+
+.rag-page .page-header {
+  min-height: 82px;
+  padding: 14px 18px;
+  border-color: #cfe1fb;
+  background:
+    radial-gradient(ellipse at 90% 0%, rgb(98 186 255 / 28%), transparent 35%),
+    radial-gradient(ellipse at 100% 110%, rgb(135 222 255 / 30%), transparent 38%),
+    linear-gradient(112deg, #fff 0%, #f1f7ff 56%, #e8f5ff 100%);
+  box-shadow: 0 5px 18px rgb(37 99 168 / 8%);
+}
+
+.rag-page .title-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1188ff, #3865ed);
+  font-size: 27px;
+  box-shadow: 0 7px 16px rgb(38 111 236 / 25%);
+}
+
+.rag-page .eyebrow { color: #2570d6; letter-spacing: .055em; }
+.rag-page .header-total {
+  min-width: 150px;
+  padding: 9px 13px;
+  border-color: #cfe1fb;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 3px 10px rgb(38 89 153 / 7%);
+}
+.rag-page .header-total > .material-symbols-outlined { color: #287bf2; font-size: 25px; }
+.rag-page .header-total strong { font-size: 21px; }
+
+.rag-page .stats-grid { gap: 12px; }
+.rag-page .stat-card {
+  min-height: 82px;
+  gap: 12px;
+  padding: 12px 14px;
+  border-color: #d7e5fa;
+  border-radius: 13px;
+  box-shadow: 0 4px 13px rgb(26 75 143 / 8%);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.rag-page .stat-card:hover { transform: translateY(-2px); box-shadow: 0 7px 17px rgb(26 75 143 / 12%); }
+.rag-page .stat-icon { width: 46px; height: 46px; border: 0; border-radius: 13px; font-size: 23px; }
+.rag-page .total-card { background: linear-gradient(115deg, #fff, #edf7ff); }
+.rag-page .indexed-card { background: linear-gradient(115deg, #fff, #effbf4); }
+.rag-page .chunks-card { background: linear-gradient(115deg, #fff, #fff7e9); }
+.rag-page .categories-card { background: linear-gradient(115deg, #fff, #f6f0ff); }
+.rag-page .total-card .stat-icon { background: #dceeff; color: #1283e8; }
+.rag-page .indexed-card .stat-icon { background: #d9f8e5; color: #16a34a; }
+.rag-page .chunks-card .stat-icon { background: #fff0cf; color: #e58a00; }
+.rag-page .categories-card .stat-icon { background: #eee3ff; color: #8550da; }
+.rag-page .stat-card strong { font-size: 23px; }
+
+.rag-page .upload-panel {
+  grid-template-columns: minmax(220px, 285px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-color: #cfe1fb;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #fff, #f8fbff);
+  box-shadow: 0 5px 16px rgb(22 76 143 / 7%);
+}
+.rag-page .section-intro { align-items: flex-start; gap: 11px; }
+.rag-page .section-icon { width: 40px; height: 40px; border-radius: 12px; font-size: 22px; }
+.rag-page .section-intro h2 { color: #15294d; }
+.rag-page .section-intro p { color: #667892; line-height: 1.5; }
+.rag-page .upload-panel form { grid-template-columns: minmax(190px, 1fr) minmax(150px, 230px) auto; gap: 11px; }
+.rag-page .file-zone {
+  min-height: 52px;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px dashed #83aee8;
+  border-radius: 10px;
+  background: #f1f7ff;
+  transition: border-color .18s ease, background .18s ease;
+}
+.rag-page .file-zone:hover, .rag-page .file-zone:focus-within { border-color: #1878ec; background: #eaf3ff; }
+.rag-page .file-zone > .material-symbols-outlined { font-size: 22px; }
+.rag-page .file-zone strong { color: #294568; }
+.rag-page .reindex-toggle { line-height: 1.45; }
+.rag-page .reindex-toggle input { width: 16px; height: 16px; }
+.rag-page .upload-button { min-height: 42px; padding-inline: 14px; border-radius: 9px; background: linear-gradient(110deg, #1685f6, #315fea); box-shadow: 0 4px 11px rgb(37 111 226 / 22%); }
+.rag-page .upload-button:hover:not(:disabled) { filter: brightness(.96); transform: translateY(-1px); }
+
+.rag-page .library-panel { border-color: #d2e2f8; border-radius: 14px; box-shadow: 0 5px 17px rgb(22 76 143 / 8%); }
+.rag-page .library-toolbar { min-height: 62px; padding: 10px 15px; background: linear-gradient(100deg, #fff, #f6faff); }
+.rag-page .library-title .section-icon { width: 38px; height: 38px; }
+.rag-page .library-title h2 { color: #17294c; }
+.rag-page .refresh-button { min-height: 36px; padding-inline: 12px; border-radius: 8px; }
+.rag-page .document-table { min-width: 900px; }
+.rag-page .document-table th { height: 44px; padding-inline: 12px; background: #edf4ff; color: #30496c; }
+.rag-page .document-table td { height: 62px; padding: 9px 12px; }
+.rag-page .document-table tbody tr:nth-child(even) { background: #f9fbff; }
+.rag-page .document-table tbody tr:hover { background: #eff6ff; }
+.rag-page .file-type { width: 36px; height: 40px; border-radius: 8px; font-size: 10px; }
+.rag-page .document-cell { gap: 11px; }
+.rag-page .document-info { gap: 4px; }
+.rag-page .document-info strong { color: #1a3155; }
+.rag-page .document-info small { color: #71829a; }
+.rag-page .category-pill { padding: 6px 9px; background: #eaf2ff; color: #315a96; }
+.rag-page .index-badge { padding: 6px 10px; }
+.rag-page .icon-action { width: 32px; height: 32px; border-radius: 8px; }
+.rag-page .icon-action .material-symbols-outlined { font-size: 18px; }
+.rag-page .pagination { min-height: 54px; padding: 8px 14px; background: #fbfdff; }
+.rag-page .page-arrow { width: 34px; height: 34px; border-radius: 8px; }
+
+@media (max-width: 960px) {
+  .rag-page .upload-panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .rag-page .page-header { min-height: 72px; gap: 8px; padding: 10px; }
+  .rag-page .title-icon { width: 38px; height: 38px; font-size: 22px; }
+  .rag-page .header-total { min-width: 0; }
+  .rag-page .header-total strong { font-size: 17px; }
+  .rag-page .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rag-page .stat-card { min-height: 66px; padding: 8px; }
+  .rag-page .stat-icon { width: 36px; height: 36px; }
+  .rag-page .stat-card strong { font-size: 19px; }
+  .rag-page .upload-panel form { grid-template-columns: minmax(0, 1fr) auto; }
+  .rag-page .reindex-toggle { font-size: 11px; }
+  .rag-page .library-toolbar { min-height: 56px; }
+}

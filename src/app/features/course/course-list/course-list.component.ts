@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/services/course.service';
 import { CourseClass, CourseFilter, CourseSummary, LearningFormat } from '../../../core/models/course.model';
+import { resolveMediaUrl } from '../../../core/utils/media-url.util';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
@@ -209,8 +210,12 @@ export class CourseListComponent implements OnInit, OnDestroy {
     return Array.from({ length: maxDots }, (_, i) => i);
   }
 
-  getClassBanner(course: CourseSummary, cls: CourseClass): string {
-    return cls.bannerUrl || course.bannerUrl || '';
+  getCourseBanner(course: CourseSummary): string | null {
+    return resolveMediaUrl(course.bannerUrl);
+  }
+
+  getClassBanner(course: CourseSummary, cls: CourseClass): string | null {
+    return resolveMediaUrl(cls.bannerUrl || course.bannerUrl);
   }
 
   getClassName(cls: CourseClass): string {

@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { TeacherService } from '../../../core/services/teacher.service';
-import { ScheduledSession } from '../../../core/models/class-management.model';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { hasSessionStarted } from '../../../core/utils/session-time';
+import {ChangeDetectionStrategy, Component, OnInit, computed, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
+import {TeacherService} from '../../../core/services/teacher.service';
+import {ScheduledSession} from '../../../core/models/class-management.model';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {hasSessionStarted} from '../../../core/utils/session-time';
 
 export type TimetableMode = 'BY_SHIFT' | 'BY_CLASS';
 
@@ -93,19 +93,57 @@ export class TeacherScheduleComponent implements OnInit {
     return Math.round((totalMinutes / 60) * 10) / 10;
   });
 
+  readonly todaySessions = computed(() => {
+    const today = this.toLocalDateString(new Date());
+    return this.sessions().filter((session) => session.sessionDate === today)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  });
+
+  readonly nextSession = computed(() => {
+    const now = Date.now();
+    return this.sessions()
+      .filter((session) => session.status !== 'COMPLETED' && session.status !== 'CANCELLED' &&
+        Date.parse(`${session.sessionDate}T${session.startTime.length === 5 ? `${session.startTime}:00` : session.startTime}+07:00`) > now)
+      .sort((a, b) => `${a.sessionDate}T${a.startTime}`.localeCompare(`${b.sessionDate}T${b.startTime}`))[0] ?? null;
+  });
+
+  readonly classLegend = computed(() => {
+    const classes = new Map<string, ScheduledSession>();
+    for (const session of this.sessions()) {
+      if (!classes.has(session.classCode)) classes.set(session.classCode, session);
+    }
+    return Array.from(classes.values()).sort((a, b) => a.classCode.localeCompare(b.classCode));
+  });
+
   // Matrix Rows
   readonly matrixRows = computed<ScheduleMatrixRow[]>(() => {
     const dates = this.weekRange().dates;
     const allSessions = this.sessions();
     const mode = this.viewMode();
 
-    const dayLabels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
-
     if (mode === 'BY_SHIFT') {
       const shifts = [
-        { id: 'MORNING', title: 'Ca Sáng', subtitle: '08:00 - 12:00', maxStart: '12:00', minStart: '00:00' },
-        { id: 'AFTERNOON', title: 'Ca Chiều', subtitle: '12:00 - 18:00', maxStart: '18:00', minStart: '12:00' },
-        { id: 'EVENING', title: 'Ca Tối', subtitle: '18:00 - 21:30', maxStart: '23:59', minStart: '18:00' }
+        {
+          id: 'MORNING',
+          titleKey: 'teacher.scheduleMorning',
+          subtitle: '08:00 - 12:00',
+          maxStart: '12:00',
+          minStart: '00:00'
+        },
+        {
+          id: 'AFTERNOON',
+          titleKey: 'teacher.scheduleAfternoon',
+          subtitle: '12:00 - 18:00',
+          maxStart: '18:00',
+          minStart: '12:00'
+        },
+        {
+          id: 'EVENING',
+          titleKey: 'teacher.scheduleEvening',
+          subtitle: '18:00 - 21:30',
+          maxStart: '23:59',
+          minStart: '18:00'
+        }
       ];
 
       return shifts.map(sh => {
@@ -116,13 +154,13 @@ export class TeacherScheduleComponent implements OnInit {
 
         const cells = dates.map((dateStr, idx) => ({
           date: dateStr,
-          dayOfWeekLabel: dayLabels[idx],
+          dayOfWeekLabel: this.translationService.translate(this.dayLabelKey(idx)),
           sessions: shiftSessions.filter(s => s.sessionDate === dateStr)
         }));
 
         return {
           rowId: sh.id,
-          title: sh.title,
+          title: this.translationService.translate(sh.titleKey),
           subtitle: sh.subtitle,
           totalSessions: shiftSessions.length,
           cells
@@ -149,7 +187,7 @@ export class TeacherScheduleComponent implements OnInit {
         const classSessions = allSessions.filter(s => s.classId === classId);
         const cells = dates.map((dateStr, idx) => ({
           date: dateStr,
-          dayOfWeekLabel: dayLabels[idx],
+          dayOfWeekLabel: this.translationService.translate(this.dayLabelKey(idx)),
           sessions: classSessions.filter(s => s.sessionDate === dateStr)
         }));
 
@@ -181,7 +219,7 @@ export class TeacherScheduleComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load teacher schedule:', err);
-        this.errorMessage.set('Không thể tải dữ liệu thời khóa biểu giảng dạy. Vui lòng thử lại!');
+        this.errorMessage.set('teacher.scheduleLoadError');
         this.isLoading.set(false);
       }
     });
@@ -239,5 +277,47 @@ export class TeacherScheduleComponent implements OnInit {
       return `${parts[2]}/${parts[1]}`;
     }
     return dateStr;
+  }
+
+  todayDateString(): string {
+    return this.toLocalDateString(new Date());
+  }
+
+  dayLabelKey(index: number): string {
+    return `teacher.scheduleDay${index + 1}`;
+  }
+
+  sessionStatusKey(status: string): string {
+    const statusKeys: Record<string, string> = {
+      SCHEDULED: 'teacher.scheduleStatusScheduled',
+      IN_PROGRESS: 'teacher.scheduleStatusStarted',
+      COMPLETED: 'teacher.scheduleStatusCompleted',
+      CANCELLED: 'teacher.scheduleStatusCancelled'
+    };
+    return statusKeys[status] ?? 'teacher.scheduleStatusUnknown';
+  }
+
+  learningFormatKey(format?: string): string {
+    return format === 'OFFLINE' ? 'teacher.scheduleFormatOffline' : 'teacher.scheduleFormatOnline';
+  }
+
+  classColorIndex(classCode: string): number {
+    const index = this.classLegend().findIndex((session) => session.classCode === classCode);
+    return index < 0 ? 0 : index % 6;
+  }
+
+  sessionStateKey(session: ScheduledSession): string {
+    if (session.status === 'COMPLETED') return 'teacher.scheduleStatusCompleted';
+    if (session.status === 'CANCELLED') return 'teacher.scheduleStatusCancelled';
+    return this.hasSessionStarted(session.sessionDate, session.startTime)
+      ? 'teacher.scheduleStatusStarted'
+      : 'teacher.scheduleStatusUpcoming';
+  }
+
+  private toLocalDateString(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

@@ -1,263 +1,286 @@
-<div class="history-container">
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-left">
-      <h1 class="page-title">Lịch sử chấm công & Giải trình</h1>
-      <p class="page-subtitle">Theo dõi công dạy hàng tháng, thông tin xác thực 5 lớp và quản lý đơn khiếu nại</p>
+<main class="history-container">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ 'teacher.attendanceHistory.eyebrow' | translate }}</p>
+      <h1 class="page-title">{{ 'teacher.attendanceHistory.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'teacher.attendanceHistory.subtitle' | translate }}</p>
     </div>
-
-    <!-- Month & Year Filter -->
-    <div class="filter-bar">
-      <div class="filter-item">
-        <label for="monthSelect">Tháng:</label>
-        <select id="monthSelect" [(ngModel)]="selectedMonth" (change)="onFilterChange()" class="filter-select">
-          @for (m of months; track m) {
-            <option [value]="m">Tháng {{ m }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="filter-item">
-        <label for="yearSelect">Năm:</label>
-        <select id="yearSelect" [(ngModel)]="selectedYear" (change)="onFilterChange()" class="filter-select">
-          @for (y of years(); track y) {
-            <option [value]="y">{{ y }}</option>
-          }
-        </select>
-      </div>
+    <div class="month-navigation" [attr.aria-label]="'teacher.attendanceHistory.monthNavigation' | translate">
+      <button type="button" class="icon-button" (click)="previousMonth()"
+              [attr.aria-label]="'teacher.attendanceHistory.previousMonth' | translate">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <button type="button" class="month-title" (click)="goToCurrentMonth()"
+              [title]="'teacher.attendanceHistory.goToCurrentMonth' | translate">
+        {{ monthTitle() }}
+      </button>
+      <button type="button" class="icon-button" (click)="nextMonth()"
+              [attr.aria-label]="'teacher.attendanceHistory.nextMonth' | translate">
+        <span aria-hidden="true">›</span>
+      </button>
     </div>
-  </div>
+  </header>
 
-  <!-- Alerts -->
-  @if (successMessage()) {
-    <div class="alert-box alert-success">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-      </svg>
-      <span>{{ successMessage() }}</span>
-    </div>
+  @if (hasLoadError()) {
+    <div class="notice error-notice" role="alert">{{ 'teacher.attendanceHistory.loadError' | translate }}</div>
+  } @else if (hasLookupWarnings() && !isLoading()) {
+    <div class="notice warning-notice" role="status">{{ 'teacher.attendanceHistory.partialError' | translate }}</div>
   }
 
-  @if (errorMessage()) {
-    <div class="alert-box alert-danger">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
-      <span>{{ errorMessage() }}</span>
-    </div>
-  }
-
-  <!-- Stats Overview -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon bg-indigo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="16" y1="2" x2="16" y2="6"></line>
-          <line x1="8" y1="2" x2="8" y2="6"></line>
-          <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Tổng ca dạy</span>
-        <span class="stat-value">{{ totalShifts() }}</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon bg-emerald">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Tổng giờ dạy tích lũy</span>
-        <span class="stat-value">{{ totalHours() | number:'1.1-2' }} <small>giờ</small></span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon bg-blue">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-        </svg>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Ca đúng giờ</span>
-        <span class="stat-value">{{ validShifts() }}</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon bg-amber">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-          <line x1="12" y1="9" x2="12" y2="13"></line>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Đi muộn / Về sớm</span>
-        <span class="stat-value">{{ lateOrEarlyShifts() }}</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon bg-purple">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-        </svg>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Đơn giải trình chờ duyệt</span>
-        <span class="stat-value">{{ pendingAdjustments() }}</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tab Buttons -->
-  <div class="tabs-header">
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab() === 'records'"
-      (click)="activeTab.set('records')"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-        <line x1="16" y1="2" x2="16" y2="6"></line>
-        <line x1="8" y1="2" x2="8" y2="6"></line>
-      </svg>
-      Bảng chấm công chi tiết ({{ records().length }})
+  <nav class="tabs" [attr.aria-label]="'teacher.attendanceHistory.sections' | translate">
+    <button type="button" class="tab" [class.active]="activeTab() === 'calendar'" (click)="activeTab.set('calendar')">
+      <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+      {{ 'teacher.attendanceHistory.calendarTab' | translate }}
     </button>
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab() === 'adjustments'"
-      (click)="activeTab.set('adjustments')"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-        <polyline points="14 2 14 8 20 8"></polyline>
-      </svg>
-      Đơn giải trình của tôi ({{ adjustments().length }})
+    <button type="button" class="tab" [class.active]="activeTab() === 'adjustments'"
+            (click)="activeTab.set('adjustments')">
+      <span class="material-symbols-outlined" aria-hidden="true">description</span>
+      {{ 'teacher.attendanceHistory.adjustmentsTab' | translate }}
+      <span class="tab-count">{{ adjustments().length }}</span>
     </button>
-  </div>
+    <button type="button" class="tab" [class.active]="activeTab() === 'records'" (click)="activeTab.set('records')">
+      <span class="material-symbols-outlined" aria-hidden="true">history</span>
+      {{ 'teacher.attendanceHistory.shiftHistoryTab' | translate }}
+    </button>
+  </nav>
 
-  <!-- Content Tab 1: Records Table -->
-  @if (activeTab() === 'records') {
-    <div class="table-card">
-      @if (isLoading()) {
-        <div class="loading-state">
-          <span class="spinner"></span>
-          <p>Đang tải dữ liệu chấm công...</p>
+  @if (activeTab() === 'calendar') {
+    <section class="calendar-layout" [attr.aria-label]="'teacher.attendanceHistory.calendarTab' | translate">
+      <article class="calendar-card">
+        <div class="calendar-card-header">
+          <div>
+            <h2>{{ monthTitle() }}</h2>
+            <p>{{ 'teacher.attendanceHistory.calendarHint' | translate }}</p>
+          </div>
+          <div class="calendar-legend">
+            <span class="legend-item"><span
+              class="legend-dot marked-dot"></span>{{ 'teacher.attendanceHistory.markedLegend' | translate }}</span>
+            <span class="legend-item"><span
+              class="legend-dot unmarked-dot"></span>{{ 'teacher.attendanceHistory.unmarkedLegend' | translate }}</span>
+          </div>
         </div>
-      } @else if (records().length === 0) {
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <p>Không có bản ghi chấm công nào trong tháng {{ selectedMonth() }}/{{ selectedYear() }}</p>
+
+        <div class="calendar-grid weekday-row" aria-hidden="true">
+          <span>{{ 'teacher.attendanceHistory.weekdayMon' | translate }}</span>
+          <span>{{ 'teacher.attendanceHistory.weekdayTue' | translate }}</span>
+          <span>{{ 'teacher.attendanceHistory.weekdayWed' | translate }}</span>
+          <span>{{ 'teacher.attendanceHistory.weekdayThu' | translate }}</span>
+          <span>{{ 'teacher.attendanceHistory.weekdayFri' | translate }}</span>
+          <span>{{ 'teacher.attendanceHistory.weekdaySat' | translate }}</span>
+          <span>{{ 'teacher.attendanceHistory.weekdaySun' | translate }}</span>
+        </div>
+
+        @if (isLoading()) {
+          <div class="calendar-loading" role="status">
+            <span class="spinner"></span>
+            <span>{{ 'teacher.attendanceHistory.loading' | translate }}</span>
+          </div>
+        } @else {
+          <div class="calendar-grid days-grid">
+            @for (day of calendarDays(); track day.date) {
+              <button
+                type="button"
+                class="calendar-day"
+                [class.outside-month]="!day.isCurrentMonth"
+                [class.today]="day.isToday"
+                [class.selected]="selectedDate() === day.date"
+                [class.has-attendance]="day.markedCount > 0"
+                [class.has-unmarked]="day.unmarkedCount > 0"
+                [class.has-upcoming]="day.upcomingCount > 0 && day.unmarkedCount === 0 && day.markedCount === 0"
+                [attr.aria-pressed]="selectedDate() === day.date"
+                [attr.aria-label]="'teacher.attendanceHistory.dayButton' | translate:{day: day.dayNumber, count: day.sessions.length}"
+                (click)="selectDay(day)"
+              >
+                <span class="day-number">{{ day.dayNumber }}</span>
+                @if (day.sessions.length) {
+                  @if (day.markedCount > 0) {
+                    <span class="day-attendance-count">
+                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                      {{ day.markedCount }}
+                    </span>
+                  }
+                  @if (day.unmarkedCount > 0) {
+                    <span class="day-unmarked-count">
+                      <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+                      {{ day.unmarkedCount }}
+                    </span>
+                  }
+                  @if (day.upcomingCount > 0) {
+                    <span class="day-upcoming-count">
+                      <span class="material-symbols-outlined" aria-hidden="true">event</span>
+                      {{ day.upcomingCount }}
+                    </span>
+                  }
+                  @if (day.failedCount > 0) {
+                    <span class="day-failed-count"
+                          [title]="'teacher.attendanceHistory.lookupFailed' | translate">!</span>
+                  }
+                }
+              </button>
+            }
+          </div>
+        }
+      </article>
+
+      <aside class="day-detail-card" aria-live="polite">
+        <div class="detail-header">
+          <span class="detail-icon material-symbols-outlined" aria-hidden="true">event_available</span>
+          <div>
+            <p class="eyebrow">{{ 'teacher.attendanceHistory.selectedDay' | translate }}</p>
+            <h2>{{ selectedDate() | date:'dd/MM/yyyy' }}</h2>
+          </div>
+        </div>
+
+        @if (isLoading()) {
+          <div class="detail-loading"><span
+            class="spinner"></span>{{ 'teacher.attendanceHistory.loadingClasses' | translate }}
+          </div>
+        } @else if (selectedDaySessions().length === 0) {
+          <div class="day-empty">
+            <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+            <p>{{ 'teacher.attendanceHistory.noMarkedClasses' | translate }}</p>
+          </div>
+        } @else {
+          <p
+            class="classes-count">{{ 'teacher.attendanceHistory.classesOnSelectedDay' | translate:{count: selectedDaySessions().length} }}</p>
+          <div class="class-list">
+            @for (item of selectedDaySessions(); track item.session.id) {
+              <article class="class-item" [class.marked]="item.marked"
+                       [class.unmarked]="!item.marked && !item.failed && !item.isNotDue"
+                       [class.upcoming]="item.isNotDue && !item.marked" [class.check-failed]="item.failed">
+                <div class="class-time">
+                  <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                  {{ item.session.startTime | slice:0:5 }} – {{ item.session.endTime | slice:0:5 }}
+                </div>
+                <h3>{{ item.session.classCode }}</h3>
+                <p>{{ item.session.className || item.session.courseName || ('teacher.attendanceHistory.classFallback' | translate) }}</p>
+                <div class="class-meta">
+                  <span>{{ 'teacher.attendanceHistory.sessionLabel' | translate:{number: item.session.sessionNumber} }}</span>
+                  @if (item.session.classroomCode) {
+                    <span>{{ item.session.classroomCode }}</span>
+                  } @else if (item.session.learningFormat === 'ONLINE') {
+                    <span>{{ 'teacher.attendanceHistory.onlineClass' | translate }}</span>
+                  }
+                </div>
+                @if (item.marked) {
+                  <div class="marked-status">
+                    <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+                    {{ 'teacher.attendanceHistory.attendanceMarked' | translate }}
+                    <span
+                      class="recorded-count">{{ 'teacher.attendanceHistory.recordedStudents' | translate:{count: item.recordedStudentCount} }}</span>
+                  </div>
+                } @else if (item.failed) {
+                  <div class="failed-status"><span class="material-symbols-outlined"
+                                                   aria-hidden="true">error</span>{{ 'teacher.attendanceHistory.lookupFailed' | translate }}
+                  </div>
+                } @else if (item.isNotDue) {
+                  <div class="upcoming-status"><span class="material-symbols-outlined"
+                                                     aria-hidden="true">event</span>{{ 'teacher.attendanceHistory.attendanceNotDue' | translate }}
+                  </div>
+                } @else {
+                  <div class="unmarked-status"><span class="material-symbols-outlined"
+                                                     aria-hidden="true">cancel</span>{{ 'teacher.attendanceHistory.attendanceNotMarked' | translate }}
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        }
+      </aside>
+    </section>
+  }
+
+  @if (activeTab() === 'adjustments') {
+    <section class="adjustments-card">
+      <div class="section-heading">
+        <div>
+          <h2>{{ 'teacher.attendanceHistory.adjustmentsTitle' | translate }}</h2>
+          <p>{{ 'teacher.attendanceHistory.adjustmentsHint' | translate }}</p>
+        </div>
+      </div>
+
+      @if (adjustments().length === 0) {
+        <div class="adjustments-empty">
+          <span class="material-symbols-outlined" aria-hidden="true">description</span>
+          <p>{{ 'teacher.attendanceHistory.noAdjustments' | translate }}</p>
         </div>
       } @else {
-        <div class="table-responsive">
-          <table class="data-table">
+        <div class="table-scroll">
+          <table>
             <thead>
-              <tr>
-                <th>Mã ca dạy</th>
-                <th>Cơ sở</th>
-                <th>Giờ Check-in</th>
-                <th>Giờ Check-out</th>
-                <th>Xác thực 5 lớp</th>
-                <th>Giờ dạy</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
+            <tr>
+              <th>{{ 'teacher.attendanceHistory.shiftCode' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.adjustmentType' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.reason' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.submittedAt' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.approvalStatus' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.adminResponse' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
-              @for (r of records(); track r.id) {
+              @for (adjustment of adjustments(); track adjustment.id) {
                 <tr>
-                  <td>
-                    <span class="cell-code">{{ r.shiftCode }}</span>
+                  <td><strong>{{ adjustment.shiftCode }}</strong></td>
+                  <td>{{ getAdjustmentTypeKey(adjustment.adjustmentType) | translate }}</td>
+                  <td class="reason-cell" [title]="adjustment.reason">{{ adjustment.reason }}</td>
+                  <td>{{ adjustment.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td><span class="approval-badge"
+                            [class.pending]="adjustment.approvalStatus === 'PENDING'">{{ getApprovalStatusKey(adjustment.approvalStatus) | translate }}</span>
                   </td>
+                  <td>{{ adjustment.adminResponseNote || ('teacher.attendanceHistory.noResponse' | translate) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'records') {
+    <section class="adjustments-card">
+      <div class="section-heading">
+        <div>
+          <h2>{{ 'teacher.attendanceHistory.shiftHistoryTitle' | translate }}</h2>
+          <p>{{ monthTitle() }}</p>
+        </div>
+      </div>
+      @if (isRecordsLoading()) {
+        <div class="adjustments-empty"><span
+          class="spinner"></span>{{ 'teacher.attendanceHistory.loading' | translate }}
+        </div>
+      } @else if (records().length === 0) {
+        <div class="adjustments-empty">
+          <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>
+          <p>{{ 'teacher.attendanceHistory.noShiftRecords' | translate }}</p>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+            <tr>
+              <th>{{ 'teacher.attendanceHistory.shiftCode' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.campus' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.checkIn' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.checkOut' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.teachingHours' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.shiftStatus' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.actions' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (record of records(); track record.id) {
+                <tr>
+                  <td><strong>{{ record.shiftCode }}</strong></td>
+                  <td>{{ record.campusName }}</td>
+                  <td>{{ record.checkInTime ? (record.checkInTime | date:'dd/MM/yyyy HH:mm') : ('teacher.attendanceHistory.notCheckedIn' | translate) }}</td>
+                  <td>{{ record.checkOutTime ? (record.checkOutTime | date:'dd/MM/yyyy HH:mm') : ('teacher.attendanceHistory.notCheckedOut' | translate) }}</td>
+                  <td>{{ record.actualTeachingHours | number:'1.1-2' }} h</td>
+                  <td>{{ attendanceStatusKey(record.attendanceStatus) | translate }}</td>
                   <td>
-                    <span class="cell-campus">{{ r.campusName }}</span>
-                  </td>
-                  <td>
-                    @if (r.checkInTime) {
-                      <div class="time-cell">
-                        <span class="time-main">{{ r.checkInTime | date:'HH:mm' }}</span>
-                        <span class="time-date">{{ r.checkInTime | date:'dd/MM/yyyy' }}</span>
-                      </div>
-                    } @else {
-                      <span class="text-muted">Chưa check-in</span>
-                    }
-                  </td>
-                  <td>
-                    @if (r.checkOutTime) {
-                      <div class="time-cell">
-                        <span class="time-main">{{ r.checkOutTime | date:'HH:mm' }}</span>
-                        <span class="time-date">{{ r.checkOutTime | date:'dd/MM/yyyy' }}</span>
-                      </div>
-                    } @else {
-                      <span class="text-muted">Chưa check-out</span>
-                    }
-                  </td>
-                  <td>
-                    <div class="auth-pill-group">
-                      <!-- Passkey badge -->
-                      <span class="auth-pill" [class.active]="r.checkInUserVerified" title="WebAuthn Passkey (PIN/Biometric)">
-                        Passkey
-                      </span>
-                      <!-- GPS badge -->
-                      <span
-                        class="auth-pill"
-                        [class.active]="r.gpsStatus === 'IN_RANGE'"
-                        [class.warning]="r.gpsStatus === 'OUT_OF_RANGE'"
-                        title="Định vị GPS Geofence"
-                      >
-                        GPS
-                      </span>
-                      <!-- Network badge -->
-                      <span
-                        class="auth-pill"
-                        [class.active]="r.networkStatus === 'MATCHED'"
-                        title="Mạng trung tâm Campus IP"
-                      >
-                        IP
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="hours-badge">{{ r.actualTeachingHours | number:'1.1-2' }}h</span>
-                  </td>
-                  <td>
-                    <span class="status-badge" [ngClass]="'status-' + r.attendanceStatus.toLowerCase()">
-                      {{ getAttendanceStatusLabel(r.attendanceStatus) }}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      class="btn-action-text"
-                      (click)="openAdjustmentModal(r)"
-                      title="Gửi đơn khiếu nại hoặc điều chỉnh công cho ca dạy này"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                      </svg>
-                      Giải trình
+                    <button type="button" class="request-button" (click)="openAdjustmentModal(record)">
+                      <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                      {{ 'teacher.attendanceHistory.requestAdjustment' | translate }}
                     </button>
                   </td>
                 </tr>
@@ -266,101 +289,14 @@
           </table>
         </div>
       }
-    </div>
+    </section>
   }
 
-  <!-- Content Tab 2: Adjustments Table -->
-  @if (activeTab() === 'adjustments') {
-    <div class="table-card">
-      @if (adjustments().length === 0) {
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-          </svg>
-          <p>Bạn chưa gửi đơn giải trình nào</p>
-        </div>
-      } @else {
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Mã ca</th>
-                <th>Loại giải trình</th>
-                <th>Giờ yêu cầu điều chỉnh</th>
-                <th>Lý do giải trình</th>
-                <th>Minh chứng</th>
-                <th>Ngày nộp</th>
-                <th>Trạng thái duyệt</th>
-                <th>Phản hồi Quản trị</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (adj of adjustments(); track adj.id) {
-                <tr>
-                  <td><span class="cell-code">{{ adj.shiftCode }}</span></td>
-                  <td>
-                    <span class="adj-type-badge">{{ getAdjustmentTypeLabel(adj.adjustmentType) }}</span>
-                  </td>
-                  <td>
-                    <div class="text-sm">
-                      @if (adj.requestedCheckIn) {
-                        <div>In: <strong>{{ adj.requestedCheckIn | date:'HH:mm dd/MM' }}</strong></div>
-                      }
-                      @if (adj.requestedCheckOut) {
-                        <div>Out: <strong>{{ adj.requestedCheckOut | date:'HH:mm dd/MM' }}</strong></div>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <span class="reason-text" [title]="adj.reason">{{ adj.reason }}</span>
-                  </td>
-                  <td>
-                    @if (adj.proofImageUrl) {
-                      <a [href]="adj.proofImageUrl" target="_blank" rel="noopener noreferrer" class="link-proof">
-                        Xem ảnh
-                      </a>
-                    } @else {
-                      <span class="text-muted">Không có</span>
-                    }
-                  </td>
-                  <td>
-                    <span class="text-sm text-muted">{{ adj.createdAt | date:'HH:mm dd/MM/yyyy' }}</span>
-                  </td>
-                  <td>
-                    <span class="status-badge" [ngClass]="'status-' + adj.approvalStatus.toLowerCase()">
-                      @if (adj.approvalStatus === 'PENDING') { Đang chờ duyệt }
-                      @else if (adj.approvalStatus === 'APPROVED') { Đã phê duyệt }
-                      @else if (adj.approvalStatus === 'REJECTED') { Bị từ chối }
-                    </span>
-                  </td>
-                  <td>
-                    @if (adj.adminResponseNote) {
-                      <div class="admin-note">
-                        <span>{{ adj.adminResponseNote }}</span>
-                        @if (adj.reviewedByName) {
-                          <small>({{ adj.reviewedByName }})</small>
-                        }
-                      </div>
-                    } @else {
-                      <span class="text-muted">-</span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </div>
-  }
-
-  <!-- Adjustment Modal -->
-  @if (selectedRecordForAdjustment(); as selRecord) {
+  @if (selectedRecordForAdjustment(); as record) {
     <app-adjustment-modal
-      [record]="selRecord"
+      [record]="record"
       (closed)="closeAdjustmentModal()"
       (submitted)="onAdjustmentSubmitted()"
     />
   }
-</div>
+</main>

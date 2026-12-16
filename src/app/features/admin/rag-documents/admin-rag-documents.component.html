@@ -15,83 +15,157 @@
   </header>
 
   <section class="stats-grid" [attr.aria-label]="'ragDocuments.statistics' | translate">
-    <article class="stat-card total-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">description</span><div><span class="stat-label">{{ 'ragDocuments.totalDocuments' | translate }}</span><strong>{{ total() }}</strong></div></article>
-    <article class="stat-card indexed-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">task_alt</span><div><span class="stat-label">{{ 'ragDocuments.indexedOnPage' | translate }}</span><strong>{{ pageIndexedCount() }}</strong></div></article>
-    <article class="stat-card chunks-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">data_object</span><div><span class="stat-label">{{ 'ragDocuments.chunksOnPage' | translate }}</span><strong>{{ pageChunkCount().toLocaleString() }}</strong></div></article>
-    <article class="stat-card categories-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">category</span><div><span class="stat-label">{{ 'ragDocuments.categoriesOnPage' | translate }}</span><strong>{{ pageCategoryCount() }}</strong></div></article>
+    <article class="stat-card total-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">description</span>
+      <div><span class="stat-label">{{ 'ragDocuments.totalDocuments' | translate }}</span><strong>{{ total() }}</strong>
+      </div>
+    </article>
+    <article class="stat-card indexed-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">task_alt</span>
+      <div><span
+        class="stat-label">{{ 'ragDocuments.indexedOnPage' | translate }}</span><strong>{{ pageIndexedCount() }}</strong>
+      </div>
+    </article>
+    <article class="stat-card chunks-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">data_object</span>
+      <div><span
+        class="stat-label">{{ 'ragDocuments.chunksOnPage' | translate }}</span><strong>{{ pageChunkCount().toLocaleString() }}</strong>
+      </div>
+    </article>
+    <article class="stat-card categories-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">category</span>
+      <div><span
+        class="stat-label">{{ 'ragDocuments.categoriesOnPage' | translate }}</span><strong>{{ pageCategoryCount() }}</strong>
+      </div>
+    </article>
   </section>
 
   @if (documentId(); as id) {
-    <p class="notice success" aria-live="polite"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ 'ragDocuments.done' | translate:{ id: id } }}</p>
+    <p class="notice success" aria-live="polite"><span class="material-symbols-outlined"
+                                                       aria-hidden="true">check_circle</span>{{ 'ragDocuments.done' | translate:{id: id} }}
+    </p>
   }
   @if (error(); as message) {
-    <p class="notice error" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ message | translate }}</p>
+    <p class="notice error" role="alert"><span class="material-symbols-outlined"
+                                               aria-hidden="true">error</span>{{ message | translate }}</p>
   }
 
   <section class="upload-panel" aria-labelledby="upload-heading">
     <div class="section-intro">
       <span class="section-icon material-symbols-outlined" aria-hidden="true">upload_file</span>
-      <div><h2 id="upload-heading">{{ 'ragDocuments.addTitle' | translate }}</h2><p>{{ 'ragDocuments.addDescription' | translate }}</p></div>
+      <div><h2 id="upload-heading">{{ 'ragDocuments.addTitle' | translate }}</h2>
+        <p>{{ 'ragDocuments.addDescription' | translate }}</p></div>
     </div>
     <form (submit)="$event.preventDefault(); upload(fileInput)" [attr.aria-busy]="busy()">
       <label class="file-zone" for="rag-document">
         <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
         <strong>{{ selected()?.name || ('ragDocuments.choose' | translate) }}</strong>
         <small>{{ 'ragDocuments.hint' | translate }}</small>
-        <input #fileInput id="rag-document" type="file" accept=".pdf,.md,.txt,.docx" aria-describedby="rag-document-hint" [disabled]="busy()" (change)="select(fileInput)">
+        <input #fileInput id="rag-document" type="file" accept=".pdf,.md,.txt,.docx"
+               aria-describedby="rag-document-hint" [disabled]="busy()" (change)="select(fileInput)">
       </label>
       <p id="rag-document-hint" class="sr-only">{{ 'ragDocuments.hint' | translate }}</p>
-      <label class="reindex-toggle"><input type="checkbox" [checked]="reindex()" [disabled]="busy()" (change)="reindex.set($any($event.target).checked)"><span>{{ 'ragDocuments.reindex' | translate }}</span></label>
+      <label class="reindex-toggle"><input type="checkbox" [checked]="reindex()" [disabled]="busy()"
+                                           (change)="reindex.set($any($event.target).checked)"><span>{{ 'ragDocuments.reindex' | translate }}</span></label>
       <button tuiButton type="submit" class="upload-button" [disabled]="!selected() || busy()">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ busy() ? 'sync' : 'upload' }}</span>{{ busy() ? ('ragDocuments.working' | translate) : ('ragDocuments.submit' | translate) }}
+        <span class="material-symbols-outlined"
+              aria-hidden="true">{{ busy() ? 'sync' : 'upload' }}</span>{{ busy() ? ('ragDocuments.working' | translate) : ('ragDocuments.submit' | translate) }}
       </button>
     </form>
   </section>
 
   <section class="library-panel" aria-labelledby="documents-heading">
     <div class="library-toolbar">
-      <div class="library-title"><span class="section-icon material-symbols-outlined" aria-hidden="true">folder_open</span><div><p class="eyebrow">{{ 'ragDocuments.collection' | translate }}</p><h2 id="documents-heading">{{ 'ragDocuments.list' | translate }}</h2></div></div>
-      <button tuiButton type="button" appearance="secondary" class="refresh-button" [disabled]="loading()" (click)="load()"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>{{ 'ragDocuments.refresh' | translate }}</button>
+      <div class="library-title"><span class="section-icon material-symbols-outlined"
+                                       aria-hidden="true">folder_open</span>
+        <div><p class="eyebrow">{{ 'ragDocuments.collection' | translate }}</p>
+          <h2 id="documents-heading">{{ 'ragDocuments.list' | translate }}</h2></div>
+      </div>
+      <button tuiButton type="button" appearance="secondary" class="refresh-button" [disabled]="loading()"
+              (click)="load()"><span class="material-symbols-outlined"
+                                     aria-hidden="true">refresh</span>{{ 'ragDocuments.refresh' | translate }}
+      </button>
     </div>
 
     @if (loading()) {
-      <div class="state-panel" role="status"><span class="material-symbols-outlined" aria-hidden="true">sync</span><p>{{ 'ragDocuments.loading' | translate }}</p></div>
+      <div class="state-panel" role="status"><span class="material-symbols-outlined" aria-hidden="true">sync</span>
+        <p>{{ 'ragDocuments.loading' | translate }}</p></div>
     } @else if (documents().length === 0) {
-      <div class="state-panel empty"><span class="material-symbols-outlined" aria-hidden="true">folder_open</span><strong>{{ 'ragDocuments.empty' | translate }}</strong><p>{{ 'ragDocuments.emptyHint' | translate }}</p></div>
+      <div class="state-panel empty"><span class="material-symbols-outlined"
+                                           aria-hidden="true">folder_open</span><strong>{{ 'ragDocuments.empty' | translate }}</strong>
+        <p>{{ 'ragDocuments.emptyHint' | translate }}</p></div>
     } @else {
       <div class="table-responsive">
         <table class="document-table">
-          <thead><tr>
-            <th class="number-column">#</th>
+          <thead>
+          <tr>
+            <th class="number-column">{{ 'voucher.colNumber' | translate }}</th>
             <th>{{ 'ragDocuments.name' | translate }}</th>
             <th>{{ 'ragDocuments.category' | translate }}</th>
             <th>{{ 'ragDocuments.chunks' | translate }}</th>
             <th>{{ 'ragDocuments.indexStatus' | translate }}</th>
             <th class="actions-heading">{{ 'ragDocuments.actions' | translate }}</th>
-          </tr></thead>
+          </tr>
+          </thead>
           <tbody>
             @for (document of documents(); track document.id; let index = $index) {
               @if (editingId() === document.id) {
-                <tr class="edit-row"><td colspan="6">
-                  <div class="edit-fields">
-                    <label [for]="'name-' + document.id">{{ 'ragDocuments.name' | translate }}</label>
-                    <input [id]="'name-' + document.id" type="text" maxlength="255" [value]="editName()" (input)="editName.set($any($event.target).value)">
-                    <label [for]="'category-' + document.id">{{ 'ragDocuments.category' | translate }}</label>
-                    <select [id]="'category-' + document.id" [value]="editCategory()" (change)="editCategory.set($any($event.target).value)">@for (category of categories; track category) { <option [value]="category">{{ category }}</option> }</select>
-                    <div class="row-actions"><button tuiButton type="button" [disabled]="actionId() !== null" (click)="save(document)">{{ 'common.save' | translate }}</button><button tuiButton type="button" appearance="secondary" [disabled]="actionId() !== null" (click)="editingId.set(null)">{{ 'common.cancel' | translate }}</button></div>
-                  </div>
-                </td></tr>
+                <tr class="edit-row">
+                  <td colspan="6">
+                    <div class="edit-fields">
+                      <label [for]="'name-' + document.id">{{ 'ragDocuments.name' | translate }}</label>
+                      <input [id]="'name-' + document.id" type="text" maxlength="255" [value]="editName()"
+                             (input)="editName.set($any($event.target).value)">
+                      <label [for]="'category-' + document.id">{{ 'ragDocuments.category' | translate }}</label>
+                      <select [id]="'category-' + document.id" [value]="editCategory()"
+                              (change)="editCategory.set($any($event.target).value)">@for (category of categories; track category) {
+                        <option [value]="category">{{ category }}</option>
+                      }</select>
+                      <div class="row-actions">
+                        <button tuiButton type="button" [disabled]="actionId() !== null"
+                                (click)="save(document)">{{ 'common.save' | translate }}
+                        </button>
+                        <button tuiButton type="button" appearance="secondary" [disabled]="actionId() !== null"
+                                (click)="editingId.set(null)">{{ 'common.cancel' | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
               } @else {
                 <tr>
                   <td class="number-column">{{ page() * pageSize + index + 1 }}</td>
-                  <td><div class="document-cell"><span class="file-type" [class.pdf]="fileType(document.sourceName) === 'PDF'" [class.docx]="fileType(document.sourceName) === 'DOCX'" [class.text-file]="fileType(document.sourceName) === 'TXT' || fileType(document.sourceName) === 'MD'">{{ fileType(document.sourceName) }}</span><div class="document-info"><strong [title]="document.sourceName">{{ document.sourceName }}</strong><small>ID: {{ document.id }}</small></div></div></td>
-                  <td><span class="category-pill"><span class="material-symbols-outlined" aria-hidden="true">{{ document.category === 'TEST_STRATEGY' ? 'tips_and_updates' : 'menu_book' }}</span>{{ document.category }}</span></td>
+                  <td>
+                    <div class="document-cell"><span class="file-type"
+                                                     [class.pdf]="fileType(document.sourceName) === 'PDF'"
+                                                     [class.docx]="fileType(document.sourceName) === 'DOCX'"
+                                                     [class.text-file]="fileType(document.sourceName) === 'TXT' || fileType(document.sourceName) === 'MD'">{{ fileType(document.sourceName) }}</span>
+                      <div class="document-info"><strong
+                        [title]="document.sourceName">{{ document.sourceName }}</strong><small>ID: {{ document.id }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="category-pill"><span class="material-symbols-outlined"
+                                                        aria-hidden="true">{{ document.category === 'TEST_STRATEGY' ? 'tips_and_updates' : 'menu_book' }}</span>{{ document.category }}</span>
+                  </td>
                   <td class="chunk-count">{{ document.chunkCount.toLocaleString() }}</td>
-                  <td>@if (document.chunkCount > 0) { <span class="index-badge indexed"><span class="status-dot"></span>{{ 'ragDocuments.indexed' | translate }}</span> } @else { <span class="index-badge empty-index"><span class="status-dot"></span>{{ 'ragDocuments.noChunks' | translate }}</span> }</td>
-                  <td class="actions-cell"><div class="row-actions">
-                    <button type="button" class="icon-action" [attr.aria-label]="('common.edit' | translate) + ' ' + document.sourceName" [disabled]="actionId() !== null" (click)="edit(document)" [title]="'common.edit' | translate"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
-                    <button type="button" class="icon-action delete" [attr.aria-label]="('common.delete' | translate) + ' ' + document.sourceName" [disabled]="actionId() !== null" (click)="remove(document)" [title]="'common.delete' | translate"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
-                  </div></td>
+                  <td>@if (document.chunkCount > 0) {
+                    <span class="index-badge indexed"><span
+                      class="status-dot"></span>{{ 'ragDocuments.indexed' | translate }}</span>
+                  } @else {
+                    <span class="index-badge empty-index"><span
+                      class="status-dot"></span>{{ 'ragDocuments.noChunks' | translate }}</span>
+                  }</td>
+                  <td class="actions-cell">
+                    <div class="row-actions">
+                      <button type="button" class="icon-action"
+                              [attr.aria-label]="('common.edit' | translate) + ' ' + document.sourceName"
+                              [disabled]="actionId() !== null" (click)="edit(document)"
+                              [title]="'common.edit' | translate"><span class="material-symbols-outlined"
+                                                                        aria-hidden="true">edit</span></button>
+                      <button type="button" class="icon-action delete"
+                              [attr.aria-label]="('common.delete' | translate) + ' ' + document.sourceName"
+                              [disabled]="actionId() !== null" (click)="remove(document)"
+                              [title]="'common.delete' | translate"><span class="material-symbols-outlined"
+                                                                          aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
                 </tr>
               }
             }
@@ -100,10 +174,19 @@
       </div>
     }
     <footer class="pagination">
-      <span class="page-summary">{{ 'ragDocuments.showing' | translate:{ count: documents().length, total: total() } }}</span>
+      <span class="page-summary">{{
+          'ragDocuments.showing' | translate:{
+            count: documents().length,
+            total: total()
+          }
+        }}</span>
       <div class="page-controls"><span>{{ page() + 1 }} / {{ pageCount() }}</span>
-        <button type="button" class="page-arrow" [attr.aria-label]="'ragDocuments.previous' | translate" [disabled]="page() === 0 || loading()" (click)="load(page() - 1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-        <button type="button" class="page-arrow" [attr.aria-label]="'ragDocuments.next' | translate" [disabled]="(page() + 1) * pageSize >= total() || loading()" (click)="load(page() + 1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+        <button type="button" class="page-arrow" [attr.aria-label]="'ragDocuments.previous' | translate"
+                [disabled]="page() === 0 || loading()" (click)="load(page() - 1)"><span
+          class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+        <button type="button" class="page-arrow" [attr.aria-label]="'ragDocuments.next' | translate"
+                [disabled]="(page() + 1) * pageSize >= total() || loading()" (click)="load(page() + 1)"><span
+          class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
       </div>
     </footer>
   </section>

@@ -4,12 +4,12 @@
     <div class="header-inner">
       <div>
         <div class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">Bảng Điều Hành</a>
+          <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
           <span class="crumb-sep">&rsaquo;</span>
-          <span class="current">Tài Khoản & Người Dùng</span>
+          <span class="current">{{ 'admin.accountManagement.title' | translate }}</span>
         </div>
-        <h1>Quản Trị Tài Khoản & Người Dùng</h1>
-        <p class="subtitle">Quản lý toàn bộ danh sách thành viên, phân quyền vai trò và giám sát kiểm toán hệ thống.</p>
+        <h1>{{ 'admin.accountManagement.adminHeading' | translate }} {{ 'admin.accountManagement.title' | translate }}</h1>
+        <p class="subtitle">{{ 'admin.accountManagement.subtitle' | translate }}</p>
       </div>
 
       <div class="view-switcher">
@@ -19,7 +19,7 @@
           [class.active]="activeView() === 'accounts'"
           (click)="setView('accounts')"
         >
-          Danh sách tài khoản
+          {{ 'admin.accountManagement.accountsTab' | translate }}
         </button>
         <button
           type="button"
@@ -27,7 +27,7 @@
           [class.active]="activeView() === 'audit-logs'"
           (click)="setView('audit-logs')"
         >
-          Nhật ký kiểm toán toàn hệ thống
+          {{ 'admin.accountManagement.auditTab' | translate }}
         </button>
       </div>
     </div>
@@ -51,20 +51,75 @@
 
     <!-- VIEW 1: DANH SÁCH TÀI KHOẢN -->
     @if (activeView() === 'accounts') {
-      <section class="account-stat-grid" aria-label="Thống kê tài khoản">
-        <article class="account-stat-card total-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><span class="stat-label">Tổng người dùng</span><strong>{{ accountStats()?.totalAccounts ?? '—' }}</strong></div></article>
-        <article class="account-stat-card student-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></svg></span><div><span class="stat-label">Học viên</span><strong>{{ accountStats()?.totalStudents ?? '—' }}</strong></div></article>
-        <article class="account-stat-card teacher-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M22 11h-6"/></svg></span><div><span class="stat-label">Giảng viên</span><strong>{{ accountStats()?.totalTeachers ?? '—' }}</strong></div></article>
-        <article class="account-stat-card admin-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><span class="stat-label">Quản trị viên</span><strong>{{ accountStats()?.totalAdmins ?? '—' }}</strong></div></article>
-        <article class="account-stat-card banned-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m5 5 14 14"/></svg></span><div><span class="stat-label">Tài khoản bị khóa</span><strong>{{ accountStats()?.totalBanned ?? '—' }}</strong></div></article>
+      <section class="account-stat-grid" [attr.aria-label]="'admin.accountManagement.statsAria' | translate">
+        <article class="account-stat-card total-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"
+                                                                                   stroke="currentColor"
+                                                                                   stroke-width="2" aria-hidden="true"><path
+          d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path
+          d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <div><span
+            class="stat-label">{{ 'admin.accountManagement.totalUsers' | translate }}</span><strong>{{ accountStats()?.totalAccounts ?? '—' }}</strong>
+          </div>
+        </article>
+        <article class="account-stat-card student-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"
+                                                                                     stroke="currentColor"
+                                                                                     stroke-width="2"
+                                                                                     aria-hidden="true"><path
+          d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></svg></span>
+          <div><span
+            class="stat-label">{{ 'admin.colStudent' | translate }}</span><strong>{{ accountStats()?.totalStudents ?? '—' }}</strong>
+          </div>
+        </article>
+        <article class="account-stat-card teacher-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"
+                                                                                     stroke="currentColor"
+                                                                                     stroke-width="2"
+                                                                                     aria-hidden="true"><circle cx="9"
+                                                                                                                cy="7"
+                                                                                                                r="4"/><path
+          d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v6M22 11h-6"/></svg></span>
+          <div><span
+            class="stat-label">{{ 'admin.accountManagement.teachers' | translate }}</span><strong>{{ accountStats()?.totalTeachers ?? '—' }}</strong>
+          </div>
+        </article>
+        <article class="account-stat-card admin-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"
+                                                                                   stroke="currentColor"
+                                                                                   stroke-width="2" aria-hidden="true"><path
+          d="m12 2 8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><span
+            class="stat-label">{{ 'admin.accountManagement.admins' | translate }}</span><strong>{{ accountStats()?.totalAdmins ?? '—' }}</strong>
+          </div>
+        </article>
+        <article class="account-stat-card banned-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"
+                                                                                    stroke="currentColor"
+                                                                                    stroke-width="2" aria-hidden="true"><circle
+          cx="12" cy="12" r="10"/><path d="m5 5 14 14"/></svg></span>
+          <div><span
+            class="stat-label">{{ 'admin.accountManagement.lockedAccounts' | translate }}</span><strong>{{ accountStats()?.totalBanned ?? '—' }}</strong>
+          </div>
+        </article>
       </section>
 
-      <nav class="account-quick-filters" aria-label="Lọc nhanh tài khoản">
-        <button type="button" [class.active]="!selectedRole && !selectedStatus" [attr.aria-pressed]="!selectedRole && !selectedStatus" (click)="selectQuickFilter()">Tất cả <span>{{ accountStats()?.totalAccounts ?? '—' }}</span></button>
-        <button type="button" [class.active]="selectedRole === 'STUDENT' && !selectedStatus" [attr.aria-pressed]="selectedRole === 'STUDENT' && !selectedStatus" (click)="selectQuickFilter('STUDENT')">Học viên <span>{{ accountStats()?.totalStudents ?? '—' }}</span></button>
-        <button type="button" [class.active]="selectedRole === 'TEACHER' && !selectedStatus" [attr.aria-pressed]="selectedRole === 'TEACHER' && !selectedStatus" (click)="selectQuickFilter('TEACHER')">Giảng viên <span>{{ accountStats()?.totalTeachers ?? '—' }}</span></button>
-        <button type="button" [class.active]="selectedRole === 'ADMIN' && !selectedStatus" [attr.aria-pressed]="selectedRole === 'ADMIN' && !selectedStatus" (click)="selectQuickFilter('ADMIN')">Quản trị viên <span>{{ accountStats()?.totalAdmins ?? '—' }}</span></button>
-        <button type="button" class="banned-filter" [class.active]="selectedStatus === 'BANNED' && !selectedRole" [attr.aria-pressed]="selectedStatus === 'BANNED' && !selectedRole" (click)="selectQuickFilter('', 'BANNED')">Bị khóa <span>{{ accountStats()?.totalBanned ?? '—' }}</span></button>
+      <nav class="account-quick-filters" [attr.aria-label]="'admin.accountManagement.filtersAria' | translate">
+        <button type="button" [class.active]="!selectedRole && !selectedStatus"
+                [attr.aria-pressed]="!selectedRole && !selectedStatus"
+                (click)="selectQuickFilter()">{{ 'admin.accountManagement.all' | translate }}
+          <span>{{ accountStats()?.totalAccounts ?? '—' }}</span></button>
+        <button type="button" [class.active]="selectedRole === 'STUDENT' && !selectedStatus"
+                [attr.aria-pressed]="selectedRole === 'STUDENT' && !selectedStatus"
+                (click)="selectQuickFilter('STUDENT')">{{ 'admin.colStudent' | translate }}
+          <span>{{ accountStats()?.totalStudents ?? '—' }}</span></button>
+        <button type="button" [class.active]="selectedRole === 'TEACHER' && !selectedStatus"
+                [attr.aria-pressed]="selectedRole === 'TEACHER' && !selectedStatus"
+                (click)="selectQuickFilter('TEACHER')">{{ 'admin.accountManagement.teachers' | translate }}
+          <span>{{ accountStats()?.totalTeachers ?? '—' }}</span></button>
+        <button type="button" [class.active]="selectedRole === 'ADMIN' && !selectedStatus"
+                [attr.aria-pressed]="selectedRole === 'ADMIN' && !selectedStatus"
+                (click)="selectQuickFilter('ADMIN')">{{ 'admin.accountManagement.admins' | translate }}
+          <span>{{ accountStats()?.totalAdmins ?? '—' }}</span></button>
+        <button type="button" class="banned-filter" [class.active]="selectedStatus === 'BANNED' && !selectedRole"
+                [attr.aria-pressed]="selectedStatus === 'BANNED' && !selectedRole"
+                (click)="selectQuickFilter('', 'BANNED')">{{ 'admin.accountManagement.banned' | translate }}
+          <span>{{ accountStats()?.totalBanned ?? '—' }}</span></button>
       </nav>
 
       <div class="card">
@@ -75,31 +130,36 @@
               type="text"
               [(ngModel)]="searchKeyword"
               (keyup.enter)="onFilterChange()"
-              placeholder="Tìm theo email, họ tên, số điện thoại..."
+              [placeholder]="'admin.accountManagement.searchPlaceholder' | translate"
               class="form-input search-input"
             />
-            <button type="button" class="btn btn-primary btn-sm" (click)="onFilterChange()">Tìm kiếm</button>
+            <button type="button" class="btn btn-primary btn-sm"
+                    (click)="onFilterChange()">{{ 'admin.accountManagement.search' | translate }}
+            </button>
           </div>
 
           <div class="filter-dropdowns">
             <select [(ngModel)]="selectedRole" (change)="onFilterChange()" class="form-select">
-              <option value="">-- Tất cả vai trò --</option>
-              <option value="USER">Người dùng (USER)</option>
-              <option value="STUDENT">Học viên (STUDENT)</option>
-              <option value="TEACHER">Giảng viên (TEACHER)</option>
-              <option value="ADMIN">Quản trị viên (ADMIN)</option>
+              <option value="">-- {{ 'admin.accountManagement.all' | translate }} {{ 'admin.colRole' | translate }}--
+              </option>
+              <option value="USER">{{ 'admin.accountManagement.userRole' | translate }}</option>
+              <option value="STUDENT">{{ 'admin.colStudent' | translate }} (STUDENT)</option>
+              <option value="TEACHER">{{ 'admin.accountManagement.teachers' | translate }} (TEACHER)</option>
+              <option value="ADMIN">{{ 'admin.accountManagement.admins' | translate }} (ADMIN)</option>
             </select>
 
             <select [(ngModel)]="selectedStatus" (change)="onFilterChange()" class="form-select">
-              <option value="">-- Tất cả trạng thái --</option>
-              <option value="ACTIVE">Hoạt động (ACTIVE)</option>
-              <option value="PENDING">Chờ kích hoạt (PENDING)</option>
-              <option value="BANNED">Đã bị khóa (BANNED)</option>
+              <option value="">-- {{ 'admin.filterAllStatus' | translate }} --</option>
+              <option value="ACTIVE">{{ 'admin.accountManagement.activeStatus' | translate }}</option>
+              <option value="PENDING">{{ 'admin.accountManagement.pendingStatus' | translate }}</option>
+              <option value="BANNED">{{ 'admin.accountManagement.bannedStatus' | translate }}</option>
             </select>
           </div>
           <button type="button" class="add-account-button" (click)="openCreateAccountModal()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Thêm tài khoản
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            {{ 'admin.accountManagement.addAccount' | translate }}
           </button>
         </div>
 
@@ -107,41 +167,42 @@
         <div class="table-wrap">
           <table class="data-table">
             <thead>
-              <tr>
-                <th>ID</th>
-                <th>Người dùng</th>
-                <th>Email / SĐT</th>
-                <th>Vai trò</th>
-                <th>Trạng thái</th>
-                <th>Đăng nhập gần nhất</th>
-                <th>Thao tác</th>
-              </tr>
+            <tr>
+              <th>{{ 'admin.accountManagement.id' | translate }}</th>
+              <th>{{ 'admin.accountManagement.user' | translate }}</th>
+              <th>{{ 'admin.accountManagement.emailPhone' | translate }}</th>
+              <th>{{ 'admin.accountManagement.role' | translate }}</th>
+              <th>{{ 'admin.colStatus' | translate }}</th>
+              <th>{{ 'admin.accountManagement.lastLogin' | translate }}</th>
+              <th>{{ 'admin.colActions' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
               @if (isLoading()) {
                 <tr>
-                  <td colspan="7" class="loading-cell">Đang tải dữ liệu...</td>
+                  <td colspan="7" class="loading-cell">{{ 'admin.accountManagement.loading' | translate }}</td>
                 </tr>
               } @else if (accounts().length === 0) {
                 <tr>
-                  <td colspan="7" class="empty-cell">Không tìm thấy tài khoản nào khớp với điều kiện lọc.</td>
+                  <td colspan="7" class="empty-cell">{{ 'admin.accountManagement.noAccountMatch' | translate }}</td>
                 </tr>
               } @else {
                 @for (acc of accounts(); track acc.id) {
                   <tr>
-                    <td>#{{ acc.id }}</td>
+                    <td>{{ 'voucher.colNumber' | translate }}{{ acc.id }}</td>
                     <td>
                       <div class="user-cell">
                         <div class="user-avatar-mini">
                           @if (acc.avatarUrl) {
-                            <img [src]="acc.avatarUrl" alt="" />
+                            <img [src]="acc.avatarUrl" alt=""/>
                           } @else {
                             <span>{{ acc.fullName.charAt(0) || 'U' }}</span>
                           }
                         </div>
                         <div class="user-name-cell">
-                          <strong>{{ acc.fullName || 'Chưa đặt tên' }}</strong>
-                          <span class="created-date">Tạo: {{ acc.createdAt | date:'dd/MM/yyyy' }}</span>
+                          <strong>{{ acc.fullName || ('admin.accountManagement.noName' | translate) }}</strong>
+                          <span
+                            class="created-date">{{ 'admin.passkeyManagement.created' | translate }} {{ acc.createdAt | date:'dd/MM/yyyy' }}</span>
                         </div>
                       </div>
                     </td>
@@ -162,29 +223,67 @@
                     <td>
                       @if (acc.lastLoginAt) {
                         <div>{{ acc.lastLoginAt | date:'HH:mm dd/MM/yy' }}</div>
-                        <div class="text-sub">IP: {{ acc.lastLoginIp || '-' }}</div>
+                        <div class="text-sub">{{ 'account.ipAddress' | translate }} {{ acc.lastLoginIp || '-' }}</div>
                       } @else {
-                        <span class="text-sub">Chưa từng đăng nhập</span>
+                        <span class="text-sub">{{ 'admin.accountManagement.neverLogin' | translate }}</span>
                       }
                     </td>
                     <td>
                       <div class="action-buttons">
-                        <button type="button" class="btn-action" title="Xem chi tiết" aria-label="Xem chi tiết tài khoản" (click)="viewDetail(acc.id)">
-                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <button type="button" class="btn-action"
+                                [title]="'admin.accountManagement.viewDetails' | translate"
+                                [attr.aria-label]="'admin.accountManagement.viewAccountDetails' | translate"
+                                (click)="viewDetail(acc.id)">
+                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                               stroke-width="2" aria-hidden="true">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                          </svg>
                         </button>
-                        <button type="button" class="btn-action edit" title="Chỉnh sửa tài khoản" aria-label="Chỉnh sửa tài khoản" (click)="openEditModal(acc)">
-                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                        <button type="button" class="btn-action edit"
+                                [title]="'admin.accountManagement.editAccount' | translate"
+                                [attr.aria-label]="'admin.accountManagement.editAccount' | translate"
+                                (click)="openEditModal(acc)">
+                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                               stroke-width="2" aria-hidden="true">
+                            <path d="M12 20h9"/>
+                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+                          </svg>
                         </button>
-                        <button type="button" class="btn-action role-action" title="Phân vai trò" aria-label="Phân vai trò tài khoản" (click)="openRoleModal(acc)">
-                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.1-8 10-4.6-1.9-8-5-8-10V6l8-3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 15a4.5 4.5 0 0 1 7 0"/></svg>
+                        <button type="button" class="btn-action role-action"
+                                [title]="'admin.accountManagement.assignRole' | translate"
+                                [attr.aria-label]="'admin.accountManagement.assignAccountRole' | translate"
+                                (click)="openRoleModal(acc)">
+                          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                               stroke-width="2" aria-hidden="true">
+                            <path d="M12 3 20 6v5c0 5-3.4 8.1-8 10-4.6-1.9-8-5-8-10V6l8-3Z"/>
+                            <circle cx="12" cy="10" r="2"/>
+                            <path d="M8.5 15a4.5 4.5 0 0 1 7 0"/>
+                          </svg>
                         </button>
                         @if (acc.statusAccount === 'BANNED') {
-                          <button type="button" class="btn-action success" title="Mở khóa tài khoản" aria-label="Mở khóa tài khoản" (click)="openStatusModal(acc, 'ACTIVE')">
-                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/><circle cx="12" cy="15" r="1"/></svg>
+                          <button type="button" class="btn-action success"
+                                  [title]="'admin.accountManagement.unlockAccount' | translate"
+                                  [attr.aria-label]="'admin.accountManagement.unlockAccount' | translate"
+                                  (click)="openStatusModal(acc, 'ACTIVE')">
+                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" aria-hidden="true">
+                              <rect x="4" y="10" width="16" height="11" rx="2"/>
+                              <path d="M8 10V7a4 4 0 0 1 7.5-2"/>
+                              <circle cx="12" cy="15" r="1"/>
+                            </svg>
                           </button>
                         } @else {
-                          <button type="button" class="btn-action danger" title="Khóa tài khoản" aria-label="Khóa tài khoản" (click)="openStatusModal(acc, 'BANNED')">
-                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/></svg>
+                          <button type="button" class="btn-action danger"
+                                  [title]="'admin.accountManagement.lockAccount' | translate"
+                                  [attr.aria-label]="'admin.accountManagement.lockAccount' | translate"
+                                  (click)="openStatusModal(acc, 'BANNED')">
+                            <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" aria-hidden="true">
+                              <rect x="4" y="10" width="16" height="11" rx="2"/>
+                              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                              <circle cx="12" cy="15" r="1"/>
+                            </svg>
                           </button>
                         }
                       </div>
@@ -205,16 +304,17 @@
               [disabled]="currentPage() === 0"
               (click)="loadAccounts(currentPage() - 1)"
             >
-              &larr; Trang trước
+              {{ 'admin.accountManagement.prev' | translate }}
             </button>
-            <span>Trang {{ currentPage() + 1 }} / {{ totalPages() }} (Tổng số {{ totalElements() }} tài khoản)</span>
+            <span>{{ 'admin.attendanceMonitor.page' | translate }} {{ currentPage() + 1 }} / {{ totalPages() }}
+              ({{ 'admin.accountManagement.totalAccounts' | translate: {count: totalElements()} }})</span>
             <button
               type="button"
               class="page-btn"
               [disabled]="currentPage() >= totalPages() - 1"
               (click)="loadAccounts(currentPage() + 1)"
             >
-              Trang sau &rarr;
+              {{ 'admin.accountManagement.next' | translate }}
             </button>
           </div>
         }
@@ -227,38 +327,38 @@
         <div class="filter-row">
           <div class="filter-dropdowns">
             <select [(ngModel)]="auditActionFilter" (change)="onFilterAuditLogs()" class="form-select">
-              <option value="">-- Tất cả sự kiện --</option>
-              <option value="LOGIN_SUCCESS">Đăng nhập thành công</option>
-              <option value="LOGIN_FAILED">Đăng nhập thất bại</option>
-              <option value="CHANGE_PASSWORD">Đổi mật khẩu</option>
-              <option value="UPDATE_PROFILE">Cập nhật hồ sơ</option>
-              <option value="UPDATE_AVATAR">Đổi avatar</option>
-              <option value="REVOKE_SESSION">Thu hồi phiên thiết bị</option>
-              <option value="ADMIN_LOCK_ACCOUNT">Khóa tài khoản</option>
-              <option value="ADMIN_UNLOCK_ACCOUNT">Mở khóa tài khoản</option>
-              <option value="ADMIN_CHANGE_ROLE">Đổi vai trò</option>
+              <option value="">-- {{ 'admin.accountManagement.eventAll' | translate }} --</option>
+              <option value="LOGIN_SUCCESS">{{ 'admin.accountManagement.loginSuccess' | translate }}</option>
+              <option value="LOGIN_FAILED">{{ 'admin.accountManagement.loginFailed' | translate }}</option>
+              <option value="CHANGE_PASSWORD">{{ 'admin.accountManagement.changePassword' | translate }}</option>
+              <option value="UPDATE_PROFILE">{{ 'admin.accountManagement.updateProfile' | translate }}</option>
+              <option value="UPDATE_AVATAR">{{ 'admin.accountManagement.changeAvatar' | translate }}</option>
+              <option value="REVOKE_SESSION">{{ 'admin.accountManagement.revokeSession' | translate }}</option>
+              <option value="ADMIN_LOCK_ACCOUNT">{{ 'admin.accountManagement.lockAccount' | translate }}</option>
+              <option value="ADMIN_UNLOCK_ACCOUNT">{{ 'admin.accountManagement.unlockAccount' | translate }}</option>
+              <option value="ADMIN_CHANGE_ROLE">{{ 'admin.accountManagement.changeRole' | translate }}</option>
             </select>
 
-            <input type="date" [(ngModel)]="auditStartDate" (change)="onFilterAuditLogs()" class="form-select" />
-            <input type="date" [(ngModel)]="auditEndDate" (change)="onFilterAuditLogs()" class="form-select" />
+            <input type="date" [(ngModel)]="auditStartDate" (change)="onFilterAuditLogs()" class="form-select"/>
+            <input type="date" [(ngModel)]="auditEndDate" (change)="onFilterAuditLogs()" class="form-select"/>
           </div>
         </div>
 
         <div class="table-wrap">
           <table class="data-table">
             <thead>
-              <tr>
-                <th>Thời gian</th>
-                <th>Hành động</th>
-                <th>Mô tả sự kiện</th>
-                <th>Địa chỉ IP</th>
-                <th>Trạng thái</th>
-              </tr>
+            <tr>
+              <th>{{ 'admin.accountManagement.time' | translate }}</th>
+              <th>{{ 'admin.accountManagement.action' | translate }}</th>
+              <th>{{ 'admin.accountManagement.eventDescription' | translate }}</th>
+              <th>{{ 'admin.accountManagement.ipAddress' | translate }}</th>
+              <th>{{ 'admin.colStatus' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
               @if (auditLogs().length === 0) {
                 <tr>
-                  <td colspan="5" class="empty-cell">Không có bản ghi nhật ký nào.</td>
+                  <td colspan="5" class="empty-cell">{{ 'admin.accountManagement.noAuditLogs' | translate }}</td>
                 </tr>
               } @else {
                 @for (log of auditLogs(); track log.id) {
@@ -271,7 +371,7 @@
                     <td><code>{{ log.ipAddress }}</code></td>
                     <td>
                       <span class="status-pill" [ngClass]="log.status.toLowerCase()">
-                        {{ log.status === 'SUCCESS' ? 'Thành công' : 'Thất bại' }}
+                        {{ log.status === 'SUCCESS' ? ('admin.accountManagement.successful' | translate) : ('admin.accountManagement.failed' | translate) }}
                       </span>
                     </td>
                   </tr>
@@ -290,16 +390,17 @@
               [disabled]="auditLogPage() === 0"
               (click)="loadGlobalAuditLogs(auditLogPage() - 1)"
             >
-              &larr; Trang trước
+              {{ 'admin.accountManagement.prev' | translate }}
             </button>
-            <span>Trang {{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }} ({{ auditLogTotalElements() }} bản ghi)</span>
+            <span>{{ 'admin.attendanceMonitor.page' | translate }} {{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }}
+              ({{ 'admin.accountManagement.recordCount' | translate: {count: auditLogTotalElements()} }})</span>
             <button
               type="button"
               class="page-btn"
               [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
               (click)="loadGlobalAuditLogs(auditLogPage() + 1)"
             >
-              Trang sau &rarr;
+              {{ 'admin.accountManagement.next' | translate }}
             </button>
           </div>
         }
@@ -312,105 +413,197 @@
       <form class="modal-dialog create-account-dialog" #createAccountForm="ngForm" (ngSubmit)="submitCreateAccount()">
         <div class="modal-header create-modal-header">
           <div class="create-modal-heading">
-            <span class="create-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
-            <div><h3>Tạo tài khoản mới</h3><p>Nhập thông tin cơ bản và phân quyền truy cập.</p></div>
+            <span class="create-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                 aria-hidden="true"><path
+              d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path
+              d="M19 8v6M22 11h-6"/></svg></span>
+            <div><h3>{{ 'admin.accountManagement.createTitle' | translate }}</h3>
+              <p>{{ 'admin.accountManagement.createSubtitle' | translate }}</p></div>
           </div>
-          <button type="button" class="close-btn" title="Đóng" aria-label="Đóng" (click)="closeCreateAccountModal()" [disabled]="isSubmittingCreate()">&times;</button>
+          <button type="button" class="close-btn" [title]="'admin.btnClose' | translate"
+                  [attr.aria-label]="'admin.btnClose' | translate" (click)="closeCreateAccountModal()"
+                  [disabled]="isSubmittingCreate()">&times;
+          </button>
         </div>
         <div class="modal-body create-account-body">
-          @if (createAccountError()) { <div class="alert alert-error">{{ createAccountError() }}</div> }
+          @if (createAccountError()) {
+            <div class="alert alert-error">{{ createAccountError() }}</div>
+          }
           <div class="create-role-picker">
-            <div class="create-role-picker-heading"><strong>Chọn vai trò</strong><small>Các trường hồ sơ bên dưới sẽ cập nhật theo vai trò.</small></div>
-            <div class="create-role-options" aria-label="Chọn vai trò tài khoản">
-              <button type="button" class="create-role-option" [class.selected]="createRole === 'STUDENT'" [attr.aria-pressed]="createRole === 'STUDENT'" (click)="setCreateRole('STUDENT')"><span class="material-symbols-outlined" aria-hidden="true">school</span><strong>Học viên</strong></button>
-              <button type="button" class="create-role-option teacher" [class.selected]="createRole === 'TEACHER'" [attr.aria-pressed]="createRole === 'TEACHER'" (click)="setCreateRole('TEACHER')"><span class="material-symbols-outlined" aria-hidden="true">cast_for_education</span><strong>Giảng viên</strong></button>
-              <button type="button" class="create-role-option" [class.selected]="createRole === 'USER'" [attr.aria-pressed]="createRole === 'USER'" (click)="setCreateRole('USER')"><span class="material-symbols-outlined" aria-hidden="true">person</span><strong>Người dùng</strong></button>
-              <button type="button" class="create-role-option admin" [class.selected]="createRole === 'ADMIN'" [attr.aria-pressed]="createRole === 'ADMIN'" (click)="setCreateRole('ADMIN')"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span><strong>Quản trị viên</strong></button>
+            <div class="create-role-picker-heading">
+              <strong>{{ 'admin.accountManagement.selectRole' | translate }}</strong><small>{{ 'admin.accountManagement.roleFieldsHint' | translate }}</small>
+            </div>
+            <div class="create-role-options"
+                 [attr.aria-label]="'admin.accountManagement.chooseAccountRole' | translate">
+              <button type="button" class="create-role-option" [class.selected]="createRole === 'STUDENT'"
+                      [attr.aria-pressed]="createRole === 'STUDENT'" (click)="setCreateRole('STUDENT')"><span
+                class="material-symbols-outlined"
+                aria-hidden="true">school</span><strong>{{ 'admin.colStudent' | translate }}</strong></button>
+              <button type="button" class="create-role-option teacher" [class.selected]="createRole === 'TEACHER'"
+                      [attr.aria-pressed]="createRole === 'TEACHER'" (click)="setCreateRole('TEACHER')"><span
+                class="material-symbols-outlined"
+                aria-hidden="true">cast_for_education</span><strong>{{ 'admin.accountManagement.teachers' | translate }}</strong>
+              </button>
+              <button type="button" class="create-role-option" [class.selected]="createRole === 'USER'"
+                      [attr.aria-pressed]="createRole === 'USER'" (click)="setCreateRole('USER')"><span
+                class="material-symbols-outlined"
+                aria-hidden="true">person</span><strong>{{ 'admin.accountManagement.user' | translate }}</strong>
+              </button>
+              <button type="button" class="create-role-option admin" [class.selected]="createRole === 'ADMIN'"
+                      [attr.aria-pressed]="createRole === 'ADMIN'" (click)="setCreateRole('ADMIN')"><span
+                class="material-symbols-outlined"
+                aria-hidden="true">admin_panel_settings</span><strong>{{ 'admin.accountManagement.admins' | translate }}</strong>
+              </button>
             </div>
           </div>
           <div class="create-account-columns">
             <section class="create-form-panel">
-              <h4><span class="material-symbols-outlined" aria-hidden="true">key</span>Thông tin tài khoản</h4>
+              <h4><span class="material-symbols-outlined"
+                        aria-hidden="true">key</span>{{ 'admin.accountManagement.accountInfo' | translate }}</h4>
               <div class="create-panel-content">
                 <div class="form-group">
-                  <label>Email đăng nhập <span class="required">*</span></label>
+                  <label>{{ 'admin.accountManagement.loginEmail' | translate }} <span class="required">*</span></label>
                   @if (createRole === 'TEACHER') {
                     <div class="teacher-email-composer">
-                      <input name="teacherEmailPrefix" type="text" [(ngModel)]="createTeacherEmailLocalPart" (ngModelChange)="onTeacherEmailPrefixChange()" class="form-input" placeholder="ten.giangvien" pattern="[a-z0-9]+([._-][a-z0-9]+)*" required />
+                      <input name="teacherEmailPrefix" type="text" [(ngModel)]="createTeacherEmailLocalPart"
+                             (ngModelChange)="onTeacherEmailPrefixChange()" class="form-input"
+                             placeholder="ten.giangvien" pattern="[a-z0-9]+([._-][a-z0-9]+)*" required/>
                       <span class="email-domain">&#64;trektoeic.teacher</span>
                     </div>
-                    <button type="button" class="suggest-email-button" (click)="fillTeacherEmailFromName()">Tạo email từ họ tên</button>
+                    <button type="button" class="suggest-email-button"
+                            (click)="fillTeacherEmailFromName()">{{ 'admin.accountManagement.generateTeacherEmail' | translate }}
+                    </button>
                   } @else {
-                    <input name="email" type="email" [(ngModel)]="createEmail" class="form-input" maxlength="150" required placeholder="ten&#64;email.com" />
+                    <input name="email" type="email" [(ngModel)]="createEmail" class="form-input" maxlength="150"
+                           required placeholder="ten&#64;email.com"/>
                   }
                 </div>
                 <div class="form-group">
-                  <label>Mật khẩu <span class="required">*</span></label>
-                  <input name="password" type="password" [(ngModel)]="createPassword" class="form-input" minlength="8" maxlength="50" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&])[A-Za-z0-9@$!%*?&]+" required placeholder="Nhập mật khẩu tạm thời" />
-                  <small class="field-hint">Tối thiểu 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.</small>
+                  <label>{{ 'admin.accountManagement.password' | translate }} <span class="required">*</span></label>
+                  <input name="password" type="password" [(ngModel)]="createPassword" class="form-input" minlength="8"
+                         maxlength="50" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&])[A-Za-z0-9@$!%*?&]+"
+                         required [placeholder]="'admin.accountManagement.temporaryPassword' | translate"/>
+                  <small class="field-hint">{{ 'admin.accountManagement.passwordHint' | translate }}</small>
                 </div>
                 <div class="form-group">
-                  <label>Xác nhận mật khẩu <span class="required">*</span></label>
-                  <input name="confirmPassword" type="password" [(ngModel)]="createConfirmPassword" class="form-input" required placeholder="Nhập lại mật khẩu" />
-                  @if (createConfirmPassword && !passwordsMatch()) { <small class="field-error">Mật khẩu xác nhận chưa khớp.</small> }
+                  <label>{{ 'admin.accountManagement.confirmPassword' | translate }} <span
+                    class="required">*</span></label>
+                  <input name="confirmPassword" type="password" [(ngModel)]="createConfirmPassword" class="form-input"
+                         required [placeholder]="'admin.accountManagement.repeatPassword' | translate"/>
+                  @if (createConfirmPassword && !passwordsMatch()) {
+                    <small
+                      class="field-error">{{ 'admin.accountManagement.confirmPasswordMismatch' | translate }}</small>
+                  }
                 </div>
-                <input name="role" type="hidden" [(ngModel)]="createRole" />
+                <input name="role" type="hidden" [(ngModel)]="createRole"/>
                 <div class="form-group status-field">
-                  <label>Trạng thái tài khoản</label>
+                  <label>{{ 'admin.colStatus' | translate }} {{ 'admin.accountManagement.accountSuffix' | translate }}</label>
                   <select name="status" [(ngModel)]="createStatus" class="form-select">
-                    <option value="ACTIVE">Đang hoạt động</option>
-                    <option value="PENDING">Chờ kích hoạt</option>
-                    <option value="BANNED">Bị khóa</option>
+                    <option value="ACTIVE">{{ 'admin.accountManagement.active' | translate }}</option>
+                    <option value="PENDING">{{ 'admin.accountManagement.pending' | translate }}</option>
+                    <option value="BANNED">{{ 'admin.accountManagement.banned' | translate }}</option>
                   </select>
                 </div>
               </div>
             </section>
 
             <section class="create-form-panel personal-panel">
-              <h4><span class="material-symbols-outlined" aria-hidden="true">person</span>Thông tin cá nhân</h4>
+              <h4><span class="material-symbols-outlined"
+                        aria-hidden="true">person</span>{{ 'admin.accountManagement.personalInfo' | translate }}</h4>
               <div class="create-panel-content">
                 <div class="form-group">
-                  <label>Họ và tên <span class="required">*</span></label>
-                  <input name="fullName" type="text" [(ngModel)]="createFullName" (ngModelChange)="onCreateFullNameChange()" class="form-input" maxlength="100" required placeholder="Ví dụ: Nguyễn Hoàng Yến" />
+                  <label>{{ 'admin.accountManagement.fullName' | translate }} <span class="required">*</span></label>
+                  <input name="fullName" type="text" [(ngModel)]="createFullName"
+                         (ngModelChange)="onCreateFullNameChange()" class="form-input" maxlength="100" required
+                         [placeholder]="'admin.accountManagement.exampleName' | translate"/>
                 </div>
-                @if (createRole === 'TEACHER') { <small class="field-hint name-email-hint">Tên email tự cập nhật theo họ tên và đuôi &#64;trektoeic.teacher.</small> }
+                @if (createRole === 'TEACHER') {
+                  <small
+                    class="field-hint name-email-hint">{{ 'admin.accountManagement.emailNameHint' | translate: {domain: '@trektoeic.teacher'} }}</small>
+                }
                 <div class="form-group">
-                  <label>Ngày sinh</label>
-                  <input name="dateOfBirth" type="date" [(ngModel)]="createDateOfBirth" class="form-input" />
+                  <label>{{ 'admin.accountManagement.dateOfBirth' | translate }}</label>
+                  <input name="dateOfBirth" type="date" [(ngModel)]="createDateOfBirth" class="form-input"/>
                 </div>
                 <fieldset class="gender-field">
-                  <legend>Giới tính</legend>
-                  <label><input type="radio" name="gender" [(ngModel)]="createGender" value="MALE" /> Nam</label>
-                  <label><input type="radio" name="gender" [(ngModel)]="createGender" value="FEMALE" /> Nữ</label>
-                  <label><input type="radio" name="gender" [(ngModel)]="createGender" value="OTHER" /> Khác</label>
+                  <legend>{{ 'admin.accountManagement.gender' | translate }}</legend>
+                  <label><input type="radio" name="gender" [(ngModel)]="createGender"
+                                value="MALE"/> {{ 'admin.accountManagement.male' | translate }}</label>
+                  <label><input type="radio" name="gender" [(ngModel)]="createGender"
+                                value="FEMALE"/> {{ 'admin.accountManagement.female' | translate }}</label>
+                  <label><input type="radio" name="gender" [(ngModel)]="createGender"
+                                value="OTHER"/> {{ 'admin.accountManagement.other' | translate }}</label>
                 </fieldset>
                 <div class="form-group">
-                  <label>Số điện thoại <span class="required">*</span></label>
-                  <input name="phoneNumber" type="tel" [(ngModel)]="createPhoneNumber" class="form-input" pattern="0[0-9]{9}" maxlength="10" required placeholder="09xxxxxxxx" />
+                  <label>{{ 'admin.accountManagement.phone' | translate }} <span class="required">*</span></label>
+                  <input name="phoneNumber" type="tel" [(ngModel)]="createPhoneNumber" class="form-input"
+                         pattern="0[0-9]{9}" maxlength="10" required placeholder="09xxxxxxxx"/>
                 </div>
                 @if (createRole === 'STUDENT') {
                   <section class="role-profile-card student-profile-card">
-                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">school</span><div><strong>Hồ sơ học viên</strong><small>Mục tiêu học tập TOEIC</small></div></div>
-                    <div class="form-group"><label>Mục tiêu TOEIC</label><div class="input-suffix-wrap"><input name="targetScore" type="number" [(ngModel)]="createTargetScore" class="form-input" min="10" max="990" step="5" placeholder="650" /><span>điểm</span></div></div>
+                    <div class="role-profile-heading"><span class="material-symbols-outlined"
+                                                            aria-hidden="true">school</span>
+                      <div>
+                        <strong>{{ 'admin.accountManagement.studentProfile' | translate }}</strong><small>{{ 'admin.accountManagement.studyGoal' | translate }}</small>
+                      </div>
+                    </div>
+                    <div class="form-group"><label>{{ 'admin.accountManagement.targetScore' | translate }}</label>
+                      <div class="input-suffix-wrap"><input name="targetScore" type="number"
+                                                            [(ngModel)]="createTargetScore" class="form-input" min="10"
+                                                            max="990" step="5"
+                                                            placeholder="650"/><span>{{ 'admin.accountManagement.scoreUnit' | translate }}</span>
+                      </div>
+                    </div>
                   </section>
                 } @else if (createRole === 'TEACHER') {
                   <section class="role-profile-card teacher-profile-card">
-                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">cast_for_education</span><div><strong>Hồ sơ giảng viên</strong><small>Email theo tên miền trung tâm</small></div></div>
-                    <div class="form-group"><label>Mã giảng viên</label><input name="teacherCode" type="text" [(ngModel)]="createTeacherCode" class="form-input" maxlength="30" placeholder="Tự tạo nếu để trống" /></div>
-                    <div class="form-group"><label>Chuyên môn</label><input name="specialization" type="text" [(ngModel)]="createSpecialization" class="form-input" maxlength="150" placeholder="TOEIC Listening & Reading" /></div>
+                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">cast_for_education</span>
+                      <div>
+                        <strong>{{ 'admin.accountManagement.teacherProfile' | translate }}</strong><small>{{ 'admin.accountManagement.teacherEmailHint2' | translate }}</small>
+                      </div>
+                    </div>
+                    <div class="form-group"><label>{{ 'admin.accountManagement.teacherCode' | translate }}</label><input
+                      name="teacherCode" type="text" [(ngModel)]="createTeacherCode" class="form-input" maxlength="30"
+                      [placeholder]="'admin.accountManagement.autoTeacherCode' | translate"/></div>
+                    <div class="form-group">
+                      <label>{{ 'admin.accountManagement.specialization' | translate }}</label><input
+                      name="specialization" type="text" [(ngModel)]="createSpecialization" class="form-input"
+                      maxlength="150" placeholder="TOEIC Listening & Reading"/></div>
                     <div class="form-grid-2 teacher-numbers">
-                      <div class="form-group"><label>Điểm TOEIC</label><input name="toeicScore" type="number" [(ngModel)]="createToeicScore" class="form-input" min="0" max="990" placeholder="900" /></div>
-                      <div class="form-group"><label>Kinh nghiệm</label><div class="input-suffix-wrap"><input name="experienceYears" type="number" [(ngModel)]="createExperienceYears" class="form-input" min="0" max="60" placeholder="5" /><span>năm</span></div></div>
+                      <div class="form-group">
+                        <label>{{ 'admin.accountManagement.toeicScore' | translate }}</label><input name="toeicScore"
+                                                                                                    type="number"
+                                                                                                    [(ngModel)]="createToeicScore"
+                                                                                                    class="form-input"
+                                                                                                    min="0" max="990"
+                                                                                                    placeholder="900"/>
+                      </div>
+                      <div class="form-group"><label>{{ 'admin.accountManagement.experience' | translate }}</label>
+                        <div class="input-suffix-wrap"><input name="experienceYears" type="number"
+                                                              [(ngModel)]="createExperienceYears" class="form-input"
+                                                              min="0" max="60"
+                                                              placeholder="5"/><span>{{ 'admin.accountManagement.yearUnit' | translate }}</span>
+                        </div>
+                      </div>
                     </div>
                   </section>
                 } @else if (createRole === 'ADMIN') {
                   <section class="role-profile-card admin-profile-card">
-                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span><div><strong>Quyền quản trị</strong><small>Tài khoản được cấp quyền quản lý hệ thống.</small></div></div>
-                    <p>Hãy kiểm tra kỹ email và trạng thái trước khi tạo tài khoản quản trị viên.</p>
+                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+                      <div>
+                        <strong>{{ 'admin.accountManagement.adminPermissions' | translate }}</strong><small>{{ 'admin.accountManagement.adminAccountHint' | translate }}</small>
+                      </div>
+                    </div>
+                    <p>{{ 'admin.accountManagement.adminCaution' | translate }}</p>
                   </section>
                 } @else {
                   <section class="role-profile-card basic-profile-card">
-                    <div class="role-profile-heading"><span class="material-symbols-outlined" aria-hidden="true">person</span><div><strong>Hồ sơ cơ bản</strong><small>Người dùng chưa được gán hồ sơ học viên hoặc giảng viên.</small></div></div>
+                    <div class="role-profile-heading"><span class="material-symbols-outlined"
+                                                            aria-hidden="true">person</span>
+                      <div>
+                        <strong>{{ 'admin.accountManagement.basicProfile' | translate }}</strong><small>{{ 'admin.accountManagement.user' | translate }} {{ 'admin.accountManagement.profileNotAssigned' | translate }}</small>
+                      </div>
+                    </div>
                   </section>
                 }
               </div>
@@ -418,8 +611,15 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary cancel-create-button" (click)="closeCreateAccountModal()" [disabled]="isSubmittingCreate()"><span class="material-symbols-outlined" aria-hidden="true">close</span>Hủy</button>
-          <button type="submit" class="btn btn-primary create-submit-button" [disabled]="createAccountForm.invalid || !passwordsMatch() || isSubmittingCreate()"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>{{ isSubmittingCreate() ? 'Đang tạo...' : 'Tạo tài khoản' }}</button>
+          <button type="button" class="btn btn-secondary cancel-create-button" (click)="closeCreateAccountModal()"
+                  [disabled]="isSubmittingCreate()"><span class="material-symbols-outlined"
+                                                          aria-hidden="true">close</span>{{ 'admin.btnCancel' | translate }}
+          </button>
+          <button type="submit" class="btn btn-primary create-submit-button"
+                  [disabled]="createAccountForm.invalid || !passwordsMatch() || isSubmittingCreate()"><span
+            class="material-symbols-outlined"
+            aria-hidden="true">person_add</span>{{ isSubmittingCreate() ? ('admin.accountManagement.creating' | translate) : ('admin.accountManagement.createAccount' | translate) }}
+          </button>
         </div>
       </form>
     </div>
@@ -430,23 +630,26 @@
     <div class="modal-backdrop">
       <div class="modal-dialog">
         <div class="modal-header">
-          <h3>{{ targetStatus === 'BANNED' ? 'Khóa tài khoản' : 'Mở khóa tài khoản' }}</h3>
+          <h3>{{ targetStatus === 'BANNED' ? ('admin.accountManagement.lockAccount' | translate) : ('admin.accountManagement.unlockAccount' | translate) }}</h3>
           <button type="button" class="close-btn" (click)="closeStatusModal()">&times;</button>
         </div>
         <div class="modal-body">
-          <p>Tài khoản: <strong>{{ targetAccount()?.email }}</strong> ({{ targetAccount()?.fullName }})</p>
+          <p>{{ 'admin.accountManagement.accountLabel' | translate }} <strong>{{ targetAccount()?.email }}</strong>
+            ({{ targetAccount()?.fullName }})</p>
           <div class="form-group" style="margin-top: 12px;">
-            <label>Lý do cập nhật:</label>
+            <label>{{ 'admin.accountManagement.reasonLabel' | translate }}</label>
             <textarea
               [(ngModel)]="statusReason"
               rows="3"
               class="form-input"
-              placeholder="Nhập lý do thực hiện hành động này để lưu vào nhật ký kiểm toán..."
+              [placeholder]="'admin.accountManagement.auditReasonPlaceholder' | translate"
             ></textarea>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeStatusModal()">Hủy</button>
+          <button type="button" class="btn btn-secondary"
+                  (click)="closeStatusModal()">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn"
@@ -454,7 +657,7 @@
             [class.btn-primary]="targetStatus === 'ACTIVE'"
             (click)="confirmStatusChange()"
           >
-            Xác nhận
+            {{ 'admin.accountManagement.confirm' | translate }}
           </button>
         </div>
       </div>
@@ -466,27 +669,38 @@
     <div class="modal-backdrop">
       <div class="modal-dialog">
         <div class="modal-header">
-          <h3>Phân vai trò / Đổi quyền tài khoản</h3>
+          <h3>{{ 'admin.accountManagement.roleChangeTitle' | translate }}</h3>
           <button type="button" class="close-btn" (click)="closeRoleModal()">&times;</button>
         </div>
         <div class="modal-body">
-          <p>Tài khoản: <strong>{{ targetAccount()?.email }}</strong></p>
+          <p>{{ 'admin.accountManagement.accountLabel' | translate }} <strong>{{ targetAccount()?.email }}</strong></p>
           <div class="form-group" style="margin-top: 12px;">
-            <label>Chọn vai trò mới:</label>
+            <label>{{ 'admin.accountManagement.selectRole' | translate }} {{ 'admin.accountManagement.newRoleSuffix' | translate }}
+              :</label>
             <select [(ngModel)]="targetRole" class="form-select">
-              <option value="USER">Người dùng cơ bản (USER)</option>
-              <option value="STUDENT">Học viên chính thức (STUDENT)</option>
-              <option value="TEACHER">Giảng viên TOEIC (TEACHER)</option>
-              <option value="ADMIN">Quản trị viên (ADMIN)</option>
+              <option
+                value="USER">{{ 'admin.accountManagement.user' | translate }} {{ 'admin.accountManagement.basicUser' | translate }}
+              </option>
+              <option
+                value="STUDENT">{{ 'admin.colStudent' | translate }} {{ 'admin.accountManagement.officialStudent' | translate }}
+              </option>
+              <option value="TEACHER">{{ 'admin.accountManagement.teachers' | translate }} TOEIC (TEACHER)</option>
+              <option value="ADMIN">{{ 'admin.accountManagement.admins' | translate }} (ADMIN)</option>
             </select>
           </div>
           <p class="role-desc-hint">
-            * Khi chuyển sang vai trò Giảng viên (TEACHER) hoặc Học viên (STUDENT), hệ thống sẽ tự động khởi tạo hồ sơ chuyên biệt tương ứng.
+            * Khi chuyển sang vai trò {{ 'admin.accountManagement.teachers' | translate }} (TEACHER)
+            hoặc {{ 'admin.colStudent' | translate }} (STUDENT), hệ thống sẽ tự động khởi tạo hồ sơ chuyên biệt tương
+            ứng.
           </p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeRoleModal()">Hủy</button>
-          <button type="button" class="btn btn-primary" (click)="confirmRoleChange()">Lưu thay đổi</button>
+          <button type="button" class="btn btn-secondary"
+                  (click)="closeRoleModal()">{{ 'admin.btnCancel' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary"
+                  (click)="confirmRoleChange()">{{ 'admin.accountManagement.save' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -497,77 +711,84 @@
     <div class="modal-backdrop">
       <div class="modal-dialog detail-dialog">
         <div class="modal-header">
-          <h3>Chi tiết hồ sơ #{{ selectedAccount()?.id }}</h3>
+          <h3>{{ 'admin.accountManagement.accountDetails' | translate: {id: selectedAccount()?.id} }}</h3>
           <button type="button" class="close-btn" (click)="closeDetailModal()">&times;</button>
         </div>
         <div class="modal-body">
           @if (selectedAccount(); as acc) {
             <div class="detail-grid">
               <div class="detail-item">
-                <span class="label">Họ và tên:</span>
+                <span class="label">{{ 'admin.accountManagement.fullName' | translate }}:</span>
                 <span class="value">{{ acc.fullName }}</span>
               </div>
               <div class="detail-item">
-                <span class="label">Email:</span>
+                <span class="label">{{ 'admin.accountManagement.emailLabel' | translate }}</span>
                 <span class="value">{{ acc.email }}</span>
               </div>
               <div class="detail-item">
-                <span class="label">Số điện thoại:</span>
+                <span class="label">{{ 'admin.accountManagement.phone' | translate }}:</span>
                 <span class="value">{{ acc.phoneNumber }}</span>
               </div>
               <div class="detail-item">
-                <span class="label">Vai trò:</span>
+                <span class="label">{{ 'admin.accountManagement.role' | translate }}:</span>
                 <span class="value">{{ getRoleLabel(acc.role) }}</span>
               </div>
               <div class="detail-item">
-                <span class="label">Giới tính:</span>
-                <span class="value">{{ acc.gender || 'Chưa cập nhật' }}</span>
+                <span class="label">{{ 'admin.accountManagement.gender' | translate }}:</span>
+                <span class="value">{{ acc.gender || ('admin.accountManagement.notUpdated' | translate) }}</span>
               </div>
               <div class="detail-item">
-                <span class="label">Ngày sinh:</span>
-                <span class="value">{{ acc.dateOfBirth || 'Chưa cập nhật' }}</span>
+                <span class="label">{{ 'admin.accountManagement.dateOfBirth' | translate }}:</span>
+                <span class="value">{{ acc.dateOfBirth || ('admin.accountManagement.notUpdated' | translate) }}</span>
               </div>
               <div class="detail-item full">
-                <span class="label">Địa chỉ:</span>
-                <span class="value">{{ acc.address || 'Chưa cập nhật' }}</span>
+                <span class="label">{{ 'admin.accountManagement.addressLabel' | translate }}</span>
+                <span class="value">{{ acc.address || ('admin.accountManagement.notUpdated' | translate) }}</span>
               </div>
               <div class="detail-item full">
-                <span class="label">Tiểu sử:</span>
-                <span class="value">{{ acc.bio || 'Chưa có' }}</span>
+                <span class="label">{{ 'admin.accountManagement.bioLabel' | translate }}</span>
+                <span class="value">{{ acc.bio || ('admin.accountManagement.noBio' | translate) }}</span>
               </div>
 
               @if (acc.studentProfile) {
                 <div class="detail-item full section-title">
-                  <strong>Thông tin học viên TOEIC:</strong>
+                  <strong>{{ 'admin.accountManagement.studentInfo' | translate }}</strong>
                 </div>
                 <div class="detail-item">
-                  <span class="label">Mục tiêu điểm:</span>
-                  <span class="value highlight">{{ acc.studentProfile.targetScore || 'Chưa đặt' }}</span>
+                  <span
+                    class="label">{{ 'course.target' | translate }} {{ 'admin.accountManagement.scoreUnit' | translate }}
+                    :</span>
+                  <span
+                    class="value highlight">{{ acc.studentProfile.targetScore || ('admin.accountManagement.notSet' | translate) }}</span>
                 </div>
                 <div class="detail-item">
-                  <span class="label">Điểm thi đầu vào:</span>
-                  <span class="value">{{ acc.studentProfile.placementScore || 'Chưa thi' }}</span>
+                  <span class="label">{{ 'admin.accountManagement.placementScore' | translate }}</span>
+                  <span
+                    class="value">{{ acc.studentProfile.placementScore || ('admin.accountManagement.notTaken' | translate) }}</span>
                 </div>
               }
 
               @if (acc.teacherProfile) {
                 <div class="detail-item full section-title">
-                  <strong>Thông tin giảng viên:</strong>
+                  <strong>{{ 'admin.accountManagement.teacherInfo' | translate }}</strong>
                 </div>
                 <div class="detail-item">
-                  <span class="label">Mã GV:</span>
+                  <span class="label">{{ 'admin.accountManagement.teacherCodeLabel' | translate }}</span>
                   <span class="value">{{ acc.teacherProfile.teacherCode }}</span>
                 </div>
                 <div class="detail-item">
-                  <span class="label">Chuyên môn:</span>
-                  <span class="value">{{ acc.teacherProfile.specialization || 'Chưa cập nhật' }}</span>
+                  <span class="label">{{ 'admin.accountManagement.specialization' | translate }}:</span>
+                  <span
+                    class="value">{{ acc.teacherProfile.specialization || ('admin.accountManagement.notUpdated' | translate) }}</span>
                 </div>
               }
             </div>
           }
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Đóng</button>
+          <button type="button" class="btn btn-secondary"
+                  (click)="closeDetailModal()">{{ 'admin.btnClose' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -578,7 +799,7 @@
     <div class="modal-backdrop">
       <div class="modal-dialog edit-dialog">
         <div class="modal-header">
-          <h3>Chỉnh sửa tài khoản #{{ editAccountId }}</h3>
+          <h3>{{ 'admin.accountManagement.editAccount' | translate: {id: editAccountId} }}</h3>
           <button type="button" class="close-btn" (click)="closeEditModal()">&times;</button>
         </div>
         <div class="modal-body edit-body">
@@ -586,7 +807,7 @@
           <div class="edit-avatar-section">
             <div class="avatar-preview-box">
               @if (editAvatarUrl) {
-                <img [src]="editAvatarUrl" alt="Avatar" class="avatar-preview-img" />
+                <img [src]="editAvatarUrl" alt="Avatar" class="avatar-preview-img"/>
               } @else {
                 <div class="avatar-placeholder-large">
                   {{ editFullName.charAt(0) || 'U' }}
@@ -600,7 +821,7 @@
                   <polyline points="17 8 12 3 7 8"></polyline>
                   <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
-                {{ isUploadingAvatar() ? 'Đang tải lên...' : 'Tải ảnh mới' }}
+                {{ isUploadingAvatar() ? ('admin.accountManagement.uploading' | translate) : ('admin.accountManagement.uploadNewImage' | translate) }}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -610,53 +831,61 @@
                 />
               </label>
               @if (editAvatarUrl) {
-                <button type="button" class="btn-remove-avatar" (click)="removeAvatar()" title="Xóa ảnh đại diện">
-                  Xóa ảnh
+                <button type="button" class="btn-remove-avatar" (click)="removeAvatar()"
+                        [title]="'admin.accountManagement.removeAvatar' | translate">
+                  {{ 'admin.accountManagement.removeAvatar' | translate }}
                 </button>
               }
-              <span class="avatar-tip">Định dạng JPG, PNG, WEBP tối đa 5MB. Ảnh sẽ được tự động lưu vào MinIO S3.</span>
+              <span class="avatar-tip">{{ 'admin.accountManagement.avatarHint' | translate }}</span>
             </div>
           </div>
 
           <!-- SECTION 1: ACCOUNT & SECURITY -->
           <div class="form-section">
-            <h4 class="form-section-title">1. Thông tin đăng nhập & Bảo mật</h4>
+            <h4 class="form-section-title">{{ 'admin.accountManagement.loginSecurity' | translate }}</h4>
             <div class="form-grid-2">
               <div class="form-group">
-                <label>Email đăng nhập <span class="required">*</span></label>
-                <input type="email" [(ngModel)]="editEmail" class="form-input" placeholder="example@trektoeic.com" />
+                <label>{{ 'admin.accountManagement.loginEmail' | translate }} <span class="required">*</span></label>
+                <input type="email" [(ngModel)]="editEmail" class="form-input"
+                       [placeholder]="'auth.emailPlaceholder' | translate"/>
               </div>
               <div class="form-group">
-                <label>Số điện thoại <span class="required">*</span></label>
-                <input type="text" [(ngModel)]="editPhoneNumber" class="form-input" placeholder="0912345678" />
+                <label>{{ 'admin.accountManagement.phone' | translate }} <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="editPhoneNumber" class="form-input"
+                       [placeholder]="'auth.phonePlaceholder' | translate"/>
               </div>
             </div>
 
             <div class="form-grid-2">
               <div class="form-group">
-                <label>Vai trò (Role) <span class="required">*</span></label>
+                <label>{{ 'admin.accountManagement.role' | translate }} (Role) <span class="required">*</span></label>
                 <select [(ngModel)]="editRole" class="form-select">
-                  <option value="USER">Người dùng cơ bản (USER)</option>
-                  <option value="STUDENT">Học viên chính thức (STUDENT)</option>
-                  <option value="TEACHER">Giảng viên TOEIC (TEACHER)</option>
-                  <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                  <option
+                    value="USER">{{ 'admin.accountManagement.user' | translate }} {{ 'admin.accountManagement.basicUser' | translate }}
+                  </option>
+                  <option
+                    value="STUDENT">{{ 'admin.colStudent' | translate }} {{ 'admin.accountManagement.officialStudent' | translate }}
+                  </option>
+                  <option value="TEACHER">{{ 'admin.accountManagement.teachers' | translate }} TOEIC (TEACHER)</option>
+                  <option value="ADMIN">{{ 'admin.accountManagement.admins' | translate }} (ADMIN)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Trạng thái hoạt động <span class="required">*</span></label>
+                <label>{{ 'admin.colStatus' | translate }} {{ 'admin.accountManagement.accountActivity' | translate }}
+                  <span class="required">*</span></label>
                 <select [(ngModel)]="editStatus" class="form-select">
-                  <option value="ACTIVE">Hoạt động (ACTIVE)</option>
-                  <option value="PENDING">Chờ kích hoạt (PENDING)</option>
-                  <option value="BANNED">Khóa tài khoản (BANNED)</option>
+                  <option value="ACTIVE">{{ 'admin.accountManagement.activeStatus' | translate }}</option>
+                  <option value="PENDING">{{ 'admin.accountManagement.pendingStatus' | translate }}</option>
+                  <option value="BANNED">{{ 'admin.accountManagement.lockAccount' | translate }} (BANNED)</option>
                 </select>
               </div>
             </div>
 
             <div class="form-group">
               <div class="password-label-row">
-                <label>Đặt mật khẩu mới (Để trống nếu giữ nguyên mật khẩu cũ)</label>
+                <label>{{ 'admin.accountManagement.newPasswordHint' | translate }}</label>
                 <button type="button" class="btn-text-link" (click)="generateRandomPassword()">
-                  ⚡ Tạo mật khẩu ngẫu nhiên
+                  ⚡ {{ 'admin.accountManagement.randomPassword' | translate }}
                 </button>
               </div>
               <div class="password-input-wrap">
@@ -664,13 +893,21 @@
                   [type]="showNewPassword() ? 'text' : 'password'"
                   [(ngModel)]="editNewPassword"
                   class="form-input"
-                  placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..."
+                  [placeholder]="'admin.accountManagement.newPasswordPlaceholder' | translate"
                 />
-                <button type="button" class="btn-toggle-eye" (click)="toggleShowPassword()" [title]="showNewPassword() ? 'Ẩn' : 'Hiện'">
+                <button type="button" class="btn-toggle-eye" (click)="toggleShowPassword()"
+                        [title]="showNewPassword() ? ('admin.accountManagement.hide' | translate) : ('admin.accountManagement.show' | translate)">
                   @if (showNewPassword()) {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
                   } @else {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
                   }
                 </button>
               </div>
@@ -679,49 +916,56 @@
 
           <!-- SECTION 2: USER PROFILE -->
           <div class="form-section">
-            <h4 class="form-section-title">2. Hồ sơ cá nhân</h4>
+            <h4 class="form-section-title">{{ 'admin.accountManagement.profileSection' | translate }}</h4>
             <div class="form-grid-3">
               <div class="form-group">
-                <label>Họ và tên <span class="required">*</span></label>
-                <input type="text" [(ngModel)]="editFullName" class="form-input" placeholder="Nguyễn Văn A" />
+                <label>{{ 'admin.accountManagement.fullName' | translate }} <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="editFullName" class="form-input"
+                       [placeholder]="'account.namePlaceholder' | translate"/>
               </div>
               <div class="form-group">
-                <label>Giới tính</label>
+                <label>{{ 'admin.accountManagement.gender' | translate }}</label>
                 <select [(ngModel)]="editGender" class="form-select">
-                  <option value="MALE">Nam</option>
-                  <option value="FEMALE">Nữ</option>
-                  <option value="OTHER">Khác</option>
+                  <option value="MALE">{{ 'admin.accountManagement.male' | translate }}</option>
+                  <option value="FEMALE">{{ 'admin.accountManagement.female' | translate }}</option>
+                  <option value="OTHER">{{ 'admin.accountManagement.other' | translate }}</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Ngày sinh</label>
-                <input type="date" [(ngModel)]="editDateOfBirth" class="form-input" />
+                <label>{{ 'admin.accountManagement.dateOfBirth' | translate }}</label>
+                <input type="date" [(ngModel)]="editDateOfBirth" class="form-input"/>
               </div>
             </div>
 
             <div class="form-group">
-              <label>Địa chỉ liên hệ</label>
-              <input type="text" [(ngModel)]="editAddress" class="form-input" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành phố..." />
+              <label>{{ 'admin.accountManagement.contactAddress' | translate }}</label>
+              <input type="text" [(ngModel)]="editAddress" class="form-input"
+                     [placeholder]="'admin.accountManagement.exampleAddress' | translate"/>
             </div>
 
             <div class="form-group">
-              <label>Tiểu sử giới thiệu</label>
-              <textarea [(ngModel)]="editBio" rows="2" class="form-input" placeholder="Mô tả ngắn gọn về bản thân hoặc ghi chú của trung tâm..."></textarea>
+              <label>{{ 'admin.accountManagement.bio' | translate }}</label>
+              <textarea [(ngModel)]="editBio" rows="2" class="form-input"
+                        [placeholder]="'admin.accountManagement.bioPlaceholder' | translate"></textarea>
             </div>
           </div>
 
           <!-- SECTION 3: ROLE SPECIFIC FIELDS -->
           @if (editRole === 'STUDENT') {
             <div class="form-section role-section student-box">
-              <h4 class="form-section-title student-title">🎓 Thông tin học viên TOEIC</h4>
+              <h4
+                class="form-section-title student-title">{{ 'admin.accountManagement.editStudentInfo' | translate }}</h4>
               <div class="form-grid-2">
                 <div class="form-group">
-                  <label>Mục tiêu điểm TOEIC (10 - 990)</label>
-                  <input type="number" [(ngModel)]="editTargetScore" class="form-input" placeholder="Ví dụ: 650, 800..." min="10" max="990" />
+                  <label>{{ 'course.target' | translate }} {{ 'admin.accountManagement.scoreUnit' | translate }} TOEIC
+                    (10 - 990)</label>
+                  <input type="number" [(ngModel)]="editTargetScore" class="form-input"
+                         [placeholder]="'admin.accountManagement.score650Example' | translate" min="10" max="990"/>
                 </div>
                 <div class="form-group">
-                  <label>Điểm thi đầu vào (Placement Score)</label>
-                  <input type="number" [(ngModel)]="editPlacementScore" class="form-input" placeholder="Ví dụ: 450..." min="0" max="990" />
+                  <label>{{ 'admin.accountManagement.placement' | translate }}</label>
+                  <input type="number" [(ngModel)]="editPlacementScore" class="form-input"
+                         [placeholder]="'admin.accountManagement.score450Example' | translate" min="0" max="990"/>
                 </div>
               </div>
             </div>
@@ -729,37 +973,43 @@
 
           @if (editRole === 'TEACHER') {
             <div class="form-section role-section teacher-box">
-              <h4 class="form-section-title teacher-title">👨‍🏫 Thông tin giảng viên TOEIC</h4>
+              <h4
+                class="form-section-title teacher-title">{{ 'admin.accountManagement.editTeacherInfo' | translate }}</h4>
               <div class="form-grid-2">
                 <div class="form-group">
-                  <label>Mã giảng viên</label>
-                  <input type="text" [(ngModel)]="editTeacherCode" class="form-input" placeholder="Ví dụ: GV_PHUONG_990..." />
+                  <label>{{ 'admin.accountManagement.teacherCode' | translate }}</label>
+                  <input type="text" [(ngModel)]="editTeacherCode" class="form-input"
+                         [placeholder]="'admin.accountManagement.teacherCodeExample' | translate"/>
                 </div>
                 <div class="form-group">
-                  <label>Điểm TOEIC cá nhân</label>
-                  <input type="number" [(ngModel)]="editToeicScore" class="form-input" placeholder="Ví dụ: 990..." min="0" max="990" />
+                  <label>{{ 'admin.accountManagement.toeicScore' | translate }} {{ 'admin.accountManagement.personalScoreSuffix' | translate }}</label>
+                  <input type="number" [(ngModel)]="editToeicScore" class="form-input"
+                         [placeholder]="'admin.accountManagement.score990Example' | translate" min="0" max="990"/>
                 </div>
               </div>
               <div class="form-grid-2">
                 <div class="form-group">
-                  <label>Chuyên môn giảng dạy</label>
-                  <input type="text" [(ngModel)]="editSpecialization" class="form-input" placeholder="Ví dụ: TOEIC Listening & Reading 990+..." />
+                  <label>{{ 'admin.accountManagement.specialization' | translate }} {{ 'admin.accountManagement.teachingSuffix' | translate }}</label>
+                  <input type="text" [(ngModel)]="editSpecialization" class="form-input"
+                         [placeholder]="'admin.accountManagement.specializationExample' | translate"/>
                 </div>
                 <div class="form-group">
-                  <label>Số năm kinh nghiệm</label>
-                  <input type="number" [(ngModel)]="editExperienceYears" class="form-input" placeholder="Ví dụ: 5..." min="0" max="60" />
+                  <label>{{ 'admin.accountManagement.yearsExperience' | translate: {unit: ('admin.accountManagement.yearUnit' | translate)} }}</label>
+                  <input type="number" [(ngModel)]="editExperienceYears" class="form-input"
+                         [placeholder]="'admin.accountManagement.yearsExample' | translate" min="0" max="60"/>
                 </div>
               </div>
               <div class="form-group">
-                <label>Chứng chỉ quốc tế / Bằng cấp</label>
-                <textarea [(ngModel)]="editCertificateDetails" rows="2" class="form-input" placeholder="Ví dụ: TOEIC ETS Official 990/990, TESOL International Certificate..."></textarea>
+                <label>{{ 'admin.accountManagement.certificates' | translate }}</label>
+                <textarea [(ngModel)]="editCertificateDetails" rows="2" class="form-input"
+                          [placeholder]="'admin.accountManagement.certificateExample' | translate"></textarea>
               </div>
             </div>
           }
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" (click)="closeEditModal()" [disabled]="isSubmittingEdit()">
-            Hủy
+            {{ 'admin.btnCancel' | translate }}
           </button>
           <button
             type="button"
@@ -768,9 +1018,9 @@
             [disabled]="isSubmittingEdit() || isUploadingAvatar()"
           >
             @if (isSubmittingEdit()) {
-              <span>Đang lưu thay đổi...</span>
+              <span>{{ 'admin.accountManagement.saving' | translate }}</span>
             } @else {
-              <span>Lưu thay đổi</span>
+              <span>{{ 'admin.accountManagement.save' | translate }}</span>
             }
           </button>
         </div>

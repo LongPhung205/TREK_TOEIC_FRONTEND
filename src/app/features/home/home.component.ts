@@ -6,19 +6,21 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { HeaderComponent } from '../../shared/components/header/header.component';
-import { FooterComponent } from '../../shared/components/footer/footer.component';
-import { UserStateService } from '../../core/services/user-state.service';
-import { CourseService } from '../../core/services/course.service';
-import { ExamAttemptService } from '../../core/services/exam-attempt.service';
-import { CourseSummary } from '../../core/models/course.model';
-import { TestSeries } from '../../core/models/exam.model';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {Router, RouterLink} from '@angular/router';
+import {HeaderComponent} from '../../shared/components/header/header.component';
+import {FooterComponent} from '../../shared/components/footer/footer.component';
+import {UserStateService} from '../../core/services/user-state.service';
+import {CourseService} from '../../core/services/course.service';
+import {ExamAttemptService} from '../../core/services/exam-attempt.service';
+import {CourseSummary} from '../../core/models/course.model';
+import {TestSeries} from '../../core/models/exam.model';
+import {resolveMediaUrl} from '../../core/utils/media-url.util';
 
-import { TranslatePipe } from '../../core/pipes/translate.pipe';
-import { TranslationService } from '../../core/services/translation.service';
+import {TranslatePipe} from '../../core/pipes/translate.pipe';
+import {TranslationService} from '../../core/services/translation.service';
+import {ConsultationRequestService} from '../../core/services/consultation-request.service';
 
 export interface HeroSlide {
   id: number;
@@ -52,6 +54,7 @@ export interface ConsultationForm {
 export class HomeComponent implements OnInit, OnDestroy {
   readonly userState = inject(UserStateService);
   readonly translationService = inject(TranslationService);
+  private readonly consultationService = inject(ConsultationRequestService);
   private readonly courseService = inject(CourseService);
   private readonly examAttemptService = inject(ExamAttemptService);
   private readonly router = inject(Router);
@@ -236,6 +239,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     contactTime: 'anytime'
   };
   readonly isConsultationSubmitted = signal<boolean>(false);
+  readonly isConsultationSubmitting = signal<boolean>(false);
+  readonly consultationSubmitError = signal('');
 
   ngOnInit(): void {
     this.startCarouselAutoplay();
@@ -278,13 +283,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   // --- CAROUSEL / SLIDER SCROLL TRACK METHOD ---
   scrollTrack(element: HTMLElement, distance: number): void {
     if (!element) return;
-    element.scrollBy({ left: distance, behavior: 'smooth' });
+    element.scrollBy({left: distance, behavior: 'smooth'});
   }
 
   // --- DATA LOADING ---
   private loadFeaturedCourses(): void {
     this.isLoadingCourses.set(true);
-    this.courseService.getCourses({ size: 20, sortBy: 'id', sortDir: 'DESC' }).subscribe({
+    this.courseService.getCourses({size: 20, sortBy: 'id', sortDir: 'DESC'}).subscribe({
       next: res => {
         if (res.data?.content && res.data.content.length > 0) {
           this.courses.set(res.data.content);
@@ -317,7 +322,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     return this.translationService.formatCurrency(amount);
   }
 
-  getCourseThumbnail(course: CourseSummary, index: number): string {
+  getCourseThumbnail(course: Pick<CourseSummary, 'bannerUrl'>, index: number): string {
     const imageUrl = this.resolveMinioImageUrl(course.bannerUrl);
     if (imageUrl) {
       return imageUrl;
@@ -354,34 +359,26 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private resolveMinioImageUrl(url?: string | null): string | null {
-    if (!url) {
-      return null;
-    }
-
-    if (url.startsWith('/images/minio/')) {
-      return url;
-    }
-
-    try {
-      const parsedUrl = new URL(url);
-      if (
-        (parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1') &&
-        parsedUrl.pathname.startsWith('/trek-toeic/')
-      ) {
-        return `/images/minio/${parsedUrl.pathname.slice('/trek-toeic/'.length)}`;
-      }
-      return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? url : null;
-    } catch {
-      return null;
-    }
+    return resolveMediaUrl(url);
   }
 
   onSubmitConsultation(event: Event): void {
     event.preventDefault();
-    if (!this.consultationForm.fullName || !this.consultationForm.phone) {
+    if (!this.consultationForm.fullName.trim() || !this.consultationForm.phone.trim() || this.isConsultationSubmitting()) {
       return;
     }
-    this.isConsultationSubmitted.set(true);
+    this.isConsultationSubmitting.set(true);
+    this.consultationSubmitError.set('');
+    this.consultationService.create({...this.consultationForm}).subscribe({
+      next: () => {
+        this.isConsultationSubmitting.set(false);
+        this.isConsultationSubmitted.set(true);
+      },
+      error: () => {
+        this.isConsultationSubmitting.set(false);
+        this.consultationSubmitError.set('home.consultSection.submitError');
+      }
+    });
   }
 
   formatCurrency(value?: number): string {
@@ -418,5 +415,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       contactTime: 'anytime'
     };
     this.isConsultationSubmitted.set(false);
+    this.consultationSubmitError.set('');
   }
 }

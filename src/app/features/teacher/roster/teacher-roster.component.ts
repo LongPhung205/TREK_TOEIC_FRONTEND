@@ -1,32 +1,37 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AttendanceService } from '../../../core/services/attendance.service';
-import { TeacherService } from '../../../core/services/teacher.service';
-import { LiveRoomService } from '../../../core/services/live-room.service';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal, computed} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {AttendanceService} from '../../../core/services/attendance.service';
+import {TeacherService} from '../../../core/services/teacher.service';
+import {LiveRoomService} from '../../../core/services/live-room.service';
 import {
   AttendanceSessionData,
+  AttendanceAuditEntry,
+  AttendanceOverview,
   ClassAttendanceItem,
   AtRiskStudent,
   AttendanceStatus,
   RecordAttendanceSessionRequest
 } from '../../../core/models/attendance.model';
-import { TeacherClassSummary } from '../../../core/models/teacher.model';
-import { ScheduledSession } from '../../../core/models/class-management.model';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { TranslationService } from '../../../core/services/translation.service';
-import { UserStateService } from '../../../core/services/user-state.service';
+import {TeacherClassSummary} from '../../../core/models/teacher.model';
+import {ScheduledSession} from '../../../core/models/class-management.model';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../core/services/translation.service';
+import {UserStateService} from '../../../core/services/user-state.service';
+import {ClassHomeworkModalComponent} from '../../admin/classes/modals/class-homework-modal.component';
+import {ClassCurriculumModalComponent} from '../../admin/classes/modals/class-curriculum-modal.component';
 
 @Component({
   selector: 'app-teacher-roster',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ClassHomeworkModalComponent, ClassCurriculumModalComponent],
   templateUrl: './teacher-roster.component.html',
   styleUrl: './teacher-roster.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TeacherRosterComponent implements OnInit {
+  readonly activeClassTab = 'roster';
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly attendanceService = inject(AttendanceService);
@@ -63,7 +68,51 @@ export class TeacherRosterComponent implements OnInit {
   readonly warningMsg = signal<string>('');
   readonly isSendingWarning = signal<boolean>(false);
 
-  readonly availableSessions = Array.from({ length: 24 }, (_, i) => i + 1);
+  readonly availableSessions = Array.from({length: 24}, (_, i) => i + 1);
+  private hasInitializedSession = false;
+  readonly isAttendanceModalOpen = signal(false);
+  readonly attendanceActionMessage = signal<string | null>(null);
+  readonly isHomeworkModalOpen = signal(false);
+  readonly isCurriculumModalOpen = signal(false);
+  readonly attendanceModalTab = signal<'session' | 'overview' | 'history'>('session');
+  readonly editingAttendanceStudent = signal<number | null>(null);
+  readonly attendanceAuditHistory = signal<AttendanceAuditEntry[]>([]);
+  readonly markedSessionNumbers = signal<Set<number>>(new Set());
+  readonly attendanceOverview = signal<AttendanceOverview | null>(null);
+  readonly isAttendanceOverviewLoading = signal(false);
+  readonly attendanceOverviewError = signal(false);
+  readonly attendanceChartTicks = [0, 25, 50, 75, 100];
+  readonly isAuditHistoryLoading = signal(false);
+  readonly auditHistoryError = signal(false);
+  readonly adminPage = signal(1);
+  readonly adminPageSize = 6;
+  readonly adminPagedStudents = computed(() => {
+    const start = (this.adminPage() - 1) * this.adminPageSize;
+    return this.filteredAttendances().slice(start, start + this.adminPageSize);
+  });
+  readonly adminPageCount = computed(() => Math.max(1, Math.ceil(this.filteredAttendances().length / this.adminPageSize)));
+  readonly attendanceChartBars = computed(() => {
+    const sessions = this.attendanceOverview()?.sessions ?? [];
+    const width = 800;
+    const left = 42;
+    const right = 12;
+    const top = 18;
+    const chartHeight = 220;
+    const slotWidth = (width - left - right) / Math.max(sessions.length, 1);
+    const barWidth = Math.min(22, Math.max(4, slotWidth * 0.62));
+    return sessions.map((session, index) => {
+      const rate = Math.max(0, Math.min(100, session.attendanceRatePercent || 0));
+      const height = session.attendanceMarked ? chartHeight * rate / 100 : 2;
+      return {
+        ...session,
+        x: left + index * slotWidth + (slotWidth - barWidth) / 2,
+        y: top + chartHeight - height,
+        width: barWidth,
+        height,
+        labelX: left + index * slotWidth + slotWidth / 2
+      };
+    });
+  });
 
   readonly isCurrentSessionCompleted = computed(() => {
     return this.currentSessionInfo()?.status === 'COMPLETED';
@@ -105,7 +154,7 @@ export class TeacherRosterComponent implements OnInit {
     const total = list.length;
     const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
 
-    return { total, present, absent, excused, late, rate };
+    return {total, present, absent, excused, late, rate};
   });
 
   ngOnInit(): void {
@@ -116,7 +165,7 @@ export class TeacherRosterComponent implements OnInit {
       this.loadClassInfo(id);
       this.loadClassSessions(id);
       this.loadAtRiskStudents(id);
-      this.loadSessionAttendance(id, this.selectedSession());
+      this.loadMarkedAttendanceSessions(id);
     }
   }
 
@@ -130,9 +179,56 @@ export class TeacherRosterComponent implements OnInit {
           }
         });
         this.classSessions.set(map);
+        if (!this.hasInitializedSession) {
+          const initialSession = this.findUpcomingSession(map) ?? this.findMostRecentSession(map) ?? 1;
+          this.selectedSession.set(initialSession);
+          this.hasInitializedSession = true;
+          this.loadSessionAttendance(classId, initialSession);
+        }
         this.updateCurrentSessionInfo(this.selectedSession());
       },
-      error: () => {}
+      error: () => {
+        if (!this.hasInitializedSession) {
+          this.hasInitializedSession = true;
+          this.loadSessionAttendance(classId, this.selectedSession());
+        }
+      }
+    });
+  }
+
+  private findUpcomingSession(sessions: Map<number, ScheduledSession>): number | null {
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const localTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const upcoming = [...sessions.values()]
+      .filter((session) => {
+        if (session.status === 'COMPLETED' || session.status === 'CANCELLED') return false;
+        const sessionDate = session.sessionDate?.slice(0, 10);
+        const sessionEnd = session.endTime?.slice(0, 5) || '23:59';
+        return !!sessionDate && (sessionDate > localDate || (sessionDate === localDate && sessionEnd >= localTime));
+      })
+      .sort((a, b) => {
+        const aSchedule = `${a.sessionDate?.slice(0, 10)}T${a.startTime || '00:00'}`;
+        const bSchedule = `${b.sessionDate?.slice(0, 10)}T${b.startTime || '00:00'}`;
+        return aSchedule.localeCompare(bSchedule);
+      });
+    return upcoming[0]?.sessionNumber ?? null;
+  }
+
+  private findMostRecentSession(sessions: Map<number, ScheduledSession>): number | null {
+    return [...sessions.values()]
+      .filter((session) => session.status !== 'CANCELLED')
+      .sort((a, b) => {
+        const aSchedule = `${a.sessionDate?.slice(0, 10)}T${a.startTime || '00:00'}`;
+        const bSchedule = `${b.sessionDate?.slice(0, 10)}T${b.startTime || '00:00'}`;
+        return bSchedule.localeCompare(aSchedule);
+      })[0]?.sessionNumber ?? null;
+  }
+
+  private loadMarkedAttendanceSessions(classId: number): void {
+    this.attendanceService.getMarkedAttendanceSessions(classId).subscribe({
+      next: (response) => this.markedSessionNumbers.set(new Set(response.data ?? [])),
+      error: () => this.markedSessionNumbers.set(new Set())
     });
   }
 
@@ -149,7 +245,8 @@ export class TeacherRosterComponent implements OnInit {
           this.currentClass.set(found);
         }
       },
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
@@ -160,7 +257,8 @@ export class TeacherRosterComponent implements OnInit {
         (res.data || []).forEach((st) => map.set(st.studentId, st));
         this.atRiskMap.set(map);
       },
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
@@ -171,7 +269,7 @@ export class TeacherRosterComponent implements OnInit {
     this.attendanceService.getSessionAttendance(classId, sessionNumber).subscribe({
       next: (res) => {
         this.sessionData.set(res.data);
-        const cloned = (res.data?.attendances || []).map((item) => ({ ...item }));
+        const cloned = (res.data?.attendances || []).map((item) => ({...item}));
         this.attendanceList.set(cloned);
         this.isLoading.set(false);
       },
@@ -186,6 +284,106 @@ export class TeacherRosterComponent implements OnInit {
     this.selectedSession.set(sessionNum);
     this.updateCurrentSessionInfo(sessionNum);
     this.loadSessionAttendance(this.classId(), sessionNum);
+    if (this.attendanceModalTab() === 'history') {
+      this.loadAttendanceAuditHistory();
+    }
+  }
+
+  setAttendanceModalTab(tab: 'session' | 'overview' | 'history'): void {
+    this.attendanceModalTab.set(tab);
+    if (tab === 'history') {
+      this.loadAttendanceAuditHistory();
+    } else if (tab === 'overview') {
+      this.loadAttendanceOverview();
+    }
+  }
+
+  loadAttendanceOverview(): void {
+    this.isAttendanceOverviewLoading.set(true);
+    this.attendanceOverviewError.set(false);
+    this.attendanceService.getAttendanceOverview(this.classId()).subscribe({
+      next: (response) => {
+        this.attendanceOverview.set(response.data ?? null);
+        this.isAttendanceOverviewLoading.set(false);
+      },
+      error: () => {
+        this.attendanceOverviewError.set(true);
+        this.isAttendanceOverviewLoading.set(false);
+      }
+    });
+  }
+
+  loadAttendanceAuditHistory(): void {
+    this.isAuditHistoryLoading.set(true);
+    this.auditHistoryError.set(false);
+    this.attendanceService.getAttendanceAuditHistory(this.classId(), this.selectedSession()).subscribe({
+      next: (response) => {
+        this.attendanceAuditHistory.set(response.data ?? []);
+        this.isAuditHistoryLoading.set(false);
+      },
+      error: () => {
+        this.attendanceAuditHistory.set([]);
+        this.auditHistoryError.set(true);
+        this.isAuditHistoryLoading.set(false);
+      }
+    });
+  }
+
+  attendanceStatusTranslationKey(status: string | null): string {
+    switch (status) {
+      case 'PRESENT':
+        return 'teacher.roster.statusPresent';
+      case 'ABSENT':
+      case 'ABSENT_UNEXCUSED':
+        return 'teacher.roster.statusAbsent';
+      case 'EXCUSED':
+      case 'ABSENT_EXCUSED':
+        return 'teacher.roster.statusExcused';
+      case 'LATE':
+      case 'LEFT_EARLY':
+        return 'teacher.roster.statusLate';
+      default:
+        return 'teacher.roster.adminNoPreviousValue';
+    }
+  }
+
+  openAttendanceModal(): void {
+    this.attendanceModalTab.set('session');
+    this.attendanceActionMessage.set(null);
+    this.isAttendanceModalOpen.set(true);
+  }
+
+  openHomeworkModal(): void {
+    this.isHomeworkModalOpen.set(true);
+  }
+
+  openCurriculumModal(): void {
+    this.isCurriculumModalOpen.set(true);
+  }
+
+  closeHomeworkModal(): void {
+    this.isHomeworkModalOpen.set(false);
+  }
+
+  closeCurriculumModal(): void {
+    this.isCurriculumModalOpen.set(false);
+  }
+
+  closeAttendanceModal(): void {
+    this.isAttendanceModalOpen.set(false);
+    this.attendanceActionMessage.set(null);
+  }
+
+  editAttendanceStatus(studentId: number): void {
+    this.editingAttendanceStudent.set(studentId);
+  }
+
+  changeAdminPage(page: number): void {
+    this.adminPage.set(Math.min(Math.max(1, page), this.adminPageCount()));
+  }
+
+  adminPageEnd(): number {
+    return Math.min(this.adminPage() * this.adminPageSize, this.filteredAttendances().length);
   }
 
   openLiveClassroom(): void {
@@ -218,7 +416,7 @@ export class TeacherRosterComponent implements OnInit {
       this.liveRoomService.reopenSession(session.id).subscribe({
         next: () => {
           this.isOpeningRoom.set(false);
-          this.showToast(this.translationService.translate('teacher.roster.reopenSuccess', { session: session.sessionNumber }));
+          this.showToast(this.translationService.translate('teacher.roster.reopenSuccess', {session: session.sessionNumber}));
           this.loadClassSessions(this.classId());
           this.router.navigate(['/live/sessions', session.id, 'lobby']);
         },
@@ -253,7 +451,7 @@ export class TeacherRosterComponent implements OnInit {
   setStudentStatus(studentId: number, status: AttendanceStatus): void {
     const updated = this.attendanceList().map((item) => {
       if (item.studentId === studentId) {
-        return { ...item, status };
+        return {...item, status};
       }
       return item;
     });
@@ -263,7 +461,7 @@ export class TeacherRosterComponent implements OnInit {
   updateStudentNote(studentId: number, note: string): void {
     const updated = this.attendanceList().map((item) => {
       if (item.studentId === studentId) {
-        return { ...item, note };
+        return {...item, note};
       }
       return item;
     });
@@ -271,12 +469,16 @@ export class TeacherRosterComponent implements OnInit {
   }
 
   markAllPresent(): void {
+    if (this.attendanceList().length === 0) {
+      this.attendanceActionMessage.set('teacher.roster.markAllPresentEmpty');
+      return;
+    }
     const updated = this.attendanceList().map((item) => ({
       ...item,
       status: 'PRESENT' as AttendanceStatus
     }));
     this.attendanceList.set(updated);
-    this.showToast('Đã đánh dấu tất cả học viên Có mặt');
+    this.attendanceActionMessage.set('teacher.roster.markAllPresentSuccess');
   }
 
   saveAttendance(): void {
@@ -299,6 +501,10 @@ export class TeacherRosterComponent implements OnInit {
         this.showToast(`Đã lưu điểm danh Buổi ${sessionNumber} thành công`);
         this.loadAtRiskStudents(classId);
         this.loadSessionAttendance(classId, sessionNumber);
+        this.loadMarkedAttendanceSessions(classId);
+        if (this.isAttendanceModalOpen() && this.attendanceModalTab() === 'history') {
+          this.loadAttendanceAuditHistory();
+        }
       },
       error: (err) => {
         this.isSaving.set(false);
@@ -326,7 +532,7 @@ export class TeacherRosterComponent implements OnInit {
 
     this.isSendingWarning.set(true);
     this.attendanceService
-      .sendWarningAlert(this.classId(), st.studentId, { message: this.warningMsg() })
+      .sendWarningAlert(this.classId(), st.studentId, {message: this.warningMsg()})
       .subscribe({
         next: () => {
           this.isSendingWarning.set(false);

@@ -96,6 +96,13 @@ export class StudentClassesComponent implements OnDestroy {
     return `${fmt.format(days[0].date)} – ${fmt.format(days[6].date)}`;
   }
 
+  formatMonth(value: string): string {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const locale = this.i18n.currentLang() === 'vi' ? 'vi-VN' : 'en-US';
+    return new Intl.DateTimeFormat(locale, { month: 'short' }).format(date);
+  }
+
   sessionsForCell(dateKey: string, slot: StudySlot): StudentClassSession[] {
     return this.classSessions().filter(entry => entry.session.sessionDate === dateKey && this.sessionSlot(entry) === slot);
   }

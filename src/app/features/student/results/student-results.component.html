@@ -28,12 +28,16 @@
       <div class="chart-empty" *ngIf="!chartPoints.length"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span><p>{{ 'student.noScoreTrend' | translate }}</p></div>
       <div class="line-chart" *ngIf="chartPoints.length">
         <svg viewBox="0 0 420 145" role="img" [attr.aria-label]="'student.scoreTrend' | translate" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="scoreBarFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#38a3ff"/>
+              <stop offset="100%" stop-color="#087bea"/>
+            </linearGradient>
+          </defs>
           <line x1="34" y1="24" x2="400" y2="24" class="chart-gridline"/><line x1="34" y1="57" x2="400" y2="57" class="chart-gridline"/><line x1="34" y1="90" x2="400" y2="90" class="chart-gridline"/><line x1="34" y1="125" x2="400" y2="125" class="chart-axis"/>
-          <polygon [attr.points]="chartArea" class="chart-area"/><polyline [attr.points]="chartLine" class="chart-line"/>
-          <g *ngFor="let point of chartPoints"><circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.2" class="chart-point"/><text [attr.x]="point.x" [attr.y]="point.y - 9" text-anchor="middle" class="chart-score">{{ point.score }}</text></g>
-          <text x="2" y="27" class="chart-label">990</text><text x="2" y="60" class="chart-label">660</text><text x="2" y="93" class="chart-label">330</text><text x="12" y="128" class="chart-label">0</text>
+          <g *ngFor="let point of chartPoints"><rect [attr.x]="point.x - point.width / 2" [attr.y]="point.y" [attr.width]="point.width" [attr.height]="125 - point.y" rx="4" class="chart-bar" tabindex="0" [attr.aria-label]="'student.scoreTrendTooltip' | translate:{title: point.title, score: point.score, correct: point.totalCorrect, total: point.totalQuestions, accuracy: accuracyPercent(point), incorrect: point.totalQuestions - point.totalCorrect}"><title>{{ 'student.scoreTrendTooltip' | translate:{title: point.title, score: point.score, correct: point.totalCorrect, total: point.totalQuestions, accuracy: accuracyPercent(point), incorrect: point.totalQuestions - point.totalCorrect} }}</title></rect><text [attr.x]="point.x" [attr.y]="point.y - 5" text-anchor="middle" class="chart-score">{{ point.score }}</text><text [attr.x]="point.x" y="141" text-anchor="middle" class="chart-date-label">{{ point.date }}</text></g>
+          <text x="2" y="27" class="chart-label">{{ chartScaleMax }}</text><text x="2" y="60" class="chart-label">{{ Math.round(chartScaleMax * 2 / 3) }}</text><text x="2" y="93" class="chart-label">{{ Math.round(chartScaleMax / 3) }}</text><text x="12" y="128" class="chart-label">0</text>
         </svg>
-        <div class="chart-dates"><span *ngFor="let point of chartPoints">{{ point.date }}</span></div>
       </div>
     </article>
 

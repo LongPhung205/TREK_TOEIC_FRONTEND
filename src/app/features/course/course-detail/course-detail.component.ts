@@ -10,6 +10,12 @@ import { TranslationService } from '../../../core/services/translation.service';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
+interface SyllabusStage {
+  week: string;
+  title: string;
+  content: string;
+}
+
 @Component({
   selector: 'app-course-detail',
   standalone: true,
@@ -28,6 +34,27 @@ export class CourseDetailComponent implements OnInit {
   readonly userState = inject(UserStateService);
 
   readonly course = signal<CourseDetail | null>(null);
+  readonly syllabusStages = computed<SyllabusStage[]>(() => {
+    const syllabus = this.course()?.syllabus?.trim();
+    if (!syllabus) return [];
+
+    try {
+      const parsed: unknown = JSON.parse(syllabus);
+      if (!parsed || typeof parsed !== 'object' || !('stages' in parsed)) return [];
+
+      const stages = (parsed as { stages?: unknown }).stages;
+      if (!Array.isArray(stages)) return [];
+
+      return stages.filter((stage): stage is SyllabusStage =>
+        !!stage && typeof stage === 'object' &&
+        typeof (stage as SyllabusStage).week === 'string' &&
+        typeof (stage as SyllabusStage).title === 'string' &&
+        typeof (stage as SyllabusStage).content === 'string'
+      );
+    } catch {
+      return [];
+    }
+  });
   readonly classesOpenForEnrollment = computed(() =>
     (this.course()?.classes ?? []).filter(courseClass => this.canReserveClass(courseClass))
   );

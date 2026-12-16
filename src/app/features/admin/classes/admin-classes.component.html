@@ -4,12 +4,12 @@
     <div class="header-inner">
       <div class="header-title-box">
         <div class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">Bảng Điều Hành</a>
+          <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
           <span class="crumb-sep">&rsaquo;</span>
-          <span class="current">Quản Lý Lớp Học & Điều Phối Học Vụ</span>
+          <span class="current">{{ 'admin.classManagement.pageTitle' | translate }}</span>
         </div>
-        <h1>Quản Lý Lớp Học & Điều Phối Học Vụ</h1>
-        <p class="subtitle">Điều phối lịch học, phân bổ phòng, tự động sinh buổi học né ngày lễ và theo dõi tiến độ sĩ số lớp học.</p>
+        <h1>{{ 'admin.classManagement.pageTitle' | translate }}</h1>
+        <p class="subtitle">{{ 'admin.classManagement.subtitle' | translate }}</p>
       </div>
 
       <div class="header-actions">
@@ -18,7 +18,7 @@
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          Mở Lớp Học Mới
+          {{ 'admin.quickNewClass' | translate }}
         </button>
       </div>
     </div>
@@ -39,7 +39,7 @@
               [queryParams]="{ date: createdClassInfo()!.firstDate, campus: createdClassInfo()!.campus, classCode: createdClassInfo()!.classCode }"
               class="btn-timetable-jump"
             >
-              Xem ngay trên Thời Khóa Biểu &rarr;
+              {{ 'admin.classManagement.viewSchedule' | translate }}
             </a>
           }
         </div>
@@ -70,7 +70,7 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Tổng Số Lớp Học</span>
+          <span class="stat-label">{{ 'admin.classManagement.totalClasses' | translate }}</span>
           <span class="stat-value">{{ stats().totalClasses }}</span>
         </div>
       </div>
@@ -83,7 +83,7 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Đang Tuyển Sinh (OPEN)</span>
+          <span class="stat-label">{{ 'admin.classManagement.openEnrollment' | translate }}</span>
           <span class="stat-value text-success">{{ stats().openClasses }}</span>
         </div>
       </div>
@@ -96,7 +96,7 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Đang Giảng Dạy</span>
+          <span class="stat-label">{{ 'admin.classManagement.teaching' | translate }}</span>
           <span class="stat-value text-info">{{ stats().inProgressClasses }}</span>
         </div>
       </div>
@@ -111,8 +111,9 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Tổng Học Viên Theo Học</span>
-          <span class="stat-value text-warning">{{ stats().totalStudents }} <small>học viên</small></span>
+          <span class="stat-label">{{ 'admin.classManagement.totalLearners' | translate }}</span>
+          <span class="stat-value text-warning">{{ stats().totalStudents }}
+            <small>{{ 'admin.classManagement.students' | translate }}</small></span>
         </div>
       </div>
     </section>
@@ -130,7 +131,7 @@
           <line x1="8" y1="21" x2="16" y2="21"></line>
           <line x1="12" y1="17" x2="12" y2="21"></line>
         </svg>
-        Danh Sách Lớp Học & Buổi Học (LH01)
+        {{ 'admin.classManagement.classSessionsTab' | translate }}
       </button>
 
       <button
@@ -145,279 +146,292 @@
           <line x1="16" y1="13" x2="8" y2="13"></line>
           <line x1="16" y1="17" x2="8" y2="17"></line>
         </svg>
-        Xử Lý Yêu Cầu Học Vụ (Academic Requests)
+        {{ 'admin.classManagement.academicRequestsTab' | translate }}
       </button>
     </div>
 
     @if (activeTab() === 'CLASSES') {
       <!-- Toolbar & Filter -->
       <section class="toolbar-card">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input
-          type="text"
-          placeholder="Tìm mã lớp, tên lớp (VD: TOEIC650-K01)..."
-          [value]="searchKeyword()"
-          (input)="onSearchChange($event)"
-        />
-      </div>
-
-      <div class="filter-group">
-        <div class="select-wrapper">
-          <select [value]="courseFilter()" (change)="onCourseFilterChange($event)">
-            <option value="ALL">-- Tất Cả Khóa Học --</option>
-            @for (course of courses(); track course.id) {
-              <option [value]="course.id">{{ course.courseCode }} - {{ course.courseName }}</option>
-            }
-          </select>
-        </div>
-
-        <div class="select-wrapper">
-          <select [value]="teacherFilter()" (change)="onTeacherFilterChange($event)">
-            <option value="ALL">-- Tất Cả Giảng Viên --</option>
-            @for (t of teachers(); track t.id) {
-              <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
-            }
-          </select>
-        </div>
-
-        <div class="select-wrapper">
-          <select [value]="statusFilter()" (change)="onStatusFilterChange($event)">
-            <option value="ALL">-- Trạng Thái Lớp --</option>
-            <option value="OPEN">Đang mở tuyển sinh</option>
-            <option value="FULL">Đã đầy sĩ số</option>
-            <option value="IN_PROGRESS">Đang dạy</option>
-            <option value="CLOSED">Đã kết thúc</option>
-          </select>
-        </div>
-
-        <div class="select-wrapper">
-          <select [value]="formatFilter()" (change)="onFormatFilterChange($event)">
-            <option value="ALL">-- Hình Thức Đào Tạo --</option>
-            <option value="OFFLINE">Trực tiếp (Offline)</option>
-            <option value="ONLINE">Trực tuyến (Online)</option>
-            <option value="HYBRID">Kết hợp (Hybrid)</option>
-          </select>
-        </div>
-
-        <button type="button" class="btn-refresh" (click)="loadClasses()" title="Tải lại danh sách">
+        <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-        </button>
-      </div>
-    </section>
+          <input
+            type="text"
+            [placeholder]="'admin.classManagement.searchPlaceholder' | translate"
+            [value]="searchKeyword()"
+            (input)="onSearchChange($event)"
+          />
+        </div>
 
-    <!-- Data Table -->
-    <section class="table-card">
-      <div class="table-responsive">
-        <table class="admin-table">
-          <thead>
+        <div class="filter-group">
+          <div class="select-wrapper">
+            <select [value]="courseFilter()" (change)="onCourseFilterChange($event)">
+              <option value="ALL">{{ 'admin.classManagement.allCourses' | translate }}</option>
+              @for (course of courses(); track course.id) {
+                <option [value]="course.id">{{ course.courseCode }} - {{ course.courseName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="select-wrapper">
+            <select [value]="teacherFilter()" (change)="onTeacherFilterChange($event)">
+              <option value="ALL">{{ 'admin.classManagement.allTeachers' | translate }}</option>
+              @for (t of teachers(); track t.id) {
+                <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="select-wrapper">
+            <select [value]="statusFilter()" (change)="onStatusFilterChange($event)">
+              <option value="ALL">{{ 'admin.classManagement.classStatus' | translate }}</option>
+              <option value="OPEN">{{ 'admin.classManagement.enrolling' | translate }}</option>
+              <option value="FULL">{{ 'admin.classManagement.full' | translate }}</option>
+              <option value="IN_PROGRESS">{{ 'admin.classManagement.inProgress' | translate }}</option>
+              <option value="CLOSED">{{ 'admin.classManagement.ended' | translate }}</option>
+            </select>
+          </div>
+
+          <div class="select-wrapper">
+            <select [value]="formatFilter()" (change)="onFormatFilterChange($event)">
+              <option value="ALL">{{ 'admin.classManagement.formatFilter' | translate }}</option>
+              <option value="OFFLINE">{{ 'admin.classManagement.offline' | translate }}</option>
+              <option value="ONLINE">{{ 'admin.classManagement.online' | translate }}</option>
+              <option value="HYBRID">{{ 'admin.classManagement.hybrid' | translate }}</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-refresh" (click)="loadClasses()"
+                  [title]="'admin.classManagement.refreshList' | translate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Data Table -->
+      <section class="table-card">
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
             <tr>
-              <th>ẢNH LỚP</th>
-              <th>Mã Lớp</th>
-              <th>Giảng Viên</th>
-              <th>Lịch Học Tuần</th>
-              <th>Tiến Độ Buổi</th>
-              <th>Sĩ Số & Lấp Đầy</th>
-              <th>Thời Gian</th>
-              <th>Trạng Thái</th>
-              <th class="text-right">Thao Tác</th>
+              <th>{{ 'admin.classManagement.cover' | translate }}</th>
+              <th>{{ 'admin.classManagement.classCode' | translate }}</th>
+              <th>{{ 'admin.classManagement.teacher' | translate }}</th>
+              <th>{{ 'admin.classManagement.weeklySchedule' | translate }}</th>
+              <th>{{ 'admin.classManagement.sessionProgress' | translate }}</th>
+              <th>{{ 'admin.classManagement.capacity' | translate }}</th>
+              <th>{{ 'admin.classManagement.time' | translate }}</th>
+              <th>{{ 'admin.classManagement.status' | translate }}</th>
+              <th class="text-right">{{ 'admin.classManagement.actions' | translate }}</th>
             </tr>
-          </thead>
-          <tbody>
-            @if (isLoading()) {
-              <tr>
-                <td colspan="9" class="loading-state">
-                  <div class="spinner"></div>
-                  <span>Đang tải danh sách lớp học...</span>
-                </td>
-              </tr>
-            } @else if (classes().length === 0) {
-              <tr>
-                <td colspan="9" class="empty-state">
-                  <div class="empty-icon-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                      <line x1="8" y1="21" x2="16" y2="21"></line>
-                    </svg>
-                  </div>
-                  <h3>Không tìm thấy lớp học nào</h3>
-                  <p>Hãy bấm nút "Mở Lớp Học Mới" ở góc trên để tạo lớp học đầu tiên.</p>
-                </td>
-              </tr>
-            } @else {
-              @for (c of classes(); track c.id) {
+            </thead>
+            <tbody>
+              @if (isLoading()) {
                 <tr>
-                  <td>
-                    <div class="class-thumb-wrapper">
-                      @if (c.bannerUrl) {
-                        <a [href]="c.bannerUrl" target="_blank" class="thumb-link" title="Bấm để xem ảnh gốc">
-                          <img [src]="c.bannerUrl" [alt]="c.className" class="class-thumb-img" />
-                        </a>
-                      } @else {
-                        <div class="class-thumb-placeholder" title="Chưa có ảnh riêng cho lớp">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                            <polyline points="21 15 16 10 5 21"></polyline>
-                          </svg>
-                        </div>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <div class="class-code-row">
-                      <span class="class-code-badge">{{ c.classCode }}</span>
-                      @if (c.courseCode) {
-                        <span class="course-mini-tag" [title]="c.courseName">{{ c.courseCode }}</span>
-                      }
-                    </div>
-                    <div class="class-name-sub">{{ c.className }}</div>
-                  </td>
-                  <td>
-                    <span class="teacher-name">{{ c.teacherName || 'Chưa phân công' }}</span>
-                  </td>
-                  <td>
-                    <span class="schedule-pill">{{ c.scheduleText || 'Lịch linh hoạt' }}</span>
-                  </td>
-                  <td>
-                    <div class="session-progress-pill">
-                      <strong>{{ c.completedSessions }}</strong> / {{ c.totalSessions }} buổi
-                    </div>
-                  </td>
-                  <td>
-                    <div class="capacity-container">
-                      <div class="capacity-numbers">
-                        <span>{{ c.currentStudents }} / {{ c.maxStudents }}</span>
-                        <span class="occupancy-pct">({{ c.occupancyRate }}%)</span>
-                      </div>
-                      <div class="progress-track">
-                        <div
-                          class="progress-fill"
-                          [style.width.%]="c.occupancyRate > 100 ? 100 : c.occupancyRate"
-                          [style.background-color]="getCapacityColor(c.occupancyRate)"
-                        ></div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="time-range-box">
-                      <div class="start-date">{{ c.startDate }}</div>
-                      <div class="end-date">→ {{ c.endDate }}</div>
-                    </div>
-                  </td>
-                  <td>
-                    @if (c.status === 'OPEN') {
-                      <span class="status-badge open"><span class="dot"></span> Tuyển Sinh</span>
-                    } @else if (c.status === 'FULL') {
-                      <span class="status-badge full"><span class="dot"></span> Đã Đầy</span>
-                    } @else if (c.status === 'IN_PROGRESS') {
-                      <span class="status-badge in-progress"><span class="dot"></span> Đang Dạy</span>
-                    } @else {
-                      <span class="status-badge closed"><span class="dot"></span> Đã Đóng</span>
-                    }
-                  </td>
-                  <td class="text-right">
-                    <div class="action-buttons">
-                      <a
-                        [routerLink]="['/admin/classes', c.id, 'roster']"
-                        class="btn-icon live"
-                        title="Sổ điểm danh & Mở phòng học trực tuyến (LiveClass)"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-                        </svg>
-                      </a>
-                      <button
-                        type="button"
-                        class="btn-icon drawer"
-                        (click)="openDrawer(c)"
-                        title="Xem chi tiết các buổi học (Drawer)"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                          <line x1="16" y1="2" x2="16" y2="6"></line>
-                          <line x1="8" y1="2" x2="8" y2="6"></line>
-                          <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                      </button>
-                      <a
-                        [routerLink]="['/admin/timetable']"
-                        [queryParams]="{ date: c.firstSessionDate || c.startDate, campus: c.schedules[0].classroomCampus || 'ALL', classCode: c.classCode }"
-                        class="btn-icon timetable"
-                        title="Xem lớp trên Thời Khóa Biểu tuần"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                      </a>
-                      <button
-                        type="button"
-                        class="btn-icon edit"
-                        (click)="openEditModal(c)"
-                        title="Chỉnh sửa lớp học"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn-icon delete"
-                        (click)="openDeleteModal(c)"
-                        title="Xóa lớp học"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <polyline points="3 6 5 6 21 6"></polyline>
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        </svg>
-                      </button>
-                    </div>
+                  <td colspan="9" class="loading-state">
+                    <div class="spinner"></div>
+                    <span>{{ 'admin.classManagement.loading' | translate }}</span>
                   </td>
                 </tr>
+              } @else if (classes().length === 0) {
+                <tr>
+                  <td colspan="9" class="empty-state">
+                    <div class="empty-icon-box">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                      </svg>
+                    </div>
+                    <h3>{{ 'admin.classManagement.empty' | translate }}</h3>
+                    <p>{{ 'admin.classManagement.firstClassHelp' | translate: {button: ('admin.quickNewClass' | translate)} }}</p>
+                  </td>
+                </tr>
+              } @else {
+                @for (c of classes(); track c.id) {
+                  <tr>
+                    <td>
+                      <div class="class-thumb-wrapper">
+                        @if (c.bannerUrl) {
+                          <a [href]="c.bannerUrl" target="_blank" class="thumb-link"
+                             [title]="'admin.classManagement.originalImage' | translate">
+                            <img [src]="c.bannerUrl" [alt]="c.className" class="class-thumb-img"/>
+                          </a>
+                        } @else {
+                          <div class="class-thumb-placeholder"
+                               [title]="'admin.classManagement.noCustomCover' | translate">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                              <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                          </div>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <div class="class-code-row">
+                        <span class="class-code-badge">{{ c.classCode }}</span>
+                        @if (c.courseCode) {
+                          <span class="course-mini-tag" [title]="c.courseName">{{ c.courseCode }}</span>
+                        }
+                      </div>
+                      <div class="class-name-sub">{{ c.className }}</div>
+                    </td>
+                    <td>
+                      <span
+                        class="teacher-name">{{ c.teacherName || ('admin.sessionCoordination.unassignedTeacher' | translate) }}</span>
+                    </td>
+                    <td>
+                      <span
+                        class="schedule-pill">{{ c.scheduleText || ('admin.classManagement.flexibleSchedule' | translate) }}</span>
+                    </td>
+                    <td>
+                      <div class="session-progress-pill">
+                        <strong>{{ c.completedSessions }}</strong>
+                        / {{ c.totalSessions }} {{ 'student.sessions' | translate }}
+                      </div>
+                    </td>
+                    <td>
+                      <div class="capacity-container">
+                        <div class="capacity-numbers">
+                          <span>{{ c.currentStudents }} / {{ c.maxStudents }}</span>
+                          <span class="occupancy-pct">({{ c.occupancyRate }}%)</span>
+                        </div>
+                        <div class="progress-track">
+                          <div
+                            class="progress-fill"
+                            [style.width.%]="c.occupancyRate > 100 ? 100 : c.occupancyRate"
+                            [style.background-color]="getCapacityColor(c.occupancyRate)"
+                          ></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="time-range-box">
+                        <div class="start-date">{{ c.startDate }}</div>
+                        <div class="end-date">→ {{ c.endDate }}</div>
+                      </div>
+                    </td>
+                    <td>
+                      @if (c.status === 'OPEN') {
+                        <span class="status-badge open"><span
+                          class="dot"></span> {{ 'admin.classManagement.enrollingShort' | translate }}</span>
+                      } @else if (c.status === 'FULL') {
+                        <span class="status-badge full"><span
+                          class="dot"></span> {{ 'admin.classManagement.fullShort' | translate }}</span>
+                      } @else if (c.status === 'IN_PROGRESS') {
+                        <span class="status-badge in-progress"><span
+                          class="dot"></span> {{ 'admin.classManagement.classInProgress' | translate }}</span>
+                      } @else {
+                        <span class="status-badge closed"><span
+                          class="dot"></span> {{ 'admin.classManagement.ended' | translate }}</span>
+                      }
+                    </td>
+                    <td class="text-right">
+                      <div class="action-buttons">
+                        <a
+                          [routerLink]="['/admin/classes', c.id, 'roster']"
+                          class="btn-icon live"
+                          [title]="'admin.classManagement.attendanceAndLive' | translate"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                          </svg>
+                        </a>
+                        <button
+                          type="button"
+                          class="btn-icon drawer"
+                          (click)="openDrawer(c)"
+                          [title]="'admin.classManagement.sessionDrawer' | translate"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                          </svg>
+                        </button>
+                        <a
+                          [routerLink]="['/admin/timetable']"
+                          [queryParams]="{ date: c.firstSessionDate || c.startDate, campus: c.schedules[0].classroomCampus || 'ALL', classCode: c.classCode }"
+                          class="btn-icon timetable"
+                          [title]="'admin.classManagement.weeklyTimetable' | translate"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                          </svg>
+                        </a>
+                        <button
+                          type="button"
+                          class="btn-icon edit"
+                          (click)="openEditModal(c)"
+                          [title]="'admin.classManagement.editClassTitle' | translate"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon delete"
+                          (click)="openDeleteModal(c)"
+                          [title]="'admin.classManagement.deleteClassTitle' | translate"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path
+                              d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
               }
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Pagination -->
-      @if (totalPages() > 1) {
-        <div class="pagination-bar">
-          <div class="pagination-info">
-            Hiển thị <strong>{{ classes().length }}</strong> / <strong>{{ totalElements() }}</strong> lớp học
-          </div>
-          <div class="pagination-controls">
-            <button
-              type="button"
-              class="page-btn"
-              [disabled]="currentPage() === 0"
-              (click)="goToPage(currentPage() - 1)"
-            >
-              &lsaquo; Trước
-            </button>
-            <span class="page-current">Trang {{ currentPage() + 1 }} / {{ totalPages() }}</span>
-            <button
-              type="button"
-              class="page-btn"
-              [disabled]="currentPage() >= totalPages() - 1"
-              (click)="goToPage(currentPage() + 1)"
-            >
-              Sau &rsaquo;
-            </button>
-          </div>
+            </tbody>
+          </table>
         </div>
-      }
-    </section>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <div class="pagination-bar">
+            <div class="pagination-info">
+              {{ 'admin.classManagement.showing' | translate }} <strong>{{ classes().length }}</strong> /
+              <strong>{{ totalElements() }}</strong> {{ 'admin.classManagement.classUnit' | translate }}
+            </div>
+            <div class="pagination-controls">
+              <button
+                type="button"
+                class="page-btn"
+                [disabled]="currentPage() === 0"
+                (click)="goToPage(currentPage() - 1)"
+              >
+                {{ 'admin.classManagement.prevPage' | translate }}
+              </button>
+              <span class="page-current">{{ 'admin.attendanceMonitor.page' | translate }} {{ currentPage() + 1 }}
+                / {{ totalPages() }}</span>
+              <button
+                type="button"
+                class="page-btn"
+                [disabled]="currentPage() >= totalPages() - 1"
+                (click)="goToPage(currentPage() + 1)"
+              >
+                {{ 'admin.classManagement.nextPage' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </section>
     }
 
     <!-- ================================================================= -->
@@ -441,10 +455,11 @@
                 <line x1="15" y1="15" x2="21" y2="21"></line>
                 <line x1="4" y1="4" x2="9" y2="9"></line>
               </svg>
-              <span>Đơn Xin Chuyển Lớp</span>
+              <span>{{ 'admin.classManagement.transferRequests' | translate }}</span>
               @if (pendingTransfersCount() > 0) {
-                <span class="subtab-badge warning" title="Đang có {{ pendingTransfersCount() }} đơn chờ duyệt">
-                  {{ pendingTransfersCount() }} chờ duyệt
+                <span class="subtab-badge warning"
+                      [title]="'admin.classManagement.pendingCountTitle' | translate: { count: pendingTransfersCount() }">
+                  {{ 'admin.classManagement.pendingCount' | translate: {count: pendingTransfersCount()} }}
                 </span>
               }
               <span class="subtab-badge-total">{{ transfers().length }}</span>
@@ -461,10 +476,11 @@
                 <line x1="10" y1="15" x2="10" y2="9"></line>
                 <line x1="14" y1="15" x2="14" y2="9"></line>
               </svg>
-              <span>Hồ Sơ Bảo Lưu & Kích Hoạt Học Lại (LH05)</span>
+              <span>{{ 'admin.classManagement.suspensionTab' | translate }}</span>
               @if (activeSuspensionsCount() > 0) {
-                <span class="subtab-badge info" title="Có {{ activeSuspensionsCount() }} hồ sơ đang bảo lưu">
-                  {{ activeSuspensionsCount() }} đang bảo lưu
+                <span class="subtab-badge info"
+                      [title]="'admin.classManagement.activeSuspensionsTitle' | translate: { count: activeSuspensionsCount() }">
+                  {{ 'admin.classManagement.activeSuspensions' | translate: {count: activeSuspensionsCount()} }}
                 </span>
               }
               <span class="subtab-badge-total">{{ suspensions().length }}</span>
@@ -477,14 +493,15 @@
               class="btn-refresh-subtab"
               (click)="academicSubTab() === 'TRANSFERS' ? loadTransfers() : loadSuspensions()"
               [disabled]="isTransfersLoading() || isSuspensionsLoading()"
-              title="Làm mới danh sách dữ liệu"
+              [title]="'admin.classManagement.refreshData' | translate"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [class.spinning]="isTransfersLoading() || isSuspensionsLoading()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   [class.spinning]="isTransfersLoading() || isSuspensionsLoading()">
                 <polyline points="23 4 23 10 17 10"></polyline>
                 <polyline points="1 20 1 14 7 14"></polyline>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
               </svg>
-              <span>Làm Mới</span>
+              <span>{{ 'admin.classManagement.refresh' | translate }}</span>
             </button>
           </div>
         </div>
@@ -493,7 +510,8 @@
         @if (academicSubTab() === 'TRANSFERS') {
           <!-- Mini KPI Summary Cards for Transfers -->
           <div class="academic-kpi-grid">
-            <div class="kpi-mini-card pending" [class.active-kpi]="transferStatusFilter() === 'PENDING'" (click)="setTransferStatus('PENDING')">
+            <div class="kpi-mini-card pending" [class.active-kpi]="transferStatusFilter() === 'PENDING'"
+                 (click)="setTransferStatus('PENDING')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -502,11 +520,12 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ transferKpis().pending }}</div>
-                <div class="kpi-label">Chờ Duyệt (Pending)</div>
+                <div class="kpi-label">{{ 'admin.classManagement.pending' | translate }}</div>
               </div>
             </div>
 
-            <div class="kpi-mini-card approved" [class.active-kpi]="transferStatusFilter() === 'APPROVED'" (click)="setTransferStatus('APPROVED')">
+            <div class="kpi-mini-card approved" [class.active-kpi]="transferStatusFilter() === 'APPROVED'"
+                 (click)="setTransferStatus('APPROVED')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -515,11 +534,12 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ transferKpis().approved }}</div>
-                <div class="kpi-label">Đã Duyệt (Approved)</div>
+                <div class="kpi-label">{{ 'admin.classManagement.approved' | translate }}</div>
               </div>
             </div>
 
-            <div class="kpi-mini-card rejected" [class.active-kpi]="transferStatusFilter() === 'REJECTED'" (click)="setTransferStatus('REJECTED')">
+            <div class="kpi-mini-card rejected" [class.active-kpi]="transferStatusFilter() === 'REJECTED'"
+                 (click)="setTransferStatus('REJECTED')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -529,11 +549,12 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ transferKpis().rejected }}</div>
-                <div class="kpi-label">Đã Từ Chối (Rejected)</div>
+                <div class="kpi-label">{{ 'admin.classManagement.rejected' | translate }}</div>
               </div>
             </div>
 
-            <div class="kpi-mini-card total" [class.active-kpi]="transferStatusFilter() === 'ALL'" (click)="setTransferStatus('ALL')">
+            <div class="kpi-mini-card total" [class.active-kpi]="transferStatusFilter() === 'ALL'"
+                 (click)="setTransferStatus('ALL')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -544,7 +565,7 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ transferKpis().total }}</div>
-                <div class="kpi-label">Tổng Đơn Đăng Ký</div>
+                <div class="kpi-label">{{ 'admin.kpiTotalEnrollments' | translate }}</div>
               </div>
             </div>
           </div>
@@ -558,13 +579,15 @@
               </svg>
               <input
                 type="text"
-                placeholder="Tìm kiếm theo tên học viên, email, mã lớp..."
+                [placeholder]="'admin.classManagement.transferSearchPlaceholder' | translate"
                 [value]="transferSearchTerm()"
                 (input)="transferSearchTerm.set($any($event.target).value)"
                 class="academic-search-input"
               />
               @if (transferSearchTerm()) {
-                <button type="button" class="btn-clear-search" (click)="clearTransferSearch()" title="Xóa tìm kiếm">&times;</button>
+                <button type="button" class="btn-clear-search" (click)="clearTransferSearch()"
+                        [title]="'admin.classManagement.clearSearch' | translate">&times;
+                </button>
               }
             </div>
 
@@ -575,7 +598,7 @@
                 [class.active]="transferStatusFilter() === 'ALL'"
                 (click)="setTransferStatus('ALL')"
               >
-                Tất Cả ({{ transferKpis().total }})
+                {{ 'admin.classManagement.allCount' | translate: {count: transferKpis().total} }}
               </button>
               <button
                 type="button"
@@ -583,7 +606,7 @@
                 [class.active]="transferStatusFilter() === 'PENDING'"
                 (click)="setTransferStatus('PENDING')"
               >
-                Chờ Duyệt ({{ transferKpis().pending }})
+                {{ 'admin.classManagement.pendingCountTab' | translate: {count: transferKpis().pending} }}
               </button>
               <button
                 type="button"
@@ -591,7 +614,7 @@
                 [class.active]="transferStatusFilter() === 'APPROVED'"
                 (click)="setTransferStatus('APPROVED')"
               >
-                Đã Duyệt ({{ transferKpis().approved }})
+                {{ 'admin.classManagement.approvedCountTab' | translate: {count: transferKpis().approved} }}
               </button>
               <button
                 type="button"
@@ -599,7 +622,7 @@
                 [class.active]="transferStatusFilter() === 'REJECTED'"
                 (click)="setTransferStatus('REJECTED')"
               >
-                Đã Từ Chối ({{ transferKpis().rejected }})
+                {{ 'admin.classManagement.rejectedCountTab' | translate: {count: transferKpis().rejected} }}
               </button>
             </div>
           </section>
@@ -609,21 +632,21 @@
             <div class="table-responsive">
               <table class="academic-data-table">
                 <thead>
-                  <tr>
-                    <th style="width: 220px;">Học Viên</th>
-                    <th style="min-width: 280px;">Lộ Trình Chuyển Lớp (Từ &rarr; Đến)</th>
-                    <th style="min-width: 220px;">Lý Do Chuyển & Thời Gian</th>
-                    <th style="width: 140px;">Trạng Thái</th>
-                    <th style="min-width: 180px;">Người Duyệt / Ghi Chú</th>
-                    <th class="text-right" style="width: 160px;">Thao Tác</th>
-                  </tr>
+                <tr>
+                  <th style="width: 220px;">{{ 'admin.classManagement.student' | translate }}</th>
+                  <th style="min-width: 280px;">{{ 'admin.classManagement.transferPathHeader' | translate }}</th>
+                  <th style="min-width: 220px;">{{ 'admin.classManagement.transferReasonTimeHeader' | translate }}</th>
+                  <th style="width: 140px;">{{ 'admin.classManagement.status' | translate }}</th>
+                  <th style="min-width: 180px;">{{ 'admin.classManagement.reviewerNote' | translate }}</th>
+                  <th class="text-right" style="width: 160px;">{{ 'admin.classManagement.actions' | translate }}</th>
+                </tr>
                 </thead>
                 <tbody>
                   @if (isTransfersLoading()) {
                     <tr>
                       <td colspan="6" class="academic-loading-cell">
                         <div class="spinner"></div>
-                        <span>Đang tải danh sách đơn chuyển lớp...</span>
+                        <span>{{ 'admin.classManagement.loadingTransfers' | translate }}</span>
                       </td>
                     </tr>
                   } @else if (filteredTransfers().length === 0) {
@@ -639,17 +662,18 @@
                               <line x1="4" y1="4" x2="9" y2="9"></line>
                             </svg>
                           </div>
-                          <h4>Không có đơn chuyển lớp nào</h4>
+                          <h4>{{ 'admin.classManagement.noTransfers' | translate }}</h4>
                           <p>
                             @if (transferSearchTerm() || transferStatusFilter() !== 'ALL') {
-                              Không tìm thấy đơn chuyển lớp phù hợp với bộ lọc hoặc từ khóa "{{ transferSearchTerm() }}".
+                              {{ 'admin.classManagement.transferEmptyWithQuery' | translate: {query: transferSearchTerm()} }}
                             } @else {
-                              Hiện tại hệ thống chưa ghi nhận đơn xin chuyển lớp nào từ học viên.
+                              {{ 'admin.classManagement.transferEmpty' | translate }}
                             }
                           </p>
                           @if (transferSearchTerm() || transferStatusFilter() !== 'ALL') {
-                            <button type="button" class="btn-reset-filter" (click)="clearTransferSearch(); setTransferStatus('ALL')">
-                              Xóa Bộ Lọc & Tìm Kiếm
+                            <button type="button" class="btn-reset-filter"
+                                    (click)="clearTransferSearch(); setTransferStatus('ALL')">
+                              {{ 'admin.classManagement.clearFilters' | translate }}
                             </button>
                           }
                         </div>
@@ -675,7 +699,7 @@
                         <td>
                           <div class="transfer-route-box">
                             <div class="route-step from">
-                              <span class="route-label">Lớp cũ:</span>
+                              <span class="route-label">{{ 'admin.classManagement.oldClass' | translate }}</span>
                               <span class="class-chip from-code">{{ t.fromClassCode }}</span>
                               <div class="class-subname" [title]="t.fromClassName">{{ t.fromClassName }}</div>
                             </div>
@@ -686,7 +710,7 @@
                               </svg>
                             </div>
                             <div class="route-step to">
-                              <span class="route-label">Chuyển sang:</span>
+                              <span class="route-label">{{ 'admin.classManagement.newClass' | translate }}</span>
                               <span class="class-chip to-code">{{ t.toClassCode }}</span>
                               <div class="class-subname" [title]="t.toClassName">{{ t.toClassName }}</div>
                             </div>
@@ -713,15 +737,16 @@
                         <td>
                           @if (t.status === 'PENDING') {
                             <span class="academic-badge badge-pending">
-                              <span class="badge-dot pulse"></span> Chờ Duyệt
+                              <span
+                                class="badge-dot pulse"></span> {{ 'admin.classManagement.pendingShort' | translate }}
                             </span>
                           } @else if (t.status === 'APPROVED') {
                             <span class="academic-badge badge-approved">
-                              <span class="badge-dot"></span> Đã Duyệt
+                              <span class="badge-dot"></span> {{ 'admin.classManagement.approvedShort' | translate }}
                             </span>
                           } @else {
                             <span class="academic-badge badge-rejected">
-                              <span class="badge-dot"></span> Đã Từ Chối
+                              <span class="badge-dot"></span> {{ 'admin.classManagement.rejectedShort' | translate }}
                             </span>
                           }
                         </td>
@@ -744,7 +769,7 @@
                               }
                             </div>
                           } @else {
-                            <span class="text-placeholder">Đang chờ xử lý</span>
+                            <span class="text-placeholder">{{ 'admin.classManagement.waiting' | translate }}</span>
                           }
                         </td>
 
@@ -756,24 +781,24 @@
                                 type="button"
                                 class="btn-action-pill approve"
                                 (click)="approveTransfer(t)"
-                                title="Phê duyệt chuyển lớp & tự động cân bằng sĩ số hai lớp"
+                                [title]="'admin.classManagement.approveTitle' | translate"
                               >
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                   <polyline points="20 6 9 17 4 12"></polyline>
                                 </svg>
-                                <span>Duyệt</span>
+                                <span>{{ 'admin.classManagement.approve' | translate }}</span>
                               </button>
                               <button
                                 type="button"
                                 class="btn-action-pill reject"
                                 (click)="openRejectModal(t)"
-                                title="Từ chối yêu cầu chuyển lớp"
+                                [title]="'admin.classManagement.rejectTitle' | translate"
                               >
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                   <line x1="18" y1="6" x2="6" y2="18"></line>
                                   <line x1="6" y1="6" x2="18" y2="18"></line>
                                 </svg>
-                                <span>Từ Chối</span>
+                                <span>{{ 'admin.classManagement.reject' | translate }}</span>
                               </button>
                             </div>
                           } @else {
@@ -782,7 +807,7 @@
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 14 14"></polyline>
                               </svg>
-                              Đã xử lý
+                              {{ 'admin.classManagement.processed' | translate }}
                             </span>
                           }
                         </td>
@@ -799,7 +824,8 @@
         @if (academicSubTab() === 'SUSPENSIONS') {
           <!-- Mini KPI Summary Cards for Suspensions -->
           <div class="academic-kpi-grid">
-            <div class="kpi-mini-card suspended" [class.active-kpi]="suspensionStatusFilter() === 'SUSPENDED'" (click)="setSuspensionStatus('SUSPENDED')">
+            <div class="kpi-mini-card suspended" [class.active-kpi]="suspensionStatusFilter() === 'SUSPENDED'"
+                 (click)="setSuspensionStatus('SUSPENDED')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -809,11 +835,12 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ suspensionKpis().suspended }}</div>
-                <div class="kpi-label">Đang Bảo Lưu (Active)</div>
+                <div class="kpi-label">{{ 'admin.classManagement.activeSuspensions' | translate }}</div>
               </div>
             </div>
 
-            <div class="kpi-mini-card resumed" [class.active-kpi]="suspensionStatusFilter() === 'RESUMED'" (click)="setSuspensionStatus('RESUMED')">
+            <div class="kpi-mini-card resumed" [class.active-kpi]="suspensionStatusFilter() === 'RESUMED'"
+                 (click)="setSuspensionStatus('RESUMED')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="5 3 19 12 5 21 5 3"></polygon>
@@ -821,11 +848,12 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ suspensionKpis().resumed }}</div>
-                <div class="kpi-label">Đã Học Lại (Resumed)</div>
+                <div class="kpi-label">{{ 'admin.classManagement.resumed' | translate }}</div>
               </div>
             </div>
 
-            <div class="kpi-mini-card expired" [class.active-kpi]="suspensionStatusFilter() === 'EXPIRED'" (click)="setSuspensionStatus('EXPIRED')">
+            <div class="kpi-mini-card expired" [class.active-kpi]="suspensionStatusFilter() === 'EXPIRED'"
+                 (click)="setSuspensionStatus('EXPIRED')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
@@ -835,11 +863,12 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ suspensionKpis().expired }}</div>
-                <div class="kpi-label">Đã Hết Hạn (Expired)</div>
+                <div class="kpi-label">{{ 'admin.classManagement.expired' | translate }}</div>
               </div>
             </div>
 
-            <div class="kpi-mini-card total" [class.active-kpi]="suspensionStatusFilter() === 'ALL'" (click)="setSuspensionStatus('ALL')">
+            <div class="kpi-mini-card total" [class.active-kpi]="suspensionStatusFilter() === 'ALL'"
+                 (click)="setSuspensionStatus('ALL')">
               <div class="kpi-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -848,7 +877,7 @@
               </div>
               <div class="kpi-text">
                 <div class="kpi-value">{{ suspensionKpis().total }}</div>
-                <div class="kpi-label">Tổng Hồ Sơ Bảo Lưu</div>
+                <div class="kpi-label">{{ 'admin.classManagement.suspensionCount' | translate }}</div>
               </div>
             </div>
           </div>
@@ -862,13 +891,15 @@
               </svg>
               <input
                 type="text"
-                placeholder="Tìm kiếm theo tên học viên, email, mã lớp, tên khóa..."
+                [placeholder]="'admin.classManagement.suspensionSearchPlaceholder' | translate"
                 [value]="suspensionSearchTerm()"
                 (input)="suspensionSearchTerm.set($any($event.target).value)"
                 class="academic-search-input"
               />
               @if (suspensionSearchTerm()) {
-                <button type="button" class="btn-clear-search" (click)="clearSuspensionSearch()" title="Xóa tìm kiếm">&times;</button>
+                <button type="button" class="btn-clear-search" (click)="clearSuspensionSearch()"
+                        [title]="'admin.classManagement.clearSearch' | translate">&times;
+                </button>
               }
             </div>
 
@@ -879,7 +910,7 @@
                 [class.active]="suspensionStatusFilter() === 'ALL'"
                 (click)="setSuspensionStatus('ALL')"
               >
-                Tất Cả ({{ suspensionKpis().total }})
+                {{ 'admin.classManagement.allCount' | translate: {count: suspensionKpis().total} }}
               </button>
               <button
                 type="button"
@@ -887,7 +918,7 @@
                 [class.active]="suspensionStatusFilter() === 'SUSPENDED'"
                 (click)="setSuspensionStatus('SUSPENDED')"
               >
-                Đang Bảo Lưu ({{ suspensionKpis().suspended }})
+                {{ 'admin.classManagement.suspended' | translate }} ({{ suspensionKpis().suspended }})
               </button>
               <button
                 type="button"
@@ -895,7 +926,7 @@
                 [class.active]="suspensionStatusFilter() === 'RESUMED'"
                 (click)="setSuspensionStatus('RESUMED')"
               >
-                Đã Học Lại ({{ suspensionKpis().resumed }})
+                {{ 'admin.classManagement.resumedStatus' | translate }} ({{ suspensionKpis().resumed }})
               </button>
               <button
                 type="button"
@@ -903,7 +934,7 @@
                 [class.active]="suspensionStatusFilter() === 'EXPIRED'"
                 (click)="setSuspensionStatus('EXPIRED')"
               >
-                Đã Hết Hạn ({{ suspensionKpis().expired }})
+                {{ 'admin.classManagement.expiredCount' | translate: {count: suspensionKpis().expired} }}
               </button>
             </div>
           </section>
@@ -913,23 +944,23 @@
             <div class="table-responsive">
               <table class="academic-data-table">
                 <thead>
-                  <tr>
-                    <th style="width: 220px;">Học Viên</th>
-                    <th style="min-width: 220px;">Khóa & Lớp Đã Học</th>
-                    <th style="width: 170px;">Tiến Độ Lúc Bảo Lưu</th>
-                    <th style="width: 180px;">Thời Hạn Bảo Lưu</th>
-                    <th style="min-width: 180px;">Lý Do Bảo Lưu</th>
-                    <th style="width: 130px;">Trạng Thái</th>
-                    <th style="min-width: 170px;">Lớp Tiếp Nhận</th>
-                    <th class="text-right" style="width: 170px;">Thao Tác</th>
-                  </tr>
+                <tr>
+                  <th style="width: 220px;">{{ 'admin.classManagement.student' | translate }}</th>
+                  <th style="min-width: 220px;">{{ 'admin.classManagement.courseAndClass' | translate }}</th>
+                  <th style="width: 170px;">{{ 'admin.classManagement.progressAtSuspension' | translate }}</th>
+                  <th style="width: 180px;">{{ 'admin.classManagement.suspensionDuration' | translate }}</th>
+                  <th style="min-width: 180px;">{{ 'admin.classManagement.suspensionReason' | translate }}</th>
+                  <th style="width: 130px;">{{ 'admin.classManagement.status' | translate }}</th>
+                  <th style="min-width: 170px;">{{ 'admin.classManagement.receivingClass' | translate }}</th>
+                  <th class="text-right" style="width: 170px;">{{ 'admin.classManagement.actions' | translate }}</th>
+                </tr>
                 </thead>
                 <tbody>
                   @if (isSuspensionsLoading()) {
                     <tr>
                       <td colspan="8" class="academic-loading-cell">
                         <div class="spinner"></div>
-                        <span>Đang tải danh sách hồ sơ bảo lưu...</span>
+                        <span>{{ 'admin.classManagement.loadingSuspensions' | translate }}</span>
                       </td>
                     </tr>
                   } @else if (filteredSuspensions().length === 0) {
@@ -943,17 +974,18 @@
                               <line x1="14" y1="15" x2="14" y2="9"></line>
                             </svg>
                           </div>
-                          <h4>Không có hồ sơ bảo lưu nào</h4>
+                          <h4>{{ 'admin.classManagement.noSuspensions' | translate }}</h4>
                           <p>
                             @if (suspensionSearchTerm() || suspensionStatusFilter() !== 'ALL') {
-                              Không tìm thấy hồ sơ phù hợp với bộ lọc hoặc từ khóa "{{ suspensionSearchTerm() }}".
+                              {{ 'admin.classManagement.suspensionEmptyWithQuery' | translate: {query: suspensionSearchTerm()} }}
                             } @else {
-                              Hiện tại không có học viên nào trong trạng thái bảo lưu khóa học.
+                              {{ 'admin.classManagement.suspensionEmpty' | translate }}
                             }
                           </p>
                           @if (suspensionSearchTerm() || suspensionStatusFilter() !== 'ALL') {
-                            <button type="button" class="btn-reset-filter" (click)="clearSuspensionSearch(); setSuspensionStatus('ALL')">
-                              Xóa Bộ Lọc & Tìm Kiếm
+                            <button type="button" class="btn-reset-filter"
+                                    (click)="clearSuspensionSearch(); setSuspensionStatus('ALL')">
+                              {{ 'admin.classManagement.clearFilters' | translate }}
                             </button>
                           }
                         </div>
@@ -987,11 +1019,15 @@
                         <td>
                           <div class="progress-visual-cell">
                             <div class="progress-bar-container">
-                              <div class="progress-bar-fill" [style.width.%]="getProgressPercentage(s.completedSessionsCount, s.totalSessions)"></div>
+                              <div class="progress-bar-fill"
+                                   [style.width.%]="getProgressPercentage(s.completedSessionsCount, s.totalSessions)"></div>
                             </div>
                             <div class="progress-stat-line">
-                              <strong>Buổi {{ s.completedSessionsCount }}/{{ s.totalSessions }}</strong>
-                              <span class="percent-label">({{ getProgressPercentage(s.completedSessionsCount, s.totalSessions) }}%)</span>
+                              <strong>{{ 'teacher.session' | translate }} {{ s.completedSessionsCount }}
+                                /{{ s.totalSessions }}</strong>
+                              <span
+                                class="percent-label">({{ getProgressPercentage(s.completedSessionsCount, s.totalSessions) }}
+                                %)</span>
                             </div>
                           </div>
                         </td>
@@ -1000,11 +1036,11 @@
                         <td>
                           <div class="expiry-date-cell">
                             <div class="date-row">
-                              <span class="date-title">Bắt đầu:</span>
+                              <span class="date-title">{{ 'admin.classManagement.started' | translate }}</span>
                               <strong>{{ s.suspendedAt | date:'dd/MM/yyyy' }}</strong>
                             </div>
                             <div class="date-row">
-                              <span class="date-title">Hết hạn:</span>
+                              <span class="date-title">{{ 'admin.classManagement.expires' | translate }}</span>
                               <strong>{{ s.expiredDate | date:'dd/MM/yyyy' }}</strong>
                             </div>
                             @if (s.status === 'SUSPENDED') {
@@ -1033,15 +1069,15 @@
                         <td>
                           @if (s.status === 'SUSPENDED') {
                             <span class="academic-badge badge-suspended">
-                              <span class="badge-dot pulse"></span> Đang Bảo Lưu
+                              <span class="badge-dot pulse"></span> {{ 'admin.classManagement.suspended' | translate }}
                             </span>
                           } @else if (s.status === 'RESUMED') {
                             <span class="academic-badge badge-approved">
-                              <span class="badge-dot"></span> Đã Học Lại
+                              <span class="badge-dot"></span> {{ 'admin.classManagement.resumedStatus' | translate }}
                             </span>
                           } @else {
                             <span class="academic-badge badge-expired">
-                              <span class="badge-dot"></span> Hết Hạn
+                              <span class="badge-dot"></span> {{ 'admin.classManagement.expiredStatus' | translate }}
                             </span>
                           }
                         </td>
@@ -1054,7 +1090,7 @@
                               <div class="class-subname" [title]="s.resumedClassName">{{ s.resumedClassName }}</div>
                             </div>
                           } @else {
-                            <span class="text-placeholder">Chưa xếp lớp</span>
+                            <span class="text-placeholder">{{ 'admin.classManagement.unassigned' | translate }}</span>
                           }
                         </td>
 
@@ -1065,19 +1101,19 @@
                               type="button"
                               class="btn-action-pill resume"
                               (click)="openResumeModal(s)"
-                              title="Gợi ý lớp học có tiến độ tương đồng & kích hoạt học lại (LH05)"
+                              [title]="'admin.classManagement.suspensionSuggestTitle' | translate"
                             >
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
                               </svg>
-                              <span>Kích Hoạt Học Lại</span>
+                              <span>{{ 'admin.classManagement.resume' | translate }}</span>
                             </button>
                           } @else {
                             <span class="text-processed">
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                               </svg>
-                              Đã hoàn tất
+                              {{ 'admin.classManagement.completed' | translate }}
                             </span>
                           }
                         </td>
@@ -1101,22 +1137,28 @@
       <div class="drawer-container" (click)="$event.stopPropagation()">
         <div class="drawer-header">
           <div>
-            <div class="drawer-subtitle">Chi Tiết Lịch Trình Đào Tạo</div>
+            <div class="drawer-subtitle">{{ 'admin.classManagement.scheduleDetails' | translate }}</div>
             <h2>{{ selectedClassForDrawer()?.classCode }} - {{ selectedClassForDrawer()?.className }}</h2>
             <div class="drawer-meta-tags">
               <span class="meta-tag">{{ selectedClassForDrawer()?.courseName }}</span>
-              <span class="meta-tag">GV: {{ selectedClassForDrawer()?.teacherName || 'Chưa phân công' }}</span>
-              <span class="meta-tag">Sĩ số: {{ selectedClassForDrawer()?.currentStudents }}/{{ selectedClassForDrawer()?.maxStudents }}</span>
+              <span
+                class="meta-tag">GV: {{ selectedClassForDrawer()?.teacherName || ('admin.sessionCoordination.unassignedTeacher' | translate) }}</span>
+              <span class="meta-tag">{{
+                  'admin.classManagement.studentsCount' | translate: {
+                    current: selectedClassForDrawer()?.currentStudents,
+                    max: selectedClassForDrawer()?.maxStudents
+                  }
+                }}</span>
               <a
                 [routerLink]="['/admin/classes', selectedClassForDrawer()?.id, 'roster']"
                 class="meta-tag live-roster-link"
-                title="Mở Sổ Điểm Danh & Phòng Học Trực Tuyến"
+                [title]="'admin.classManagement.openAttendanceTitle' | translate"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="23 7 16 12 23 17 23 7"></polygon>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
                 </svg>
-                <span>Sổ điểm danh & LiveClass</span>
+                <span>{{ 'admin.classManagement.attendanceLive' | translate }}</span>
               </a>
             </div>
           </div>
@@ -1127,25 +1169,25 @@
           @if (isDrawerLoading()) {
             <div class="drawer-loading">
               <div class="spinner"></div>
-              <span>Đang tải danh sách các buổi học...</span>
+              <span>{{ 'admin.classManagement.loadingSessions' | translate }}</span>
             </div>
           } @else if (drawerSessions().length === 0) {
             <div class="drawer-empty">
-              <p>Lớp học này chưa có buổi học nào được sinh ra. Vui lòng bấm Sửa lớp để sinh lịch học tự động.</p>
+              <p>{{ 'admin.classManagement.noSessions' | translate }}</p>
             </div>
           } @else {
             <div class="sessions-timeline">
               @for (session of drawerSessions(); track session.id) {
                 <div class="session-card" [class.completed]="session.status === 'COMPLETED'">
                   <div class="session-number-badge">
-                    #{{ session.sessionNumber }}
+                    {{ 'voucher.colNumber' | translate }}{{ session.sessionNumber }}
                   </div>
                   <div class="session-details">
                     <div class="session-row-1">
                       <span class="session-date">{{ session.sessionDate }}</span>
                       <span class="session-time">{{ session.startTime }} - {{ session.endTime }}</span>
                       @if (session.sessionType === 'MAKEUP') {
-                        <span class="badge-makeup">Học bù</span>
+                        <span class="badge-makeup">{{ 'admin.classManagement.makeup' | translate }}</span>
                       }
                     </div>
 
@@ -1154,7 +1196,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                         </svg>
-                        Phòng: {{ session.classroomCode || 'Online/LiveKit' }}
+                        {{ 'admin.classManagement.classroomFallback' | translate: {room: session.classroomCode || ('admin.sessionCoordination.unknownRoom' | translate)} }}
                       </span>
                       <span class="session-teacher">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1163,40 +1205,43 @@
                         </svg>
                         {{ session.teacherName }}
                         @if (session.isSubstitute) {
-                          <span class="badge-substitute">[Dạy thay]</span>
+                          <span class="badge-substitute">{{ 'admin.classManagement.substitute' | translate }}</span>
                         }
                       </span>
                     </div>
 
                     @if (session.livekitRoomName) {
                       <div class="session-livekit">
-                        LiveKit: <code>{{ session.livekitRoomName }}</code>
+                        {{ 'admin.classManagement.livekit' | translate }} <code>{{ session.livekitRoomName }}</code>
                       </div>
                     }
                   </div>
 
                   <div class="session-status-col">
                     @if (session.status === 'COMPLETED') {
-                      <span class="session-status-tag completed">Đã học</span>
+                      <span
+                        class="session-status-tag completed">{{ 'admin.classManagement.studied' | translate }}</span>
                       <a
                         [routerLink]="['/live/sessions', session.id, 'summary']"
                         class="btn-view-summary"
-                        title="Xem báo cáo tổng kết buổi học"
+                        [title]="'admin.classManagement.summaryTitle' | translate"
                       >
-                        Báo cáo
+                        {{ 'admin.classManagement.report' | translate }}
                       </a>
                     } @else if (session.status === 'CANCELLED') {
-                      <span class="session-status-tag cancelled">Đã nghỉ</span>
+                      <span class="session-status-tag cancelled">{{ 'admin.classManagement.dayOff' | translate }}</span>
                     } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
-                      <span class="session-status-tag started">Đã bắt đầu</span>
+                      <span
+                        class="session-status-tag started">{{ 'admin.classManagement.startedStatus' | translate }}</span>
                     } @else {
-                      <span class="session-status-tag scheduled">Sắp tới</span>
+                      <span
+                        class="session-status-tag scheduled">{{ 'admin.classManagement.upcoming' | translate }}</span>
                       <a
                         [routerLink]="['/live/sessions', session.id, 'lobby']"
                         class="btn-join-live"
-                        title="Vào sảnh phòng học trực tuyến"
+                        [title]="'admin.classManagement.joinLobbyTitle' | translate"
                       >
-                        Vào phòng
+                        {{ 'admin.classManagement.joinRoom' | translate }}
                       </a>
                     }
                     @if (session.status !== 'COMPLETED') {
@@ -1204,9 +1249,9 @@
                         type="button"
                         class="btn-coordinate-session"
                         (click)="openCoordinationModal(session)"
-                        title="Điều phối dạy thay hoặc đổi lịch/học bù cho ca này"
+                        [title]="'admin.classManagement.coordinateTitle' | translate"
                       >
-                        Điều phối
+                        {{ 'admin.classManagement.coordinate' | translate }}
                       </button>
                     }
                   </div>
@@ -1217,7 +1262,8 @@
         </div>
 
         <div class="drawer-footer">
-          <button type="button" class="btn-drawer-close" (click)="closeDrawer()">Đóng</button>
+          <button type="button" class="btn-drawer-close" (click)="closeDrawer()">{{ 'admin.btnClose' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -1230,7 +1276,7 @@
     <div class="modal-backdrop" (click)="closeModal()">
       <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>{{ isEditing() ? 'Cập Nhật Lớp Học: ' + formClassCode : 'Mở Lớp Học Mới & Tự Động Xếp Lịch' }}</h3>
+          <h3>{{ isEditing() ? ('admin.classManagement.updateClass' | translate: {code: formClassCode}) : ('admin.classManagement.openClassTitle' | translate) }}</h3>
           <button type="button" class="close-btn" (click)="closeModal()">&times;</button>
         </div>
 
@@ -1248,18 +1294,24 @@
           <form class="modal-form" (submit)="$event.preventDefault(); submitModal()">
             <div class="form-row">
               <div class="form-group">
-                <label for="formCourse">Khóa Học Thuộc Về <span class="required">*</span></label>
-                <select id="formCourse" [(ngModel)]="formCourseId" name="formCourseId" [disabled]="isEditing()" (ngModelChange)="onCourseChange($event)" required>
+                <label for="formCourse">{{ 'admin.classManagement.courseOwned' | translate }} <span
+                  class="required">*</span></label>
+                <select id="formCourse" [(ngModel)]="formCourseId" name="formCourseId" [disabled]="isEditing()"
+                        (ngModelChange)="onCourseChange($event)" required>
                   @for (c of courses(); track c.id) {
-                    <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }} ({{ c.totalSessions }} buổi)</option>
+                    <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }}
+                      ({{ 'admin.classManagement.sessionCount' | translate: {count: c.totalSessions} }})
+                    </option>
                   }
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="formTeacher">Giảng Viên Phụ Trách <span class="required">*</span></label>
+                <label
+                  for="formTeacher">{{ 'admin.classManagement.teacher' | translate }} {{ 'admin.classManagement.teacherInCharge' | translate }}
+                  <span class="required">*</span></label>
                 <select id="formTeacher" [(ngModel)]="formTeacherId" name="formTeacherId" required>
-                  <option [ngValue]="null">-- Chưa phân công --</option>
+                  <option [ngValue]="null">{{ 'admin.classManagement.unassignedTeacher' | translate }}</option>
                   @for (t of teachers(); track t.id) {
                     <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
                   }
@@ -1269,11 +1321,12 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="formClassCode">Mã Lớp Học <span class="required">*</span></label>
+                <label for="formClassCode">{{ 'admin.classManagement.classCodeLabel' | translate }} <span
+                  class="required">*</span></label>
                 <input
                   id="formClassCode"
                   type="text"
-                  placeholder="Ví dụ: TOEIC650-K05"
+                  placeholder="{{ 'admin.classManagement.classCodeExample' | translate }}"
                   [(ngModel)]="formClassCode"
                   name="formClassCode"
                   [disabled]="isEditing()"
@@ -1282,11 +1335,12 @@
               </div>
 
               <div class="form-group">
-                <label for="formClassName">Tên Lớp Học <span class="required">*</span></label>
+                <label for="formClassName">{{ 'admin.classManagement.classNameLabel' | translate }} <span
+                  class="required">*</span></label>
                 <input
                   id="formClassName"
                   type="text"
-                  placeholder="Ví dụ: Lớp TOEIC 650+ Khóa K05"
+                  placeholder="{{ 'admin.classManagement.classNameExample' | translate }}"
                   [(ngModel)]="formClassName"
                   name="formClassName"
                   (ngModelChange)="onClassNameInput()"
@@ -1298,30 +1352,41 @@
             @if (formLearningFormat !== 'ONLINE') {
               <div class="form-row class-location-row">
                 <div class="form-group">
-                  <label for="formCampus">Cơ sở lớp học <span class="required">*</span></label>
+                  <label
+                    for="formCampus">{{ 'teacher.attendanceHistory.campus' | translate }} {{ 'admin.classManagement.classUnit' | translate }}
+                    <span class="required">*</span></label>
                   <select id="formCampus" [ngModel]="formCampus" name="formCampus"
-                    (ngModelChange)="onCampusChange($event)" [required]="!isEditing() || formCampusChanged">
-                    <option value="">-- Chọn cơ sở --</option>
+                          (ngModelChange)="onCampusChange($event)" [required]="!isEditing() || formCampusChanged">
+                    <option value="">{{ 'admin.classManagement.chooseCampus' | translate }}</option>
                     @for (campus of campuses(); track campus.id) {
                       <option [value]="campus.code">{{ campus.name }} ({{ campus.code }})</option>
                     }
                   </select>
                 </div>
                 <div class="form-group">
-                  <label for="formRoom">Phòng học <span class="required">*</span></label>
+                  <label for="formRoom">{{ 'admin.classManagement.room' | translate }} <span
+                    class="required">*</span></label>
                   <select id="formRoom" [ngModel]="formRoomId" name="formRoom"
-                    (ngModelChange)="onRoomChange($event)" [disabled]="!formCampus"
-                    [class.capacity-warning-border]="isRoomCapacityExceeded(formRoomId)" [required]="!isEditing() || formCampusChanged">
-                    <option [ngValue]="undefined">-- Chọn phòng --</option>
+                          (ngModelChange)="onRoomChange($event)" [disabled]="!formCampus"
+                          [class.capacity-warning-border]="isRoomCapacityExceeded(formRoomId)"
+                          [required]="!isEditing() || formCampusChanged">
+                    <option [ngValue]="undefined">{{ 'admin.classManagement.chooseRoom' | translate }}</option>
                     @for (room of roomsForSelectedCampus(); track room.id) {
-                      <option [value]="room.id">{{ room.code }} ({{ room.capacity }} chỗ)</option>
+                      <option [value]="room.id">{{ room.code }}
+                        ({{ 'admin.classManagement.roomCapacityUnit' | translate: {count: room.capacity} }})
+                      </option>
                     }
                   </select>
                   @if (isRoomCapacityExceeded(formRoomId)) {
-                    <small class="capacity-warning-text">Phòng chỉ có {{ getRoomCapacity(formRoomId) }} chỗ, nhỏ hơn sĩ số {{ formMaxStudents }}.</small>
+                    <small class="capacity-warning-text">{{
+                        'admin.classManagement.capacityWarning' | translate: {
+                          capacity: getRoomCapacity(formRoomId),
+                          students: formMaxStudents
+                        }
+                      }}</small>
                   }
                   @if (isEditing() && !formRoomId && formSchedules.length > 0) {
-                    <small>Các ca hiện tại có phòng riêng; chọn phòng mới để áp dụng chung.</small>
+                    <small>{{ 'admin.classManagement.roomHint' | translate }}</small>
                   }
                 </div>
               </div>
@@ -1329,7 +1394,7 @@
 
             <div class="form-row full-width">
               <div class="form-group full-width banner-upload-group">
-                <label class="form-label">Ảnh Đại Diện / Banner Riêng Cho Lớp Học (Lưu trên MinIO S3)</label>
+                <label class="form-label">{{ 'admin.classManagement.bannerLabel' | translate }}</label>
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -1340,7 +1405,7 @@
 
                 @if (formBannerUrl) {
                   <div class="banner-preview-box">
-                    <img [src]="formBannerUrl" alt="Class Banner Preview" class="banner-thumb" />
+                    <img [src]="formBannerUrl" alt="Class Banner Preview" class="banner-thumb"/>
                     <div class="banner-meta">
                       <span class="banner-url-txt" [title]="formBannerUrl">{{ formBannerUrl }}</span>
                       <span class="minio-tag">
@@ -1350,14 +1415,14 @@
                           <line x1="6" y1="6" x2="6.01" y2="6"></line>
                           <line x1="6" y1="18" x2="6.01" y2="18"></line>
                         </svg>
-                        Lưu trữ MinIO S3
+                        {{ 'admin.classManagement.minio' | translate }}
                       </span>
                       <div class="banner-actions">
                         <button type="button" class="btn-change-banner" (click)="classBannerFileInput.click()">
-                          Đổi ảnh khác
+                          {{ 'admin.classManagement.changeImage' | translate }}
                         </button>
                         <button type="button" class="btn-remove-banner" (click)="removeBanner()">
-                          Xóa ảnh
+                          {{ 'admin.classManagement.deleteImage' | translate }}
                         </button>
                       </div>
                     </div>
@@ -1367,7 +1432,7 @@
                     @if (isUploadingBanner()) {
                       <div class="upload-loading">
                         <div class="spinner-small"></div>
-                        <span>Đang tải ảnh lớp lên MinIO S3 Storage...</span>
+                        <span>{{ 'admin.classManagement.uploading' | translate }}</span>
                       </div>
                     } @else {
                       <div class="upload-idle">
@@ -1379,8 +1444,8 @@
                           </svg>
                         </div>
                         <div class="upload-txt">
-                          <strong>Bấm vào đây để chọn ảnh riêng cho lớp học</strong>
-                          <span>Hỗ trợ JPG, PNG, WEBP tối đa 10MB (Nếu để trống sẽ tự động lấy ảnh banner của khóa học)</span>
+                          <strong>{{ 'admin.classManagement.chooseCustomCover' | translate }} {{ 'admin.classManagement.classUnit' | translate }}</strong>
+                          <span>{{ 'admin.classManagement.imageHint' | translate }}</span>
                         </div>
                       </div>
                     }
@@ -1391,7 +1456,8 @@
 
             <div class="form-row four-cols">
               <div class="form-group">
-                <label for="formStartDate">Ngày Khai Giảng <span class="required">*</span></label>
+                <label for="formStartDate">{{ 'admin.classManagement.startDate' | translate }} <span
+                  class="required">*</span></label>
                 <input
                   id="formStartDate"
                   type="date"
@@ -1403,22 +1469,23 @@
               </div>
 
               <div class="form-group form-group-readonly">
-                <label>Ngày Bế Giảng (Tự Động)</label>
+                <label>{{ 'admin.classManagement.endDate' | translate }}</label>
                 <div class="auto-calc-badge">
                   @if (previewResult()?.calculatedEndDate) {
                     <span class="calc-date">{{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</span>
-                    <span class="calc-tag tag-success">Đã dãn né lễ</span>
+                    <span class="calc-tag tag-success">{{ 'admin.classManagement.holidayAdjusted' | translate }}</span>
                   } @else if (isEditing() && formCalculatedEndDate) {
                     <span class="calc-date">{{ formCalculatedEndDate | date:'dd/MM/yyyy' }}</span>
-                    <span class="calc-tag tag-info">Theo ca đã lưu</span>
+                    <span class="calc-tag tag-info">{{ 'admin.classManagement.savedSchedule' | translate }}</span>
                   } @else {
-                    <span class="calc-placeholder">Tự tính toán (Né lễ)</span>
+                    <span class="calc-placeholder">{{ 'admin.classManagement.autoCalculate' | translate }}</span>
                   }
                 </div>
               </div>
 
               <div class="form-group">
-                <label for="formMaxStudents">Sĩ Số Tối Đa (Max) <span class="required">*</span></label>
+                <label for="formMaxStudents">{{ 'admin.classManagement.maxStudents' | translate }} <span
+                  class="required">*</span></label>
                 <input
                   id="formMaxStudents"
                   type="number"
@@ -1431,11 +1498,12 @@
               </div>
 
               <div class="form-group">
-                <label for="formFormat">Hình Thức Học <span class="required">*</span></label>
-                <select id="formFormat" [(ngModel)]="formLearningFormat" name="formLearningFormat" (ngModelChange)="onLearningFormatChange($event)" required>
-                  <option value="OFFLINE">Trực tiếp (Offline)</option>
-                  <option value="ONLINE">Trực tuyến (Online)</option>
-                  <option value="HYBRID">Kết hợp (Hybrid)</option>
+                <label for="formFormat">{{ 'admin.classManagement.learningFormat' | translate }} <span class="required">*</span></label>
+                <select id="formFormat" [(ngModel)]="formLearningFormat" name="formLearningFormat"
+                        (ngModelChange)="onLearningFormatChange($event)" required>
+                  <option value="OFFLINE">{{ 'admin.classManagement.offline' | translate }}</option>
+                  <option value="ONLINE">{{ 'admin.classManagement.online' | translate }}</option>
+                  <option value="HYBRID">{{ 'admin.classManagement.hybrid' | translate }}</option>
                 </select>
               </div>
             </div>
@@ -1443,18 +1511,19 @@
             <!-- Cấu hình lịch tuần -->
             <div class="schedule-section">
               <div class="schedule-setup-heading">
-                <h4>Thiết lập lịch học hàng tuần</h4>
-                <p>Chọn các ngày và khung giờ học mong muốn</p>
+                <h4>{{ 'admin.classManagement.weeklyScheduleTitle' | translate }}</h4>
+                <p>{{ 'admin.classManagement.scheduleHint' | translate }}</p>
               </div>
 
               <div class="schedule-choice-group">
-                <span class="schedule-choice-label">Thứ trong tuần</span>
-                <div class="schedule-day-options" role="group" aria-label="Thứ trong tuần">
+                <span class="schedule-choice-label">{{ 'admin.classManagement.weekdays' | translate }}</span>
+                <div class="schedule-day-options" role="group"
+                     [attr.aria-label]="'admin.classManagement.weekdays' | translate">
                   @for (day of weekdayOptions; track day.value) {
                     <button type="button" class="schedule-day-option"
-                      [class.selected]="isScheduleDaySelected(day.value)"
-                      [attr.aria-pressed]="isScheduleDaySelected(day.value)"
-                      (click)="toggleScheduleDay(day.value)">
+                            [class.selected]="isScheduleDaySelected(day.value)"
+                            [attr.aria-pressed]="isScheduleDaySelected(day.value)"
+                            (click)="toggleScheduleDay(day.value)">
                       {{ day.value === 8 ? 'CN' : 'T' + day.value }}
                     </button>
                   }
@@ -1462,14 +1531,15 @@
               </div>
 
               <div class="schedule-choice-group">
-                <span class="schedule-choice-label">Khung giờ học</span>
-                <div class="schedule-time-options" role="group" aria-label="Khung giờ học">
+                <span class="schedule-choice-label">{{ 'admin.classManagement.timeSlot' | translate }}</span>
+                <div class="schedule-time-options" role="group"
+                     [attr.aria-label]="'admin.classManagement.timeSlot' | translate">
                   @for (preset of timePresets; track preset.label) {
                     <button type="button" class="schedule-time-option"
-                      [class.selected]="selectedTimePreset === preset.start + '-' + preset.end"
-                      [attr.aria-pressed]="selectedTimePreset === preset.start + '-' + preset.end"
-                      (click)="selectTimePreset(preset.start, preset.end)">
-                      <strong>{{ preset.label }}</strong>
+                            [class.selected]="selectedTimePreset === preset.start + '-' + preset.end"
+                            [attr.aria-pressed]="selectedTimePreset === preset.start + '-' + preset.end"
+                            (click)="selectTimePreset(preset.start, preset.end)">
+                      <strong>{{ preset.label | translate }}</strong>
                       <span>{{ preset.start }} – {{ preset.end }}</span>
                     </button>
                   }
@@ -1477,14 +1547,14 @@
               </div>
 
               <div class="schedule-choice-group">
-                <span class="schedule-choice-label">Hoặc tự chọn giờ</span>
+                <span class="schedule-choice-label">{{ 'admin.classManagement.customTime' | translate }}</span>
                 <div class="schedule-custom-time" [class.selected]="selectedTimePreset === 'custom'">
-                  <label for="scheduleCustomStart">Từ</label>
+                  <label for="scheduleCustomStart">{{ 'admin.classManagement.from' | translate }}</label>
                   <input id="scheduleCustomStart" type="time" [(ngModel)]="customStartTime"
-                    name="scheduleCustomStart" (ngModelChange)="onCustomTimeChange()" />
-                  <span>đến</span>
+                         name="scheduleCustomStart" (ngModelChange)="onCustomTimeChange()"/>
+                  <span>{{ 'admin.classManagement.to' | translate }}</span>
                   <input id="scheduleCustomEnd" type="time" [(ngModel)]="customEndTime"
-                    name="scheduleCustomEnd" (ngModelChange)="onCustomTimeChange()" />
+                         name="scheduleCustomEnd" (ngModelChange)="onCustomTimeChange()"/>
                 </div>
               </div>
 
@@ -1496,9 +1566,9 @@
                   [disabled]="isPreviewLoading()"
                 >
                   @if (isPreviewLoading()) {
-                    <span class="btn-spinner"></span> Đang tính toán...
+                    <span class="btn-spinner"></span> {{ 'admin.classManagement.calculating' | translate }}
                   } @else {
-                    Kiểm Tra & Xem Trước Lịch Học (Né ngày lễ)
+                    {{ 'admin.classManagement.previewSchedule' | translate }}
                   }
                 </button>
               </div>
@@ -1506,14 +1576,17 @@
               @if (previewResult()) {
                 <div class="preview-box">
                   <div class="preview-header">
-                    <span class="preview-badge-success">Đã tính toán thành công: {{ previewResult()?.totalSessions }} buổi</span>
-                    <span class="preview-end-date">Ngày Bế Giảng dự kiến: <strong>{{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</strong></span>
+                    <span
+                      class="preview-badge-success">{{ 'admin.classManagement.previewCalculated' | translate: {count: previewResult()?.totalSessions} }}</span>
+                    <span class="preview-end-date">{{ 'admin.classManagement.expectedEnd' | translate }}
+                      <strong>{{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</strong></span>
                   </div>
                   <div class="preview-sessions-preview">
-                    <span>Buổi 1: {{ previewResult()?.sessions?.[0]?.sessionDate | date:'dd/MM/yyyy' }}</span>
+                    <span>{{ 'admin.classManagement.firstSession' | translate }} {{ previewResult()?.sessions?.[0]?.sessionDate | date:'dd/MM/yyyy' }}</span>
                     <span>→</span>
-                    <span>Buổi {{ previewResult()?.totalSessions }}: {{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</span>
-                    <span class="text-hint">(Tự động bỏ qua các ngày nghỉ lễ Âm & Dương lịch theo chuẩn Bộ Lao động)</span>
+                    <span>{{ 'teacher.session' | translate }} {{ previewResult()?.totalSessions }}
+                      : {{ previewResult()?.calculatedEndDate | date:'dd/MM/yyyy' }}</span>
+                    <span class="text-hint">{{ 'admin.classManagement.holidayHint' | translate }}</span>
                   </div>
 
                   @if (previewResult()?.skippedHolidays && previewResult()!.skippedHolidays!.length > 0) {
@@ -1524,19 +1597,20 @@
                           <line x1="12" y1="8" x2="12" y2="12"></line>
                           <line x1="12" y1="16" x2="12.01" y2="16"></line>
                         </svg>
-                        <span>Hệ thống đã tự động né <strong>{{ previewResult()!.skippedHolidays!.length }} ngày nghỉ lễ/nghỉ bù</strong>:</span>
+                        <span>{{ 'admin.classManagement.holidayHeading' | translate: {count: previewResult()!.skippedHolidays!.length} }}</span>
                       </div>
                       <div class="skipped-holidays-list">
                         @for (h of previewResult()!.skippedHolidays; track h.date) {
                           <span class="holiday-pill">
-                            <strong>{{ h.date | date:'dd/MM/yyyy' }}</strong>: {{ h.holidayName }} (<em>{{ h.reason }}</em>)
+                            <strong>{{ h.date | date:'dd/MM/yyyy' }}</strong>: {{ h.holidayName }}
+                            (<em>{{ h.reason }}</em>)
                           </span>
                         }
                       </div>
                     </div>
                   } @else {
                     <div class="no-holidays-box">
-                      <span>Khóa học này không bị gián đoạn bởi bất kỳ ngày nghỉ lễ/nghỉ bù nào.</span>
+                      <span>{{ 'admin.classManagement.holidayInterruption' | translate }}</span>
                     </div>
                   }
                 </div>
@@ -1547,7 +1621,7 @@
 
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isSubmitting()">
-            Hủy Bỏ
+            {{ 'admin.logoutModalCancel' | translate }}
           </button>
           <button
             type="button"
@@ -1556,9 +1630,9 @@
             [disabled]="isSubmitting()"
           >
             @if (isSubmitting()) {
-              <span class="btn-spinner"></span> Đang Lưu...
+              <span class="btn-spinner"></span> {{ 'admin.classManagement.saveLoading' | translate }}
             } @else {
-              {{ isEditing() ? 'Cập Nhật Lớp Học' : 'Mở Lớp & Sinh Buổi Học' }}
+              {{ isEditing() ? ('admin.classManagement.editClassAction' | translate) : ('admin.classManagement.openClassAction' | translate) }}
             }
           </button>
         </div>
@@ -1578,20 +1652,20 @@
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
           </div>
-          <h3>Xác Nhận Xóa Lớp Học</h3>
+          <h3>{{ 'admin.btnConfirm' | translate }} {{ 'admin.classManagement.confirmDeleteTitle' | translate }}</h3>
           <p>
-            Bạn có chắc chắn muốn xóa lớp học <strong>{{ classToDelete()?.classCode }}</strong> không?
-            Hành động này chỉ được phép khi lớp chưa có học viên đăng ký giữ chỗ.
+            {{ 'admin.classManagement.confirmDeleteDynamic' | translate: {code: classToDelete()?.classCode} }}
+            {{ 'admin.classManagement.deleteReservationWarning' | translate }}
           </p>
           <div class="confirm-actions">
             <button type="button" class="btn-cancel" (click)="closeDeleteModal()" [disabled]="isDeleting()">
-              Hủy
+              {{ 'admin.btnCancel' | translate }}
             </button>
             <button type="button" class="btn-danger" (click)="confirmDelete()" [disabled]="isDeleting()">
               @if (isDeleting()) {
-                <span class="btn-spinner"></span> Đang xóa...
+                <span class="btn-spinner"></span> {{ 'admin.classManagement.deleteLoading' | translate }}
               } @else {
-                Xác Nhận Xóa
+                {{ 'admin.btnConfirm' | translate }} {{ 'admin.classManagement.deleteButton' | translate }}
               }
             </button>
           </div>
@@ -1616,8 +1690,8 @@
               </svg>
             </div>
             <div>
-              <h3>Từ Chối Đơn Chuyển Lớp</h3>
-              <p class="modal-subtitle">Xác nhận từ chối chuyển lớp học viên và lưu lý do vào hệ thống</p>
+              <h3>{{ 'admin.classManagement.rejectModalTitle' | translate }}</h3>
+              <p class="modal-subtitle">{{ 'admin.classManagement.rejectTransferSubtitle' | translate }}</p>
             </div>
           </div>
           <button type="button" class="modal-close-btn" (click)="closeRejectModal()">&times;</button>
@@ -1635,7 +1709,7 @@
             </div>
             <div class="context-classes-line">
               <div class="class-block">
-                <span class="tag-title">Lớp Hiện Tại</span>
+                <span class="tag-title">{{ 'admin.classManagement.currentClass' | translate }}</span>
                 <span class="class-chip from-code">{{ selectedTransferToReject()?.fromClassCode }}</span>
               </div>
               <div class="route-arrow-icon">
@@ -1645,7 +1719,7 @@
                 </svg>
               </div>
               <div class="class-block">
-                <span class="tag-title">Lớp Muốn Chuyển Đến</span>
+                <span class="tag-title">{{ 'admin.classManagement.targetClass' | translate }}</span>
                 <span class="class-chip to-code">{{ selectedTransferToReject()?.toClassCode }}</span>
               </div>
             </div>
@@ -1653,45 +1727,45 @@
 
           <!-- Quick chips -->
           <div class="quick-chips-wrapper">
-            <label class="form-label">Chọn nhanh lý do từ chối thường gặp:</label>
+            <label class="form-label">{{ 'admin.classManagement.quickReasons' | translate }}</label>
             <div class="quick-chips-list">
               <button
                 type="button"
                 class="quick-chip-btn"
-                (click)="setQuickRejectReason('Lớp chuyển đến đã đủ sĩ số tối đa (không thể nhận thêm)')"
+                (click)="setQuickRejectReason('quickRejectFull')"
               >
-                Lớp đích đã đầy sĩ số
+                {{ 'admin.classManagement.classFull' | translate }}
               </button>
               <button
                 type="button"
                 class="quick-chip-btn"
-                (click)="setQuickRejectReason('Trùng lịch ca học hiện tại của học viên')"
+                (click)="setQuickRejectReason('quickRejectConflict')"
               >
-                Trùng lịch ca học
+                {{ 'admin.classManagement.scheduleConflict' | translate }}
               </button>
               <button
                 type="button"
                 class="quick-chip-btn"
-                (click)="setQuickRejectReason('Học viên chủ động xin rút lại đơn chuyển lớp')"
+                (click)="setQuickRejectReason('quickRejectWithdraw')"
               >
-                Học viên xin rút đơn
+                {{ 'admin.classManagement.studentWithdraw' | translate }}
               </button>
               <button
                 type="button"
                 class="quick-chip-btn"
-                (click)="setQuickRejectReason('Chưa hoàn thành thủ tục học phí hoặc học phần đầu vào')"
+                (click)="setQuickRejectReason('quickRejectEligibility')"
               >
-                Chưa đủ điều kiện học vụ
+                {{ 'admin.classManagement.notEligible' | translate }}
               </button>
             </div>
           </div>
 
           <div class="form-group" style="margin-top: 1.25rem;">
-            <label class="form-label required">Lý do từ chối chi tiết</label>
+            <label class="form-label required">{{ 'admin.classManagement.detailedReason' | translate }}</label>
             <textarea
               class="form-control"
               rows="3"
-              placeholder="Nhập lý do chi tiết giải thích cho học viên (lý do này sẽ được lưu và hiển thị cho học viên)..."
+              [placeholder]="'admin.classManagement.rejectReasonPlaceholder' | translate"
               [value]="rejectionReason()"
               (input)="rejectionReason.set($any($event.target).value)"
             ></textarea>
@@ -1703,12 +1777,14 @@
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            <span>Hệ thống sẽ cập nhật trạng thái đơn thành <strong>REJECTED</strong>. Học viên sẽ nhận được thông báo về lý do từ chối. Thao tác này không thể hoàn tác.</span>
+            <span>{{ 'admin.classManagement.rejectedNotice' | translate }}</span>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="closeRejectModal()" [disabled]="isRejecting()">Hủy</button>
+          <button type="button" class="btn-cancel" (click)="closeRejectModal()"
+                  [disabled]="isRejecting()">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-danger-action"
@@ -1716,9 +1792,9 @@
             [disabled]="isRejecting() || !rejectionReason().trim()"
           >
             @if (isRejecting()) {
-              <span class="btn-spinner"></span> Đang xử lý...
+              <span class="btn-spinner"></span> {{ 'admin.classManagement.processing' | translate }}
             } @else {
-              Xác Nhận Từ Chối
+              {{ 'admin.btnConfirm' | translate }} {{ 'admin.classManagement.reject' | translate }}
             }
           </button>
         </div>
@@ -1740,10 +1816,13 @@
               </svg>
             </div>
             <div>
-              <h3>Kích Hoạt Học Lại & Gợi Ý Lớp Học Tương Đồng</h3>
+              <h3>{{ 'admin.classManagement.resumeAndSuggest' | translate }}</h3>
               <p class="modal-subtitle">
-                Học viên: <strong>{{ selectedSuspensionToResume()?.studentName }}</strong> ({{ selectedSuspensionToResume()?.studentEmail }})
-                &bull; Tích lũy trước bảo lưu: <strong class="text-primary-strong">Buổi {{ selectedSuspensionToResume()?.completedSessionsCount }} / {{ selectedSuspensionToResume()?.totalSessions }}</strong>
+                {{ 'admin.colStudent' | translate }}: <strong>{{ selectedSuspensionToResume()?.studentName }}</strong>
+                ({{ selectedSuspensionToResume()?.studentEmail }})
+                &bull; {{ 'admin.classManagement.accumulatedBefore' | translate }} <strong
+                class="text-primary-strong">{{ 'teacher.session' | translate }} {{ selectedSuspensionToResume()?.completedSessionsCount }}
+                / {{ selectedSuspensionToResume()?.totalSessions }}</strong>
               </p>
             </div>
           </div>
@@ -1760,8 +1839,8 @@
               </svg>
             </div>
             <div class="banner-text">
-              <strong>Thuật toán Gợi ý Lớp theo Tiến độ thực tế (Lean Resume Engine):</strong>
-              Hệ thống lọc các lớp cùng khóa đang mở và xếp hạng theo độ lệch số buổi ít nhất (|Tiến độ lớp - Buổi học viên|). Chọn lớp phù hợp nhất để học viên tiếp tục chương trình liền mạch.
+              <strong>{{ 'admin.classManagement.matchingAlgorithm' | translate }}</strong>
+              {{ 'admin.classManagement.matchingDescriptionFull' | translate }}
             </div>
           </div>
 
@@ -1769,7 +1848,7 @@
             <div class="loading-state" style="padding: 2.5rem 1rem; text-align: center;">
               <div class="spinner"></div>
               <span style="margin-top: 0.75rem; display: block; color: #64748b; font-size: 0.9rem;">
-                Đang đối chiếu dữ liệu và tính toán các lớp học có tiến độ tương đồng...
+                {{ 'admin.classManagement.matchingLoadingFull' | translate }}
               </span>
             </div>
           } @else if (suggestedClasses().length === 0) {
@@ -1781,14 +1860,15 @@
                   <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
               </div>
-              <h4>Không tìm thấy lớp học phù hợp</h4>
-              <p>Hiện không có lớp học nào cùng khóa đang diễn ra còn chỗ trống hoặc có tiến độ tương thích để tiếp nhận học viên.</p>
+              <h4>{{ 'admin.classManagement.noMatchingHeading' | translate }}</h4>
+              <p>{{ 'admin.classManagement.noMatchingDescriptionFull' | translate }}</p>
             </div>
           } @else {
             <div class="suggested-classes-list-box">
               <div class="list-hint-bar">
-                <span>Chọn 1 lớp học tiếp nhận tốt nhất từ danh sách gợi ý dưới đây:</span>
-                <span class="count-badge">{{ suggestedClasses().length }} lớp khả dụng</span>
+                <span>{{ 'admin.classManagement.chooseBestClass' | translate }}</span>
+                <span
+                  class="count-badge">{{ 'admin.classManagement.availableCount' | translate: {count: suggestedClasses().length} }}</span>
               </div>
 
               <div class="suggested-classes-grid">
@@ -1812,36 +1892,48 @@
                         </div>
                         <div class="badges-row">
                           @if (c.matchDelta === 0) {
-                            <span class="match-badge exact">Khớp Tuyệt Đối (0 buổi)</span>
+                            <span
+                              class="match-badge exact">{{ 'admin.classManagement.perfectMatch' | translate }}</span>
                           } @else if (c.matchDelta <= 2) {
-                            <span class="match-badge good">Lệch {{ c.matchDelta }} buổi</span>
+                            <span
+                              class="match-badge good">{{ 'admin.classManagement.sessionDifference' | translate: {count: c.matchDelta} }}</span>
                           } @else {
-                            <span class="match-badge fair">Lệch {{ c.matchDelta }} buổi</span>
+                            <span
+                              class="match-badge fair">{{ 'admin.classManagement.sessionDifference' | translate: {count: c.matchDelta} }}</span>
                           }
                         </div>
                       </div>
 
                       <div class="candidate-details-grid">
                         <div class="detail-item">
-                          <span class="detail-label">Lịch học:</span>
-                          <strong class="detail-val">{{ c.scheduleText || 'Đang cập nhật' }}</strong>
+                          <span class="detail-label">{{ 'admin.classManagement.scheduleLabel' | translate }}</span>
+                          <strong
+                            class="detail-val">{{ c.scheduleText || ('admin.classManagement.scheduleFallback' | translate) }}</strong>
                         </div>
                         <div class="detail-item">
-                          <span class="detail-label">Khai giảng:</span>
+                          <span class="detail-label">{{ 'admin.classManagement.classStarts' | translate }}</span>
                           <strong class="detail-val">{{ c.startDate | date:'dd/MM/yyyy' }}</strong>
                         </div>
                         <div class="detail-item">
-                          <span class="detail-label">Tiến độ lớp:</span>
-                          <strong class="detail-val highlight">Buổi {{ c.completedSessions }} / {{ c.totalSessions }}</strong>
+                          <span class="detail-label">{{ 'admin.classManagement.classProgress' | translate }}</span>
+                          <strong
+                            class="detail-val highlight">{{ 'teacher.session' | translate }} {{ c.completedSessions }}
+                            / {{ c.totalSessions }}</strong>
                         </div>
                         <div class="detail-item">
-                          <span class="detail-label">Sĩ số hiện tại:</span>
+                          <span class="detail-label">{{ 'admin.colCurrentStudents' | translate }}:</span>
                           <strong class="detail-val" [class.text-danger]="c.currentStudents >= c.maxStudents">
-                            {{ c.currentStudents }} / {{ c.maxStudents }} học viên
+                            {{
+                              'admin.classManagement.studentCountLabel' | translate: {
+                                current: c.currentStudents,
+                                max: c.maxStudents
+                              }
+                            }}
                             @if (c.maxStudents - c.currentStudents > 0) {
-                              <span class="slots-left">(Còn {{ c.maxStudents - c.currentStudents }} chỗ)</span>
+                              <span
+                                class="slots-left">{{ 'admin.classManagement.slotsLeft' | translate: {count: c.maxStudents - c.currentStudents} }}</span>
                             } @else {
-                              <span class="slots-full">(Đã đầy)</span>
+                              <span class="slots-full">{{ 'admin.classManagement.classFullShort' | translate }}</span>
                             }
                           </strong>
                         </div>
@@ -1853,11 +1945,11 @@
             </div>
 
             <div class="form-group" style="margin-top: 1.25rem;">
-              <label class="form-label">Ghi chú kích hoạt học lại (tùy chọn)</label>
+              <label class="form-label">{{ 'admin.classManagement.resumeNote' | translate }}</label>
               <input
                 type="text"
                 class="form-control"
-                placeholder="VD: Học viên đồng ý tự ôn tập 1 buổi ngữ pháp trước khi vào học chính thức..."
+                [placeholder]="'admin.classManagement.resumeNotePlaceholder' | translate"
                 [value]="resumeNote()"
                 (input)="resumeNote.set($any($event.target).value)"
               />
@@ -1866,7 +1958,9 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="closeResumeModal()" [disabled]="isResuming()">Hủy</button>
+          <button type="button" class="btn-cancel" (click)="closeResumeModal()"
+                  [disabled]="isResuming()">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-submit-action"
@@ -1874,9 +1968,9 @@
             [disabled]="isResuming() || !selectedTargetClassId() || suggestedClasses().length === 0"
           >
             @if (isResuming()) {
-              <span class="btn-spinner"></span> Đang Kích Hoạt...
+              <span class="btn-spinner"></span> {{ 'admin.classManagement.resuming' | translate }}
             } @else {
-              Xác Nhận Kích Hoạt Học Lại
+              {{ 'admin.btnConfirm' | translate }} {{ 'admin.classManagement.resume' | translate }}
             }
           </button>
         </div>

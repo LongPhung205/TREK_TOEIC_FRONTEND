@@ -1,453 +1,307 @@
-<div class="teacher-dashboard">
+<main class="teacher-dashboard">
   @if (isLoading()) {
-    <div class="loading-state">
-      <div class="spinner"></div>
+    <div class="loading-state" role="status">
+      <span class="spinner"></span>
       <p>{{ 'common.loading' | translate }}</p>
     </div>
   } @else if (loadError()) {
-    <div class="error-banner">
+    <div class="error-banner" role="alert">
       <div class="error-content">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
         <span>{{ loadError() }}</span>
       </div>
-      <button type="button" class="btn-retry" (click)="loadOverview()">
-        {{ 'teacher.retry' | translate }}
-      </button>
+      <button type="button" class="btn-retry" (click)="loadOverview()">{{ 'teacher.retry' | translate }}</button>
     </div>
   } @else {
     @if (overview(); as data) {
-      <div class="overview-bento">
-      <!-- 1. TEACHER PROFILE HERO BANNER -->
-    <div class="profile-hero">
-      <div class="hero-avatar">
-        @if (data.profile.avatarUrl) {
-          <img [src]="data.profile.avatarUrl" alt="" class="avatar-img" />
-        } @else {
-          {{ data.profile.fullName.charAt(0) || 'G' }}
-        }
-      </div>
-      <div class="hero-info">
-        <div class="hero-top">
-          <h1 class="teacher-name">{{ data.profile.fullName }}</h1>
-          @if (data.profile.teacherCode) {
-            <span class="code-badge">{{ data.profile.teacherCode }}</span>
-          }
-          <span class="role-pill">{{ 'teacher.roleBadge' | translate }}</span>
-        </div>
-        <p class="teacher-spec">{{ data.profile.specialization || 'Chuyên gia luyện thi TOEIC' }}</p>
-        <div class="hero-credentials">
-          @if (data.profile.toeicScore) {
-            <div class="cred-item score-pill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="8" r="7"></circle>
-                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
-              </svg>
-              <span>{{ 'teacher.scoreBadge' | translate }} {{ data.profile.toeicScore }}/990</span>
-            </div>
-          }
-          @if (data.profile.experienceYears) {
-            <div class="cred-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-              </svg>
-              <span>{{ data.profile.experienceYears }} {{ 'teacher.experienceYears' | translate }}</span>
-            </div>
-          }
-          @if (data.profile.certificateDetails) {
-            <div class="cred-item cert-pill" [title]="data.profile.certificateDetails">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-              <span>{{ data.profile.certificateDetails }}</span>
-            </div>
+      <section class="profile-hero welcome-banner">
+        <div class="hero-avatar">
+          @if (data.profile.avatarUrl) {
+            <img [src]="data.profile.avatarUrl" [alt]="data.profile.fullName" class="avatar-img"/>
+          } @else {
+            {{ data.profile.fullName.charAt(0) || 'G' }}
           }
         </div>
-      </div>
-      <div class="hero-actions">
-      <a routerLink="/teacher/schedule" class="hero-schedule-link">
-        <span>{{ 'teacher.schedule' | translate }}</span>
-        <span aria-hidden="true">→</span>
-      </a>
-      <button type="button" class="hero-class-alert" [class.has-active-classes]="activeTeachingSessions().length > 0" (click)="toggleClassAlerts()" [attr.aria-expanded]="showClassAlerts()" aria-controls="teacher-active-class-alerts">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ activeTeachingSessions().length ? 'notifications_active' : 'notifications' }}</span>
-        <span>{{ 'student.classAlertsButton' | translate }}</span>
-        @if (activeTeachingSessions().length > 0) { <span class="hero-alert-count">{{ activeTeachingSessions().length }}</span> }
-      </button>
-      </div>
-    </div>
-
-    @if (showClassAlerts()) {
-      <section class="teacher-active-class-alerts" id="teacher-active-class-alerts" aria-live="polite">
-        <div class="alerts-heading"><span class="material-symbols-outlined" aria-hidden="true">campaign</span><strong>{{ activeTeachingSessions().length ? ('student.classInProgress' | translate) : ('student.noClassInProgress' | translate) }}</strong></div>
-        @for (session of activeTeachingSessions(); track session.id) {
-          <a class="teacher-active-class-item" [routerLink]="session.learningFormat === 'ONLINE' ? ['/live/sessions', session.id, 'lobby'] : ['/teacher/schedule']">
-            <span><strong>{{ session.className || session.classCode }}</strong><small>{{ session.startTime.substring(0, 5) }} – {{ session.endTime.substring(0, 5) }}</small></span>
-            <span class="teacher-join-class">{{ session.learningFormat === 'ONLINE' ? ('student.joinClass' | translate) : ('teacher.schedule' | translate) }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
-          </a>
-        }
-      </section>
-    }
-
-    <!-- 2. 4 KPI STATS CARDS -->
-    <div class="kpi-grid">
-      <!-- Active Classes -->
-      <div class="kpi-card">
-        <div class="kpi-icon emerald">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-        </div>
-        <div class="kpi-data">
-          <span class="kpi-label">{{ 'teacher.kpiActiveClasses' | translate }}</span>
-          <span class="kpi-value">{{ data.kpi.activeClassesCount }}</span>
-          <span class="kpi-sub">Lớp tuyển sinh & đang học</span>
-        </div>
-      </div>
-
-      <!-- Total Students -->
-      <div class="kpi-card">
-        <div class="kpi-icon blue">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </div>
-        <div class="kpi-data">
-          <span class="kpi-label">{{ 'teacher.kpiTotalStudents' | translate }}</span>
-          <span class="kpi-value">{{ data.kpi.totalStudentsCount }}</span>
-          <span class="kpi-sub">Học viên đang theo học</span>
-        </div>
-      </div>
-
-      <!-- Syllabus Progress -->
-      <div class="kpi-card">
-        <div class="kpi-icon purple">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-        </div>
-        <div class="kpi-data">
-          <span class="kpi-label">{{ 'teacher.kpiCompletionRate' | translate }}</span>
-          <span class="kpi-value">{{ data.kpi.completionRatePercent }}%</span>
-          <span class="kpi-sub">{{ data.kpi.completedSessionsCount }} / {{ data.kpi.totalSessionsCount }} {{ 'teacher.kpiCompletedSessions' | translate }}</span>
-        </div>
-      </div>
-
-      <!-- Weekly Sessions -->
-      <div class="kpi-card">
-        <div class="kpi-icon amber">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </div>
-        <div class="kpi-data">
-          <span class="kpi-label">{{ 'teacher.kpiWeeklySessions' | translate }}</span>
-          <span class="kpi-value">{{ data.kpi.weeklySessionsCount }}</span>
-          <span class="kpi-sub">{{ data.kpi.todaySessionsCount }} {{ 'teacher.kpiTodaySessions' | translate }}</span>
-        </div>
-      </div>
-    </div>
-
-      </div>
-
-    <!-- 2.5 AT-RISK STUDENTS EARLY WARNING WIDGET -->
-    @if (atRiskStudents().length > 0) {
-      <div class="at-risk-warning-banner">
-        <div class="warning-icon-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-        </div>
-        <div class="warning-info">
-          <div class="warning-header-row">
-            <h3 class="warning-title">{{ 'teacher.atRiskAlertTitle' | translate }}</h3>
-            <span class="warning-count">{{ atRiskStudents().length }} {{ 'teacher.atRiskStudentsCount' | translate }}</span>
+        <div class="hero-info">
+          <div class="hero-top">
+            <h1 class="teacher-name">{{ 'teacher.dashboardGreeting' | translate:{name: data.profile.fullName} }}</h1>
+            <span class="role-pill">{{ 'teacher.roleBadge' | translate }}</span>
           </div>
-          <p class="warning-desc">{{ 'teacher.atRiskAlertSubtitle' | translate }}</p>
-          <div class="at-risk-chips">
-            @for (st of atRiskStudents().slice(0, 6); track st.studentId) {
-              <a [routerLink]="['/teacher/classes', st.courseClassId, 'roster']" class="at-risk-chip" [class.critical]="st.riskLevel === 'CRITICAL'">
-                <span class="chip-name">{{ st.studentName }}</span>
-                <span class="chip-class">({{ st.classCode }})</span>
-                <span class="chip-stat">{{ st.consecutiveAbsences }} {{ 'teacher.consecutiveAbsences' | translate }} • {{ st.attendanceRatePercent }}%</span>
-              </a>
+          <p class="teacher-spec">{{ 'teacher.dashboardIntro' | translate }}</p>
+          <div class="hero-credentials">
+            @if (data.profile.teacherCode) {
+              <span class="cred-item"><span class="material-symbols-outlined"
+                                            aria-hidden="true">badge</span>{{ data.profile.teacherCode }}</span>
+            }
+            @if (data.profile.specialization) {
+              <span class="cred-item"><span class="material-symbols-outlined"
+                                            aria-hidden="true">school</span>{{ data.profile.specialization }}</span>
+            }
+            @if (data.profile.toeicScore) {
+              <span class="cred-item score-pill"><span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>{{ 'teacher.scoreBadge' | translate }} {{ data.profile.toeicScore }}
+                /990</span>
+            }
+            @if (data.profile.experienceYears) {
+              <span class="cred-item"><span class="material-symbols-outlined"
+                                            aria-hidden="true">work_history</span>{{ data.profile.experienceYears }} {{ 'teacher.experienceYears' | translate }}</span>
             }
           </div>
         </div>
-      </div>
-    }
-
-    <!-- 3. TODAY'S SESSIONS -->
-    <div class="dashboard-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">{{ 'teacher.todayScheduleTitle' | translate }}</h2>
-          <p class="section-sub">{{ 'teacher.todayScheduleSubtitle' | translate }}</p>
+        <div class="hero-actions">
+          <a routerLink="/teacher/schedule" class="hero-schedule-link">
+            <span>{{ 'teacher.schedule' | translate }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <button type="button" class="hero-class-alert"
+                  [class.has-active-classes]="activeTeachingSessions().length > 0" (click)="toggleClassAlerts()"
+                  [attr.aria-expanded]="showClassAlerts()" aria-controls="teacher-active-class-alerts">
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">{{ activeTeachingSessions().length ? 'notifications_active' : 'notifications' }}</span>
+            <span>{{ 'student.classAlertsButton' | translate }}</span>
+            @if (activeTeachingSessions().length) {
+              <span class="hero-alert-count">{{ activeTeachingSessions().length }}</span>
+            }
+          </button>
         </div>
-        <a routerLink="/teacher/schedule" class="link-all">
-          <span>{{ 'teacher.schedule' | translate }}</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </a>
-      </div>
+        <div class="hero-decoration" aria-hidden="true">
+          <span class="deco-book material-symbols-outlined">menu_book</span>
+          <span class="deco-laptop material-symbols-outlined">laptop_chromebook</span>
+          <span class="deco-star material-symbols-outlined">auto_awesome</span>
+        </div>
+      </section>
 
-      @if (data.todaySessions.length === 0) {
-        <div class="empty-today">
-          <div class="empty-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
+      @if (showClassAlerts()) {
+        <section class="teacher-active-class-alerts" id="teacher-active-class-alerts" aria-live="polite">
+          <div class="alerts-heading"><span class="material-symbols-outlined"
+                                            aria-hidden="true">campaign</span><strong>{{ activeTeachingSessions().length ? ('student.classInProgress' | translate) : ('student.noClassInProgress' | translate) }}</strong>
           </div>
-          <h3 class="empty-title">{{ 'teacher.noSessionToday' | translate }}</h3>
-          <p class="empty-sub">{{ 'teacher.noSessionTodaySub' | translate }}</p>
-        </div>
-      } @else {
-        <div class="sessions-list">
-          @for (s of data.todaySessions; track s.id) {
-            <div class="session-card" [class.substitute]="s.isSubstitute">
-              <div class="session-time">
-                <span class="time-main">{{ s.startTime.substring(0, 5) }} - {{ s.endTime.substring(0, 5) }}</span>
-                <span class="session-no">{{ 'teacher.session' | translate }} {{ s.sessionNumber }}</span>
-              </div>
-              <div class="session-details">
-                <div class="details-top">
-                  <span class="class-code">{{ s.classCode }}</span>
-                  @if (s.isSubstitute) {
-                    <span class="badge badge-sub">{{ 'teacher.substituteSession' | translate }}</span>
-                  }
-                  @if (s.sessionType === 'MAKEUP') {
-                    <span class="badge badge-makeup">{{ 'teacher.makeupSession' | translate }}</span>
-                  }
-                  <span class="badge badge-status" [class.scheduled]="s.status === 'SCHEDULED'" [class.completed]="s.status === 'COMPLETED'">
-                    {{ s.status }}
-                  </span>
-                </div>
-                <div class="details-location">
-                  @if (s.classroomCampus) {
-                    <span class="loc-text">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                      </svg>
-                      {{ s.classroomCampus === 'CAU_GIAY' ? 'Cơ sở Cầu Giấy' : 'Cơ sở Bách Khoa' }} - {{ s.classroomCode || 'Phòng học' }}
-                    </span>
-                  } @else {
-                    <span class="loc-text online">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-                      </svg>
-                      {{ 'teacher.onlineLivekit' | translate }} ({{ s.livekitRoomName || 'Live Room' }})
-                    </span>
-                  }
-                </div>
-              </div>
-              <div class="session-actions">
-                @if (s.status === 'COMPLETED') {
-                  <a [routerLink]="['/live/sessions', s.id, 'summary']" class="btn btn-summary" title="Xem tổng kết & kiểm toán điểm danh">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                      <line x1="16" y1="13" x2="8" y2="13"></line>
-                      <line x1="16" y1="17" x2="8" y2="17"></line>
-                    </svg>
-                    <span>Báo Cáo Điểm Danh</span>
-                  </a>
-                  <a [routerLink]="['/live/sessions', s.id, 'lobby']" class="btn btn-reenter" title="Vào lại phòng trực tuyến">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    <span>Vào Lại Phòng</span>
-                  </a>
-                } @else {
-                  <a [routerLink]="['/live/sessions', s.id, 'lobby']" class="btn btn-enter" title="Vào phòng học trực tuyến LiveKit">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    <span>{{ 'teacher.enterRoom' | translate }}</span>
+          @for (session of activeTeachingSessions(); track session.id) {
+            <a class="teacher-active-class-item"
+               [routerLink]="session.learningFormat === 'ONLINE' ? ['/live/sessions', session.id, 'lobby'] : ['/teacher/schedule']">
+              <span><strong>{{ session.className || session.classCode }}</strong><small>{{ session.startTime.substring(0, 5) }}
+                – {{ session.endTime.substring(0, 5) }}</small></span>
+              <span
+                class="teacher-join-class">{{ session.learningFormat === 'ONLINE' ? ('student.joinClass' | translate) : ('teacher.schedule' | translate) }}
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+            </a>
+          }
+        </section>
+      }
+
+      <section class="kpi-grid" [attr.aria-label]="'teacher.dashboardMetrics' | translate">
+        <article class="kpi-card kpi-classes">
+          <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
+          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiActiveClasses' | translate }}</span><strong
+            class="kpi-value">{{ data.kpi.activeClassesCount }}</strong><span
+            class="kpi-sub">{{ 'teacher.kpiActiveClassesHint' | translate }}</span></div>
+          <span class="kpi-spark spark-classes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="kpi-card kpi-students">
+          <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
+          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiTotalStudents' | translate }}</span><strong
+            class="kpi-value">{{ data.kpi.totalStudentsCount }}</strong><span
+            class="kpi-sub">{{ 'teacher.kpiTotalStudentsHint' | translate }}</span></div>
+          <span class="kpi-spark spark-students" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="kpi-card kpi-lessons">
+          <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span></span>
+          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiCompletionRate' | translate }}</span><strong
+            class="kpi-value">{{ data.kpi.completedSessionsCount }}</strong><span
+            class="kpi-sub">{{ 'teacher.kpiCompletedSessions' | translate }} · {{ data.kpi.completionRatePercent }}
+            %</span></div>
+          <span class="kpi-spark spark-lessons" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="kpi-card kpi-week">
+          <span class="kpi-icon"><span class="material-symbols-outlined"
+                                       aria-hidden="true">event_available</span></span>
+          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiWeeklySessions' | translate }}</span><strong
+            class="kpi-value">{{ data.kpi.weeklySessionsCount }}</strong><span
+            class="kpi-sub">{{ data.kpi.todaySessionsCount }} {{ 'teacher.kpiTodaySessions' | translate }}</span></div>
+          <span class="kpi-spark spark-week" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </article>
+      </section>
+
+      @if (atRiskStudents().length > 0) {
+        <section class="at-risk-warning-banner">
+          <button type="button" class="at-risk-summary" (click)="toggleAtRiskStudents()"
+                  [attr.aria-expanded]="showAtRiskStudents()" aria-controls="at-risk-student-list">
+            <span class="warning-icon-badge material-symbols-outlined" aria-hidden="true">notifications_active</span>
+            <span class="warning-summary-copy"><strong
+              class="warning-title">{{ 'teacher.atRiskAlertTitle' | translate }}</strong><span
+              class="warning-count">{{ atRiskStudents().length }} {{ 'teacher.atRiskStudentsCount' | translate }}</span></span>
+            <span
+              class="at-risk-toggle-label">{{ (showAtRiskStudents() ? 'teacher.collapseAtRiskList' : 'teacher.expandAtRiskList') | translate }}</span>
+            <span class="material-symbols-outlined at-risk-chevron"
+                  aria-hidden="true">{{ showAtRiskStudents() ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          @if (showAtRiskStudents()) {
+            <div class="warning-info" id="at-risk-student-list">
+              <p class="warning-desc">{{ 'teacher.atRiskAlertSubtitle' | translate }}</p>
+              <div class="at-risk-chips">
+                @for (student of atRiskStudents(); track student.studentId + '-' + student.courseClassId) {
+                  <a [routerLink]="['/teacher/classes', student.courseClassId, 'roster']" class="at-risk-chip"
+                     [class.critical]="student.riskLevel === 'CRITICAL'">
+                    <strong>{{ student.studentName }}</strong><span>{{ student.classCode }}</span><small>{{ student.consecutiveAbsences }} {{ 'teacher.consecutiveAbsences' | translate }}
+                    ? {{ student.attendanceRatePercent }}%</small>
                   </a>
                 }
               </div>
             </div>
           }
-        </div>
+        </section>
       }
-    </div>
 
-    <!-- 4. MY ASSIGNED CLASSES -->
-    <div class="dashboard-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">{{ 'teacher.classesTitle' | translate }}</h2>
-          <p class="section-sub">{{ 'teacher.classesSubtitle' | translate }}</p>
-        </div>
-        <a routerLink="/teacher/classes" class="link-all">
-          <span>{{ 'teacher.classes' | translate }}</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </a>
-      </div>
-
-      @if (data.assignedClasses.length === 0) {
-        <div class="empty-classes">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="m2 9 10-5 10 5-10 5L2 9Z"></path>
-            <path d="M6 11v5c0 2 3 4 6 4s6-2 6-4v-5"></path>
-          </svg>
-          <p>{{ 'teacher.noAssignedClasses' | translate }}</p>
-        </div>
-      }
-      <div class="classes-grid">
-        @for (c of data.assignedClasses; track c.classId) {
-          <div class="class-card">
-            @if (c.bannerUrl) {
-              <div class="class-card-banner">
-                <img [src]="c.bannerUrl" [alt]="c.className" />
+      <section class="dashboard-grid">
+        <div class="dashboard-main-column">
+          <section class="dashboard-panel classes-panel">
+            <header class="panel-heading">
+              <div class="panel-title"><span class="material-symbols-outlined" aria-hidden="true">school</span>
+                <div><h2>{{ 'teacher.classesTitle' | translate }}</h2>
+                  <p>{{ 'teacher.classesSubtitle' | translate }}</p></div>
+              </div>
+              <a routerLink="/teacher/classes" class="panel-link">{{ 'teacher.viewAllClasses' | translate }}<span
+                class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+            </header>
+            @if (data.assignedClasses.length === 0) {
+              <div class="empty-state"><span class="material-symbols-outlined" aria-hidden="true">school</span>
+                <p>{{ 'teacher.noAssignedClasses' | translate }}</p></div>
+            } @else {
+              <div class="table-scroll">
+                <table class="class-table">
+                  <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{{ 'teacher.classColumn' | translate }}</th>
+                    <th>{{ 'teacher.courseColumn' | translate }}</th>
+                    <th>{{ 'teacher.studentsColumn' | translate }}</th>
+                    <th>{{ 'teacher.progressColumn' | translate }}</th>
+                    <th>{{ 'teacher.actionsColumn' | translate }}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                    @for (classItem of data.assignedClasses; track classItem.classId; let index = $index) {
+                      <tr>
+                        <td class="row-index">{{ index + 1 }}</td>
+                        <td>
+                          <div class="class-identity">
+                            <strong>{{ classItem.classCode }}</strong><span>{{ classItem.className }}</span><small>{{ classItem.learningFormat === 'ONLINE' ? ('teacher.learningFormatOnline' | translate) : ('teacher.learningFormatOffline' | translate) }}
+                            · {{ classStatusKey(classItem.status) | translate }}</small></div>
+                        </td>
+                        <td class="course-cell">{{ classItem.courseTitle || ('teacher.courseFallback' | translate) }}
+                          <small>{{ 'teacher.targetScore' | translate }} {{ classItem.targetScore || 450 }}+</small>
+                        </td>
+                        <td><span class="student-count">{{ classItem.currentStudents }}
+                          <small>/ {{ classItem.maxStudents }}</small></span></td>
+                        <td>
+                          <div class="progress-cell">
+                            <div class="progress-track"><span class="progress-fill syllabus"
+                                                              [style.width.%]="classItem.progressPercent"></span></div>
+                            <strong>{{ classItem.progressPercent }}%</strong></div>
+                        </td>
+                        <td>
+                          <div class="class-actions">
+                            <a [routerLink]="['/teacher/classes', classItem.classId, 'roster']"
+                               [attr.aria-label]="'teacher.viewStudents' | translate"
+                               [title]="'teacher.viewStudents' | translate"><span class="material-symbols-outlined"
+                                                                                  aria-hidden="true">groups</span></a>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
               </div>
             }
-            <div class="card-top">
-              <div class="top-left">
-                <span class="target-badge">TOEIC {{ c.targetScore || 450 }}+</span>
-                <span class="format-badge" [class.online]="c.learningFormat === 'ONLINE'">
-                  {{ c.learningFormat }}
-                </span>
-              </div>
-              <span class="status-pill" [class.open]="c.status === 'OPEN'" [class.full]="c.status === 'FULL'" [class.progress]="c.status === 'IN_PROGRESS'">
-                {{ c.status }}
-              </span>
-            </div>
+          </section>
 
-            <h3 class="class-title">{{ c.className }}</h3>
-            <span class="class-code-text">{{ c.classCode }}</span>
 
-            <!-- Capacity Bar -->
-            <div class="metric-block">
-              <div class="metric-head">
-                <span class="metric-name">{{ 'teacher.capacity' | translate }}</span>
-                <span class="metric-num">{{ c.currentStudents }} / {{ c.maxStudents }} ({{ c.capacityRatePercent }}%)</span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill capacity" [style.width.%]="c.capacityRatePercent"></div>
-              </div>
-            </div>
-
-            <!-- Syllabus Progress Bar -->
-            <div class="metric-block">
-              <div class="metric-head">
-                <span class="metric-name">{{ 'teacher.progress' | translate }}</span>
-                <span class="metric-num">{{ c.completedSessions }} / {{ c.totalSessions }} ({{ c.progressPercent }}%)</span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill syllabus" [style.width.%]="c.progressPercent"></div>
-              </div>
-            </div>
-
-            <div class="card-meta">
-              <div class="meta-row">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <span>{{ c.scheduleText || 'Theo lịch' }}</span>
-              </div>
-              <div class="meta-row">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-                <span>{{ c.roomOrLink || 'Trực tuyến LiveKit' }}</span>
-              </div>
-              <div class="meta-row dates">
-                <span>{{ 'teacher.startDate' | translate }}: {{ c.startDate }}</span>
-                <span>•</span>
-                <span>{{ 'teacher.endDate' | translate }}: {{ c.endDate }}</span>
-              </div>
-            </div>
-
-            <!-- Fast Action Shortcuts -->
-            <div class="card-shortcuts">
-              <a [routerLink]="['/teacher/classes', c.classId, 'curriculum']" class="shortcut-btn curriculum">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
-                <span>{{ 'teacher.curriculum.title' | translate }}</span>
-              </a>
-              <a [routerLink]="['/teacher/classes', c.classId, 'roster']" class="shortcut-btn roster">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                </svg>
-                <span>{{ 'teacher.viewStudents' | translate }}</span>
-              </a>
-              <a [routerLink]="['/teacher/classes', c.classId, 'homework']" class="shortcut-btn homework">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                </svg>
-                <span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</span>
-              </a>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
-
-    <!-- 5. UPCOMING 7 DAYS TIMELINE -->
-    @if (data.upcomingSessions.length > 0) {
-      <div class="dashboard-section">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">{{ 'teacher.upcomingTitle' | translate }}</h2>
-            <p class="section-sub">{{ 'teacher.upcomingSubtitle' | translate }}</p>
-          </div>
         </div>
 
-        <div class="upcoming-grid">
-          @for (s of data.upcomingSessions; track s.id) {
-            <div class="upcoming-item">
-              <div class="date-badge">
-                <span class="d-date">{{ s.sessionDate.substring(8, 10) }}/{{ s.sessionDate.substring(5, 7) }}</span>
-                <span class="d-time">{{ s.startTime.substring(0, 5) }}</span>
+        <aside class="dashboard-side-column">
+          <section class="dashboard-panel progress-panel">
+            <header class="panel-heading compact-heading">
+              <div class="panel-title"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+                <div><h2>{{ 'teacher.progressOverviewTitle' | translate }}</h2>
+                  <p>{{ 'teacher.progressOverviewSubtitle' | translate }}</p></div>
               </div>
-              <div class="upcoming-body">
-                <span class="u-class">{{ s.classCode }} ({{ 'teacher.session' | translate }} {{ s.sessionNumber }})</span>
-                <span class="u-loc">{{ s.classroomCode || s.classroomCampus || 'Online' }}</span>
+            </header>
+            <div class="progress-overview">
+              <div class="completion-ring" [style.--completion]="data.kpi.completionRatePercent + '%'" role="img"
+                   [attr.aria-label]="'teacher.progressCompletionAria' | translate:{percent: data.kpi.completionRatePercent}">
+                <div class="ring-center"><strong>{{ data.kpi.completionRatePercent }}
+                  %</strong><span>{{ 'teacher.progressCompleted' | translate }}</span></div>
               </div>
-              <a [routerLink]="['/live/sessions', s.id, 'lobby']" class="upcoming-enter-btn" title="Vào phòng LiveKit">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                </svg>
-                <span>Vào phòng</span>
-              </a>
+              <div class="progress-legend">
+                <div class="legend-row"><span
+                  class="legend-dot completed-dot"></span><span>{{ 'teacher.progressCompleted' | translate }}</span><strong>{{ data.kpi.completedSessionsCount }}</strong>
+                </div>
+                <div class="legend-row"><span
+                  class="legend-dot remaining-dot"></span><span>{{ 'teacher.progressRemaining' | translate }}</span><strong>{{ data.kpi.totalSessionsCount - data.kpi.completedSessionsCount }}</strong>
+                </div>
+                <div class="legend-total">{{ 'teacher.progressTotalSessions' | translate }}
+                  <strong>{{ data.kpi.totalSessionsCount }}</strong></div>
+              </div>
             </div>
-          }
-        </div>
-      </div>
+            <div class="weekly-summary"><span class="material-symbols-outlined"
+                                              aria-hidden="true">event_note</span><span>{{ 'teacher.weeklySummary' | translate }}</span><strong>{{ data.kpi.weeklySessionsCount }}</strong><small>{{ 'teacher.kpiTodaySessions' | translate }}
+              : {{ data.kpi.todaySessionsCount }}</small></div>
+          </section>
+
+          <section class="dashboard-panel today-panel">
+            <header class="panel-heading">
+              <div class="panel-title"><span class="material-symbols-outlined" aria-hidden="true">today</span>
+                <div><h2>{{ 'teacher.todayScheduleTitle' | translate }}</h2>
+                  <p>{{ 'teacher.todayScheduleSubtitle' | translate }}</p></div>
+              </div>
+              <a routerLink="/teacher/schedule" class="panel-link icon-link"
+                 [attr.aria-label]="'teacher.schedule' | translate" [title]="'teacher.schedule' | translate"><span
+                class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+            </header>
+            @if (data.todaySessions.length === 0) {
+              <div class="empty-state compact-empty"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                <p>{{ 'teacher.noSessionToday' | translate }}</p>
+                <small>{{ 'teacher.noSessionTodaySub' | translate }}</small></div>
+            } @else {
+              <div class="today-session-list">
+                @for (session of data.todaySessions; track session.id) {
+                  <article class="today-session-row" [class.session-completed]="session.status === 'COMPLETED'">
+                    <div class="session-time">
+                      <strong>{{ session.startTime.substring(0, 5) }}</strong><span>{{ session.endTime.substring(0, 5) }}</span>
+                    </div>
+                    <span class="session-time-mark" aria-hidden="true"></span>
+                    <div class="today-session-info">
+                      <div class="session-title-row"><strong>{{ session.classCode }}
+                        · {{ session.className || session.courseName || '' }}</strong>
+                        @if (session.isSubstitute) {
+                          <span class="badge badge-sub">{{ 'teacher.substituteSession' | translate }}</span>
+                        }
+                        @if (session.sessionType === 'MAKEUP') {
+                          <span class="badge badge-makeup">{{ 'teacher.makeupSession' | translate }}</span>
+                        }
+                      </div>
+                      <span class="session-description">{{ 'teacher.session' | translate }} {{ session.sessionNumber }}
+                        · {{ session.classroomCode || session.classroomCampus || (session.learningFormat === 'ONLINE' ? ('teacher.learningFormatOnline' | translate) : ('teacher.learningFormatOffline' | translate)) }}</span>
+                      <span class="session-status"
+                            [class.status-done]="session.status === 'COMPLETED'">{{ session.status === 'COMPLETED' ? ('teacher.sessionStatusCompleted' | translate) : ('teacher.sessionStatusScheduled' | translate) }}</span>
+                    </div>
+                    @if (session.status === 'COMPLETED') {
+                      <a [routerLink]="['/live/sessions', session.id, 'summary']" class="session-action"
+                         [attr.aria-label]="'teacher.sessionSummary' | translate"
+                         [title]="'teacher.sessionSummary' | translate"><span class="material-symbols-outlined"
+                                                                              aria-hidden="true">summarize</span></a>
+                    } @else {
+                      <a [routerLink]="['/live/sessions', session.id, 'lobby']" class="session-action"
+                         [attr.aria-label]="'teacher.enterRoom' | translate"
+                         [title]="'teacher.enterRoom' | translate"><span class="material-symbols-outlined"
+                                                                         aria-hidden="true">videocam</span></a>
+                    }
+                  </article>
+                }
+              </div>
+            }
+          </section>
+        </aside>
+      </section>
     }
   }
-}
-</div>
+</main>

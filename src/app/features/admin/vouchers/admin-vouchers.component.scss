@@ -1158,3 +1158,61 @@
 @media (prefers-reduced-motion: reduce) {
   .kpi-card, .btn-primary, .btn-action { transition: none; }
 }
+
+// Keep voucher typography in step with the other admin pages.
+.admin-vouchers-page .page-header .breadcrumb { font-size: 12px; }
+.admin-vouchers-page .page-header .page-title { font-size: 24px; }
+.admin-vouchers-page .page-header .page-subtitle { font-size: 13px; }
+.admin-vouchers-page .page-header { background: radial-gradient(ellipse at 88% -95%, rgb(56 180 246 / 48%) 0 20%, transparent 48%), radial-gradient(ellipse at 104% -110%, rgb(255 194 71 / 36%) 0 25%, transparent 54%), linear-gradient(110deg,#fff,#eff7ff 62%,#e9f5ff); }
+.admin-vouchers-page .btn-primary, .admin-vouchers-page .alert,
+.admin-vouchers-page .toolbar-card .search-input,
+.admin-vouchers-page .toolbar-card .form-select { font-size: 12px; }
+.admin-vouchers-page .kpi-card .kpi-label { font-size: 12px; white-space: normal; }
+.admin-vouchers-page .kpi-card:nth-child(1) { background: linear-gradient(120deg,#fff,#eef7ff); }
+.admin-vouchers-page .kpi-card:nth-child(2) { background: linear-gradient(120deg,#fff,#effcf4); }
+.admin-vouchers-page .kpi-card:nth-child(3) { background: linear-gradient(120deg,#fff,#fff8e9); }
+.admin-vouchers-page .kpi-card:nth-child(4) { background: linear-gradient(120deg,#fff,#fff0f3); }
+.admin-vouchers-page .kpi-card:nth-child(5) { background: linear-gradient(120deg,#fff,#f6f0ff); }
+.admin-vouchers-page .kpi-card:nth-child(6) { background: linear-gradient(120deg,#fff,#edf5ff); }
+.admin-vouchers-page .kpi-card:nth-child(1) .kpi-icon-box { background: #dbeafe; color: #1675e8; }
+.admin-vouchers-page .kpi-card:nth-child(2) .kpi-icon-box { background: #dcfce7; color: #16a34a; }
+.admin-vouchers-page .kpi-card:nth-child(3) .kpi-icon-box { background: #fef3c7; color: #d97706; }
+.admin-vouchers-page .kpi-card:nth-child(4) .kpi-icon-box { background: #ffe4e6; color: #e11d48; }
+.admin-vouchers-page .kpi-card:nth-child(5) .kpi-icon-box { background: #f3e8ff; color: #9333ea; }
+.admin-vouchers-page .kpi-card:nth-child(6) .kpi-icon-box { background: #dbeafe; color: #2563eb; }
+.admin-vouchers-page .status-filter, .admin-vouchers-page .filter-tab { border-radius: 8px; }
+.admin-vouchers-page .table-card { border-color: #d5e4f8; box-shadow: 0 5px 16px rgb(22 76 143 / 8%); }
+.admin-vouchers-page .data-table thead { background: linear-gradient(90deg,#eaf3ff,#f3f7ff); }
+.admin-vouchers-page .data-table tbody tr:nth-child(even) { background: #f8fbff; }
+.admin-vouchers-page .coupon-chip { background: #e6f0ff; color: #17469a; box-shadow: none; }
+.admin-vouchers-page .coupon-chip .code-text { color: #17469a; font-weight: 800; }
+.admin-vouchers-page .offer-cell .type-pill.percent { background: #f2e8ff; color: #7e22ce; }
+.admin-vouchers-page .offer-cell .type-pill.fixed { background: #dbeafe; color: #1d4ed8; }
+.admin-vouchers-page .progress-fill { background: linear-gradient(90deg,#16a34a,#4ade80); }
+.admin-vouchers-page .status-pill.active { background: #dcfce7; color: #15803d; }
+.admin-vouchers-page .status-pill.disabled { background: #fef3c7; color: #b45309; }
+.admin-vouchers-page .status-pill.expired { background: #ffe4e6; color: #be123c; }
+.admin-vouchers-page .data-table { min-width: 1160px; font-size: 12px; }
+.admin-vouchers-page .data-table thead th,
+.admin-vouchers-page .data-table tbody td { font-size: 11px; }
+.admin-vouchers-page .coupon-chip .code-text,
+.admin-vouchers-page .campaign-cell .campaign-name,
+.admin-vouchers-page .offer-cell .type-pill,
+.admin-vouchers-page .offer-cell .discount-main,
+.admin-vouchers-page .offer-cell .discount-sub,
+.admin-vouchers-page .cond-cell,
+.admin-vouchers-page .usage-cell .usage-text-row,
+.admin-vouchers-page .usage-cell .usage-pct,
+.admin-vouchers-page .validity-cell > span,
+.admin-vouchers-page .validity-cell b,
+.admin-vouchers-page .status-pill { font-size: 11px; }
+.admin-vouchers-page .table-range, .admin-vouchers-page .page-size-label,
+.admin-vouchers-page .page-size-label select,
+.admin-vouchers-page .page-number, .admin-vouchers-page .page-nav,
+.admin-vouchers-page .page-ellipsis { font-size: 12px; }
+.admin-vouchers-page .page-number, .admin-vouchers-page .page-nav { width: 32px; height: 32px; }
+
+@media (max-width: 640px) {
+  .admin-vouchers-page .page-header .page-title { font-size: 20px; }
+  .admin-vouchers-page .page-header .btn-primary { font-size: 0; }
+}

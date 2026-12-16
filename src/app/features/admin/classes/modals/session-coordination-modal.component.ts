@@ -9,26 +9,29 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ClassManagementService } from '../../../../core/services/class-management.service';
+import {CommonModule} from '@angular/common';
+import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
+import {FormsModule} from '@angular/forms';
+import {ClassManagementService} from '../../../../core/services/class-management.service';
 import {
   AvailableClassroom,
   AvailableTeacher,
   ScheduledSession
 } from '../../../../core/models/class-management.model';
-import { Campus } from '../../../../core/models/classroom.model';
+import {Campus} from '../../../../core/models/classroom.model';
+import {TranslationService} from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-session-coordination-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './session-coordination-modal.component.html',
   styleUrl: './session-coordination-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SessionCoordinationModalComponent implements OnChanges {
   private readonly classService = inject(ClassManagementService);
+  private readonly translationService = inject(TranslationService);
 
   @Input() session: ScheduledSession | null = null;
   @Input() isOpen = false;
@@ -153,7 +156,7 @@ export class SessionCoordinationModalComponent implements OnChanges {
 
   submitSubstitute(): void {
     if (!this.session || !this.substituteTeacherId) {
-      this.errorMessage.set('Vui lòng chọn giảng viên dạy thay');
+      this.errorMessage.set(this.translationService.translate('admin.sessionCoordination.substituteRequired'));
       return;
     }
 
@@ -173,7 +176,7 @@ export class SessionCoordinationModalComponent implements OnChanges {
       },
       error: err => {
         console.error('Failed to assign substitute:', err);
-        this.errorMessage.set(err.error?.message || 'Không thể xếp giảng viên dạy thay');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.sessionCoordination.substituteError'));
         this.isSubmitting.set(false);
       }
     });
@@ -181,7 +184,7 @@ export class SessionCoordinationModalComponent implements OnChanges {
 
   submitReschedule(): void {
     if (!this.session || !this.newDate || !this.newStartTime || !this.newEndTime) {
-      this.errorMessage.set('Vui lòng điền đầy đủ ngày học và khung giờ');
+      this.errorMessage.set(this.translationService.translate('admin.sessionCoordination.fieldsRequired'));
       return;
     }
 
@@ -208,7 +211,7 @@ export class SessionCoordinationModalComponent implements OnChanges {
       },
       error: err => {
         console.error('Failed to reschedule session:', err);
-        this.errorMessage.set(err.error?.message || 'Không thể đổi lịch / xếp học bù');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.sessionCoordination.rescheduleError'));
         this.isSubmitting.set(false);
       }
     });
@@ -232,7 +235,7 @@ export class SessionCoordinationModalComponent implements OnChanges {
       },
       error: err => {
         console.error('Failed to cancel session:', err);
-        this.errorMessage.set(err.error?.message || 'Không thể báo nghỉ ca học');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.sessionCoordination.cancelError'));
         this.isSubmitting.set(false);
       }
     });
@@ -244,15 +247,15 @@ export class SessionCoordinationModalComponent implements OnChanges {
   }
 
   setQuickSubstituteReason(reason: string): void {
-    this.substituteReason = reason;
+    this.substituteReason = this.translationService.translate('admin.sessionCoordination.' + reason);
   }
 
   setQuickRescheduleReason(reason: string): void {
-    this.rescheduleReason = reason;
+    this.rescheduleReason = this.translationService.translate('admin.sessionCoordination.' + reason);
   }
 
   setQuickCancelReason(reason: string): void {
-    this.cancelReason = reason;
+    this.cancelReason = this.translationService.translate('admin.sessionCoordination.' + reason);
   }
 
   getSelectedSubstituteTeacher(): AvailableTeacher | undefined {

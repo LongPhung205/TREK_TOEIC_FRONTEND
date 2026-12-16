@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import {CommonModule} from '@angular/common';
+import {Component, OnInit, inject, signal} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, RouterModule} from '@angular/router';
 import {
   AccountAuditLogItem,
   AccountProfile,
@@ -14,9 +14,9 @@ import {
   GenderType,
   RoleType
 } from '../../../core/models/account.model';
-import { AccountService } from '../../../core/services/account.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import {AccountService} from '../../../core/services/account.service';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-accounts',
@@ -159,7 +159,7 @@ export class AdminAccountsComponent implements OnInit {
         },
         error: err => {
           this.isLoading.set(false);
-          this.errorMessage.set(err.error?.message || 'Không thể tải danh sách tài khoản.');
+          this.errorMessage.set(err.error?.message || this.translationService.translate('admin.accountManagement.loadError'));
         }
       });
   }
@@ -276,13 +276,13 @@ export class AdminAccountsComponent implements OnInit {
       next: response => {
         this.isSubmittingCreate.set(false);
         this.isCreateModalOpen.set(false);
-        this.successMessage.set(`Đã tạo tài khoản ${response.data.email} thành công.`);
+        this.successMessage.set(this.translationService.translate('admin.accountManagement.createSuccess', {email: response.data.email}));
         this.loadAccounts(0);
         this.loadAccountStats();
       },
       error: error => {
         this.isSubmittingCreate.set(false);
-        this.createAccountError.set(error.error?.message || 'Không thể tạo tài khoản. Vui lòng kiểm tra lại thông tin.');
+        this.createAccountError.set(error.error?.message || this.translationService.translate('admin.accountManagement.createError'));
       }
     });
   }
@@ -299,7 +299,7 @@ export class AdminAccountsComponent implements OnInit {
         this.isDetailModalOpen.set(true);
       },
       error: err => {
-        this.errorMessage.set(err.error?.message || 'Không thể tải chi tiết tài khoản.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.accountManagement.detailError'));
       }
     });
   }
@@ -328,13 +328,13 @@ export class AdminAccountsComponent implements OnInit {
 
     this.accountService.updateAccountStatus(acc.id, this.targetStatus, this.statusReason).subscribe({
       next: () => {
-        this.successMessage.set(`Đã cập nhật trạng thái tài khoản ${acc.email} thành công.`);
+        this.successMessage.set(this.translationService.translate('admin.accountManagement.statusSuccess', {email: acc.email}));
         this.closeStatusModal();
         this.loadAccounts(this.currentPage());
         this.loadAccountStats();
       },
       error: err => {
-        this.errorMessage.set(err.error?.message || 'Cập nhật trạng thái thất bại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.accountManagement.statusError'));
       }
     });
   }
@@ -357,13 +357,16 @@ export class AdminAccountsComponent implements OnInit {
 
     this.accountService.updateAccountRole(acc.id, this.targetRole).subscribe({
       next: () => {
-        this.successMessage.set(`Đã chuyển đổi vai trò của ${acc.email} thành ${this.targetRole}.`);
+        this.successMessage.set(this.translationService.translate('admin.accountManagement.roleSuccess', {
+          email: acc.email,
+          role: this.getRoleLabel(this.targetRole)
+        }));
         this.closeRoleModal();
         this.loadAccounts(this.currentPage());
         this.loadAccountStats();
       },
       error: err => {
-        this.errorMessage.set(err.error?.message || 'Chuyển vai trò thất bại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.accountManagement.roleError'));
       }
     });
   }
@@ -446,7 +449,7 @@ export class AdminAccountsComponent implements OnInit {
 
     const file = input.files[0];
     if (file.size > 5 * 1024 * 1024) {
-      this.errorMessage.set('File ảnh không được vượt quá 5MB.');
+      this.errorMessage.set(this.translationService.translate('admin.accountManagement.avatarSizeError'));
       input.value = '';
       return;
     }
@@ -456,12 +459,12 @@ export class AdminAccountsComponent implements OnInit {
       next: res => {
         this.isUploadingAvatar.set(false);
         this.editAvatarUrl = res.data;
-        this.successMessage.set('Đã tải lên ảnh đại diện mới thành công!');
+        this.successMessage.set(this.translationService.translate('admin.accountManagement.avatarSuccess'));
         input.value = '';
       },
       error: err => {
         this.isUploadingAvatar.set(false);
-        this.errorMessage.set(err.error?.message || 'Tải ảnh đại diện thất bại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.accountManagement.avatarError'));
         input.value = '';
       }
     });
@@ -473,15 +476,15 @@ export class AdminAccountsComponent implements OnInit {
 
   submitEditAccount(): void {
     if (!this.editFullName || !this.editFullName.trim()) {
-      this.errorMessage.set('Họ và tên không được để trống.');
+      this.errorMessage.set(this.translationService.translate('admin.accountManagement.fullNameRequired'));
       return;
     }
     if (!this.editEmail || !this.editEmail.trim()) {
-      this.errorMessage.set('Email không được để trống.');
+      this.errorMessage.set(this.translationService.translate('admin.accountManagement.emailRequired'));
       return;
     }
     if (!this.editPhoneNumber || !this.editPhoneNumber.trim()) {
-      this.errorMessage.set('Số điện thoại không được để trống.');
+      this.errorMessage.set(this.translationService.translate('admin.accountManagement.phoneRequired'));
       return;
     }
 
@@ -510,14 +513,17 @@ export class AdminAccountsComponent implements OnInit {
     this.accountService.updateAccountByAdmin(this.editAccountId, payload).subscribe({
       next: () => {
         this.isSubmittingEdit.set(false);
-        this.successMessage.set(`Đã cập nhật thông tin tài khoản #${this.editAccountId} (${payload.email}) thành công.`);
+        this.successMessage.set(this.translationService.translate('admin.accountManagement.editSuccess', {
+          id: this.editAccountId,
+          email: payload.email
+        }));
         this.closeEditModal();
         this.loadAccounts(this.currentPage());
         this.loadAccountStats();
       },
       error: err => {
         this.isSubmittingEdit.set(false);
-        this.errorMessage.set(err.error?.message || 'Cập nhật tài khoản thất bại.');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.accountManagement.editError'));
       }
     });
   }
@@ -550,24 +556,24 @@ export class AdminAccountsComponent implements OnInit {
   getRoleLabel(role?: RoleType): string {
     switch (role) {
       case 'ADMIN':
-        return 'Quản trị viên';
+        return this.translationService.translate('admin.accountManagement.roleAdminLabel');
       case 'TEACHER':
-        return 'Giảng viên';
+        return this.translationService.translate('admin.accountManagement.roleTeacherLabel');
       case 'STUDENT':
-        return 'Học viên';
+        return this.translationService.translate('admin.accountManagement.roleStudentLabel');
       default:
-        return 'Người dùng';
+        return this.translationService.translate('admin.accountManagement.roleUserLabel');
     }
   }
 
   getStatusLabel(status: AccountStatusType): string {
     switch (status) {
       case 'ACTIVE':
-        return this.translationService.currentLang() === 'en' ? 'Active' : 'Hoạt động';
+        return this.translationService.translate('admin.accountManagement.statusActiveLabel');
       case 'PENDING':
-        return this.translationService.currentLang() === 'en' ? 'Pending' : 'Chờ kích hoạt';
+        return this.translationService.translate('admin.accountManagement.statusPendingLabel');
       case 'BANNED':
-        return this.translationService.currentLang() === 'en' ? 'Suspended' : 'Bị khóa';
+        return this.translationService.translate('admin.accountManagement.statusBannedLabel');
     }
   }
 
@@ -604,7 +610,7 @@ export class AdminAccountsComponent implements OnInit {
     if (!dateStr) return '';
     const date = new Date(dateStr);
     const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return date.toLocaleDateString(locale, {day: '2-digit', month: '2-digit', year: 'numeric'});
   }
 
   clearAlerts(): void {
@@ -612,4 +618,3 @@ export class AdminAccountsComponent implements OnInit {
     this.successMessage.set(null);
   }
 }
-

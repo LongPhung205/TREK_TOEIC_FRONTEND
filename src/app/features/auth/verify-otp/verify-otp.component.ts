@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
@@ -36,7 +36,6 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly translationService = inject(TranslationService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
 
   readonly email = signal<string>('');
   readonly cooldown = signal<number>(60);
@@ -55,9 +54,13 @@ export class VerifyOtpComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    const queryEmail = this.route.snapshot.queryParamMap.get('email');
-    const storedEmail = sessionStorage.getItem('pending_verify_email') || queryEmail;
-    this.email.set(storedEmail || 'hocvien@trektoeic.vn');
+    const storedEmail = sessionStorage.getItem('pending_verify_email')?.trim();
+    if (!storedEmail) {
+      this.router.navigate(['/auth/register']);
+      return;
+    }
+
+    this.email.set(storedEmail);
     this.startCooldownTimer();
 
     // Auto-focus first digit on load

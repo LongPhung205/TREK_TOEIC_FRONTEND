@@ -3,11 +3,14 @@
   <div class="page-header">
     <div class="header-left">
       <div class="title-icon"><span class="material-symbols-outlined" aria-hidden="true">key</span></div>
-      <div class="title-copy"><h1 class="page-title">Quản lý Passkeys (Khóa bảo mật)</h1>
-      <p class="page-subtitle">Quản lý khóa xác thực Passkey phục vụ điểm danh giảng viên.</p>
+      <div class="title-copy"><h1 class="page-title">{{ 'admin.passkeyManagement.title' | translate }}</h1>
+        <p class="page-subtitle">{{ 'admin.passkeyManagement.subtitle' | translate }}</p>
       </div>
     </div>
-    <button type="button" class="refresh-button" (click)="loadCredentials()" [disabled]="isLoading()"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Làm mới</button>
+    <button type="button" class="refresh-button" (click)="loadCredentials()" [disabled]="isLoading()"><span
+      class="material-symbols-outlined"
+      aria-hidden="true">refresh</span>{{ 'admin.passkeyManagement.refresh' | translate }}
+    </button>
   </div>
 
   <!-- Alerts -->
@@ -33,11 +36,27 @@
   }
 
   <!-- Stats Grid -->
-  <div class="stats-grid" aria-label="Thống kê Passkey">
-    <article class="stat-card total-card"><span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span><div class="stat-info"><span class="stat-label">Tổng Passkey</span><strong class="stat-value">{{ totalCredentials() }}</strong></div></article>
-    <article class="stat-card active-card"><span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></span><div class="stat-info"><span class="stat-label">Đang hoạt động</span><strong class="stat-value">{{ activeCredentials() }}</strong></div></article>
-    <article class="stat-card unused-card"><span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">schedule</span></span><div class="stat-info"><span class="stat-label">Chưa sử dụng</span><strong class="stat-value">{{ unusedCredentials() }}</strong></div></article>
-    <article class="stat-card disabled-card"><span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">person_off</span></span><div class="stat-info"><span class="stat-label">Đã vô hiệu hóa</span><strong class="stat-value">{{ disabledCredentials() }}</strong></div></article>
+  <div class="stats-grid" [attr.aria-label]="'admin.passkeyManagement.statsLabel' | translate">
+    <article class="stat-card total-card"><span class="stat-icon"><span class="material-symbols-outlined"
+                                                                        aria-hidden="true">groups</span></span>
+      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.total' | translate }}</span><strong
+        class="stat-value">{{ totalCredentials() }}</strong></div>
+    </article>
+    <article class="stat-card active-card"><span class="stat-icon"><span class="material-symbols-outlined"
+                                                                         aria-hidden="true">check_circle</span></span>
+      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.active' | translate }}</span><strong
+        class="stat-value">{{ activeCredentials() }}</strong></div>
+    </article>
+    <article class="stat-card unused-card"><span class="stat-icon"><span class="material-symbols-outlined"
+                                                                         aria-hidden="true">schedule</span></span>
+      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.unused' | translate }}</span><strong
+        class="stat-value">{{ unusedCredentials() }}</strong></div>
+    </article>
+    <article class="stat-card disabled-card"><span class="stat-icon"><span class="material-symbols-outlined"
+                                                                           aria-hidden="true">person_off</span></span>
+      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.disabled' | translate }}</span><strong
+        class="stat-value">{{ disabledCredentials() }}</strong></div>
+    </article>
   </div>
 
   <!-- Search & Filter Bar -->
@@ -48,32 +67,61 @@
         type="text"
         [ngModel]="searchQuery()"
         (ngModelChange)="searchQuery.set($event); onFilterChange()"
-        placeholder="Tìm kiếm theo tên giáo viên, email hoặc tên thiết bị..."
+        [placeholder]="'admin.passkeyManagement.searchPlaceholder' | translate"
         class="search-input"
       />
     </div>
-    <label class="filter-select"><span class="material-symbols-outlined" aria-hidden="true">school</span><select [ngModel]="selectedTeacherId()" (ngModelChange)="selectedTeacherId.set($event); onFilterChange()" aria-label="Lọc theo giảng viên"><option value="">Tất cả giảng viên</option>@for (teacher of teacherOptions(); track teacher.id) { <option [value]="teacher.id">{{ teacher.name }}</option> }</select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
-    <label class="filter-select status-filter"><select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event); onFilterChange()" aria-label="Lọc theo trạng thái"><option value="ALL">Tất cả trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="UNUSED">Chưa sử dụng</option><option value="DISABLED">Đã vô hiệu hóa</option></select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
+    <label class="filter-select"><span class="material-symbols-outlined" aria-hidden="true">school</span><select
+      [ngModel]="selectedTeacherId()" (ngModelChange)="selectedTeacherId.set($event); onFilterChange()"
+      [attr.aria-label]="'admin.passkeyManagement.filterTeacher' | translate">
+      <option value="">{{ 'admin.passkeyManagement.allTeachers' | translate }}
+      </option>@for (teacher of teacherOptions(); track teacher.id) {
+      <option [value]="teacher.id">{{ teacher.name }}</option>
+    }</select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
+    <label class="filter-select status-filter"><select [ngModel]="selectedStatus()"
+                                                       (ngModelChange)="selectedStatus.set($event); onFilterChange()"
+                                                       [attr.aria-label]="'admin.passkeyManagement.filterStatus' | translate">
+      <option value="ALL">{{ 'admin.filterAllStatus' | translate }}</option>
+      <option value="ACTIVE">{{ 'admin.passkeyManagement.active' | translate }}</option>
+      <option value="UNUSED">{{ 'admin.passkeyManagement.unused' | translate }}</option>
+      <option value="DISABLED">{{ 'admin.passkeyManagement.disabled' | translate }}</option>
+    </select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
   </div>
 
   <!-- Credentials Table -->
   <div class="table-card">
-    <div class="table-heading"><h2><span class="material-symbols-outlined" aria-hidden="true">vpn_key</span>Danh sách Passkey</h2><span class="result-count">{{ filteredCredentials().length }} thiết bị</span></div>
+    <div class="table-heading"><h2><span class="material-symbols-outlined"
+                                         aria-hidden="true">vpn_key</span>{{ 'admin.passkeyManagement.listTitle' | translate }}
+    </h2><span
+      class="result-count">{{ filteredCredentials().length }} {{ 'admin.passkeyManagement.deviceCount' | translate }}</span>
+    </div>
     @if (isLoading()) {
-      <div class="loading-state"><span class="spinner" aria-hidden="true"></span><p>Đang tải danh sách thiết bị Passkey...</p></div>
+      <div class="loading-state"><span class="spinner" aria-hidden="true"></span>
+        <p>{{ 'admin.passkeyManagement.loadingList' | translate }}</p></div>
     } @else if (filteredCredentials().length === 0) {
-      <div class="empty-state"><span class="material-symbols-outlined" aria-hidden="true">key_off</span><p>Không có thiết bị Passkey nào phù hợp</p></div>
+      <div class="empty-state"><span class="material-symbols-outlined" aria-hidden="true">key_off</span>
+        <p>{{ 'admin.passkeyManagement.emptyList' | translate }}</p></div>
     } @else {
       <div class="table-responsive">
         <table class="data-table">
           <thead>
-            <tr>
-              <th><span class="th-label"><span class="material-symbols-outlined" aria-hidden="true">person</span>Giảng viên</span></th>
-              <th><span class="th-label"><span class="material-symbols-outlined" aria-hidden="true">devices</span>Thiết bị / Credential ID</span></th>
-              <th><span class="th-label"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Thời gian</span></th>
-              <th><span class="th-label"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>Trạng thái</span></th>
-              <th class="sticky-actions-heading"><span class="th-label"><span class="material-symbols-outlined" aria-hidden="true">security</span>Thao tác</span></th>
-            </tr>
+          <tr>
+            <th><span class="th-label"><span class="material-symbols-outlined"
+                                             aria-hidden="true">person</span>{{ 'admin.passkeyManagement.teacher' | translate }}</span>
+            </th>
+            <th><span class="th-label"><span class="material-symbols-outlined"
+                                             aria-hidden="true">devices</span>{{ 'admin.passkeyManagement.deviceCredential' | translate }}</span>
+            </th>
+            <th><span class="th-label"><span class="material-symbols-outlined"
+                                             aria-hidden="true">schedule</span>{{ 'admin.passkeyManagement.time' | translate }}</span>
+            </th>
+            <th><span class="th-label"><span class="material-symbols-outlined"
+                                             aria-hidden="true">verified_user</span>{{ 'admin.colStatus' | translate }}</span>
+            </th>
+            <th class="sticky-actions-heading"><span class="th-label"><span class="material-symbols-outlined"
+                                                                            aria-hidden="true">security</span>{{ 'admin.colActions' | translate }}</span>
+            </th>
+          </tr>
           </thead>
           <tbody>
             @for (c of pagedCredentials(); track c.id) {
@@ -81,44 +129,76 @@
                 <td>
                   <div class="teacher-cell">
                     <span class="teacher-avatar" aria-hidden="true">{{ c.teacherName.charAt(0) || 'G' }}</span>
-                    <span class="teacher-identity"><strong class="teacher-name">{{ c.teacherName }}</strong><small class="teacher-email">{{ c.teacherEmail }}</small></span>
+                    <span class="teacher-identity"><strong class="teacher-name">{{ c.teacherName }}</strong><small
+                      class="teacher-email">{{ c.teacherEmail }}</small></span>
                   </div>
                 </td>
                 <td>
                   <div class="device-cell">
-                    <span class="device-icon material-symbols-outlined" aria-hidden="true">{{ getDeviceIcon(c.credentialNickname) }}</span>
+                    <span class="device-icon material-symbols-outlined"
+                          aria-hidden="true">{{ getDeviceIcon(c.credentialNickname) }}</span>
                     <span class="device-identity">
                       <strong class="device-name">{{ c.credentialNickname }}</strong>
                       <span class="device-id-line">
-                        <small class="credential-id" [title]="'Đầy đủ Credential ID: ' + c.credentialId">ID: {{ c.credentialId.slice(0, 18) }}…</small>
-                        <button type="button" class="copy-id-button" (click)="copyCredentialId(c.credentialId)" [title]="copiedCredentialId() === c.credentialId ? 'Đã sao chép' : 'Sao chép toàn bộ Credential ID'" [attr.aria-label]="copiedCredentialId() === c.credentialId ? 'Đã sao chép Credential ID' : 'Sao chép Credential ID'">
-                          <span class="material-symbols-outlined" aria-hidden="true">{{ copiedCredentialId() === c.credentialId ? 'check' : 'content_copy' }}</span>
+                        <small class="credential-id"
+                               [title]="'admin.passkeyManagement.fullCredentialId' | translate: { id: c.credentialId }">ID: {{ c.credentialId.slice(0, 18) }}
+                          …</small>
+                        <button type="button" class="copy-id-button" (click)="copyCredentialId(c.credentialId)"
+                                [title]="copiedCredentialId() === c.credentialId ? ('admin.passkeyManagement.copied' | translate) : ('admin.passkeyManagement.copyCredentialIdFull' | translate)"
+                                [attr.aria-label]="copiedCredentialId() === c.credentialId ? ('admin.passkeyManagement.copiedCredentialId' | translate) : ('admin.passkeyManagement.copyCredentialIdFull' | translate)">
+                          <span class="material-symbols-outlined"
+                                aria-hidden="true">{{ copiedCredentialId() === c.credentialId ? 'check' : 'content_copy' }}</span>
                         </button>
                       </span>
                       <span class="transport-list">
                         @for (transport of (c.transports || 'internal').split(','); track transport) {
-                          <span class="transport-badge"><span class="material-symbols-outlined" aria-hidden="true">{{ getTransportIcon(transport) }}</span>{{ transport.trim() }}</span>
+                          <span class="transport-badge"><span class="material-symbols-outlined"
+                                                              aria-hidden="true">{{ getTransportIcon(transport) }}</span>{{ transport.trim() }}</span>
                         }
                       </span>
                     </span>
                   </div>
                 </td>
                 <td>
-                  <div class="time-cell"><span><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><b>Tạo:</b> {{ c.createdAt | date:'dd/MM/yyyy' }}</span>
-                    @if (c.lastUsedAt) { <span><span class="material-symbols-outlined" aria-hidden="true">history</span><b>Dùng cuối:</b> {{ c.lastUsedAt | date:'HH:mm dd/MM/yyyy' }}</span> }
-                    @else { <span class="time-unused"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><b>Dùng cuối:</b> Chưa dùng</span> }
+                  <div class="time-cell"><span><span class="material-symbols-outlined"
+                                                     aria-hidden="true">calendar_month</span><b>{{ 'admin.passkeyManagement.created' | translate }}</b> {{ c.createdAt | date:'dd/MM/yyyy' }}</span>
+                    @if (c.lastUsedAt) {
+                      <span><span class="material-symbols-outlined"
+                                  aria-hidden="true">history</span><b>{{ 'admin.passkeyManagement.lastUsed' | translate }}</b> {{ c.lastUsedAt | date:'HH:mm dd/MM/yyyy' }}</span>
+                    } @else {
+                      <span class="time-unused"><span class="material-symbols-outlined"
+                                                      aria-hidden="true">schedule</span><b>{{ 'admin.passkeyManagement.lastUsed' | translate }}</b> {{ 'admin.passkeyManagement.notUsed' | translate }}</span>
+                    }
                   </div>
                 </td>
                 <td>
-                  @if (!c.isActive) { <span class="status-badge status-locked"><span class="status-dot"></span>Đã vô hiệu hóa</span> }
-                  @else if (!c.lastUsedAt) { <span class="status-badge status-unused"><span class="status-dot"></span>Chưa sử dụng</span> }
-                  @else { <span class="status-badge status-active"><span class="status-dot"></span>Đang hoạt động</span> }
+                  @if (!c.isActive) {
+                    <span class="status-badge status-locked"><span
+                      class="status-dot"></span>{{ 'admin.passkeyManagement.disabled' | translate }}</span>
+                  } @else if (!c.lastUsedAt) {
+                    <span class="status-badge status-unused"><span
+                      class="status-dot"></span>{{ 'admin.passkeyManagement.unused' | translate }}</span>
+                  } @else {
+                    <span class="status-badge status-active"><span
+                      class="status-dot"></span>{{ 'admin.passkeyManagement.active' | translate }}</span>
+                  }
                 </td>
                 <td class="sticky-actions-cell">
                   <div class="action-buttons">
-                    <button type="button" class="btn-action-edit" (click)="openEditModal(c)" [disabled]="isActionInProgress()" title="Chỉnh sửa thông tin Passkey" aria-label="Chỉnh sửa Passkey"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
-                    <button type="button" class="btn-action-lock" [class.btn-unlock]="!c.isActive" (click)="handleToggleLock(c)" [disabled]="isActionInProgress()" [title]="c.isActive ? 'Khóa tạm thời thiết bị này' : 'Mở khóa thiết bị'" [attr.aria-label]="c.isActive ? 'Khóa tạm thời thiết bị này' : 'Mở khóa thiết bị'"><span class="material-symbols-outlined" aria-hidden="true">{{ c.isActive ? 'pause_circle' : 'lock_open' }}</span></button>
-                    <button type="button" class="btn-action-revoke" (click)="handleRevoke(c)" [disabled]="isActionInProgress()" title="Thu hồi vĩnh viễn khóa này" aria-label="Thu hồi vĩnh viễn Passkey"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
+                    <button type="button" class="btn-action-edit" (click)="openEditModal(c)"
+                            [disabled]="isActionInProgress()" [title]="'admin.passkeyManagement.edit' | translate"
+                            [attr.aria-label]="'admin.passkeyManagement.editAria' | translate"><span
+                      class="material-symbols-outlined" aria-hidden="true">edit</span></button>
+                    <button type="button" class="btn-action-lock" [class.btn-unlock]="!c.isActive"
+                            (click)="handleToggleLock(c)" [disabled]="isActionInProgress()"
+                            [title]="c.isActive ? ('admin.passkeyManagement.lockDevice' | translate) : ('admin.passkeyManagement.unlockDevice' | translate)"
+                            [attr.aria-label]="c.isActive ? ('admin.passkeyManagement.lockDevice' | translate) : ('admin.passkeyManagement.unlockDevice' | translate)">
+                      <span class="material-symbols-outlined"
+                            aria-hidden="true">{{ c.isActive ? 'pause_circle' : 'lock_open' }}</span></button>
+                    <button type="button" class="btn-action-revoke" (click)="handleRevoke(c)"
+                            [disabled]="isActionInProgress()" [title]="'admin.passkeyManagement.revoke' | translate"
+                            [attr.aria-label]="'admin.passkeyManagement.revokeAria' | translate"><span
+                      class="material-symbols-outlined" aria-hidden="true">delete</span></button>
                   </div>
                 </td>
               </tr>
@@ -129,17 +209,34 @@
     }
     @if (!isLoading() && filteredCredentials().length > 0) {
       <footer class="table-footer">
-        <span class="table-range">Hiển thị {{ pageStart() }}–{{ pageEnd() }} trên {{ filteredCredentials().length }} Passkey</span>
+        <span class="table-range">{{ 'admin.classManagement.showing' | translate }} {{ pageStart() }}
+          –{{ pageEnd() }} {{ 'account.onDevice' | translate }} {{ filteredCredentials().length }} Passkey</span>
         <div class="pagination-controls">
-          <label class="page-size-label">Hiển thị:
-            <select [ngModel]="pageSize()" (ngModelChange)="pageSize.set(+$event); setPage(1)" aria-label="Số Passkey mỗi trang"><option [ngValue]="6">6 / trang</option><option [ngValue]="12">12 / trang</option><option [ngValue]="24">24 / trang</option></select>
+          <label class="page-size-label">{{ 'admin.passkeyManagement.pageSize' | translate }}
+            <select [ngModel]="pageSize()" (ngModelChange)="pageSize.set(+$event); setPage(1)"
+                    [attr.aria-label]="'admin.passkeyManagement.pageSizeAria' | translate">
+              <option [ngValue]="6">{{ 'admin.passkeyManagement.pageOption' | translate: {count: 6} }}</option>
+              <option [ngValue]="12">{{ 'admin.passkeyManagement.pageOption' | translate: {count: 12} }}</option>
+              <option [ngValue]="24">{{ 'admin.passkeyManagement.pageOption' | translate: {count: 24} }}</option>
+            </select>
           </label>
-          <button type="button" class="page-nav" (click)="setPage(currentPage() - 1)" [disabled]="currentPage() <= 1" aria-label="Trang trước"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+          <button type="button" class="page-nav" (click)="setPage(currentPage() - 1)" [disabled]="currentPage() <= 1"
+                  [attr.aria-label]="'admin.attendanceMonitor.previous' | translate"><span
+            class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
           @for (page of pageNumbers(); track $index) {
-            @if (page === -1) { <span class="page-ellipsis">…</span> }
-            @else { <button type="button" class="page-number" [class.current]="currentPage() === page" (click)="setPage(page)" [attr.aria-current]="currentPage() === page ? 'page' : null">{{ page }}</button> }
+            @if (page === -1) {
+              <span class="page-ellipsis">…</span>
+            } @else {
+              <button type="button" class="page-number" [class.current]="currentPage() === page" (click)="setPage(page)"
+                      [attr.aria-current]="currentPage() === page ? 'page' : null">{{ page }}
+              </button>
+            }
           }
-          <button type="button" class="page-nav" (click)="setPage(currentPage() + 1)" [disabled]="currentPage() >= totalPages()" aria-label="Trang sau"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+          <button type="button" class="page-nav" (click)="setPage(currentPage() + 1)"
+                  [disabled]="currentPage() >= totalPages()"
+                  [attr.aria-label]="'admin.attendanceMonitor.next' | translate"><span class="material-symbols-outlined"
+                                                                                       aria-hidden="true">chevron_right</span>
+          </button>
         </div>
       </footer>
     }
@@ -150,8 +247,9 @@
       <div class="modal-container" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div class="modal-title-wrap">
-            <h3 class="modal-title">Chỉnh sửa thông tin Passkey</h3>
-            <p class="modal-subtitle">Quản trị trạng thái và tên nhận diện thiết bị của giảng viên</p>
+            <h3 class="modal-title">{{ 'admin.passkeyManagement.editModalTitle' | translate }}</h3>
+            <p class="modal-subtitle">Quản trị trạng thái và tên nhận
+              diện {{ 'admin.passkeyManagement.deviceCount' | translate }} của giảng viên</p>
           </div>
           <button type="button" class="btn-close-modal" (click)="closeEditModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -163,32 +261,35 @@
 
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Giảng viên sở hữu</label>
+            <label class="form-label">{{ 'admin.passkeyManagement.teacher' | translate }} sở hữu</label>
             <div class="info-static">
               <strong>{{ cred.teacherName }}</strong> ({{ cred.teacherEmail }})
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Mã định danh Passkey (Credential ID)</label>
+            <label class="form-label">{{ 'admin.passkeyManagement.credentialId' | translate }}</label>
             <div class="info-static code-id">
               {{ cred.credentialId }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label required">Tên nhận diện thiết bị</label>
+            <label class="form-label required">Tên nhận
+              diện {{ 'admin.passkeyManagement.deviceCount' | translate }}</label>
             <input
               type="text"
               class="form-input"
               [(ngModel)]="editNickname"
-              placeholder="Ví dụ: MacBook Pro TouchID, YubiKey 5C, Samsung Galaxy..."
+              [placeholder]="'admin.passkeyManagement.nicknamePlaceholder' | translate"
             />
-            <small class="form-hint">Tên gợi nhớ giúp giảng viên và quản trị viên phân biệt các thiết bị.</small>
+            <small class="form-hint">Tên gợi nhớ giúp giảng viên và quản trị viên phân biệt
+              các {{ 'admin.passkeyManagement.deviceCount' | translate }}.</small>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Trạng thái khóa</label>
+            <label
+              class="form-label">{{ 'admin.colStatus' | translate }} {{ 'admin.passkeyManagement.keyStatus' | translate }}</label>
             <div class="status-radio-group">
               <label class="radio-label status-active-opt" [class.selected]="editIsActive()">
                 <input
@@ -199,8 +300,9 @@
                   (change)="editIsActive.set(true)"
                 />
                 <div class="radio-content">
-                  <span class="status-name text-emerald">Đang kích hoạt (Active)</span>
-                  <span class="status-desc">Giảng viên có thể sử dụng thiết bị này để điểm danh bằng sinh trắc học / FIDO2</span>
+                  <span class="status-name text-emerald">{{ 'admin.passkeyManagement.enabled' | translate }}</span>
+                  <span class="status-desc">{{ 'admin.passkeyManagement.teacher' | translate }}
+                    có thể sử dụng {{ 'admin.passkeyManagement.deviceCount' | translate }} này để điểm danh bằng sinh trắc học / FIDO2</span>
                 </div>
               </label>
 
@@ -213,8 +315,11 @@
                   (change)="editIsActive.set(false)"
                 />
                 <div class="radio-content">
-                  <span class="status-name text-rose">Đã bị khóa (Locked)</span>
-                  <span class="status-desc">Tạm ngưng quyền điểm danh của thiết bị này trong thời gian xác minh nghi vấn</span>
+                  <span class="status-name text-rose">Đã bị {{ 'admin.passkeyManagement.keyStatus' | translate }}
+                    (Locked)</span>
+                  <span
+                    class="status-desc">Tạm ngưng quyền điểm danh của {{ 'admin.passkeyManagement.deviceCount' | translate }}
+                    này trong thời gian xác minh nghi vấn</span>
                 </div>
               </label>
             </div>
@@ -228,7 +333,7 @@
             (click)="closeEditModal()"
             [disabled]="isActionInProgress()"
           >
-            Hủy bỏ
+            {{ 'admin.btnCancel' | translate }} bỏ
           </button>
           <button
             type="button"

@@ -1,9 +1,12 @@
-import { Router } from '@angular/router';
-import { RoleType } from '../../core/models/auth.model';
+import {Router} from '@angular/router';
+import {RoleType} from '../../core/models/auth.model';
 
 export function safeInternalRedirect(value: unknown): string | null {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
-  if ([...value].some(character => character.charCodeAt(0) <= 0x1f)) return null;
+  if ([...value].some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 0x20 || (code >= 0x7f && code <= 0x9f);
+  })) return null;
   try {
     const target = new URL(value, window.location.origin);
     if (target.origin !== window.location.origin) return null;

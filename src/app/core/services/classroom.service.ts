@@ -47,6 +47,12 @@ export class ClassroomService {
     return this.http.post<ApiResponse<CampusItem>>(this.campusBaseUrl, request);
   }
 
+  uploadCampusImage(file: File): Observable<ApiResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<string>>(`${this.campusBaseUrl}/upload-image`, formData);
+  }
+
   updateCampus(id: number, request: UpdateCampusRequest): Observable<ApiResponse<CampusItem>> {
     return this.http.put<ApiResponse<CampusItem>>(`${this.campusBaseUrl}/${id}`, request);
   }

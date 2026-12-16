@@ -9,6 +9,8 @@ import { StudentExamTestItem } from '../../../core/models/exam-attempt.model';
 import { TestSeries } from '../../../core/models/exam.model';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { TranslationService } from '../../../core/services/translation.service';
 
 export interface ExamSeriesGroup {
   seriesId: number;
@@ -21,7 +23,7 @@ export interface ExamSeriesGroup {
 @Component({
   selector: 'app-tt01-exam-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HeaderComponent, FooterComponent],
+  imports: [CommonModule, FormsModule, RouterModule, HeaderComponent, FooterComponent, TranslatePipe],
   templateUrl: './tt01-exam-list.component.html',
   styleUrls: ['./tt01-exam-list.component.scss']
 })
@@ -31,6 +33,7 @@ export class Tt01ExamListComponent implements OnInit {
   private readonly userStateService = inject(UserStateService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(TranslationService);
 
   // Raw data signals
   readonly allTests = signal<StudentExamTestItem[]>([]);
@@ -155,7 +158,7 @@ export class Tt01ExamListComponent implements OnInit {
           seriesId: meta?.id || test.seriesId || 0,
           seriesCode: rawSeries,
           seriesName: meta?.name || rawSeries,
-          description: meta?.desc || `Bộ đề thi TOEIC chuẩn ${meta?.name || rawSeries}`,
+          description: meta?.desc || '',
           tests: []
         });
       }
@@ -299,6 +302,18 @@ export class Tt01ExamListComponent implements OnInit {
     if (match) return match[0];
     if (seriesCode?.toUpperCase().includes('HACKER')) return 'PRO';
     return 'ETS';
+  }
+
+  displayTestTitle(test: StudentExamTestItem): string {
+    return this.i18n.currentLang() === 'vi' ? (test.titleVi || test.title) : test.title;
+  }
+
+  displaySeriesDescription(group: ExamSeriesGroup): string {
+    const description = group.description?.trim();
+    if (!description || (this.i18n.currentLang() === 'en' && /[\u00C0-\u1EF9]/u.test(description))) {
+      return this.i18n.translate('examCatalog.seriesDescription', { series: group.seriesName });
+    }
+    return description;
   }
 
   private isAuthenticated(): boolean {

@@ -19,7 +19,8 @@
           }
         </div>
         <p class="subtitle">
-          Bộ đề: <strong>{{ test()?.series || 'Chưa gán' }}</strong> • Mã test: <strong>{{ test()?.testCode }}</strong> •
+          Bộ đề: <strong>{{ test()?.series || 'Chưa gán' }}</strong> • Mã test: <strong>{{ test()?.testCode }}</strong>
+          •
           Số câu: <strong>{{ questions().length }}/{{ test()?.totalQuestions }}</strong>
         </p>
       </div>
@@ -110,41 +111,41 @@
         <div class="panel-body single-line-form">
           <div class="form-row-line">
             <label class="field-label">Mã đề thi (Unique Test Code):</label>
-            <input type="text" class="form-control" [value]="test()?.testCode" readonly />
+            <input type="text" class="form-control" [value]="test()?.testCode" readonly/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Tiêu đề đề thi (Tiếng Anh):</label>
-            <input type="text" class="form-control" [value]="test()?.title" readonly />
+            <input type="text" class="form-control" [value]="test()?.title" readonly/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Tiêu đề đề thi (Tiếng Việt):</label>
-            <input type="text" class="form-control" [value]="test()?.titleVi || 'Chưa cập nhật'" readonly />
+            <input type="text" class="form-control" [value]="test()?.titleVi || 'Chưa cập nhật'" readonly/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Loại đề thi (Test Type):</label>
-            <input type="text" class="form-control" [value]="test()?.testType" readonly />
+            <input type="text" class="form-control" [value]="test()?.testType" readonly/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Bộ sách khảo thí (Series):</label>
-            <input type="text" class="form-control" [value]="test()?.series || 'Tự do'" readonly />
+            <input type="text" class="form-control" [value]="test()?.series || 'Tự do'" readonly/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Thời lượng làm bài (phút):</label>
-            <input type="number" class="form-control" [value]="test()?.durationMinutes" readonly />
+            <input type="number" class="form-control" [value]="test()?.durationMinutes" readonly/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Điểm mục tiêu (Target Score):</label>
-            <input type="number" class="form-control" [value]="test()?.targetScore || 700" readonly />
+            <input type="number" class="form-control" [value]="test()?.targetScore || 700" readonly/>
           </div>
 
           <div class="form-row-line">
-            <label class="field-label">Trạng thái hiện tại:</label>
+            <label class="field-label">{{ 'admin.colStatus' | translate }} hiện tại:</label>
             <div>
               <span class="status-badge" [attr.data-status]="test()?.status">
                 {{ test()?.status }}
@@ -159,32 +160,34 @@
         <div class="panel-body single-line-form">
           <div class="form-row-line">
             <label class="field-label">Mã đề thi (Unique Test Code):</label>
-            <input type="text" class="form-control" [value]="test()?.testCode" readonly style="background: #f1f5f9; cursor: not-allowed;" />
+            <input type="text" class="form-control" [value]="test()?.testCode" readonly
+                   style="background: #f1f5f9; cursor: not-allowed;"/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Tiêu đề đề thi (Tiếng Anh) *:</label>
-            <input type="text" class="form-control" [(ngModel)]="editTitle" placeholder="Nhập tiêu đề đề thi..." />
+            <input type="text" class="form-control" [(ngModel)]="editTitle" placeholder="Nhập tiêu đề đề thi..."/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Tiêu đề đề thi (Tiếng Việt):</label>
-            <input type="text" class="form-control" [(ngModel)]="editTitleVi" placeholder="Nhập tiêu đề tiếng Việt..." />
+            <input type="text" class="form-control" [(ngModel)]="editTitleVi" placeholder="Nhập tiêu đề tiếng Việt..."/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Bộ sách khảo thí (Series):</label>
-            <input type="text" class="form-control" [(ngModel)]="editSeries" placeholder="Ví dụ: ETS 2024, Hacker 3..." />
+            <input type="text" class="form-control" [(ngModel)]="editSeries"
+                   placeholder="Ví dụ: ETS 2024, Hacker 3..."/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Thời lượng làm bài (phút):</label>
-            <input type="number" class="form-control" [(ngModel)]="editDurationMinutes" min="15" max="180" />
+            <input type="number" class="form-control" [(ngModel)]="editDurationMinutes" min="15" max="180"/>
           </div>
 
           <div class="form-row-line">
             <label class="field-label">Điểm mục tiêu (Target Score):</label>
-            <input type="number" class="form-control" [(ngModel)]="editTargetScore" min="10" max="990" />
+            <input type="number" class="form-control" [(ngModel)]="editTargetScore" min="10" max="990"/>
           </div>
 
           <div class="form-row-line" style="display: flex; gap: 10px; margin-top: 10px;">
@@ -203,7 +206,7 @@
                 class="btn-top-action secondary"
                 (click)="cancelEditBasicInfo()"
               >
-                Hủy
+                {{ 'admin.btnCancel' | translate }}
               </button>
             </div>
           </div>
@@ -269,26 +272,27 @@
       <div class="panel-body table-wrap">
         @if (questions().length === 0) {
           <div class="empty-questions">
-            <p>Đề thi chưa có câu hỏi nào. Hãy bấm "Thêm Câu Từ Ngân Hàng" hoặc "Sinh Đề Ngẫu Nhiên" để gán câu hỏi vào đề.</p>
+            <p>Đề thi chưa có câu hỏi nào. Hãy bấm "Thêm Câu Từ Ngân Hàng" hoặc "Sinh Đề Ngẫu Nhiên" để gán câu hỏi vào
+              đề.</p>
           </div>
         } @else {
           <table class="items-table">
             <thead>
-              <tr>
-                <th style="width: 60px;">STT</th>
-                <th style="width: 80px;">PART</th>
-                <th style="width: 140px;">MÃ CÂU</th>
-                <th>NỘI DUNG CÂU HỎI</th>
-                <th style="width: 90px;">ĐÁP ÁN</th>
-                <th style="width: 110px;">ĐỘ KHÓ</th>
-                <th style="width: 140px;" class="text-right">THAO TÁC</th>
-              </tr>
+            <tr>
+              <th style="width: 60px;">STT</th>
+              <th style="width: 80px;">PART</th>
+              <th style="width: 140px;">MÃ CÂU</th>
+              <th>NỘI DUNG CÂU HỎI</th>
+              <th style="width: 90px;">ĐÁP ÁN</th>
+              <th style="width: 110px;">ĐỘ KHÓ</th>
+              <th style="width: 140px;" class="text-right">{{ 'admin.courseManagement.actions' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
               @for (item of questions(); track item.id; let idx = $index) {
                 <tr>
                   <td>
-                    <span class="order-num">#{{ item.displayOrder }}</span>
+                    <span class="order-num">{{ 'voucher.colNumber' | translate }}{{ item.displayOrder }}</span>
                   </td>
                   <td>
                     <span class="part-badge">Part {{ item.question.partNumber }}</span>
@@ -319,11 +323,12 @@
                           (click)="openEditQuestionModal(item)"
                           title="Sửa nội dung câu hỏi"
                         >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13"
+                               height="13">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                           </svg>
-                          <span>Sửa</span>
+                          <span>{{ 'admin.courseManagement.edit' | translate }}</span>
                         </button>
                         <button
                           type="button"
@@ -459,7 +464,9 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isPickerModalOpen.set(false)">Đóng</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isPickerModalOpen.set(false)">{{ 'admin.btnClose' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save"
@@ -483,28 +490,31 @@
         </div>
         <div class="modal-body">
           <p class="modal-desc">
-            Hệ thống sẽ bốc câu hỏi từ ngân hàng để lấp đầy đủ số lượng câu hỏi của đề ({{ test()?.totalQuestions }} câu). Part 3, 4, 6, 7 sẽ bốc theo chùm passage.
+            Hệ thống sẽ bốc câu hỏi từ ngân hàng để lấp đầy đủ số lượng câu hỏi của đề ({{ test()?.totalQuestions }}
+            câu). Part 3, 4, 6, 7 sẽ bốc theo chùm passage.
           </p>
           <div class="form-group">
             <label class="form-label">Tỷ lệ độ khó (%):</label>
             <div class="form-row-3">
               <div>
                 <label>Dễ (Easy):</label>
-                <input type="number" class="form-control" [(ngModel)]="randomDiffEasy" min="0" max="100" />
+                <input type="number" class="form-control" [(ngModel)]="randomDiffEasy" min="0" max="100"/>
               </div>
               <div>
                 <label>Trung bình (Med):</label>
-                <input type="number" class="form-control" [(ngModel)]="randomDiffMed" min="0" max="100" />
+                <input type="number" class="form-control" [(ngModel)]="randomDiffMed" min="0" max="100"/>
               </div>
               <div>
                 <label>Khó (Hard):</label>
-                <input type="number" class="form-control" [(ngModel)]="randomDiffHard" min="0" max="100" />
+                <input type="number" class="form-control" [(ngModel)]="randomDiffHard" min="0" max="100"/>
               </div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isRandomMatrixModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isRandomMatrixModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button type="button" class="btn-save" (click)="submitRandomMatrix()" [disabled]="isSubmittingRandomMatrix()">
             {{ isSubmittingRandomMatrix() ? 'Đang sinh câu hỏi...' : 'Xác Nhận Sinh' }}
           </button>
@@ -520,7 +530,8 @@
         <div class="modal-header">
           <div class="modal-title-wrap">
             <h3>Import Câu Hỏi Nhanh Bằng Excel</h3>
-            <span class="sub-badge">Đề thi: {{ test()?.testCode }} - {{ test()?.title }}</span>
+            <span class="sub-badge">{{ 'exam.result.testLabel' | translate }} {{ test()?.testCode }}
+              - {{ test()?.title }}</span>
           </div>
           <button type="button" class="btn-close" (click)="isExcelModalOpen.set(false)">×</button>
         </div>
@@ -535,7 +546,8 @@
               </svg>
               <div>
                 <strong>Hướng dẫn import:</strong>
-                <p>Sử dụng mẫu Excel chuẩn gồm các cột: Part, Mã câu, Nội dung, Đáp án A/B/C/D, Đáp án đúng, Độ khó, Mã bài đọc (cho câu chùm). Các câu hỏi được import sẽ tự động gán vào đề thi hiện tại.</p>
+                <p>Sử dụng mẫu Excel chuẩn gồm các cột: Part, Mã câu, Nội dung, Đáp án A/B/C/D, Đáp án đúng, Độ khó, Mã
+                  bài đọc (cho câu chùm). Các câu hỏi được import sẽ tự động gán vào đề thi hiện tại.</p>
               </div>
             </div>
             <button type="button" class="btn-template-dl" (click)="downloadExcelTemplate()">
@@ -564,7 +576,8 @@
                 <polyline points="9 15 12 12 15 15"></polyline>
               </svg>
               @if (excelFile) {
-                <p class="file-name"><strong>Tệp đã chọn:</strong> {{ excelFile.name }} ({{ (excelFile.size / 1024).toFixed(1) }} KB)</p>
+                <p class="file-name"><strong>Tệp đã chọn:</strong> {{ excelFile.name }}
+                  ({{ (excelFile.size / 1024).toFixed(1) }} KB)</p>
                 <span class="change-file">Nhấn để chọn tệp khác</span>
               } @else {
                 <p class="dropzone-title">Nhấp vào đây để chọn tệp Excel (.xlsx, .xls)</p>
@@ -586,7 +599,9 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isExcelModalOpen.set(false)">Đóng</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isExcelModalOpen.set(false)">{{ 'admin.btnClose' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save btn-excel-submit"
@@ -607,7 +622,7 @@
         <div class="modal-header">
           <div class="modal-title-wrap">
             <h3>Thêm Câu Hỏi Mới Vào Đề Thi</h3>
-            <span class="sub-badge">Đề thi: {{ test()?.testCode }} (Sẽ gán ở STT tiếp theo)</span>
+            <span class="sub-badge">{{ 'exam.result.testLabel' | translate }} {{ test()?.testCode }} (Sẽ gán ở STT tiếp theo)</span>
           </div>
           <button type="button" class="btn-close" (click)="isSingleModalOpen.set(false)">×</button>
         </div>
@@ -706,7 +721,7 @@
               </div>
               @if (singleImageUrl) {
                 <div class="img-preview-mini">
-                  <img [src]="singleImageUrl" alt="Xem trước ảnh" />
+                  <img [src]="singleImageUrl" alt="Xem trước ảnh"/>
                 </div>
               }
             </div>
@@ -766,20 +781,20 @@
               <label class="form-label required">Đáp án chính xác:</label>
               <div class="correct-radio-group">
                 <label class="radio-chip" [class.active]="singleCorrectOption === 'A'">
-                  <input type="radio" [(ngModel)]="singleCorrectOption" value="A" />
+                  <input type="radio" [(ngModel)]="singleCorrectOption" value="A"/>
                   <span>A</span>
                 </label>
                 <label class="radio-chip" [class.active]="singleCorrectOption === 'B'">
-                  <input type="radio" [(ngModel)]="singleCorrectOption" value="B" />
+                  <input type="radio" [(ngModel)]="singleCorrectOption" value="B"/>
                   <span>B</span>
                 </label>
                 <label class="radio-chip" [class.active]="singleCorrectOption === 'C'">
-                  <input type="radio" [(ngModel)]="singleCorrectOption" value="C" />
+                  <input type="radio" [(ngModel)]="singleCorrectOption" value="C"/>
                   <span>C</span>
                 </label>
                 @if (singlePartNumber !== 2) {
                   <label class="radio-chip" [class.active]="singleCorrectOption === 'D'">
-                    <input type="radio" [(ngModel)]="singleCorrectOption" value="D" />
+                    <input type="radio" [(ngModel)]="singleCorrectOption" value="D"/>
                     <span>D</span>
                   </label>
                 }
@@ -821,7 +836,9 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isSingleModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isSingleModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save"
@@ -842,7 +859,7 @@
         <div class="modal-header">
           <div class="modal-title-wrap">
             <h3>Thêm Chùm Câu Hỏi / Đoạn Văn (Passage)</h3>
-            <span class="sub-badge">Đề thi: {{ test()?.testCode }} - Áp dụng cho Part 3, 4, 6, 7</span>
+            <span class="sub-badge">{{ 'exam.result.testLabel' | translate }} {{ test()?.testCode }} - Áp dụng cho Part 3, 4, 6, 7</span>
           </div>
           <button type="button" class="btn-close" (click)="isGroupedModalOpen.set(false)">×</button>
         </div>
@@ -953,7 +970,7 @@
                 </div>
                 @if (groupedImageUrl) {
                   <div class="img-preview-mini">
-                    <img [src]="groupedImageUrl" alt="Xem trước ảnh đoạn văn" />
+                    <img [src]="groupedImageUrl" alt="Xem trước ảnh đoạn văn"/>
                   </div>
                 }
               </div>
@@ -997,22 +1014,22 @@
                   <div class="form-row-2">
                     <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'A'">
                       <span class="opt-prefix">A</span>
-                      <input type="text" class="form-control" placeholder="Đáp án A" [(ngModel)]="q.optionA" />
+                      <input type="text" class="form-control" placeholder="Đáp án A" [(ngModel)]="q.optionA"/>
                     </div>
                     <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'B'">
                       <span class="opt-prefix">B</span>
-                      <input type="text" class="form-control" placeholder="Đáp án B" [(ngModel)]="q.optionB" />
+                      <input type="text" class="form-control" placeholder="Đáp án B" [(ngModel)]="q.optionB"/>
                     </div>
                   </div>
 
                   <div class="form-row-2" style="margin-top: 8px;">
                     <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'C'">
                       <span class="opt-prefix">C</span>
-                      <input type="text" class="form-control" placeholder="Đáp án C" [(ngModel)]="q.optionC" />
+                      <input type="text" class="form-control" placeholder="Đáp án C" [(ngModel)]="q.optionC"/>
                     </div>
                     <div class="input-with-label" [class.correct-highlight]="q.correctOption === 'D'">
                       <span class="opt-prefix">D</span>
-                      <input type="text" class="form-control" placeholder="Đáp án D" [(ngModel)]="q.optionD" />
+                      <input type="text" class="form-control" placeholder="Đáp án D" [(ngModel)]="q.optionD"/>
                     </div>
                   </div>
 
@@ -1021,19 +1038,19 @@
                       <label class="form-label required">Đáp án đúng:</label>
                       <div class="correct-radio-group">
                         <label class="radio-chip" [class.active]="q.correctOption === 'A'">
-                          <input type="radio" [(ngModel)]="q.correctOption" value="A" />
+                          <input type="radio" [(ngModel)]="q.correctOption" value="A"/>
                           <span>A</span>
                         </label>
                         <label class="radio-chip" [class.active]="q.correctOption === 'B'">
-                          <input type="radio" [(ngModel)]="q.correctOption" value="B" />
+                          <input type="radio" [(ngModel)]="q.correctOption" value="B"/>
                           <span>B</span>
                         </label>
                         <label class="radio-chip" [class.active]="q.correctOption === 'C'">
-                          <input type="radio" [(ngModel)]="q.correctOption" value="C" />
+                          <input type="radio" [(ngModel)]="q.correctOption" value="C"/>
                           <span>C</span>
                         </label>
                         <label class="radio-chip" [class.active]="q.correctOption === 'D'">
-                          <input type="radio" [(ngModel)]="q.correctOption" value="D" />
+                          <input type="radio" [(ngModel)]="q.correctOption" value="D"/>
                           <span>D</span>
                         </label>
                       </div>
@@ -1067,7 +1084,9 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isGroupedModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isGroupedModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save"
@@ -1094,7 +1113,8 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Phần thi (Part):</label>
-              <input type="text" class="form-control" [value]="'Part ' + editingPartNumber" readonly style="background: #f1f5f9;" />
+              <input type="text" class="form-control" [value]="'Part ' + editingPartNumber" readonly
+                     style="background: #f1f5f9;"/>
             </div>
             <div class="form-group">
               <label class="form-label">Độ khó:</label>
@@ -1121,22 +1141,23 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Lựa chọn (A) *:</label>
-              <input type="text" class="form-control" placeholder="Đáp án A" [(ngModel)]="editingOptionA" />
+              <input type="text" class="form-control" placeholder="Đáp án A" [(ngModel)]="editingOptionA"/>
             </div>
             <div class="form-group">
               <label class="form-label">Lựa chọn (B) *:</label>
-              <input type="text" class="form-control" placeholder="Đáp án B" [(ngModel)]="editingOptionB" />
+              <input type="text" class="form-control" placeholder="Đáp án B" [(ngModel)]="editingOptionB"/>
             </div>
           </div>
 
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Lựa chọn (C) *:</label>
-              <input type="text" class="form-control" placeholder="Đáp án C" [(ngModel)]="editingOptionC" />
+              <input type="text" class="form-control" placeholder="Đáp án C" [(ngModel)]="editingOptionC"/>
             </div>
             <div class="form-group">
               <label class="form-label">Lựa chọn (D):</label>
-              <input type="text" class="form-control" placeholder="Đáp án D (bỏ trống nếu Part 2)" [(ngModel)]="editingOptionD" />
+              <input type="text" class="form-control" placeholder="Đáp án D (bỏ trống nếu Part 2)"
+                     [(ngModel)]="editingOptionD"/>
             </div>
           </div>
 
@@ -1152,13 +1173,13 @@
             </div>
             <div class="form-group">
               <label class="form-label">URL Audio (nếu có):</label>
-              <input type="text" class="form-control" placeholder="https://..." [(ngModel)]="editingAudioUrl" />
+              <input type="text" class="form-control" placeholder="https://..." [(ngModel)]="editingAudioUrl"/>
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label">URL Ảnh minh họa (nếu có):</label>
-            <input type="text" class="form-control" placeholder="https://..." [(ngModel)]="editingImageUrl" />
+            <input type="text" class="form-control" placeholder="https://..." [(ngModel)]="editingImageUrl"/>
           </div>
 
           <div class="form-group">
@@ -1183,7 +1204,9 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isEditQuestionModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isEditQuestionModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save"

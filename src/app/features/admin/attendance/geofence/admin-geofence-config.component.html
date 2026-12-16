@@ -1,240 +1,214 @@
 <div class="geofence-container">
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-left">
-      <h1 class="page-title">Cấu hình Vùng Geofence & Mạng Trung tâm</h1>
-      <p class="page-subtitle">Thiết lập tọa độ GPS, bán kính hợp lệ và dải IP nội bộ cho từng cơ sở để xác thực điểm danh (CC05)</p>
-    </div>
+  <div class="breadcrumb"><span>{{ 'admin.attendanceGeofence.attendance' | translate }}</span><span
+    class="material-symbols-outlined">chevron_right</span><strong>{{ 'admin.attendanceGeofence.title' | translate }}</strong>
   </div>
 
-  <!-- Alerts -->
+  <header class="geofence-hero">
+    <div class="hero-icon material-symbols-outlined">location_on</div>
+    <div class="hero-copy"><h1>{{ 'admin.attendanceGeofence.title' | translate }}</h1>
+      <p>{{ 'admin.attendanceGeofence.subtitle' | translate }}</p></div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-radar"></div>
+      <span class="material-symbols-outlined hero-pin">location_on</span><span
+      class="material-symbols-outlined hero-building">account_balance</span><i class="hero-tree tree-one"></i><i
+      class="hero-tree tree-two"></i></div>
+  </header>
+
   @if (successMessage()) {
-    <div class="alert-box alert-success">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-      </svg>
-      <span>{{ successMessage() }}</span>
-    </div>
+    <div class="alert-box alert-success"><span
+      class="material-symbols-outlined">check_circle</span><span>{{ successMessage() }}</span></div>
   }
-
   @if (errorMessage()) {
-    <div class="alert-box alert-danger">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
-      <span>{{ errorMessage() }}</span>
-    </div>
+    <div class="alert-box alert-danger"><span
+      class="material-symbols-outlined">error</span><span>{{ errorMessage() }}</span></div>
   }
 
-  <!-- Main Layout Grid -->
   <div class="layout-grid">
-    <!-- Left Column: Campus Selector List -->
-    <div class="campus-sidebar">
-      <h3 class="sidebar-title">Danh sách Cơ sở đào tạo</h3>
+    <aside class="campus-sidebar">
+      <div class="sidebar-heading"><h2><span
+        class="material-symbols-outlined">domain</span>{{ 'admin.attendanceGeofence.campusList' | translate }}</h2><span
+        class="campus-count">{{ campuses().length }}</span></div>
       @if (isLoading()) {
-        <div class="loading-state">
-          <span class="spinner"></span>
+        <div class="loading-state"><span class="spinner"></span></div>
+      } @else if (!campuses().length) {
+        <div class="empty-state"><span
+          class="material-symbols-outlined">location_off</span>{{ 'admin.attendanceGeofence.noCampuses' | translate }}
         </div>
       } @else {
         <div class="campus-list">
-          @for (c of campuses(); track c.id) {
-            <button
-              type="button"
-              class="campus-item"
-              [class.active]="selectedCampus()?.id === c.id"
-              (click)="selectCampus(c)"
-            >
-              <div class="campus-item-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-              </div>
-              <div class="campus-item-info">
-                <span class="campus-name">{{ c.name }}</span>
-                <span class="campus-code">{{ c.code }} · Bán kính: {{ c.geofenceRadiusMeters || 200 }}m</span>
-              </div>
+          @for (campus of campuses(); track campus.id) {
+            <button type="button" class="campus-item" [class.active]="selectedCampus()?.id === campus.id"
+                    (click)="selectCampus(campus)">
+              <span class="campus-thumb"><span class="material-symbols-outlined">account_balance</span></span>
+              <span class="campus-item-info"><strong>{{ campus.name }}</strong><small><span
+                class="material-symbols-outlined">location_on</span>{{ campus.code }}
+                <i>·</i> {{ 'admin.attendanceGeofence.radiusLabel' | translate }} {{ campus.geofenceRadiusMeters || 200 }}
+                m</small></span>
+              <span class="campus-state" [class.inactive]="campus.status !== 'ACTIVE'">{{ campus.status }}</span>
             </button>
           }
         </div>
       }
-    </div>
+    </aside>
 
-    <!-- Right Column: Form & Visual Preview -->
-    <div class="config-content">
+    <main class="config-content">
       @if (selectedCampus(); as campus) {
-        <div class="config-card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Cấu hình Geofence: {{ campus.name }}</h2>
-              <p class="card-subtitle">{{ campus.address }}</p>
-            </div>
-            <span class="badge-status">{{ campus.status }}</span>
-          </div>
+        <section class="config-card">
+          <header class="campus-header">
+            <span class="campus-header-icon material-symbols-outlined">location_city</span>
+            <div class="campus-header-copy">
+              <h2>{{ 'admin.attendanceGeofence.configure' | translate:{name: campus.name} }}</h2>
+              <p><span class="material-symbols-outlined">location_on</span>{{ campus.address }}
+                <i>·</i> {{ campus.code }}</p></div>
+            <span class="active-state"><i></i>{{ campus.status }}</span>
+          </header>
 
-          <!-- GPS Notification -->
+          <nav class="config-tabs" [attr.aria-label]="'admin.attendanceGeofence.tabLabel' | translate">
+            <button type="button" [class.active]="activeTab() === 'configuration'" (click)="setTab('configuration')">
+              <span
+                class="material-symbols-outlined">settings</span>{{ 'admin.attendanceGeofence.configurationTab' | translate }}
+            </button>
+            <button type="button" [class.active]="activeTab() === 'map'" (click)="setTab('map')"><span
+              class="material-symbols-outlined">location_searching</span>{{ 'admin.attendanceGeofence.mapTab' | translate }}
+            </button>
+            <button type="button" [class.active]="activeTab() === 'history'" (click)="setTab('history')"><span
+              class="material-symbols-outlined">schedule</span>{{ 'admin.attendanceGeofence.historyTab' | translate }}
+            </button>
+          </nav>
+
           @if (gpsNotice()) {
-            <div class="alert-box alert-info">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              <span>{{ gpsNotice() }}</span>
-            </div>
+            <div class="alert-box alert-info"><span
+              class="material-symbols-outlined">info</span><span>{{ gpsNotice() }}</span></div>
           }
 
-          <form [formGroup]="geofenceForm" (ngSubmit)="onSave()" class="form-body">
-            <!-- Coordinates Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <h4 class="section-label">1. Tọa độ tâm cơ sở (GPS Coordinates)</h4>
-                <button
-                  type="button"
-                  class="btn-fetch-gps"
-                  (click)="fetchCurrentGps()"
-                  title="Lấy tọa độ hiện tại của bạn qua GPS trình duyệt"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-                  </svg>
-                  Lấy vị trí GPS hiện tại
+          @if (activeTab() === 'configuration') {
+            <div class="configuration-layout">
+              <form [formGroup]="geofenceForm" (ngSubmit)="onSave()" class="config-form">
+                <section class="form-section">
+                  <div class="section-heading"><span class="material-symbols-outlined">my_location</span>
+                    <h3>{{ 'admin.attendanceGeofence.coordinates' | translate }}</h3></div>
+                  <div class="coordinate-grid">
+                    <label class="form-group"><span
+                      class="form-label">{{ 'admin.attendanceGeofence.latitude' | translate }} <b>*</b></span><input
+                      type="number" step="0.000001" formControlName="latitude" class="form-input"
+                      placeholder="21.005965"/></label>
+                    <label class="form-group"><span
+                      class="form-label">{{ 'admin.attendanceGeofence.longitude' | translate }} <b>*</b></span><input
+                      type="number" step="0.000001" formControlName="longitude" class="form-input"
+                      placeholder="105.843124"/></label>
+                    <button type="button" class="outline-action gps-action" (click)="fetchCurrentGps()"><span
+                      class="material-symbols-outlined">my_location</span>{{ 'admin.attendanceGeofence.fetchGps' | translate }}
+                    </button>
+                  </div>
+                </section>
+
+                <section class="form-section">
+                  <div class="section-heading"><span class="material-symbols-outlined">radar</span>
+                    <h3>{{ 'admin.attendanceGeofence.radiusSection' | translate }}</h3></div>
+                  <div class="radius-row"><label class="form-group"><span
+                    class="form-label">{{ 'admin.attendanceGeofence.radius' | translate }}</span><input type="number"
+                                                                                                        formControlName="geofenceRadiusMeters"
+                                                                                                        min="20"
+                                                                                                        max="5000"
+                                                                                                        class="form-input"/></label><span
+                    class="radius-valid"><span
+                    class="material-symbols-outlined">sensors</span>{{ 'admin.attendanceGeofence.scanRadius' | translate }}
+                    <strong>{{ geofenceForm.get('geofenceRadiusMeters')?.value || 200 }} m</strong></span></div>
+                  <p class="field-hint"><span
+                    class="material-symbols-outlined">info</span>{{ 'admin.attendanceGeofence.radiusHint' | translate }}
+                  </p>
+                </section>
+
+                <section class="form-section network-section">
+                  <div class="section-heading"><span class="material-symbols-outlined">wifi</span>
+                    <h3>{{ 'admin.attendanceGeofence.networkSection' | translate }}</h3></div>
+                  <div class="form-group"><span
+                    class="form-label">{{ 'admin.attendanceGeofence.allowedIp' | translate }}</span>
+                    <div class="input-action-row"><input type="text" formControlName="allowedIpRanges"
+                                                         [placeholder]="'admin.attendanceGeofence.ipPlaceholder' | translate"
+                                                         class="form-input"/>
+                      <button type="button" class="outline-action" (click)="fetchCurrentNetworkIp()"
+                              [disabled]="isFetchingIp()"><span
+                        class="material-symbols-outlined">{{ isFetchingIp() ? 'progress_activity' : 'wifi' }}</span>{{ isFetchingIp() ? ('admin.attendanceGeofence.fetchingIp' | translate) : ('admin.attendanceGeofence.fetchIp' | translate) }}
+                      </button>
+                    </div>
+                    <small class="field-hint">{{ 'admin.attendanceGeofence.ipHint' | translate }}</small></div>
+                  <label class="form-group"><span
+                    class="form-label">{{ 'admin.attendanceGeofence.wifiName' | translate }}</span><input type="text"
+                                                                                                          formControlName="allowedWifiSsid"
+                                                                                                          [placeholder]="'admin.attendanceGeofence.wifiPlaceholder' | translate"
+                                                                                                          class="form-input"/></label>
+                  <label class="network-toggle"><input type="checkbox" formControlName="isNetworkEnforced"/><span
+                    class="toggle-ui"></span><span><strong>{{ 'admin.attendanceGeofence.requireNetwork' | translate }}</strong><small>{{ 'admin.attendanceGeofence.requireNetworkHint' | translate }}</small></span></label>
+                </section>
+
+                <div class="form-actions">
+                  <button type="button" class="cancel-button" (click)="cancelChanges()"><span
+                    class="material-symbols-outlined">close</span>{{ 'admin.attendanceGeofence.cancel' | translate }}
+                  </button>
+                  <button type="submit" class="save-button" [disabled]="isSaving() || geofenceForm.invalid"><span
+                    class="material-symbols-outlined">{{ isSaving() ? 'progress_activity' : 'save' }}</span>{{ isSaving() ? ('admin.attendanceGeofence.saving' | translate) : ('admin.attendanceGeofence.save' | translate) }}
+                  </button>
+                </div>
+              </form>
+
+              <aside class="map-column">
+                <ng-container *ngTemplateOutlet="mapPreview"></ng-container>
+                <div class="map-summary">
+                  <div><span
+                    class="material-symbols-outlined">location_on</span><span><strong>{{ campus.name }}</strong><small>{{ 'admin.attendanceGeofence.radiusLabel' | translate }} {{ geofenceForm.get('geofenceRadiusMeters')?.value || 200 }}
+                    m</small></span></div>
+                  <span class="map-coordinates">{{ geofenceForm.get('latitude')?.value | number:'1.4-6' }}
+                    , {{ geofenceForm.get('longitude')?.value | number:'1.4-6' }}</span></div>
+              </aside>
+            </div>
+          } @else if (activeTab() === 'map') {
+            <div class="map-tab-content">
+              <ng-container *ngTemplateOutlet="mapPreview"></ng-container>
+              <div class="map-tab-info"><h3>{{ campus.name }}</h3>
+                <p>{{ campus.address }}</p>
+                <div>
+                  <span><small>{{ 'admin.attendanceGeofence.latitude' | translate }}</small><strong>{{ geofenceForm.get('latitude')?.value }}</strong></span><span><small>{{ 'admin.attendanceGeofence.longitude' | translate }}</small><strong>{{ geofenceForm.get('longitude')?.value }}</strong></span><span><small>{{ 'admin.attendanceGeofence.radius' | translate }}</small><strong>{{ geofenceForm.get('geofenceRadiusMeters')?.value || 200 }}
+                  m</strong></span></div>
+                <button type="button" class="save-button" (click)="setTab('configuration')"><span
+                  class="material-symbols-outlined">edit_location_alt</span>{{ 'admin.attendanceGeofence.editConfiguration' | translate }}
                 </button>
               </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="latInput" class="form-label">Vĩ độ (Latitude) <span class="required">*</span></label>
-                  <input
-                    id="latInput"
-                    type="number"
-                    step="0.000001"
-                    formControlName="latitude"
-                    class="form-input"
-                    placeholder="10.776889"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="lngInput" class="form-label">Kinh độ (Longitude) <span class="required">*</span></label>
-                  <input
-                    id="lngInput"
-                    type="number"
-                    step="0.000001"
-                    formControlName="longitude"
-                    class="form-input"
-                    placeholder="106.700806"
-                  />
-                </div>
-              </div>
             </div>
-
-            <!-- Radius Section -->
-            <div class="form-section">
-              <h4 class="section-label">2. Bán kính định vị hợp lệ (Geofence Radius)</h4>
-              <div class="radius-control-row">
-                <div class="form-group flex-1">
-                  <label for="radiusInput" class="form-label">Khoảng cách cho phép điểm danh (mét)</label>
-                  <input
-                    id="radiusInput"
-                    type="number"
-                    formControlName="geofenceRadiusMeters"
-                    min="20"
-                    max="5000"
-                    class="form-input"
-                  />
+          } @else {
+            <section class="history-panel"><span class="history-icon material-symbols-outlined">history</span>
+              <h3>{{ 'admin.attendanceGeofence.historyTitle' | translate }}</h3>
+              <p>{{ 'admin.attendanceGeofence.historyDescription' | translate }}</p>@if (campus.updatedAt) {
+                <article class="history-entry"><span class="material-symbols-outlined">edit_note</span>
+                  <div>
+                    <strong>{{ 'admin.attendanceGeofence.lastUpdated' | translate }}</strong><small>{{ campus.updatedAt | date:'dd/MM/yyyy HH:mm' }}</small>
+                  </div>
+                  <span class="history-current">{{ 'admin.attendanceGeofence.currentRecord' | translate }}</span>
+                </article>
+              } @else {
+                <div class="empty-history"><span
+                  class="material-symbols-outlined">history_toggle_off</span>{{ 'admin.attendanceGeofence.noHistory' | translate }}
                 </div>
-                <div class="radius-visual-badge">
-                  <span>Vùng quét:</span>
-                  <strong>±{{ geofenceForm.get('geofenceRadiusMeters')?.value || 200 }} mét</strong>
-                </div>
-              </div>
-              <p class="field-hint">Khuyến nghị từ 150m – 300m để bù trừ sai số định vị GPS của thiết bị di động.</p>
-            </div>
-
-            <!-- Network Validation Section -->
-            <div class="form-section">
-              <div class="section-header">
-                <h4 class="section-label">3. Kiểm thực mạng trung tâm (Network Validation)</h4>
-                <button
-                  type="button"
-                  class="btn-fetch-gps"
-                  (click)="fetchCurrentNetworkIp()"
-                  [disabled]="isFetchingIp()"
-                  title="Lấy địa chỉ IP mạng công cộng mà máy Admin đang kết nối"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
-                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
-                  </svg>
-                  @if (isFetchingIp()) {
-                    Đang lấy IP...
-                  } @else {
-                    Lấy IP mạng hiện tại
-                  }
-                </button>
-              </div>
-              <div class="form-group">
-                <label for="ipInput" class="form-label">Dải IP hoặc danh sách IP công cộng cho phép</label>
-                <input
-                  id="ipInput"
-                  type="text"
-                  formControlName="allowedIpRanges"
-                  placeholder="Ví dụ: 14.162.144.0/24, 118.69.182.20"
-                  class="form-input"
-                />
-                <span class="field-hint">Bấm "Lấy IP mạng hiện tại" hoặc phân cách các IP/CIDR bằng dấu phẩy.</span>
-              </div>
-
-              <div class="form-group">
-                <label for="ssidInput" class="form-label">Tên Wi-Fi trung tâm (SSID)</label>
-                <input
-                  id="ssidInput"
-                  type="text"
-                  formControlName="allowedWifiSsid"
-                  placeholder="Ví dụ: TREK_TOEIC_STAFF"
-                  class="form-input"
-                />
-              </div>
-
-              <div class="checkbox-group">
-                <label class="checkbox-label">
-                  <input type="checkbox" formControlName="isNetworkEnforced" class="checkbox-input" />
-                  <span class="checkbox-text">
-                    <strong>Bắt buộc khớp IP mạng trung tâm</strong>
-                    <small>Nếu bật, giáo viên bắt buộc phải kết nối đúng mạng IP cơ sở mới được ghi nhận ĐÚNG GIỜ.</small>
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="form-actions">
-              <button
-                type="submit"
-                class="btn btn-save"
-                [disabled]="isSaving() || geofenceForm.invalid"
-              >
-                @if (isSaving()) {
-                  <span class="spinner-sm"></span> Đang lưu cấu hình...
-                } @else {
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                  Lưu cấu hình Vùng Geofence
-                }
-              </button>
-            </div>
-          </form>
-        </div>
+              }</section>
+          }
+        </section>
+      } @else if (!isLoading()) {
+        <section class="config-empty"><span class="material-symbols-outlined">location_off</span>
+          <h2>{{ 'admin.attendanceGeofence.noSelection' | translate }}</h2>
+          <p>{{ 'admin.attendanceGeofence.selectCampus' | translate }}</p></section>
       }
-    </div>
+    </main>
   </div>
+
+  <ng-template #mapPreview>
+    <div class="map-preview">
+      <div class="map-frame">
+        <iframe [src]="mapEmbedUrl()"
+                [title]="'admin.attendanceGeofence.mapPreview' | translate:{name: selectedCampus()?.name || ''}"
+                loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <small class="map-attribution">Google Maps
+        · {{ 'admin.attendanceGeofence.addressDataAttribution' | translate }}</small>
+    </div>
+  </ng-template>
 </div>

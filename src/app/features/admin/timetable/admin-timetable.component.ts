@@ -1,18 +1,18 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TimetableService } from '../../../core/services/timetable.service';
-import { Campus } from '../../../core/models/classroom.model';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {TimetableService} from '../../../core/services/timetable.service';
+import {Campus} from '../../../core/models/classroom.model';
 import {
   TimetableGridResponse,
   TimetableSession
 } from '../../../core/models/timetable.model';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { SessionCoordinationModalComponent } from '../classes/modals/session-coordination-modal.component';
-import { ScheduledSession } from '../../../core/models/class-management.model';
-import { hasSessionStarted } from '../../../core/utils/session-time';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {SessionCoordinationModalComponent} from '../classes/modals/session-coordination-modal.component';
+import {ScheduledSession} from '../../../core/models/class-management.model';
+import {hasSessionStarted} from '../../../core/utils/session-time';
 
 @Component({
   selector: 'app-admin-timetable',
@@ -42,9 +42,9 @@ export class AdminTimetableComponent implements OnInit {
   readonly isSessionModalOpen = signal<boolean>(false);
 
   readonly campusOptions: { label: string; value: Campus | 'ALL' }[] = [
-    { label: 'Tất Cả Cơ Sở', value: 'ALL' },
-    { label: 'Cơ Sở Cầu Giấy', value: 'CAU_GIAY' },
-    { label: 'Cơ Sở Bách Khoa', value: 'BACH_KHOA' }
+    {label: 'admin.timetable.allCampuses', value: 'ALL'},
+    {label: 'admin.timetable.campusCG', value: 'CAU_GIAY'},
+    {label: 'admin.timetable.campusBK', value: 'BACH_KHOA'}
   ];
 
   ngOnInit(): void {
@@ -81,7 +81,7 @@ export class AdminTimetableComponent implements OnInit {
       },
       error: err => {
         console.error('Failed to load timetable:', err);
-        this.errorMessage.set('Không thể tải dữ liệu thời khóa biểu. Vui lòng thử lại!');
+        this.errorMessage.set(this.translationService.translate('admin.timetable.loadError'));
         this.isLoading.set(false);
       }
     });
@@ -129,7 +129,7 @@ export class AdminTimetableComponent implements OnInit {
     const kw = this.filterKeyword().trim().toLowerCase();
     if (!kw) return false;
     return (!!session.classCode && session.classCode.toLowerCase().includes(kw)) ||
-           (!!session.teacherName && session.teacherName.toLowerCase().includes(kw));
+      (!!session.teacherName && session.teacherName.toLowerCase().includes(kw));
   }
 
   prevWeek(): void {
@@ -225,7 +225,7 @@ export class AdminTimetableComponent implements OnInit {
       },
       error: err => {
         console.error('Failed to export Excel:', err);
-        this.errorMessage.set('Xuất file Excel thất bại. Vui lòng thử lại!');
+        this.errorMessage.set(this.translationService.translate('admin.timetable.exportError'));
         this.isExporting.set(false);
       }
     });

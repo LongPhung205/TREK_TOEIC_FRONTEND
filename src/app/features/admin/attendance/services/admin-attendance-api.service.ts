@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
-import { ApiResponse } from '../../../../core/models/api-response.model';
+import {Injectable} from '@angular/core';
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {Observable} from 'rxjs';
+import {environment} from '../../../../../environments/environment';
+import {ApiResponse} from '../../../../core/models/api-response.model';
 import {
   AttendanceAdjustmentItem,
   AttendanceRecordDetail,
@@ -33,6 +33,9 @@ export interface CampusItem {
   allowedIpRanges?: string;
   allowedWifiSsid?: string;
   isNetworkEnforced?: boolean;
+  classroomCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface UpdateCampusGeofencePayload {
@@ -63,7 +66,8 @@ export class AdminAttendanceApiService {
 
   private readonly baseUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+  }
 
   // --- CC04: ATTENDANCE MONITOR & RECORDS ---
 
@@ -89,7 +93,7 @@ export class AdminAttendanceApiService {
 
     return this.http.get<ApiResponse<PageResponse<AttendanceRecordDetail>>>(
       `${this.baseUrl}/admin/attendance`,
-      { params }
+      {params}
     );
   }
 
@@ -105,7 +109,7 @@ export class AdminAttendanceApiService {
 
     return this.http.get<ApiResponse<PageResponse<AttendanceAdjustmentItem>>>(
       `${this.baseUrl}/admin/attendance/adjustments`,
-      { params }
+      {params}
     );
   }
 
@@ -162,7 +166,10 @@ export class AdminAttendanceApiService {
     return this.http.get<ApiResponse<WebAuthnCredentialItem[]>>(`${this.baseUrl}/admin/webauthn/credentials`);
   }
 
-  updatePasskey(id: number, payload: { credentialNickname?: string; isActive?: boolean }): Observable<ApiResponse<WebAuthnCredentialItem>> {
+  updatePasskey(id: number, payload: {
+    credentialNickname?: string;
+    isActive?: boolean
+  }): Observable<ApiResponse<WebAuthnCredentialItem>> {
     return this.http.put<ApiResponse<WebAuthnCredentialItem>>(`${this.baseUrl}/admin/webauthn/credentials/${id}`, payload);
   }
 

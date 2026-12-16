@@ -237,5 +237,5 @@ export interface StudentResultsSummary {
   listeningScore?: number | null;
   readingScore?: number | null;
   improvement?: number | null;
-  scoreTrend: { submittedAt: string; testTitle: string; totalScore: number }[];
+  scoreTrend: { submittedAt: string; testTitle: string; totalScore: number; totalCorrect: number; totalQuestions: number }[];
 }

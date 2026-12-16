@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ClassManagementService } from '../../../core/services/class-management.service';
-import { CourseService } from '../../../core/services/course.service';
-import { ClassroomService } from '../../../core/services/classroom.service';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal, computed} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {ClassManagementService} from '../../../core/services/class-management.service';
+import {CourseService} from '../../../core/services/course.service';
+import {ClassroomService} from '../../../core/services/classroom.service';
 import {
   ClassFilter,
   ClassKpiStats,
@@ -21,12 +21,12 @@ import {
   TransferStatus,
   UpdateClassPayload
 } from '../../../core/models/class-management.model';
-import { CourseSummary, TeacherSummary } from '../../../core/models/course.model';
-import { CampusItem, Classroom, RoomType } from '../../../core/models/classroom.model';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { hasSessionStarted } from '../../../core/utils/session-time';
-import { SessionCoordinationModalComponent } from './modals/session-coordination-modal.component';
+import {CourseSummary, TeacherSummary} from '../../../core/models/course.model';
+import {CampusItem, Classroom, RoomType} from '../../../core/models/classroom.model';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {hasSessionStarted} from '../../../core/utils/session-time';
+import {SessionCoordinationModalComponent} from './modals/session-coordination-modal.component';
 
 interface ScheduleFormItem {
   dayOfWeek: number;
@@ -62,12 +62,14 @@ export class AdminClassesComponent implements OnInit {
   readonly teachers = signal<TeacherSummary[]>([]);
   readonly availableRooms = signal<Classroom[]>([]);
   readonly campuses = signal<CampusItem[]>([]);
+
   roomsForSelectedCampus(): Classroom[] {
     const campus = this.formCampus;
     return campus
       ? this.availableRooms().filter(room => room.campus === campus && room.roomType === 'OFFLINE')
       : [];
   }
+
   readonly isLoading = signal<boolean>(true);
 
   readonly successMessage = signal<string | null>(null);
@@ -210,11 +212,11 @@ export class AdminClassesComponent implements OnInit {
   customStartTime = '19:00';
   customEndTime = '21:00';
   readonly timePresets = [
-    { label: 'Sáng sớm', start: '06:00', end: '08:00' },
-    { label: 'Buổi sáng', start: '08:00', end: '10:00' },
-    { label: 'Buổi chiều', start: '14:00', end: '16:00' },
-    { label: 'Buổi tối', start: '19:00', end: '21:00' },
-    { label: 'Tối muộn', start: '20:00', end: '22:00' }
+    {label: 'admin.classManagement.earlyMorning', start: '06:00', end: '08:00'},
+    {label: 'admin.classManagement.morning', start: '08:00', end: '10:00'},
+    {label: 'admin.classManagement.afternoon', start: '14:00', end: '16:00'},
+    {label: 'admin.classManagement.evening', start: '19:00', end: '21:00'},
+    {label: 'admin.classManagement.lateEvening', start: '20:00', end: '22:00'}
   ];
 
   // Preview schedule
@@ -228,13 +230,13 @@ export class AdminClassesComponent implements OnInit {
 
   // Weekday options ( chuẩn VN 2 = Thứ Hai .. 8 = Chủ Nhật)
   readonly weekdayOptions = [
-    { value: 2, label: 'Thứ Hai' },
-    { value: 3, label: 'Thứ Ba' },
-    { value: 4, label: 'Thứ Tư' },
-    { value: 5, label: 'Thứ Năm' },
-    { value: 6, label: 'Thứ Sáu' },
-    { value: 7, label: 'Thứ Bảy' },
-    { value: 8, label: 'Chủ Nhật' }
+    {value: 2, label: 'admin.classManagement.monday'},
+    {value: 3, label: 'admin.classManagement.tuesday'},
+    {value: 4, label: 'admin.classManagement.wednesday'},
+    {value: 5, label: 'admin.classManagement.thursday'},
+    {value: 6, label: 'admin.classManagement.friday'},
+    {value: 7, label: 'admin.classManagement.saturday'},
+    {value: 8, label: 'admin.classManagement.sunday'}
   ];
 
   ngOnInit(): void {
@@ -326,7 +328,7 @@ export class AdminClassesComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: () => {
-        this.errorMessage.set('Không thể tải danh sách lớp học');
+        this.errorMessage.set(this.translationService.translate('admin.classManagement.loadClassesError'));
         this.isLoading.set(false);
       }
     });
@@ -419,7 +421,7 @@ export class AdminClassesComponent implements OnInit {
   }
 
   onSessionCoordinated(updated: ScheduledSession): void {
-    this.successMessage.set(`Đã điều phối ca học #${updated.sessionNumber} thành công!`);
+    this.successMessage.set(this.translationService.translate('admin.classManagement.coordinateSuccess', {session: updated.sessionNumber}));
     const cls = this.selectedClassForDrawer();
     if (cls) {
       this.openDrawer(cls);
@@ -625,7 +627,7 @@ export class AdminClassesComponent implements OnInit {
         }
       },
       error: error => {
-        this.modalError.set(error.error?.message || 'Không thể tạo mã lớp tự động. Vui lòng thử lại.');
+        this.modalError.set(error.error?.message || this.translationService.translate('admin.classManagement.autoCodeError'));
       }
     });
   }
@@ -639,7 +641,7 @@ export class AdminClassesComponent implements OnInit {
     this.formCampus = campus;
     this.formCampusChanged = true;
     this.formRoomId = undefined;
-    this.formSchedules = this.formSchedules.map(schedule => ({ ...schedule, defaultClassroomId: undefined }));
+    this.formSchedules = this.formSchedules.map(schedule => ({...schedule, defaultClassroomId: undefined}));
   }
 
   onRoomChange(roomId?: number): void {
@@ -648,7 +650,7 @@ export class AdminClassesComponent implements OnInit {
   }
 
   private applyRoomToSchedules(): void {
-    this.formSchedules = this.formSchedules.map(schedule => ({ ...schedule, defaultClassroomId: this.formRoomId }));
+    this.formSchedules = this.formSchedules.map(schedule => ({...schedule, defaultClassroomId: this.formRoomId}));
     this.previewResult.set(null);
   }
 
@@ -656,7 +658,7 @@ export class AdminClassesComponent implements OnInit {
     this.formLearningFormat = format;
     if (format === 'ONLINE') {
       this.formRoomId = undefined;
-      this.formSchedules = this.formSchedules.map(schedule => ({ ...schedule, defaultClassroomId: undefined }));
+      this.formSchedules = this.formSchedules.map(schedule => ({...schedule, defaultClassroomId: undefined}));
     }
   }
 
@@ -676,32 +678,32 @@ export class AdminClassesComponent implements OnInit {
 
   private validateScheduleSelection(): boolean {
     if (this.formSchedules.length === 0) {
-      this.modalError.set('Vui lòng chọn ít nhất một thứ trong tuần');
+      this.modalError.set(this.translationService.translate('admin.classManagement.weekdayRequired'));
       return false;
     }
     if (this.formSchedules.some(schedule => !schedule.startTime || !schedule.endTime || schedule.endTime <= schedule.startTime)) {
-      this.modalError.set('Giờ kết thúc phải sau giờ bắt đầu');
+      this.modalError.set(this.translationService.translate('admin.classManagement.endAfterStart'));
       return false;
     }
     if ((!this.isEditing() || this.formCampusChanged) && this.formLearningFormat !== 'ONLINE') {
       if (!this.formCampus) {
-        this.modalError.set('Vui lòng chọn cơ sở lớp học');
+        this.modalError.set(this.translationService.translate('admin.classManagement.campusRequired'));
         return false;
       }
       if (this.formSchedules.some(schedule => !schedule.defaultClassroomId)) {
-        this.modalError.set('Vui lòng chọn phòng cho tất cả ngày học');
+        this.modalError.set(this.translationService.translate('admin.classManagement.roomRequired'));
         return false;
       }
       if (this.formSchedules.some(schedule => {
         const room = this.availableRooms().find(item => item.id === Number(schedule.defaultClassroomId));
         return !room || room.campus !== this.formCampus || room.roomType !== 'OFFLINE';
       })) {
-        this.modalError.set('Phòng học phải thuộc cơ sở đã chọn');
+        this.modalError.set(this.translationService.translate('admin.classManagement.roomCampusMismatch'));
         return false;
       }
     }
     if (this.formSchedules.some(schedule => this.isRoomCapacityExceeded(schedule.defaultClassroomId))) {
-      this.modalError.set(`Phòng học phải có ít nhất ${this.formMaxStudents} chỗ`);
+      this.modalError.set(this.translationService.translate('admin.classManagement.roomCapacity', {capacity: this.formMaxStudents}));
       return false;
     }
     return true;
@@ -709,11 +711,11 @@ export class AdminClassesComponent implements OnInit {
 
   previewSchedule(): void {
     if (!this.formCourseId) {
-      this.modalError.set('Vui lòng chọn khóa học để xem trước lịch');
+      this.modalError.set(this.translationService.translate('admin.classManagement.courseRequiredPreview'));
       return;
     }
     if (!this.formStartDate) {
-      this.modalError.set('Vui lòng chọn ngày khai giảng');
+      this.modalError.set(this.translationService.translate('admin.classManagement.startRequired'));
       return;
     }
 
@@ -743,7 +745,7 @@ export class AdminClassesComponent implements OnInit {
       },
       error: err => {
         this.isPreviewLoading.set(false);
-        this.modalError.set(err.error?.message || 'Không thể xem trước lịch học');
+        this.modalError.set(err.error?.message || this.translationService.translate('admin.classManagement.previewError'));
       }
     });
   }
@@ -756,15 +758,15 @@ export class AdminClassesComponent implements OnInit {
 
   submitModal(): void {
     if (!this.formClassCode.trim()) {
-      this.modalError.set('Vui lòng nhập mã lớp học');
+      this.modalError.set(this.translationService.translate('admin.classManagement.classCodeRequired'));
       return;
     }
     if (!this.formClassName.trim()) {
-      this.modalError.set('Vui lòng nhập tên lớp học');
+      this.modalError.set(this.translationService.translate('admin.classManagement.classNameRequired'));
       return;
     }
     if (!this.formStartDate) {
-      this.modalError.set('Vui lòng chọn ngày khai giảng');
+      this.modalError.set(this.translationService.translate('admin.classManagement.startRequired'));
       return;
     }
     if (!this.validateScheduleSelection()) return;
@@ -795,13 +797,13 @@ export class AdminClassesComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.closeModal();
-          this.successMessage.set(`Cập nhật lớp học ${res.data?.classCode} thành công`);
+          this.successMessage.set(this.translationService.translate('admin.classManagement.updateSuccess', {code: res.data?.classCode}));
           this.loadStats();
           this.loadClasses();
         },
         error: err => {
           this.isSubmitting.set(false);
-          this.modalError.set(err.error?.message || 'Có lỗi xảy ra khi cập nhật lớp học');
+          this.modalError.set(err.error?.message || this.translationService.translate('admin.classManagement.updateError'));
         }
       });
     } else {
@@ -829,13 +831,16 @@ export class AdminClassesComponent implements OnInit {
             campus
           });
           const formattedFirstDate = this.formatDate(firstDate);
-          this.successMessage.set(`Mở lớp học ${res.data?.classCode} thành công! Buổi 1 bắt đầu ngày ${formattedFirstDate} (đã dãn cách né lễ).`);
+          this.successMessage.set(this.translationService.translate('admin.classManagement.openSuccess', {
+            code: res.data?.classCode,
+            date: formattedFirstDate
+          }));
           this.loadStats();
           this.loadClasses();
         },
         error: err => {
           this.isSubmitting.set(false);
-          this.modalError.set(err.error?.message || 'Có lỗi xảy ra khi mở lớp học');
+          this.modalError.set(err.error?.message || this.translationService.translate('admin.classManagement.openError'));
         }
       });
     }
@@ -857,7 +862,7 @@ export class AdminClassesComponent implements OnInit {
     const file = input.files[0];
 
     if (file.size > 10 * 1024 * 1024) {
-      this.modalError.set('Kích thước tệp vượt quá 10MB. Vui lòng chọn tệp nhỏ hơn.');
+      this.modalError.set(this.translationService.translate('admin.classManagement.fileTooLarge'));
       input.value = '';
       return;
     }
@@ -872,7 +877,7 @@ export class AdminClassesComponent implements OnInit {
       },
       error: err => {
         this.isUploadingBanner.set(false);
-        this.modalError.set(err.error?.message || 'Tải ảnh lên MinIO thất bại. Vui lòng thử lại.');
+        this.modalError.set(err.error?.message || this.translationService.translate('admin.classManagement.uploadError'));
         input.value = '';
       }
     });
@@ -905,13 +910,13 @@ export class AdminClassesComponent implements OnInit {
       next: () => {
         this.isDeleting.set(false);
         this.closeDeleteModal();
-        this.successMessage.set(`Đã xóa lớp học ${classItem.classCode} thành công`);
+        this.successMessage.set(this.translationService.translate('admin.classManagement.deleteSuccess', {code: classItem.classCode}));
         this.loadStats();
         this.loadClasses();
       },
       error: err => {
         this.isDeleting.set(false);
-        this.errorMessage.set(err.error?.message || 'Không thể xóa lớp học');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.classManagement.deleteError'));
       }
     });
   }
@@ -951,7 +956,7 @@ export class AdminClassesComponent implements OnInit {
         this.isTransfersLoading.set(false);
       },
       error: () => {
-        this.errorMessage.set('Không thể tải danh sách đơn chuyển lớp');
+        this.errorMessage.set(this.translationService.translate('admin.classManagement.loadTransfersError'));
         this.isTransfersLoading.set(false);
       }
     });
@@ -982,7 +987,7 @@ export class AdminClassesComponent implements OnInit {
   }
 
   setQuickRejectReason(reason: string): void {
-    this.rejectionReason.set(reason);
+    this.rejectionReason.set(this.translationService.translate('admin.classManagement.' + reason));
   }
 
   getStudentInitials(name?: string): string {
@@ -998,32 +1003,50 @@ export class AdminClassesComponent implements OnInit {
   }
 
   getDaysRemaining(expiredDateStr: string): { days: number; isExpired: boolean; isUrgent: boolean; label: string } {
-    if (!expiredDateStr) return { days: 0, isExpired: false, isUrgent: false, label: 'N/A' };
+    if (!expiredDateStr) return {days: 0, isExpired: false, isUrgent: false, label: 'N/A'};
     const exp = new Date(expiredDateStr).getTime();
     const now = new Date().getTime();
     const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
     if (diffDays < 0) {
-      return { days: Math.abs(diffDays), isExpired: true, isUrgent: true, label: `Quá hạn ${Math.abs(diffDays)} ngày` };
+      return {
+        days: Math.abs(diffDays),
+        isExpired: true,
+        isUrgent: true,
+        label: this.translationService.translate('admin.classManagement.expiredDays', {days: Math.abs(diffDays)})
+      };
     } else if (diffDays === 0) {
-      return { days: 0, isExpired: false, isUrgent: true, label: 'Hết hạn hôm nay' };
+      return {
+        days: 0,
+        isExpired: false,
+        isUrgent: true,
+        label: this.translationService.translate('admin.classManagement.expiresToday')
+      };
     } else {
-      return { days: diffDays, isExpired: false, isUrgent: diffDays <= 15, label: `Còn ${diffDays} ngày` };
+      return {
+        days: diffDays,
+        isExpired: false,
+        isUrgent: diffDays <= 15,
+        label: this.translationService.translate('admin.classManagement.daysLeft', {days: diffDays})
+      };
     }
   }
 
   approveTransfer(t: ClassTransfer): void {
-    if (!confirm(`Bạn có chắc muốn duyệt chuyển lớp cho học viên ${t.studentName} sang lớp ${t.toClassCode}?`)) {
+    if (!confirm(this.translationService.translate('admin.classManagement.approveConfirm', {
+      student: t.studentName,
+      classCode: t.toClassCode
+    }))) {
       return;
     }
     this.classService.approveTransfer(t.id).subscribe({
       next: () => {
-        this.successMessage.set(`Đã duyệt chuyển lớp cho học viên ${t.studentName} thành công. Sĩ số hai lớp đã được tự động cân bằng.`);
+        this.successMessage.set(this.translationService.translate('admin.classManagement.approveTransferSuccess', {student: t.studentName}));
         this.loadTransfers();
         this.loadClasses();
         this.loadStats();
       },
       error: err => {
-        this.errorMessage.set(err.error?.message || 'Không thể duyệt chuyển lớp');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.classManagement.approveTransferError'));
       }
     });
   }
@@ -1045,20 +1068,20 @@ export class AdminClassesComponent implements OnInit {
     if (!t) return;
     const reason = this.rejectionReason().trim();
     if (!reason) {
-      alert('Vui lòng nhập lý do từ chối');
+      alert(this.translationService.translate('admin.classManagement.rejectReasonRequired'));
       return;
     }
     this.isRejecting.set(true);
-    this.classService.rejectTransfer(t.id, { rejectionNote: reason }).subscribe({
+    this.classService.rejectTransfer(t.id, {rejectionNote: reason}).subscribe({
       next: () => {
         this.isRejecting.set(false);
         this.closeRejectModal();
-        this.successMessage.set(`Đã từ chối đơn chuyển lớp của học viên ${t.studentName}`);
+        this.successMessage.set(this.translationService.translate('admin.classManagement.rejectTransferSuccess', {student: t.studentName}));
         this.loadTransfers();
       },
       error: err => {
         this.isRejecting.set(false);
-        this.errorMessage.set(err.error?.message || 'Không thể từ chối chuyển lớp');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.classManagement.rejectTransferError'));
       }
     });
   }
@@ -1074,7 +1097,7 @@ export class AdminClassesComponent implements OnInit {
         this.isSuspensionsLoading.set(false);
       },
       error: () => {
-        this.errorMessage.set('Không thể tải danh sách hồ sơ bảo lưu');
+        this.errorMessage.set(this.translationService.translate('admin.classManagement.loadSuspensionsError'));
         this.isSuspensionsLoading.set(false);
       }
     });
@@ -1121,23 +1144,23 @@ export class AdminClassesComponent implements OnInit {
     const s = this.selectedSuspensionToResume();
     const targetClassId = this.selectedTargetClassId();
     if (!s || !targetClassId) {
-      alert('Vui lòng chọn lớp học tiếp nhận');
+      alert(this.translationService.translate('admin.classManagement.resumeTargetRequired'));
       return;
     }
 
     this.isResuming.set(true);
-    this.classService.resumeStudy(s.id, { targetClassId, note: this.resumeNote() }).subscribe({
+    this.classService.resumeStudy(s.id, {targetClassId, note: this.resumeNote()}).subscribe({
       next: () => {
         this.isResuming.set(false);
         this.closeResumeModal();
-        this.successMessage.set(`Đã kích hoạt học lại thành công cho học viên ${s.studentName}. Sĩ số lớp tiếp nhận đã được cộng 1.`);
+        this.successMessage.set(this.translationService.translate('admin.classManagement.resumeSuccess', {student: s.studentName}));
         this.loadSuspensions();
         this.loadClasses();
         this.loadStats();
       },
       error: err => {
         this.isResuming.set(false);
-        this.errorMessage.set(err.error?.message || 'Không thể kích hoạt học lại');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.classManagement.resumeError'));
       }
     });
   }

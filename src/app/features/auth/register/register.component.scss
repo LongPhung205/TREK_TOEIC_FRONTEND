@@ -140,38 +140,8 @@
 /* Social Login Grid */
 .social-login-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
-
-  .social-btn {
-    height: 34px;
-    padding: 0 0.65rem;
-    border-radius: 0.5rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #1e293b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-    }
-
-    .social-icon {
-      flex-shrink: 0;
-    }
-
-    .social-text {
-      font-size: 0.75rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-  }
 }
 
 /* Alert Notification Boxes */
@@ -640,12 +610,6 @@
     .auth-subtitle {
       font-size: 0.725rem;
       line-height: 1rem;
-    }
-  }
-
-  .social-login-grid {
-    .social-btn {
-      height: 32px;
     }
   }
 

@@ -1,5 +1,20 @@
 /* You can add global styles to this file, and also import other style files */
 
+:root {
+  --trek-font-family: "Manrope", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Segoe UI", "Helvetica Neue", sans-serif;
+  --dashboard-font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+/* Keep dashboard screens on the same Vietnamese-first typeface. */
+app-admin-layout,
+app-admin-layout *:not(.material-symbols-outlined):not(.material-symbols-rounded):not(.material-symbols-sharp),
+app-teacher-layout,
+app-teacher-layout *:not(.material-symbols-outlined):not(.material-symbols-rounded):not(.material-symbols-sharp),
+app-student-layout,
+app-student-layout *:not(.material-symbols-outlined):not(.material-symbols-rounded):not(.material-symbols-sharp) {
+  font-family: var(--dashboard-font-family) !important;
+}
+
 /* Global Baseline Layout & Horizontal Overflow Prevention */
 *,
 *::before,

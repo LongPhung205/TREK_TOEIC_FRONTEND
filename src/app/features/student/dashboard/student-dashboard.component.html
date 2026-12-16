@@ -50,7 +50,7 @@
         <div class="task-list" *ngIf="d.tasks.length; else emptyTasks">
           <a class="task-row" *ngFor="let task of d.tasks; let i = index" [routerLink]="task.route">
             <span class="task-step" [class.done]="task.status === 'COMPLETED'" [class.current]="task.status === 'IN_PROGRESS'">{{ task.status === 'COMPLETED' ? '✓' : i + 1 }}</span>
-            <span class="task-copy"><strong>{{ task.title || ((task.status === 'IN_PROGRESS' ? 'student.taskContinueTitle' : task.status === 'PLANNED' ? 'student.taskPlanTitle' : 'student.taskStartTitle') | translate) }}</strong><small>{{ task.detail }}</small></span>
+            <span class="task-copy"><strong>@if (planDayFromTaskTitle(task.title); as planDay) { {{ 'student.planDayTaskTitle' | translate:{day: planDay} }} } @else { {{ task.title || ((task.status === 'IN_PROGRESS' ? 'student.taskContinueTitle' : task.status === 'PLANNED' ? 'student.taskPlanTitle' : 'student.taskStartTitle') | translate) }} }</strong><small>{{ task.detail === 'Ôn tập tổng hợp' ? ('student.mixedReview' | translate) : task.detail }}</small></span>
             <span class="task-cta">{{ task.status === 'IN_PROGRESS' ? ('student.continue' | translate) : task.status === 'NEXT' ? ('student.next' | translate) : ('student.open' | translate) }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
           </a>
         </div>

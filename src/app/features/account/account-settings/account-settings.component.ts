@@ -11,6 +11,7 @@ import {
   RoleType
 } from '../../../core/models/account.model';
 import { AccountService } from '../../../core/services/account.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { EnrollmentService } from '../../../core/services/enrollment.service';
 import { EnrollmentResponse } from '../../../core/models/enrollment.model';
@@ -29,6 +30,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 export class AccountSettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly accountService = inject(AccountService);
+  private readonly authService = inject(AuthService);
   private readonly userStateService = inject(UserStateService);
   private readonly enrollmentService = inject(EnrollmentService);
   private readonly translationService = inject(TranslationService);
@@ -117,6 +119,8 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   setTab(tab: 'profile' | 'security' | 'notifications' | 'enrollments' | 'audit-logs'): void {
+    if (tab === 'audit-logs' && !this.isAdmin()) return;
+
     this.activeTab.set(tab);
     this.clearAlerts();
 
@@ -358,6 +362,7 @@ export class AccountSettingsComponent implements OnInit {
         this.isSaving.set(false);
         this.passwordForm.reset();
         this.successMessage.set(this.translationService.translate('account.changePasswordSuccess'));
+        this.authService.logoutLocally();
       },
       error: err => {
         this.isSaving.set(false);

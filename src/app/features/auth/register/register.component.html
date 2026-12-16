@@ -1,4 +1,4 @@
-<app-header />
+<app-header/>
 
 <main class="register-page-main">
   <div class="register-page-container">
@@ -6,7 +6,8 @@
       <div class="auth-split-card">
         <!-- Left Hero Visual Column -->
         <section class="auth-hero-column">
-          <img src="images/auth-register-mascot.webp" alt="TREK TOEIC 900+ Master Mascot" class="auth-mascot-image" width="480" height="480" decoding="async" />
+          <img src="images/auth-register-mascot.webp" alt="TREK TOEIC 900+ Master Mascot" class="auth-mascot-image"
+               width="480" height="480" decoding="async"/>
         </section>
 
         <!-- Right Registration Form Column -->
@@ -20,24 +21,8 @@
 
             <!-- Quick Social Auth Grid -->
             <div class="social-login-grid">
-              <app-google-sign-in-button flow="signup" (credential)="onGoogleCredential($event)" (failed)="onGoogleFailure()" />
-
-              <button type="button" class="social-btn facebook-btn" (click)="onSocialLogin('Facebook')">
-                <svg class="social-icon" fill="#1877F2" viewBox="0 0 24 24" width="16" height="16">
-                  <path
-                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-                <span class="social-text">{{ 'auth.socialFacebookRegister' | translate }}</span>
-              </button>
+              <app-google-sign-in-button flow="signup" (credential)="onGoogleCredential($event)"/>
             </div>
-
-            <!-- Social Coming Soon Alert -->
-            @if (socialNotice()) {
-            <div class="auth-alert alert-info">
-              <span class="material-symbols-outlined alert-icon">info</span>
-              <span class="alert-message">{{ socialNotice() }}</span>
-            </div>
-            }
 
             <!-- Divider -->
             <div class="auth-divider">
@@ -48,10 +33,10 @@
 
             <!-- Error Alert -->
             @if (errorMessage()) {
-            <div class="auth-alert alert-error">
-              <span class="material-symbols-outlined alert-icon">error</span>
-              <span class="alert-message">{{ errorMessage() }}</span>
-            </div>
+              <div class="auth-alert alert-error">
+                <span class="material-symbols-outlined alert-icon">error</span>
+                <span class="alert-message">{{ errorMessage() }}</span>
+              </div>
             }
 
             <!-- Registration Form -->
@@ -64,11 +49,11 @@
                 <div class="input-container">
                   <span class="material-symbols-outlined input-prefix-icon">person</span>
                   <input id="reg-fullName" type="text" formControlName="fullName" class="auth-text-input"
-                    [placeholder]="'auth.fullNamePlaceholder' | translate" autocomplete="name"
-                    [class.input-invalid]="form.get('fullName')?.touched && form.get('fullName')?.invalid" />
+                         [placeholder]="'auth.fullNamePlaceholder' | translate" autocomplete="name"
+                         [class.input-invalid]="form.get('fullName')?.touched && form.get('fullName')?.invalid"/>
                 </div>
                 @if (form.get('fullName')?.touched && form.get('fullName')?.errors?.['required']) {
-                <span class="field-validation-error">{{ 'validation.requiredFullName' | translate }}</span>
+                  <span class="field-validation-error">{{ 'validation.requiredFullName' | translate }}</span>
                 }
               </div>
 
@@ -82,15 +67,16 @@
                   <div class="input-container">
                     <span class="input-phone-prefix">🇻🇳 +84</span>
                     <input id="reg-phone" type="tel" formControlName="phoneNumber"
-                      class="auth-text-input with-phone-prefix" [placeholder]="'auth.phoneZaloPlaceholder' | translate"
-                      autocomplete="tel" maxlength="10"
-                      [class.input-invalid]="form.get('phoneNumber')?.touched && form.get('phoneNumber')?.invalid" />
+                           class="auth-text-input with-phone-prefix"
+                           [placeholder]="'auth.phoneZaloPlaceholder' | translate"
+                           autocomplete="tel" maxlength="10"
+                           [class.input-invalid]="form.get('phoneNumber')?.touched && form.get('phoneNumber')?.invalid"/>
                   </div>
                   @if (form.get('phoneNumber')?.touched && form.get('phoneNumber')?.errors?.['required']) {
-                  <span class="field-validation-error">{{ 'validation.requiredPhone' | translate }}</span>
+                    <span class="field-validation-error">{{ 'validation.requiredPhone' | translate }}</span>
                   }
                   @if (form.get('phoneNumber')?.touched && form.get('phoneNumber')?.errors?.['pattern']) {
-                  <span class="field-validation-error">{{ 'validation.invalidPhone' | translate }}</span>
+                    <span class="field-validation-error">{{ 'validation.invalidPhone' | translate }}</span>
                   }
                 </div>
 
@@ -102,14 +88,14 @@
                   <div class="input-container">
                     <span class="material-symbols-outlined input-prefix-icon">mail</span>
                     <input id="reg-email" type="email" formControlName="email" class="auth-text-input"
-                      [placeholder]="'auth.emailStudyPlaceholder' | translate" autocomplete="email"
-                      [class.input-invalid]="form.get('email')?.touched && form.get('email')?.invalid" />
+                           [placeholder]="'auth.emailStudyPlaceholder' | translate" autocomplete="email"
+                           [class.input-invalid]="form.get('email')?.touched && form.get('email')?.invalid"/>
                   </div>
                   @if (form.get('email')?.touched && form.get('email')?.errors?.['required']) {
-                  <span class="field-validation-error">{{ 'validation.requiredEmail' | translate }}</span>
+                    <span class="field-validation-error">{{ 'validation.requiredEmail' | translate }}</span>
                   }
                   @if (form.get('email')?.touched && form.get('email')?.errors?.['email']) {
-                  <span class="field-validation-error">{{ 'validation.invalidEmail' | translate }}</span>
+                    <span class="field-validation-error">{{ 'validation.invalidEmail' | translate }}</span>
                   }
                 </div>
               </div>
@@ -122,12 +108,12 @@
                 <div class="input-container">
                   <span class="material-symbols-outlined input-prefix-icon">lock</span>
                   <input id="reg-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
-                    (input)="updatePasswordStrength()" class="auth-text-input with-suffix"
-                    [placeholder]="'auth.passwordSecurityPlaceholder' | translate" autocomplete="new-password"
-                    [class.input-invalid]="form.get('password')?.touched && form.get('password')?.invalid" />
+                         (input)="updatePasswordStrength()" class="auth-text-input with-suffix"
+                         [placeholder]="'auth.passwordSecurityPlaceholder' | translate" autocomplete="new-password"
+                         [class.input-invalid]="form.get('password')?.touched && form.get('password')?.invalid"/>
                   <button type="button" class="pwd-toggle-btn" (click)="togglePasswordVisibility()"
-                    [title]="'auth.togglePasswordVisibility' | translate"
-                    [attr.aria-label]="'auth.togglePasswordVisibility' | translate">
+                          [title]="'auth.togglePasswordVisibility' | translate"
+                          [attr.aria-label]="'auth.togglePasswordVisibility' | translate">
                     <span class="material-symbols-outlined toggle-icon">
                       {{ showPassword() ? 'visibility_off' : 'visibility' }}
                     </span>
@@ -138,9 +124,10 @@
                 <div class="pwd-strength-container">
                   <div class="pwd-strength-bars">
                     <div class="pwd-bar" [class.bar-weak]="passwordStrength() === 1"
-                      [class.bar-medium]="passwordStrength() === 2" [class.bar-strong]="passwordStrength() === 3"></div>
+                         [class.bar-medium]="passwordStrength() === 2"
+                         [class.bar-strong]="passwordStrength() === 3"></div>
                     <div class="pwd-bar" [class.bar-medium]="passwordStrength() === 2"
-                      [class.bar-strong]="passwordStrength() === 3"></div>
+                         [class.bar-strong]="passwordStrength() === 3"></div>
                     <div class="pwd-bar" [class.bar-strong]="passwordStrength() === 3"></div>
                   </div>
                   <div class="pwd-strength-meta">
@@ -152,10 +139,15 @@
                         'text-medium': passwordStrength() === 2,
                         'text-strong': passwordStrength() === 3
                       }">
-                        @if (passwordStrength() === 0) { {{ 'auth.pwdStrengthEmpty' | translate }} }
-                        @else if (passwordStrength() === 1) { {{ 'auth.pwdStrengthWeak' | translate }} }
-                        @else if (passwordStrength() === 2) { {{ 'auth.pwdStrengthMedium' | translate }} }
-                        @else { {{ 'auth.pwdStrengthStrong' | translate }} }
+                        @if (passwordStrength() === 0) {
+                          {{ 'auth.pwdStrengthEmpty' | translate }}
+                        } @else if (passwordStrength() === 1) {
+                          {{ 'auth.pwdStrengthWeak' | translate }}
+                        } @else if (passwordStrength() === 2) {
+                          {{ 'auth.pwdStrengthMedium' | translate }}
+                        } @else {
+                          {{ 'auth.pwdStrengthStrong' | translate }}
+                        }
                       </strong>
                     </span>
                     <span class="requirements-text">{{ 'auth.pwdRequirements' | translate }}</span>
@@ -163,10 +155,10 @@
                 </div>
 
                 @if (form.get('password')?.touched && form.get('password')?.errors?.['required']) {
-                <span class="field-validation-error">{{ 'validation.requiredPassword' | translate }}</span>
+                  <span class="field-validation-error">{{ 'validation.requiredPassword' | translate }}</span>
                 }
                 @if (form.get('password')?.touched && form.get('password')?.errors?.['pattern']) {
-                <span class="field-validation-error">{{ 'validation.passwordComplexity' | translate }}</span>
+                  <span class="field-validation-error">{{ 'validation.passwordComplexity' | translate }}</span>
                 }
               </div>
 
@@ -190,7 +182,7 @@
               <!-- Terms & Privacy Agreement Checkbox -->
               <div class="terms-row">
                 <label class="terms-checkbox-label">
-                  <input type="checkbox" formControlName="agreePolicy" class="terms-checkbox-input" />
+                  <input type="checkbox" formControlName="agreePolicy" class="terms-checkbox-input"/>
                   <span class="terms-label-text">
                     {{ 'auth.agreeTermsPrefix' | translate }}
                     <a routerLink="/terms" class="terms-link">{{ 'auth.termsOfService' | translate }}</a>
@@ -200,18 +192,18 @@
                   </span>
                 </label>
                 @if (form.get('agreePolicy')?.touched && form.get('agreePolicy')?.errors?.['required']) {
-                <span class="field-validation-error">{{ 'validation.requiredTerms' | translate }}</span>
+                  <span class="field-validation-error">{{ 'validation.requiredTerms' | translate }}</span>
                 }
               </div>
 
               <!-- Primary Submit CTA Button -->
               <button type="submit" class="submit-register-btn" [disabled]="isLoading()">
                 @if (isLoading()) {
-                <span class="btn-spinner"></span>
-                <span>{{ 'auth.registering' | translate }}</span>
+                  <span class="btn-spinner"></span>
+                  <span>{{ 'auth.registering' | translate }}</span>
                 } @else {
-                <span>{{ 'auth.registerSubmitBtn' | translate }}</span>
-                <span class="material-symbols-outlined btn-arrow-icon">arrow_forward</span>
+                  <span>{{ 'auth.registerSubmitBtn' | translate }}</span>
+                  <span class="material-symbols-outlined btn-arrow-icon">arrow_forward</span>
                 }
               </button>
             </form>
@@ -230,4 +222,4 @@
   </div>
 </main>
 
-<app-footer />
+<app-footer/>

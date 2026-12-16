@@ -40,7 +40,7 @@ export class EnrollmentConfirmComponent implements OnInit {
   readonly voucherError = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
   readonly showPolicyModal = signal<boolean>(false);
-  readonly paymentMethod = signal<'CASH' | 'PAYOS' | 'MOMO_SANDBOX' | 'SEPAY'>('PAYOS');
+  readonly paymentMethod = signal<'CASH' | 'PAYOS' | 'SEPAY'>('PAYOS');
   readonly createdEnrollmentCode = signal<string | null>(null);
 
   readonly registrationCutoff = registrationCutoff;
@@ -213,9 +213,7 @@ export class EnrollmentConfirmComponent implements OnInit {
       ? this.paymentService.initCashCheckout(enrollmentCode, note)
       : method === 'PAYOS'
         ? this.paymentService.initPayosCheckout(enrollmentCode, note)
-        : method === 'MOMO_SANDBOX'
-          ? this.paymentService.initMomoCheckout(enrollmentCode, note)
-          : this.paymentService.initSepayCheckout(enrollmentCode, note);
+        : this.paymentService.initSepayCheckout(enrollmentCode, note);
 
     this.isSubmitting.set(true);
     this.submitError.set(null);

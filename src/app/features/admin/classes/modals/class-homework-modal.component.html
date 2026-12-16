@@ -1,0 +1,238 @@
+<div class="homework-backdrop" (click)="closed.emit()" (keydown.escape)="closed.emit()">
+  <section class="homework-modal" role="dialog" aria-modal="true"
+           [attr.aria-label]="'teacher.homework.modalTitle' | translate" (click)="$event.stopPropagation()">
+    <header class="homework-header">
+      <span class="material-symbols-outlined header-icon" aria-hidden="true">assignment</span>
+      <div class="header-copy">
+        <h2>{{ 'teacher.homework.modalTitle' | translate }} — {{ sessionLabel(selectedSessionNumber()) }}</h2>
+        <p>{{ className }}</p>
+      </div>
+      <button class="close-button" type="button" (click)="closed.emit()" [attr.aria-label]="'common.close' | translate">
+        <span class="material-symbols-outlined">close</span></button>
+    </header>
+
+    <div class="homework-body">
+      <aside class="assignment-list">
+        <h3><span class="material-symbols-outlined">event_note</span>{{ 'teacher.homework.sessionList' | translate }}
+        </h3>
+        @if (isLoading()) {
+          <div class="list-state">{{ 'common.loading' | translate }}</div>
+        } @else {
+          <div class="assignment-list-scroll">
+            @for (sessionNumber of visibleSessionNumbers(); track sessionNumber) {
+              <button type="button" class="session-item" [class.active]="selectedSessionNumber() === sessionNumber"
+                      [class.has-homework]="isSessionAssigned(sessionNumber)" [disabled]="isCreating()"
+                      (click)="selectSession(sessionNumber)">
+                <span
+                  class="material-symbols-outlined session-state-icon">{{ isSessionAssigned(sessionNumber) ? 'check_circle' : 'event_available' }}</span>
+                <span
+                  class="session-item-copy"><strong>{{ sessionLabel(sessionNumber) }}</strong><small>{{ sessionDate(sessionNumber) ? (sessionDate(sessionNumber) | date:'dd/MM/yyyy') : '—' }}</small></span>
+                @if (isSessionAssigned(sessionNumber)) {
+                  <span class="session-assigned-dot"
+                        [attr.aria-label]="'teacher.homework.homeworkAssigned' | translate"></span>
+                }
+              </button>
+            }
+            @if (!showAllSessions()) {
+              <button type="button" class="session-expand" (click)="toggleSessionsList()">
+                <span>{{ (showAllSessions() ? 'teacher.homework.showFewerSessions' : 'teacher.homework.showMoreSessions') | translate }}</span><span
+                class="material-symbols-outlined">{{ showAllSessions() ? 'expand_less' : 'expand_more' }}</span>
+              </button>
+            }
+          </div>
+        }
+      </aside>
+
+      <main class="homework-detail">
+        @if (isCreating()) {
+          <div class="create-heading">
+            <div><h3>{{ 'teacher.homework.createTitle' | translate }} — {{ sessionLabel(selectedSessionNumber()) }}</h3>
+              <p>{{ 'teacher.homework.selectFromBank' | translate }}</p></div>
+            <span class="selected-count"><span
+              class="material-symbols-outlined">checklist</span>{{ selectedQuestionIds().length }} {{ 'teacher.homework.selected' | translate }}</span>
+          </div>
+
+          <div class="assignment-fields">
+            <label><span>{{ 'teacher.homework.assignmentName' | translate }}</span><input type="text" maxlength="255"
+                                                                                          [ngModel]="title()"
+                                                                                          (ngModelChange)="title.set($event)"
+                                                                                          [placeholder]="'teacher.homework.assignmentPlaceholder' | translate"/></label>
+            <label><span>{{ 'teacher.homework.dueDate' | translate }}</span><input type="datetime-local"
+                                                                                   [ngModel]="dueDate()"
+                                                                                   (ngModelChange)="dueDate.set($event)"/></label>
+            <label><span>{{ 'teacher.homework.maxScore' | translate }}</span><input type="number" min="1" max="990"
+                                                                                    [ngModel]="maxScore()"
+                                                                                    (ngModelChange)="maxScore.set(+$event)"/></label>
+          </div>
+
+          <label class="instructions-field"><span>{{ 'teacher.homework.instructions' | translate }}</span><textarea
+            rows="2" [ngModel]="instructions()" (ngModelChange)="instructions.set($event)"
+            [placeholder]="'teacher.homework.assignmentPlaceholder' | translate"></textarea></label>
+
+          <section class="attachment-picker">
+            <div class="attachment-picker-heading">
+              <div><h4><span
+                class="material-symbols-outlined">attach_file</span>{{ 'teacher.homework.attachmentsTitle' | translate }}
+              </h4>
+                <p>{{ 'teacher.homework.attachmentsHint' | translate }}</p></div>
+            </div>
+            <div class="attachment-upload-actions">
+              <label class="upload-file-button"><input type="file"
+                                                       accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv"
+                                                       (change)="uploadAttachment($event, 'MATERIAL')"
+                                                       [disabled]="isUploading()"/><span
+                class="material-symbols-outlined">upload_file</span>{{ 'teacher.homework.uploadMaterial' | translate }}</label>
+              <label class="upload-file-button answer-key-upload"><input type="file"
+                                                                         accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv"
+                                                                         (change)="uploadAttachment($event, 'ANSWER_KEY')"
+                                                                         [disabled]="isUploading()"/><span
+                class="material-symbols-outlined">key</span>{{ 'teacher.homework.uploadAnswerKey' | translate }}</label>
+            </div>
+            @if (attachments().length) {
+              <div class="attachment-list">
+                @for (file of attachments(); track $index; let i = $index) {
+                  <div class="attachment-item"><span
+                    class="material-symbols-outlined file-icon">{{ attachmentIcon(file.name) }}</span><span
+                    class="attachment-copy"><strong>{{ file.name }}</strong><small>{{ file.type === 'ANSWER_KEY' ? ('teacher.homework.answerKey' | translate) : ('teacher.homework.material' | translate) }}</small></span>
+                    <button type="button" (click)="removeAttachment(i)"
+                            [attr.aria-label]="'teacher.homework.removeAttachment' | translate"><span
+                      class="material-symbols-outlined">close</span></button>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+
+          <div class="question-toolbar">
+            <label class="question-search"><span class="material-symbols-outlined">search</span><input type="search"
+                                                                                                       [ngModel]="search()"
+                                                                                                       (ngModelChange)="search.set($event)"
+                                                                                                       (keyup.enter)="loadQuestions()"
+                                                                                                       [placeholder]="'teacher.homework.searchQuestions' | translate"/></label>
+            <select [ngModel]="selectedPart()" (ngModelChange)="selectedPart.set($event); loadQuestions()"
+                    [attr.aria-label]="'teacher.homework.filterPart' | translate">
+              <option value="ALL">{{ 'teacher.homework.allParts' | translate }}</option>
+              @for (part of [1, 2, 3, 4, 5, 6, 7]; track part) {
+                <option [value]="part">Part {{ part }}</option>
+              }
+            </select>
+            <button class="search-button" type="button" (click)="loadQuestions()"><span
+              class="material-symbols-outlined">search</span>{{ 'teacher.homework.search' | translate }}
+            </button>
+          </div>
+
+          <div class="question-bank">
+            @if (isLoadingQuestions()) {
+              <div class="list-state">{{ 'common.loading' | translate }}</div>
+            } @else if (questions().length === 0) {
+              <div class="list-state">{{ 'teacher.homework.noQuestions' | translate }}</div>
+            } @else {
+              @for (question of questions(); track question.id) {
+                <label class="question-row" [class.selected]="isQuestionSelected(question.id)">
+                  <input type="checkbox" [checked]="isQuestionSelected(question.id)"
+                         (change)="toggleQuestion(question.id)"/>
+                  <span class="question-content"><strong>{{ question.questionCode }}
+                    <small>Part {{ question.partNumber }}</small></strong><span>{{ question.questionText || ('teacher.homework.mediaQuestion' | translate) }}</span><small>{{ question.topicTag || question.difficulty }}</small></span>
+                </label>
+              }
+            }
+          </div>
+          @if (error()) {
+            <p class="form-error">{{ error() | translate }}</p>
+          }
+          <footer class="create-footer">
+            <span>{{ 'teacher.homework.showingQuestionLimit' | translate:{count: questions().length} }}</span>
+            <div>
+              <button type="button" class="secondary-button"
+                      (click)="cancelCreate()">{{ 'common.cancel' | translate }}
+              </button>
+              <button type="button" class="primary-button" (click)="saveAssignment()"
+                      [disabled]="isSaving() || isUploading() || !title().trim() || (!selectedQuestionIds().length && !attachments().length)">
+                <span
+                  class="material-symbols-outlined">send</span>{{ isUploading() ? ('teacher.homework.uploading' | translate) : (isSaving() ? ('common.loading' | translate) : ('teacher.homework.assign' | translate)) }}
+              </button>
+            </div>
+          </footer>
+        } @else {
+          @if (selectedAssignment(); as assignment) {
+            <div class="detail-heading">
+              <div><span class="session-pill">{{ assignmentSessionLabel }}</span>
+                <h3>{{ assignment.title }}</h3>
+                <p>{{ className }} · {{ assignment.deadline | date:'EEEE, dd/MM/yyyy HH:mm' }}</p></div>
+              <span class="status-pill"
+                    [class.published]="assignment.status === 'PUBLISHED'">{{ assignment.status }}</span></div>
+            <section class="detail-card">
+              <h4><span class="material-symbols-outlined">info</span>{{ 'teacher.homework.assignmentInfo' | translate }}
+              </h4>
+              <div class="assignment-overview">
+                <div>
+                  <small>{{ 'teacher.homework.questionCount' | translate }}</small><strong>{{ assignment.questionIds?.length || 0 }}</strong>
+                </div>
+                <div>
+                  <small>{{ 'teacher.homework.deadline' | translate }}</small><strong>{{ assignment.deadline | date:'dd/MM/yyyy HH:mm' }}</strong>
+                </div>
+                <div>
+                  <small>{{ 'teacher.homework.maxScore' | translate }}</small><strong>{{ assignment.maxScore }} {{ 'teacher.homework.points' | translate }}</strong>
+                </div>
+                <div>
+                  <small>{{ 'teacher.homework.submissions' | translate }}</small><strong>{{ assignment.totalSubmissions || 0 }}</strong>
+                </div>
+              </div>
+              @if (questionDetails().length) {
+                <div class="assigned-questions">
+                  <h5>{{ 'teacher.homework.assignedQuestions' | translate }}</h5>@for (question of questionDetails(); track question.id) {
+                  <div><strong>{{ question.questionCode }} ·
+                    Part {{ question.partNumber }}</strong><span>{{ question.questionText || ('teacher.homework.mediaQuestion' | translate) }}</span>
+                  </div>
+                }</div>
+              }
+            </section>
+            @if (assignment.attachments?.length) {
+              <section class="detail-card attachment-detail-card">
+                <h4><span
+                  class="material-symbols-outlined">attach_file</span>{{ 'teacher.homework.attachmentsTitle' | translate }}
+                </h4>
+                <div class="saved-attachment-list">
+                  @for (file of assignment.attachments; track $index) {
+                    <a class="saved-attachment" [href]="file.url" target="_blank" rel="noopener noreferrer"><span
+                      class="material-symbols-outlined">{{ attachmentIcon(file.name) }}</span><span><strong>{{ file.name }}</strong><small>{{ file.type === 'ANSWER_KEY' ? ('teacher.homework.answerKey' | translate) : ('teacher.homework.material' | translate) }}</small></span><span
+                      class="material-symbols-outlined open-file">open_in_new</span></a>
+                  }
+                </div>
+              </section>
+            }
+            <section class="detail-card tracking-card">
+              <h4><span
+                class="material-symbols-outlined">groups</span>{{ 'teacher.homework.submissionTracking' | translate }}
+              </h4>
+              <div><span
+                class="tracking-number">{{ assignment.totalSubmissions || 0 }}</span><small>{{ 'teacher.homework.submitted' | translate }}</small><span
+                class="tracking-divider"></span><span
+                class="tracking-number done">{{ assignment.gradedSubmissions || 0 }}</span><small>{{ 'teacher.homework.graded' | translate }}</small>
+              </div>
+            </section>
+            @if (error()) {
+              <p class="form-error">{{ error() | translate }}</p>
+            }
+            <footer class="detail-footer"><span class="visibility-state"><span class="material-symbols-outlined">visibility</span>{{ 'teacher.homework.visibleToStudents' | translate }}</span>
+              <button class="primary-button" type="button" (click)="startCreate()"><span
+                class="material-symbols-outlined">add</span>{{ 'teacher.homework.createTitle' | translate }}
+              </button>
+            </footer>
+          } @else {
+            <div class="empty-detail"><span
+              class="session-pill">{{ sessionLabel(selectedSessionNumber()) }}@if (sessionDate(selectedSessionNumber())) {
+              · {{ sessionDate(selectedSessionNumber()) | date:'EEEE, dd/MM/yyyy' }}
+            }</span><span class="material-symbols-outlined">assignment_add</span>
+              <h3>{{ 'teacher.homework.emptyTitle' | translate }}</h3>
+              <p>{{ 'teacher.homework.sessionEmpty' | translate }}</p>
+              <button class="primary-button" type="button" (click)="startCreate()"><span
+                class="material-symbols-outlined">add</span>{{ 'teacher.homework.createTitle' | translate }}
+              </button>
+            </div>
+          }
+        }
+      </main>
+    </div>
+  </section>
+</div>

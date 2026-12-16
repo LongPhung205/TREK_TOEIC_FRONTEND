@@ -1,6 +1,6 @@
 <div class="home-layout">
   <!-- Standardized Platform Header -->
-  <app-header />
+  <app-header/>
 
   <main class="home-main">
     <!-- SECTION 1: HERO BANNER CAROUSEL -->
@@ -220,7 +220,7 @@
                     </span>
                     <span class="badge-sessions">
                       <span class="material-symbols-outlined icon-14">videocam</span>
-                      {{ c.totalSessions ? ('home.coursesSection.lectureCount' | translate:{ count: c.totalSessions }) : (c.durationWeeks ? ('home.coursesSection.weeksCount' | translate:{ count: c.durationWeeks }) : ('home.coursesSection.comprehensiveBadge' | translate)) }}
+                      {{ c.totalSessions ? ('home.coursesSection.lectureCount' | translate:{count: c.totalSessions}) : (c.durationWeeks ? ('home.coursesSection.weeksCount' | translate:{count: c.durationWeeks}) : ('home.coursesSection.comprehensiveBadge' | translate)) }}
                     </span>
                   </div>
 
@@ -256,7 +256,7 @@
                 <div class="item-card course-card">
                   <div class="card-thumb-wrap">
                     <img
-                      [src]="fc.bannerUrl"
+                      [src]="getCourseThumbnail(fc, $index)"
                       [alt]="fc.courseName"
                       class="card-thumb-img"
                       loading="lazy"
@@ -269,7 +269,7 @@
                     </span>
                     <span class="badge-sessions">
                       <span class="material-symbols-outlined icon-14">videocam</span>
-                      {{ 'home.coursesSection.lectureCount' | translate:{ count: fc.totalSessions } }}
+                      {{ 'home.coursesSection.lectureCount' | translate:{count: fc.totalSessions} }}
                     </span>
                   </div>
 
@@ -363,10 +363,10 @@
 
                   <div class="card-body">
                     <h3 class="card-title" [title]="s.seriesName">
-                      {{ 'home.testsSection.seriesTitlePrefix' | translate:{ name: s.seriesName } }}
+                      {{ 'home.testsSection.seriesTitlePrefix' | translate:{name: s.seriesName} }}
                     </h3>
                     <p class="card-desc">
-                      {{ cleanText(s.description) || ('home.testsSection.defaultDesc' | translate:{ name: s.seriesName }) }}
+                      {{ cleanText(s.description) || ('home.testsSection.defaultDesc' | translate:{name: s.seriesName}) }}
                     </p>
                     <div class="attempts-count">
                       <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
@@ -375,7 +375,8 @@
                   </div>
 
                   <div class="card-footer">
-                    <a [routerLink]="['/exam']" [queryParams]="{ series: s.seriesCode }" class="btn-card-action btn-blue-full">
+                    <a [routerLink]="['/exam']" [queryParams]="{ series: s.seriesCode }"
+                       class="btn-card-action btn-blue-full">
                       <span>{{ 'home.testsSection.viewSeriesBtn' | translate }}</span>
                       <span class="material-symbols-outlined icon-16">arrow_forward</span>
                     </a>
@@ -388,7 +389,7 @@
                 <div class="item-card series-card">
                   <div class="card-thumb-wrap">
                     <img
-                      [src]="fs.imageUrl || getSeriesThumbnail(fs, idx)"
+                      [src]="getSeriesThumbnail(fs, idx)"
                       [alt]="fs.seriesName"
                       class="card-thumb-img"
                       loading="lazy"
@@ -399,7 +400,8 @@
                   </div>
 
                   <div class="card-body">
-                    <h3 class="card-title">{{ 'home.testsSection.seriesTitlePrefix' | translate:{ name: fs.seriesName } }}</h3>
+                    <h3
+                      class="card-title">{{ 'home.testsSection.seriesTitlePrefix' | translate:{name: fs.seriesName} }}</h3>
                     <p class="card-desc">{{ fs.description }}</p>
                     <div class="attempts-count">
                       <span class="material-symbols-outlined icon-16 text-emerald">auto_stories</span>
@@ -408,7 +410,8 @@
                   </div>
 
                   <div class="card-footer">
-                    <a [routerLink]="['/exam']" [queryParams]="{ series: fs.seriesCode }" class="btn-card-action btn-blue-full">
+                    <a [routerLink]="['/exam']" [queryParams]="{ series: fs.seriesCode }"
+                       class="btn-card-action btn-blue-full">
                       <span>{{ 'home.testsSection.viewSeriesBtn' | translate }}</span>
                       <span class="material-symbols-outlined icon-16">arrow_forward</span>
                     </a>
@@ -420,7 +423,6 @@
         </div>
       </div>
     </section>
-
 
 
     <!-- SECTION 8: CONSULTATION REGISTRATION FORM -->
@@ -443,7 +445,8 @@
           <form class="consult-form" (ngSubmit)="onSubmitConsultation($event)">
             <div class="form-row two-cols">
               <div class="form-group">
-                <label class="form-label">{{ 'home.consultSection.fullName' | translate }} <span class="required">*</span></label>
+                <label class="form-label">{{ 'home.consultSection.fullName' | translate }} <span
+                  class="required">*</span></label>
                 <div class="input-wrap">
                   <span class="material-symbols-outlined input-icon">person</span>
                   <input
@@ -505,7 +508,8 @@
 
             <!-- Purpose Radio Group -->
             <div class="form-group">
-              <label class="form-label">{{ 'home.consultSection.purposeQuestion' | translate }} <span class="required">*</span></label>
+              <label class="form-label">{{ 'home.consultSection.purposeQuestion' | translate }} <span
+                class="required">*</span></label>
               <div class="radio-options-grid">
                 <label class="radio-box" [class.selected]="consultationForm.purpose === 'graduate'">
                   <input
@@ -549,7 +553,8 @@
             <!-- 3 Select Dropdowns -->
             <div class="form-row three-cols">
               <div class="form-group">
-                <label class="form-label" for="currentLevel">{{ 'home.consultSection.levelLabel' | translate }} <span class="required">*</span></label>
+                <label class="form-label" for="currentLevel">{{ 'home.consultSection.levelLabel' | translate }} <span
+                  class="required">*</span></label>
                 <select
                   id="currentLevel"
                   name="currentLevel"
@@ -566,7 +571,8 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="targetScore">{{ 'home.consultSection.targetLabel' | translate }} <span class="required">*</span></label>
+                <label class="form-label" for="targetScore">{{ 'home.consultSection.targetLabel' | translate }} <span
+                  class="required">*</span></label>
                 <select
                   id="targetScore"
                   name="targetScore"
@@ -583,7 +589,8 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="trackType">{{ 'home.consultSection.trackLabel' | translate }} <span class="required">*</span></label>
+                <label class="form-label" for="trackType">{{ 'home.consultSection.trackLabel' | translate }} <span
+                  class="required">*</span></label>
                 <select
                   id="trackType"
                   name="trackType"
@@ -601,7 +608,8 @@
 
             <!-- Consultation Time Radio -->
             <div class="form-group">
-              <label class="form-label">{{ 'home.consultSection.timeLabel' | translate }} <span class="required">*</span></label>
+              <label class="form-label">{{ 'home.consultSection.timeLabel' | translate }} <span
+                class="required">*</span></label>
               <div class="radio-options-grid">
                 <label class="radio-box" [class.selected]="consultationForm.contactTime === 'morning'">
                   <input
@@ -643,9 +651,9 @@
             </div>
 
             <div class="form-submit-row">
-              <button type="submit" class="btn-submit-consult">
+              <button type="submit" class="btn-submit-consult" [disabled]="isConsultationSubmitting()">
                 <span class="material-symbols-outlined icon-20">send</span>
-                <span>{{ 'home.consultSection.submitBtn' | translate }}</span>
+                <span>{{ (isConsultationSubmitting() ? 'home.consultSection.submitting' : 'home.consultSection.submitBtn') | translate }}</span>
                 <span class="material-symbols-outlined icon-20">arrow_forward</span>
               </button>
               <span class="security-note">
@@ -653,6 +661,9 @@
                 {{ 'home.consultSection.securityNote' | translate }}
               </span>
             </div>
+            @if (consultationSubmitError()) {
+              <p class="consult-submit-error" role="alert">{{ consultationSubmitError() | translate }}</p>
+            }
           </form>
         } @else {
           <!-- Success State -->
@@ -661,7 +672,8 @@
               <span class="material-symbols-outlined">check_circle</span>
             </div>
             <h3 class="success-title">{{ 'home.consultSection.successTitle' | translate }}</h3>
-            <p class="success-desc" [innerHTML]="'home.consultSection.successDesc' | translate:{ name: consultationForm.fullName, phone: consultationForm.phone }"></p>
+            <p class="success-desc"
+               [innerHTML]="'home.consultSection.successDesc' | translate:{ name: consultationForm.fullName, phone: consultationForm.phone }"></p>
             <div class="success-actions">
               <a routerLink="/exam" class="btn-card-action btn-blue-full">
                 {{ 'home.consultSection.takeTestBtn' | translate }}
@@ -1089,5 +1101,5 @@
   </main>
 
   <!-- Standardized Platform Footer -->
-  <app-footer />
+  <app-footer/>
 </div>

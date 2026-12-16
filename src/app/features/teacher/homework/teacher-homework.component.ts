@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { HomeworkService } from '../../../core/services/homework.service';
-import { TeacherService } from '../../../core/services/teacher.service';
-import { UserStateService } from '../../../core/services/user-state.service';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal, computed} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators} from '@angular/forms';
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {HomeworkService} from '../../../core/services/homework.service';
+import {TeacherService} from '../../../core/services/teacher.service';
+import {UserStateService} from '../../../core/services/user-state.service';
 import {
   HomeworkAssignment,
+  HomeworkTestPartSelection,
   HomeworkSubmission,
   CreateHomeworkRequest,
   UpdateHomeworkRequest,
@@ -14,8 +15,11 @@ import {
   AssignmentType,
   AssignmentStatus
 } from '../../../core/models/homework.model';
-import { TeacherClassSummary } from '../../../core/models/teacher.model';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import {TeacherClassSummary} from '../../../core/models/teacher.model';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../core/services/translation.service';
+import {ExamService} from '../../../core/services/exam.service';
+import {ToeicTest} from '../../../core/models/exam.model';
 
 @Component({
   selector: 'app-teacher-homework',
@@ -26,11 +30,14 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TeacherHomeworkComponent implements OnInit {
+  readonly activeClassTab: string = 'homework';
   readonly Math = Math;
   private readonly route = inject(ActivatedRoute);
   private readonly homeworkService = inject(HomeworkService);
   private readonly teacherService = inject(TeacherService);
   private readonly userState = inject(UserStateService);
+  private readonly translationService = inject(TranslationService);
+  private readonly examService = inject(ExamService);
   private readonly fb = inject(FormBuilder);
 
   readonly isAdmin = computed(() => this.userState.currentUser()?.role === 'ADMIN');
@@ -50,6 +57,10 @@ export class TeacherHomeworkComponent implements OnInit {
   readonly isLoadingSubmissions = signal<boolean>(false);
   readonly isSavingGrade = signal<boolean>(false);
   readonly isSavingAssignment = signal<boolean>(false);
+  readonly isUploadingFile = signal<boolean>(false);
+  readonly selectedFileName = signal<string>('');
+  readonly availableTests = signal<ToeicTest[]>([]);
+  readonly availablePartsByTest = signal<Record<number, number[]>>({});
   readonly errorMessage = signal<string | null>(null);
   readonly toastMessage = signal<string | null>(null);
 
@@ -93,6 +104,7 @@ export class TeacherHomeworkComponent implements OnInit {
       this.classId.set(id);
       this.loadClassInfo(id);
       this.loadAssignments(id);
+      this.loadAvailableTests();
     }
   }
 
@@ -105,12 +117,59 @@ export class TeacherHomeworkComponent implements OnInit {
       deadline: [''],
       maxScore: [100, [Validators.required, Validators.min(1)]],
       status: ['DRAFT', Validators.required],
-      resourceUrls: ['']
+      resourceUrls: [''],
+      testId: [null],
+      testParts: this.fb.array([])
     });
 
     this.gradeForm = this.fb.group({
       score: [null, [Validators.required, Validators.min(0)]],
       teacherFeedback: ['']
+    });
+  }
+
+  get testPartsArray(): FormArray {
+    return this.assignmentForm.get('testParts') as FormArray;
+  }
+
+  addTestPart(testId: number | null = null, partNumber: number | null = null): void {
+    this.testPartsArray.push(this.fb.group({testId: [testId], partNumber: [partNumber]}));
+    if (testId) this.loadPartsForTest(testId);
+  }
+
+  removeTestPart(index: number): void {
+    this.testPartsArray.removeAt(index);
+  }
+
+  onTestPartTestChanged(index: number, value: string): void {
+    const testId = value ? Number(value) : null;
+    this.testPartsArray.at(index).patchValue({testId, partNumber: null});
+    if (testId) this.loadPartsForTest(testId);
+  }
+
+  private loadPartsForTest(testId: number): void {
+    if (this.availablePartsByTest()[testId]) return;
+    this.examService.getTestDetail(testId).subscribe({
+      next: response => {
+        const parts = [...new Set((response.data?.questions || []).map(item => item.question?.partNumber).filter((part): part is number => Number.isInteger(part)))].sort((a, b) => a - b);
+        this.availablePartsByTest.update(current => ({...current, [testId]: parts}));
+      },
+      error: () => this.availablePartsByTest.update(current => ({...current, [testId]: []}))
+    });
+  }
+
+  partsForTest(testId: number | null): number[] {
+    return testId ? (this.availablePartsByTest()[testId] || []) : [];
+  }
+
+  hasValidSelectedTestParts(): boolean {
+    return (this.testPartsArray?.value || []).some((item: any) => !!item.testId && !!item.partNumber);
+  }
+
+  private loadAvailableTests(): void {
+    this.examService.getTests('PUBLISHED', 'ALL', undefined, undefined, 0, 100).subscribe({
+      next: response => this.availableTests.set(response.data?.content || []),
+      error: () => this.availableTests.set([])
     });
   }
 
@@ -122,7 +181,8 @@ export class TeacherHomeworkComponent implements OnInit {
           this.currentClass.set(found);
         }
       },
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
@@ -179,7 +239,7 @@ export class TeacherHomeworkComponent implements OnInit {
   }
 
   setQuickScore(score: number): void {
-    this.gradeForm.patchValue({ score });
+    this.gradeForm.patchValue({score});
   }
 
   saveGrade(): void {
@@ -205,7 +265,7 @@ export class TeacherHomeworkComponent implements OnInit {
 
         // Update submission in list
         const updated = this.submissions().map((item) =>
-          item.id === sub.id ? { ...res.data } : item
+          item.id === sub.id ? {...res.data} : item
         );
         this.submissions.set(updated);
         this.selectedSubmission.set(res.data);
@@ -225,6 +285,7 @@ export class TeacherHomeworkComponent implements OnInit {
 
   openCreateAssignmentModal(): void {
     this.editingAssignmentId.set(null);
+    this.selectedFileName.set('');
     this.assignmentForm.reset({
       lessonNumber: this.assignments().length + 1 <= 24 ? this.assignments().length + 1 : 1,
       title: '',
@@ -233,13 +294,16 @@ export class TeacherHomeworkComponent implements OnInit {
       deadline: '',
       maxScore: 100,
       status: 'PUBLISHED',
-      resourceUrls: ''
+      resourceUrls: '',
+      testId: null
     });
+    this.testPartsArray.clear();
     this.isAssignmentModalOpen.set(true);
   }
 
   openEditAssignmentModal(assign: HomeworkAssignment): void {
     this.editingAssignmentId.set(assign.id);
+    this.selectedFileName.set(assign.resourceUrls ? this.fileNameFromUrl(assign.resourceUrls) : '');
     this.assignmentForm.patchValue({
       lessonNumber: assign.lessonNumber,
       title: assign.title,
@@ -248,17 +312,56 @@ export class TeacherHomeworkComponent implements OnInit {
       deadline: assign.deadline ? assign.deadline.substring(0, 16) : '',
       maxScore: assign.maxScore,
       status: assign.status,
-      resourceUrls: assign.resourceUrls || ''
+      resourceUrls: assign.resourceUrls || '',
+      testId: assign.testParts?.length ? null : (assign.testId || null)
     });
+    this.testPartsArray.clear();
+    (assign.testParts || []).forEach(selection => this.addTestPart(selection.testId, selection.partNumber));
     this.isAssignmentModalOpen.set(true);
   }
 
   closeAssignmentModal(): void {
     this.isAssignmentModalOpen.set(false);
     this.editingAssignmentId.set(null);
+    this.selectedFileName.set('');
+  }
+
+  onAssignmentFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.isUploadingFile.set(true);
+    this.homeworkService.uploadMaterial(this.classId(), file).subscribe({
+      next: (res) => {
+        this.assignmentForm.patchValue({resourceUrls: res.data || '', testId: null});
+        this.selectedFileName.set(file.name);
+        this.isUploadingFile.set(false);
+      },
+      error: (err) => {
+        this.isUploadingFile.set(false);
+        this.showToast(err.error?.message || this.translationService.translate('teacher.materialUploadFailed'));
+      }
+    });
+    input.value = '';
+  }
+
+  private fileNameFromUrl(url: string): string {
+    try {
+      return decodeURIComponent(url.split('/').pop()?.split('?')[0] || url);
+    } catch {
+      return url;
+    }
   }
 
   saveAssignment(): void {
+    const selectedParts = this.testPartsArray.value as HomeworkTestPartSelection[];
+    const hasValidParts = selectedParts.some(selection => !!selection.testId && !!selection.partNumber);
+    if (!this.editingAssignmentId() && !this.assignmentForm.value.resourceUrls && !this.assignmentForm.value.testId && !hasValidParts) {
+      this.showToast('Chọn ít nhất một Part từ thư viện đề hoặc tải tệp bài tập lên trước khi lưu.');
+      return;
+    }
+    if (this.isUploadingFile()) return;
     if (this.assignmentForm.invalid) {
       this.assignmentForm.markAllAsTouched();
       return;
@@ -277,7 +380,9 @@ export class TeacherHomeworkComponent implements OnInit {
         deadline: val.deadline ? val.deadline : undefined,
         maxScore: val.maxScore,
         status: val.status as AssignmentStatus,
-        resourceUrls: val.resourceUrls
+        resourceUrls: val.resourceUrls,
+        testId: selectedParts[0]?.testId || (val.testId ? Number(val.testId) : undefined),
+        testParts: selectedParts.filter(selection => selection.testId && selection.partNumber)
       };
 
       this.homeworkService.updateAssignment(classId, editingId, updateReq).subscribe({
@@ -301,7 +406,9 @@ export class TeacherHomeworkComponent implements OnInit {
         deadline: val.deadline ? val.deadline : undefined,
         maxScore: val.maxScore,
         status: val.status as AssignmentStatus,
-        resourceUrls: val.resourceUrls
+        resourceUrls: val.resourceUrls,
+        testId: selectedParts[0]?.testId || (val.testId ? Number(val.testId) : undefined),
+        testParts: selectedParts.filter(selection => selection.testId && selection.partNumber)
       };
 
       this.homeworkService.createAssignment(classId, createReq).subscribe({
