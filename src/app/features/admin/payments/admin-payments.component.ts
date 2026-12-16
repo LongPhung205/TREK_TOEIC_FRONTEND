@@ -420,7 +420,7 @@ export class AdminPaymentsComponent implements OnInit {
     if (rows.length === 0) return;
 
     const t = (key: string) => this.translationService.translate(`admin.paymentReconciliation.export.${key}`);
-    const values: Array<Array<string | number>> = [
+    const values: (string | number)[][] = [
       [t('transactionCode'), t('reference'), t('student'), t('enrollment'), t('courseClass'), t('amount'), t('method'), t('status'), t('reconciliation'), t('date')],
       ...rows.map(transaction => [
         transaction.transactionCode,
@@ -437,7 +437,7 @@ export class AdminPaymentsComponent implements OnInit {
     ];
     const csv = values.map(row => row.map(value => {
       let text = String(value ?? '');
-      if (/^[\s]*[=+@\-]/.test(text)) text = `'${text}`;
+      if (/^[\s]*[=+@-]/.test(text)) text = `'${text}`;
       return `"${text.replaceAll('"', '""')}"`;
     }).join(';')).join('\r\n');
     const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' });
