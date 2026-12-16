@@ -254,7 +254,7 @@
               </div>
               <div class="legend-pill benchmark-pill">
                 <span class="line-legend dashed-amber"></span>
-                <span>{{ (studentTargetScore() != null ? 'exam.result.studentTargetBenchmark' : 'exam.result.standardBenchmark') | translate: { score: studentTargetScore(), percent: benchmarkPercent() } }}</span>
+                <span>{{ (studentTargetScore() !== null ? 'exam.result.studentTargetBenchmark' : 'exam.result.standardBenchmark') | translate: { score: studentTargetScore(), percent: benchmarkPercent() } }}</span>
               </div>
             </div>
           </div>
@@ -264,7 +264,7 @@
             <!-- Benchmark is mapped to the student's target score on the 0-990 scale. -->
             <div class="benchmark-line-wrap" [style.bottom.%]="benchmarkPercent()">
               <div class="benchmark-dashed-line"></div>
-              <span class="benchmark-tag">{{ (studentTargetScore() != null ? 'exam.result.studentTargetBenchmark' : 'exam.result.benchmark80') | translate: { score: studentTargetScore(), percent: benchmarkPercent() } }}</span>
+              <span class="benchmark-tag">{{ (studentTargetScore() !== null ? 'exam.result.studentTargetBenchmark' : 'exam.result.benchmark80') | translate: { score: studentTargetScore(), percent: benchmarkPercent() } }}</span>
             </div>
 
             <!-- Scale Grid Lines (0%, 25%, 50%, 75%, 100%) -->
