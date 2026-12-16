@@ -1,8 +1,10 @@
-<div class="admin-page">
+<div class="admin-page question-bank-page">
   <!-- HEADER & BREADCRUMB -->
   <header class="admin-header">
     <div class="header-inner">
-      <div>
+      <div class="question-bank-title">
+        <span class="hero-icon material-symbols-outlined" aria-hidden="true">layers</span>
+        <div class="question-bank-title-copy">
         <nav class="breadcrumb">
           <a routerLink="/admin" class="crumb-link">Admin</a>
           <span class="crumb-sep">/</span>
@@ -10,10 +12,9 @@
           <span class="crumb-sep">/</span>
           <span class="current">{{ 'admin.menuQuestions' | translate }}</span>
         </nav>
-        <h1>{{ 'admin.menuQuestions' | translate }} TOEIC</h1>
-        <p class="subtitle">
-          Quản lý toàn bộ kho câu hỏi đơn lẻ và các đoạn văn / bài nghe chùm theo 7 Part TOEIC chuẩn ETS.
-        </p>
+        <h1>{{ 'admin.questionBankDashboard.title' | translate }}</h1>
+        <p class="subtitle">{{ 'admin.questionBankDashboard.subtitle' | translate }}</p>
+        </div>
       </div>
 
       <div class="header-controls">
@@ -21,7 +22,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Danh Sách Đề Thi</span>
+          <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
+          <span>{{ 'admin.questionBankDashboard.testList' | translate }}</span>
         </a>
         <button type="button" class="btn-top-action outline" (click)="openCreatePassage()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -30,15 +32,23 @@
             <line x1="12" y1="18" x2="12" y2="12"></line>
             <line x1="9" y1="15" x2="15" y2="15"></line>
           </svg>
-          <span>Tạo Passage Chùm</span>
+          <span class="material-symbols-outlined" aria-hidden="true">library_add</span>
+          <span>{{ 'admin.questionBankDashboard.createPassage' | translate }}</span>
         </button>
         <button type="button" class="btn-top-action primary" (click)="openCreateQuestion()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span>Thêm Câu Hỏi Đơn</span>
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>{{ 'admin.questionBankDashboard.addQuestion' | translate }}</span>
         </button>
+      </div>
+      <div class="hero-illustration" aria-hidden="true">
+        <span class="hero-clipboard material-symbols-outlined">fact_check</span>
+        <strong>TOEIC</strong>
+        <span class="hero-book hero-book-one"></span>
+        <span class="hero-book hero-book-two"></span>
       </div>
     </div>
   </header>
@@ -64,249 +74,165 @@
       </div>
     }
 
-    <!-- TABGROUP: PART SELECTOR CHIPS (Fix doc lỗi: dùng TabGroup thay vì combobox) -->
-    <div class="part-tabs-container">
-      <div class="part-tabs">
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 0"
-          (click)="selectPartTab(0)"
-        >
-          <span>Tất cả Parts</span>
+    <section class="question-stats" [attr.aria-label]="'admin.questionBankDashboard.statsLabel' | translate">
+      <article class="question-stat stat-blue">
+        <span class="stat-icon material-symbols-outlined" aria-hidden="true">database</span>
+        <div><small>{{ 'admin.questionBankDashboard.totalQuestions' | translate }}</small><strong>{{ totalQuestionsCount() | number }}</strong></div>
+      </article>
+      <article class="question-stat stat-green">
+        <span class="stat-icon material-symbols-outlined" aria-hidden="true">check_circle</span>
+        <div><small>{{ 'admin.questionBankDashboard.passageGroups' | translate }}</small><strong>{{ totalPassagesCount() | number }}</strong></div>
+      </article>
+      <article class="question-stat stat-purple">
+        <span class="stat-icon material-symbols-outlined" aria-hidden="true">layers</span>
+        <div><small>{{ 'admin.questionBankDashboard.testSets' | translate }}</small><strong>{{ totalTestsCount() | number }}</strong></div>
+      </article>
+      <article class="question-stat stat-orange">
+        <span class="stat-icon material-symbols-outlined" aria-hidden="true">track_changes</span>
+        <div><small>{{ 'admin.questionBankDashboard.toeicParts' | translate }}</small><strong>7</strong></div>
+      </article>
+      <article class="question-stat stat-indigo">
+        <span class="stat-icon material-symbols-outlined" aria-hidden="true">bar_chart</span>
+        <div><small>{{ 'admin.questionBankDashboard.importBatches' | translate }}</small><strong>{{ totalBatchesCount() | number }}</strong></div>
+      </article>
+    </section>
+
+    <nav class="question-part-tabs" [attr.aria-label]="'admin.questionBankDashboard.partFilters' | translate">
+      <button type="button" class="part-tab all-parts" [class.active]="activePartTab() === 0" (click)="selectPartTab(0)">
+        <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+        <span><strong>{{ 'admin.questionBankDashboard.allParts' | translate }}</strong><small>{{ totalQuestionsCount() | number }}</small></span>
+      </button>
+      @for (part of partTabs; track part.number) {
+        <button type="button" class="part-tab" [class.active]="activePartTab() === part.number" (click)="selectPartTab(part.number)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ part.icon }}</span>
+          <span><strong>Part {{ part.number }}</strong><small>{{ ('admin.questionBankDashboard.partNames.' + part.number) | translate }}</small></span>
+          <small class="part-count">{{ partCounts()[part.number] ?? '—' }}</small>
         </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 1"
-          (click)="selectPartTab(1)"
-        >
-          <span class="tab-badge">Part 1</span>
-          <span>{{ 'live.quiz.part1' | translate }}</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 2"
-          (click)="selectPartTab(2)"
-        >
-          <span class="tab-badge">Part 2</span>
-          <span>{{ 'live.quiz.part2' | translate }}</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 3"
-          (click)="selectPartTab(3)"
-        >
-          <span class="tab-badge">Part 3</span>
-          <span>Đoạn hội thoại</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 4"
-          (click)="selectPartTab(4)"
-        >
-          <span class="tab-badge">Part 4</span>
-          <span>Bài nói ngắn</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 5"
-          (click)="selectPartTab(5)"
-        >
-          <span class="tab-badge">Part 5</span>
-          <span>Điền vào câu</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 6"
-          (click)="selectPartTab(6)"
-        >
-          <span class="tab-badge">Part 6</span>
-          <span>Điền đoạn văn</span>
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="activePartTab() === 7"
-          (click)="selectPartTab(7)"
-        >
-          <span class="tab-badge">Part 7</span>
-          <span>Đọc hiểu đoạn</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- FILTER TOOLBAR -->
-    <div class="filter-panel">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Tìm nội dung câu hỏi, mã câu, transcript, đáp án..."
-          [ngModel]="searchKeyword()"
-          (ngModelChange)="searchKeyword.set($event); onFilterChange()"
-        />
-      </div>
-
-      <div class="filter-group">
-        <select
-          class="filter-select"
-          [ngModel]="difficultyFilter()"
-          (ngModelChange)="difficultyFilter.set($event); onFilterChange()"
-        >
-          <option value="ALL">Tất cả độ khó</option>
-          <option value="VERY_EASY">Rất dễ (VERY_EASY)</option>
-          <option value="EASY">Dễ (EASY)</option>
-          <option value="MEDIUM">Trung bình (MEDIUM)</option>
-          <option value="HARD">Khó (HARD)</option>
-          <option value="VERY_HARD">Rất khó (VERY_HARD)</option>
-        </select>
-
-        <input
-          type="text"
-          class="filter-input"
-          placeholder="Lọc topic tag..."
-          [ngModel]="topicTagFilter()"
-          (ngModelChange)="topicTagFilter.set($event); onFilterChange()"
-        />
-      </div>
-    </div>
-
-    <!-- QUESTIONS LIST -->
-    <div class="questions-container">
-      @if (isLoading()) {
-        <div class="loading-state">
-          <div class="spinner-main"></div>
-          <p>Đang tải danh sách câu hỏi...</p>
-        </div>
-      } @else if (questions().length === 0) {
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-          <h3>Không có câu hỏi nào khớp với bộ lọc</h3>
-          <p>Hãy nhấn nút "Thêm Câu Hỏi Đơn" hoặc đổi bộ lọc Part/Độ khó.</p>
-        </div>
-      } @else {
-        <div class="questions-grid">
-          @for (q of questions(); track q.id) {
-            <div class="question-card">
-              <div class="card-header">
-                <div class="badge-group">
-                  <span class="part-pill">Part {{ q.partNumber }}</span>
-                  <span class="code-text">{{ q.questionCode }}</span>
-                  <span class="difficulty-tag" [attr.data-diff]="q.difficulty">{{ q.difficulty }}</span>
-                  @if (q.topicTag) {
-                    <span class="topic-tag">{{ q.topicTag }}</span>
-                  }
-                </div>
-                <div class="action-buttons">
-                  <button type="button" class="btn-icon edit" (click)="openEditQuestion(q)"
-                          title="Chỉnh sửa câu hỏi (QD-M01)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                  </button>
-                  <button type="button" class="btn-icon delete" (click)="confirmDelete(q)" title="Xóa câu hỏi">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="3 6 5 6 21 6"></polyline>
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div class="card-body">
-                <!-- MEDIA PREVIEWS -->
-                @if (q.imageUrl) {
-                  <div class="question-img-wrap">
-                    <img [src]="q.imageUrl" alt="Question Image" class="question-img"/>
-                  </div>
-                }
-                @if (q.audioUrl) {
-                  <div class="question-audio-wrap">
-                    <audio [src]="q.audioUrl" controls class="question-audio"></audio>
-                  </div>
-                }
-
-                <!-- TEXT -->
-                <p class="question-text">{{ q.questionText }}</p>
-
-                <!-- OPTIONS -->
-                <div class="choices-list">
-                  <div class="choice-item" [class.correct]="q.correctOption === 'A'">
-                    <span class="choice-letter">A</span>
-                    <span class="choice-text">{{ q.optionA }}</span>
-                  </div>
-                  <div class="choice-item" [class.correct]="q.correctOption === 'B'">
-                    <span class="choice-letter">B</span>
-                    <span class="choice-text">{{ q.optionB }}</span>
-                  </div>
-                  <div class="choice-item" [class.correct]="q.correctOption === 'C'">
-                    <span class="choice-letter">C</span>
-                    <span class="choice-text">{{ q.optionC }}</span>
-                  </div>
-                  @if (q.partNumber !== 2 && q.optionD) {
-                    <div class="choice-item" [class.correct]="q.correctOption === 'D'">
-                      <span class="choice-letter">D</span>
-                      <span class="choice-text">{{ q.optionD }}</span>
-                    </div>
-                  }
-                </div>
-
-                <!-- EXPLANATION -->
-                @if (q.explanation) {
-                  <div class="explanation-box">
-                    <span class="exp-title">Lời giải thích:</span>
-                    <p class="exp-text">{{ q.explanation }}</p>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </div>
-
-        <!-- PAGINATION -->
-        <div class="pagination-footer">
-          <span class="pagination-info">
-            {{ 'admin.classManagement.showing' | translate }} {{ questions().length }}
-            trên tổng số {{ totalElements() }} câu hỏi
-          </span>
-          <div class="pagination-controls">
-            <button
-              type="button"
-              class="btn-page"
-              [disabled]="currentPage() === 0"
-              (click)="goToPage(currentPage() - 1)"
-            >
-              {{ 'student.previous' | translate }}
-            </button>
-            <span class="current-page-text">{{ 'admin.attendanceMonitor.page' | translate }} {{ currentPage() + 1 }}
-              / {{ totalPages() || 1 }}</span>
-            <button
-              type="button"
-              class="btn-page"
-              [disabled]="currentPage() >= totalPages() - 1"
-              (click)="goToPage(currentPage() + 1)"
-            >
-              {{ 'ragDocuments.next' | translate }}
-            </button>
-          </div>
-        </div>
       }
-    </div>
+    </nav>
+
+    <section class="question-filters" [attr.aria-label]="'admin.questionBankDashboard.filters' | translate">
+      <label class="question-search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input type="search" [placeholder]="'admin.questionBankDashboard.searchPlaceholder' | translate"
+          [ngModel]="searchKeyword()" (ngModelChange)="searchKeyword.set($event); onFilterChange()" />
+      </label>
+      <select [ngModel]="difficultyFilter()" (ngModelChange)="difficultyFilter.set($event); onFilterChange()"
+        [attr.aria-label]="'admin.questionBankDashboard.difficultyLabel' | translate">
+        <option value="ALL">{{ 'admin.questionBankDashboard.allDifficulties' | translate }}</option>
+        <option value="VERY_EASY">{{ 'admin.questionBankDashboard.difficulty.VERY_EASY' | translate }}</option>
+        <option value="EASY">{{ 'admin.questionBankDashboard.difficulty.EASY' | translate }}</option>
+        <option value="MEDIUM">{{ 'admin.questionBankDashboard.difficulty.MEDIUM' | translate }}</option>
+        <option value="HARD">{{ 'admin.questionBankDashboard.difficulty.HARD' | translate }}</option>
+        <option value="VERY_HARD">{{ 'admin.questionBankDashboard.difficulty.VERY_HARD' | translate }}</option>
+      </select>
+      <label class="question-topic-filter">
+        <span class="material-symbols-outlined" aria-hidden="true">sell</span>
+        <input type="search" [placeholder]="'admin.questionBankDashboard.topicPlaceholder' | translate"
+          [ngModel]="topicTagFilter()" (ngModelChange)="topicTagFilter.set($event); onFilterChange()" />
+      </label>
+      <button type="button" class="question-refresh" (click)="refreshQuestions()"
+        [title]="'admin.questionBankDashboard.refresh' | translate" [attr.aria-label]="'admin.questionBankDashboard.refresh' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+      </button>
+    </section>
+
+    <section class="question-workspace">
+      <div class="question-list-panel">
+        <header class="question-list-heading">
+          <div><span class="material-symbols-outlined" aria-hidden="true">view_list</span><h2>{{ 'admin.questionBankDashboard.questionList' | translate }}</h2><span class="question-total">{{ totalElements() | number }}</span></div>
+        </header>
+        @if (isLoading()) {
+          <div class="loading-state"><div class="spinner-main"></div><p>{{ 'admin.questionBankDashboard.loading' | translate }}</p></div>
+        } @else if (questions().length === 0) {
+          <div class="empty-state"><span class="material-symbols-outlined" aria-hidden="true">quiz</span><h3>{{ 'admin.questionBankDashboard.emptyTitle' | translate }}</h3><p>{{ 'admin.questionBankDashboard.emptyHint' | translate }}</p></div>
+        } @else {
+          <div class="question-table-wrap">
+            <table class="question-table">
+              <thead><tr>
+                <th>#</th><th>{{ 'admin.questionBankDashboard.part' | translate }}</th><th>{{ 'admin.questionBankDashboard.type' | translate }}</th>
+                <th>{{ 'admin.questionBankDashboard.question' | translate }}</th><th>{{ 'admin.questionBankDashboard.topic' | translate }}</th>
+                <th>{{ 'admin.questionBankDashboard.difficultyLabel' | translate }}</th><th>{{ 'admin.questionBankDashboard.actions' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                @for (q of questions(); track q.id; let index = $index) {
+                  <tr [class.selected]="selectedQuestion()?.id === q.id">
+                    <td class="row-number">{{ currentPage() * pageSize() + index + 1 }}</td>
+                    <td><span class="part-pill" [attr.data-part]="q.partNumber">P{{ q.partNumber }}</span></td>
+                    <td class="question-media-type">
+                      @if (q.imageUrl) { <span class="material-symbols-outlined" [title]="'admin.questionBankDashboard.image' | translate">image</span> }
+                      @if (q.audioUrl) { <span class="material-symbols-outlined" [title]="'admin.questionBankDashboard.audio' | translate">headphones</span> }
+                      @if (!q.imageUrl && !q.audioUrl) { <span class="material-symbols-outlined">edit_note</span> }
+                    </td>
+                    <td class="question-summary">
+                      <button type="button" (click)="selectQuestion(q)" [title]="'admin.questionBankDashboard.previewQuestion' | translate">{{ q.questionText }}</button>
+                      <small>{{ q.questionCode }}</small>
+                    </td>
+                    <td class="question-topic">{{ q.topicTag || '—' }}</td>
+                    <td><span class="difficulty-tag" [attr.data-diff]="q.difficulty">{{ ('admin.questionBankDashboard.difficulty.' + q.difficulty) | translate }}</span></td>
+                    <td>
+                      <div class="question-actions">
+                        <button type="button" class="view" (click)="selectQuestion(q)" [title]="'admin.questionBankDashboard.previewQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.previewQuestion' | translate"><span class="material-symbols-outlined">visibility</span></button>
+                        <button type="button" class="edit" (click)="openEditQuestion(q)" [title]="'admin.questionBankDashboard.editQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.editQuestion' | translate"><span class="material-symbols-outlined">edit</span></button>
+                        <button type="button" class="delete" (click)="confirmDelete(q)" [title]="'admin.questionBankDashboard.deleteQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.deleteQuestion' | translate"><span class="material-symbols-outlined">delete</span></button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <footer class="pagination">
+            <span class="page-summary">{{ 'admin.questionBankDashboard.showing' | translate:{count: questions().length, total: totalElements()} }}</span>
+            <div class="page-controls">
+              <label class="question-page-size"><select [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)" [attr.aria-label]="'admin.questionBankDashboard.pageSize' | translate"><option [ngValue]="5">5 / {{ 'admin.questionBankDashboard.perPage' | translate }}</option><option [ngValue]="10">10 / {{ 'admin.questionBankDashboard.perPage' | translate }}</option><option [ngValue]="20">20 / {{ 'admin.questionBankDashboard.perPage' | translate }}</option></select></label>
+              @if (totalPages() > 1) {
+                <span aria-live="polite">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+                <button type="button" class="page-arrow" [disabled]="currentPage() === 0" [title]="'admin.questionBankDashboard.previous' | translate" [attr.aria-label]="'admin.questionBankDashboard.previous' | translate" (click)="goToPage(currentPage() - 1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+                <button type="button" class="page-arrow" [disabled]="currentPage() >= totalPages() - 1" [title]="'admin.questionBankDashboard.next' | translate" [attr.aria-label]="'admin.questionBankDashboard.next' | translate" (click)="goToPage(currentPage() + 1)"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+              }
+            </div>
+          </footer>
+        }
+      </div>
+
+    </section>
+
+    @if (isQuestionPreviewOpen() && selectedQuestion(); as q) {
+      <div class="question-preview-backdrop" (click)="closeQuestionPreview()">
+        <section class="question-preview-panel" role="dialog" aria-modal="true"
+          [attr.aria-label]="'admin.questionBankDashboard.previewTitle' | translate"
+          (click)="$event.stopPropagation()">
+          <header class="preview-heading">
+            <div><span class="material-symbols-outlined" aria-hidden="true">visibility</span><h2>{{ 'admin.questionBankDashboard.previewTitle' | translate }}</h2></div>
+            <div class="preview-heading-actions">
+              <button type="button" (click)="editPreviewQuestion(q)" [title]="'admin.questionBankDashboard.editQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.editQuestion' | translate"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
+              <button type="button" class="preview-close" (click)="closeQuestionPreview()" [title]="'admin.questionBankDashboard.closePreview' | translate" [attr.aria-label]="'admin.questionBankDashboard.closePreview' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+            </div>
+          </header>
+          <div class="preview-scroll-body">
+          <div class="preview-badges">
+            <span class="part-pill" [attr.data-part]="q.partNumber">Part {{ q.partNumber }} · {{ ('admin.questionBankDashboard.partNames.' + q.partNumber) | translate }}</span>
+            <span class="difficulty-tag" [attr.data-diff]="q.difficulty">{{ ('admin.questionBankDashboard.difficulty.' + q.difficulty) | translate }}</span>
+            <small>ID: {{ q.questionCode }}</small>
+          </div>
+          @if (q.imageUrl) { <img class="preview-question-image" [src]="q.imageUrl" [alt]="'admin.questionBankDashboard.questionImage' | translate" /> }
+          @if (q.audioUrl) { <audio class="preview-question-audio" [src]="q.audioUrl" controls></audio> }
+          <p class="preview-question-text">{{ q.questionText }}</p>
+          <div class="preview-answer-list">
+            <div class="preview-answer" [class.correct]="q.correctOption === 'A'"><span>A.</span><span>{{ q.optionA }}</span>@if (q.correctOption === 'A') { <span class="material-symbols-outlined answer-check" aria-hidden="true">check</span> }</div>
+            <div class="preview-answer" [class.correct]="q.correctOption === 'B'"><span>B.</span><span>{{ q.optionB }}</span>@if (q.correctOption === 'B') { <span class="material-symbols-outlined answer-check" aria-hidden="true">check</span> }</div>
+            <div class="preview-answer" [class.correct]="q.correctOption === 'C'"><span>C.</span><span>{{ q.optionC }}</span>@if (q.correctOption === 'C') { <span class="material-symbols-outlined answer-check" aria-hidden="true">check</span> }</div>
+            @if (q.partNumber !== 2 && q.optionD) { <div class="preview-answer" [class.correct]="q.correctOption === 'D'"><span>D.</span><span>{{ q.optionD }}</span>@if (q.correctOption === 'D') { <span class="material-symbols-outlined answer-check" aria-hidden="true">check</span> }</div> }
+          </div>
+          @if (q.explanation) { <section class="preview-explanation"><strong><span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>{{ 'admin.questionBankDashboard.explanation' | translate }}</strong><p>{{ q.explanation }}</p></section> }
+          <div class="preview-detail"><span class="material-symbols-outlined" aria-hidden="true">sell</span><span><strong>{{ 'admin.questionBankDashboard.topic' | translate }}:</strong> {{ q.topicTag || '—' }}</span></div>
+          <div class="preview-detail"><span class="material-symbols-outlined" aria-hidden="true">category</span><span><strong>{{ 'admin.questionBankDashboard.type' | translate }}:</strong> {{ q.questionType === 'PASSAGE' ? ('admin.questionBankDashboard.groupedQuestion' | translate) : ('admin.questionBankDashboard.singleQuestion' | translate) }}</span></div>
+          </div>
+        </section>
+      </div>
+    }
+
   </div>
 
   <!-- MODAL QD-M01: THÊM / SỬA CÂU HỎI ĐƠN -->

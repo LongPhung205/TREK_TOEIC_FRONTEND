@@ -2,15 +2,16 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-left">
-      <div class="title-icon"><span class="material-symbols-outlined" aria-hidden="true">key</span></div>
-      <div class="title-copy"><h1 class="page-title">{{ 'admin.passkeyManagement.title' | translate }}</h1>
-        <p class="page-subtitle">{{ 'admin.passkeyManagement.subtitle' | translate }}</p>
+      <div class="title-icon"><span class="material-symbols-outlined" aria-hidden="true">fingerprint</span></div>
+      <div class="title-copy"><h1 class="page-title">{{ 'admin.passkeyManagement.dashboardTitle' | translate }}</h1>
+        <p class="page-subtitle">{{ 'admin.passkeyManagement.dashboardSubtitle' | translate }}</p>
       </div>
     </div>
-    <button type="button" class="refresh-button" (click)="loadCredentials()" [disabled]="isLoading()"><span
-      class="material-symbols-outlined"
-      aria-hidden="true">refresh</span>{{ 'admin.passkeyManagement.refresh' | translate }}
-    </button>
+    <div class="passkey-hero-art" aria-hidden="true">
+      <span class="hero-check material-symbols-outlined">check_circle</span>
+      <div class="hero-phone"><span class="material-symbols-outlined">fingerprint</span></div>
+      <div class="hero-books"><span>TOEIC</span><i></i><b></b></div>
+    </div>
   </div>
 
   <!-- Alerts -->
@@ -59,37 +60,41 @@
     </article>
   </div>
 
-  <!-- Search & Filter Bar -->
-  <div class="filter-card">
-    <div class="search-input-wrapper">
-      <span class="material-symbols-outlined" aria-hidden="true">search</span>
-      <input
-        type="text"
-        [ngModel]="searchQuery()"
-        (ngModelChange)="searchQuery.set($event); onFilterChange()"
-        [placeholder]="'admin.passkeyManagement.searchPlaceholder' | translate"
-        class="search-input"
-      />
-    </div>
-    <label class="filter-select"><span class="material-symbols-outlined" aria-hidden="true">school</span><select
-      [ngModel]="selectedTeacherId()" (ngModelChange)="selectedTeacherId.set($event); onFilterChange()"
-      [attr.aria-label]="'admin.passkeyManagement.filterTeacher' | translate">
-      <option value="">{{ 'admin.passkeyManagement.allTeachers' | translate }}
-      </option>@for (teacher of teacherOptions(); track teacher.id) {
-      <option [value]="teacher.id">{{ teacher.name }}</option>
-    }</select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
-    <label class="filter-select status-filter"><select [ngModel]="selectedStatus()"
-                                                       (ngModelChange)="selectedStatus.set($event); onFilterChange()"
-                                                       [attr.aria-label]="'admin.passkeyManagement.filterStatus' | translate">
-      <option value="ALL">{{ 'admin.filterAllStatus' | translate }}</option>
-      <option value="ACTIVE">{{ 'admin.passkeyManagement.active' | translate }}</option>
-      <option value="UNUSED">{{ 'admin.passkeyManagement.unused' | translate }}</option>
-      <option value="DISABLED">{{ 'admin.passkeyManagement.disabled' | translate }}</option>
-    </select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
-  </div>
+  <div class="passkey-content-grid">
+    <section class="passkey-main-column">
+      <!-- Search & Filter Bar -->
+      <div class="filter-card">
+        <div class="search-input-wrapper">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input type="text" [ngModel]="searchQuery()"
+                 (ngModelChange)="searchQuery.set($event); onFilterChange()"
+                 [placeholder]="'admin.passkeyManagement.searchPlaceholder' | translate" class="search-input"/>
+        </div>
+        <label class="filter-select"><span class="material-symbols-outlined" aria-hidden="true">school</span><select
+          [ngModel]="selectedTeacherId()" (ngModelChange)="selectedTeacherId.set($event); onFilterChange()"
+          [attr.aria-label]="'admin.passkeyManagement.filterTeacher' | translate">
+          <option value="">{{ 'admin.passkeyManagement.allTeachers' | translate }}</option>
+          @for (teacher of teacherOptions(); track teacher.id) {
+            <option [value]="teacher.id">{{ teacher.name }}</option>
+          }
+        </select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
+        <label class="filter-select status-filter"><select [ngModel]="selectedStatus()"
+                                                           (ngModelChange)="selectedStatus.set($event); onFilterChange()"
+                                                           [attr.aria-label]="'admin.passkeyManagement.filterStatus' | translate">
+          <option value="ALL">{{ 'admin.filterAllStatus' | translate }}</option>
+          <option value="ACTIVE">{{ 'admin.passkeyManagement.active' | translate }}</option>
+          <option value="UNUSED">{{ 'admin.passkeyManagement.unused' | translate }}</option>
+          <option value="DISABLED">{{ 'admin.passkeyManagement.disabled' | translate }}</option>
+        </select><span class="material-symbols-outlined select-chevron" aria-hidden="true">expand_more</span></label>
+        <button type="button" class="refresh-button filter-refresh" (click)="loadCredentials()"
+                [disabled]="isLoading()" [title]="'admin.passkeyManagement.refresh' | translate"
+                [attr.aria-label]="'admin.passkeyManagement.refresh' | translate">
+          <span class="material-symbols-outlined" [class.spin]="isLoading()" aria-hidden="true">refresh</span>
+        </button>
+      </div>
 
-  <!-- Credentials Table -->
-  <div class="table-card">
+      <!-- Credentials Table -->
+      <div class="table-card">
     <div class="table-heading"><h2><span class="material-symbols-outlined"
                                          aria-hidden="true">vpn_key</span>{{ 'admin.passkeyManagement.listTitle' | translate }}
     </h2><span
@@ -240,6 +245,36 @@
         </div>
       </footer>
     }
+      </div>
+    </section>
+
+    <aside class="passkey-sidebar">
+      <section class="sidebar-card passkey-status-card">
+        <div class="sidebar-card-heading">
+          <h2><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>{{ 'admin.passkeyManagement.statusOverview' | translate }}</h2>
+          <span class="security-badge"><i></i>{{ 'admin.passkeyManagement.securityStandard' | translate }}</span>
+        </div>
+        <div class="status-summary-row"><span><i class="status-dot active-dot"></i>{{ 'admin.passkeyManagement.active' | translate }}</span><strong>{{ activeCredentials() }}</strong></div>
+        <div class="status-summary-row"><span><i class="status-dot unused-dot"></i>{{ 'admin.passkeyManagement.unused' | translate }}</span><strong>{{ unusedCredentials() }}</strong></div>
+        <div class="status-summary-row"><span><i class="status-dot disabled-dot"></i>{{ 'admin.passkeyManagement.disabled' | translate }}</span><strong>{{ disabledCredentials() }}</strong></div>
+        <div class="status-summary-row total-row"><span>{{ 'admin.passkeyManagement.total' | translate }}</span><strong>{{ totalCredentials() }}</strong></div>
+      </section>
+
+      <section class="sidebar-card usage-card">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">donut_large</span>{{ 'admin.passkeyManagement.usageSummary' | translate }}</h2>
+        <div class="usage-summary-content">
+          <div class="usage-donut" [style.--active-share]="activeRate() + '%'">
+            <div><strong>{{ activeRate() }}%</strong><span>{{ 'admin.passkeyManagement.usageRate' | translate }}</span></div>
+          </div>
+          <div class="usage-legend">
+            <span><i class="active-dot"></i>{{ 'admin.passkeyManagement.active' | translate }} <b>{{ activeCredentials() }}</b></span>
+            <span><i class="unused-dot"></i>{{ 'admin.passkeyManagement.unused' | translate }} <b>{{ unusedCredentials() }}</b></span>
+            <span><i class="disabled-dot"></i>{{ 'admin.passkeyManagement.disabled' | translate }} <b>{{ disabledCredentials() }}</b></span>
+          </div>
+        </div>
+      </section>
+
+    </aside>
   </div>
   <!-- Modal Chỉnh sửa Passkey -->
   @if (isEditModalOpen() && selectedCredential(); as cred) {

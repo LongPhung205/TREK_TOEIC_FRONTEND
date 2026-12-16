@@ -45,6 +45,39 @@
     </article>
   </section>
 
+  <nav class="status-filter-tabs" [attr.aria-label]="'admin.consultationRequests.allStatuses' | translate">
+    <button type="button" class="status-filter-tab" [class.active]="statusFilter() === 'ALL'"
+            [attr.aria-pressed]="statusFilter() === 'ALL'" (click)="setStatusFilter('ALL')">
+      <span class="material-symbols-outlined" aria-hidden="true">filter_list</span>
+      <span>{{ 'admin.consultationRequests.allStatuses' | translate }}</span>
+      <b>{{ counts().total }}</b>
+    </button>
+    <button type="button" class="status-filter-tab pending-tab" [class.active]="statusFilter() === 'PENDING'"
+            [attr.aria-pressed]="statusFilter() === 'PENDING'" (click)="setStatusFilter('PENDING')">
+      <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+      <span>{{ 'admin.consultationRequests.status.pending' | translate }}</span>
+      <b>{{ counts().pending }}</b>
+    </button>
+    <button type="button" class="status-filter-tab contacted-tab" [class.active]="statusFilter() === 'CONTACTED'"
+            [attr.aria-pressed]="statusFilter() === 'CONTACTED'" (click)="setStatusFilter('CONTACTED')">
+      <span class="material-symbols-outlined" aria-hidden="true">call</span>
+      <span>{{ 'admin.consultationRequests.status.contacted' | translate }}</span>
+      <b>{{ counts().contacted }}</b>
+    </button>
+    <button type="button" class="status-filter-tab converted-tab" [class.active]="statusFilter() === 'CONVERTED'"
+            [attr.aria-pressed]="statusFilter() === 'CONVERTED'" (click)="setStatusFilter('CONVERTED')">
+      <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+      <span>{{ 'admin.consultationRequests.status.converted' | translate }}</span>
+      <b>{{ counts().converted }}</b>
+    </button>
+    <button type="button" class="status-filter-tab closed-tab" [class.active]="statusFilter() === 'CLOSED'"
+            [attr.aria-pressed]="statusFilter() === 'CLOSED'" (click)="setStatusFilter('CLOSED')">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ 'admin.consultationRequests.status.closed' | translate }}</span>
+      <b>{{ counts().closed }}</b>
+    </button>
+  </nav>
+
   <section class="requests-workspace">
     <div class="requests-main-panel">
       <div class="toolbar">
@@ -52,17 +85,6 @@
           <span class="material-symbols-outlined" aria-hidden="true">search</span>
           <input [ngModel]="search()" (ngModelChange)="setSearch($event)"
                  [placeholder]="'admin.consultationRequests.search' | translate"/>
-        </label>
-        <label class="filter-select">
-          <span class="visually-hidden">{{ 'admin.consultationRequests.allStatuses' | translate }}</span>
-          <select [ngModel]="statusFilter()" (ngModelChange)="setStatusFilter($event)">
-            <option value="ALL">{{ 'admin.consultationRequests.allStatuses' | translate }}</option>
-            <option value="PENDING">{{ 'admin.consultationRequests.status.pending' | translate }}</option>
-            <option value="CONTACTED">{{ 'admin.consultationRequests.status.contacted' | translate }}</option>
-            <option value="CONVERTED">{{ 'admin.consultationRequests.status.converted' | translate }}</option>
-            <option value="CLOSED">{{ 'admin.consultationRequests.status.closed' | translate }}</option>
-          </select>
-          <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
         </label>
         <label class="date-filter">
           <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>

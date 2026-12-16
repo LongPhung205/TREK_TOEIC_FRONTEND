@@ -39,7 +39,13 @@
           @for (campus of campuses(); track campus.id) {
             <button type="button" class="campus-item" [class.active]="selectedCampus()?.id === campus.id"
                     (click)="selectCampus(campus)">
-              <span class="campus-thumb"><span class="material-symbols-outlined">account_balance</span></span>
+              <span class="campus-thumb">
+                @if (campus.imageUrl) {
+                  <img [src]="campus.imageUrl" [alt]="campus.name" loading="lazy" />
+                } @else {
+                  <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+                }
+              </span>
               <span class="campus-item-info"><strong>{{ campus.name }}</strong><small><span
                 class="material-symbols-outlined">location_on</span>{{ campus.code }}
                 <i>·</i> {{ 'admin.attendanceGeofence.radiusLabel' | translate }} {{ campus.geofenceRadiusMeters || 200 }}

@@ -1,525 +1,291 @@
-<div class="admin-payments-container">
-  <div class="admin-header">
-    <div>
-      <h1 class="page-title">Quản Lý & Đối Soát Giao Dịch Thanh Toán</h1>
-      <p class="page-subtitle">
-        Phân luồng đối soát tự động (Ngân hàng SePay) và đối soát thủ công (Tiền mặt tại quầy trung tâm)
-      </p>
-    </div>
-  </div>
-
-  @if ((stats()?.paidEnrollmentWithoutTransactionCount ?? 0) > 0) {
-    <div class="unverified-enrollments-note" role="status">
-      <span class="material-symbols-outlined">info</span>
-      <span>{{ stats()?.paidEnrollmentWithoutTransactionCount }} đơn ghi danh đang mang trạng thái PAID
-        ({{ formatCurrency(stats()?.paidEnrollmentWithoutTransaction) }}) nhưng chưa có giao dịch SUCCESS.
-        {{ 'admin.voucherValueCol' | translate }} này chưa được tính vào doanh thu giao dịch và cần kiểm tra chứng từ trước khi đối soát.</span>
-    </div>
-  }
-
-  <!-- KPI Cards -->
-  <div class="kpi-grid">
-    <!-- Card 1: Doanh thu thực thu -->
-    <div class="kpi-card revenue-card">
-      <div class="kpi-icon">
-        <span class="material-symbols-outlined">payments</span>
-      </div>
-      <div class="kpi-info">
-        <span class="kpi-label">Tổng doanh thu thực thu</span>
-        <strong class="kpi-val">{{ formatCurrency(stats()?.totalRevenue) }}</strong>
-        <span class="kpi-sub">{{ stats()?.successCount || 0 }} giao dịch hoàn tất</span>
-      </div>
-    </div>
-
-    <!-- Card 2: Ngân hàng tự đối soát -->
-    <div class="kpi-card auto-card">
-      <div class="kpi-icon">
-        <span class="material-symbols-outlined">auto_mode</span>
-      </div>
-      <div class="kpi-info">
-        <span class="kpi-label">Ngân hàng tự đối soát</span>
-        <strong class="kpi-val">{{ formatCurrency(stats()?.autoReconciledRevenue) }}</strong>
-        <span class="kpi-sub text-success">{{ stats()?.autoReconciledCount || 0 }} giao dịch chốt tự động</span>
-      </div>
-    </div>
-
-    <!-- Card 3: Tiền mặt chờ đối soát -->
-    <div class="kpi-card pending-cash-card">
-      <div class="kpi-icon">
-        <span class="material-symbols-outlined">pending_actions</span>
-      </div>
-      <div class="kpi-info">
-        <span class="kpi-label">Tiền mặt chờ đối soát</span>
-        <strong class="kpi-val">{{ formatCurrency(stats()?.pendingCashAmount) }}</strong>
-        <span class="kpi-sub text-warning">{{ stats()?.pendingCashCount || 0 }} phiếu cần thu tại quầy</span>
-      </div>
-    </div>
-
-    <!-- Card 4: Tiền mặt đã đối soát -->
-    <div class="kpi-card manual-card">
-      <div class="kpi-icon">
-        <span class="material-symbols-outlined">receipt_long</span>
-      </div>
-      <div class="kpi-info">
-        <span class="kpi-label">Tiền mặt đã đối soát</span>
-        <strong class="kpi-val">{{ formatCurrency(stats()?.manualReconciledRevenue) }}</strong>
-        <span class="kpi-sub text-primary">{{ stats()?.manualReconciledCount || 0 }} giao dịch đã thu đủ</span>
-      </div>
-    </div>
-  </div>
-
-  @if (cashActionErrorMsg()) {
-    <div class="unverified-enrollments-note" role="alert">{{ cashActionErrorMsg() }}</div>
-  }
-
-  <section class="revenue-chart-grid" aria-label="Biểu đồ doanh thu">
-    <article class="chart-card monthly-revenue-card">
-      <div class="chart-card-header">
-        <div>
-          <h2>Doanh thu 12 tháng gần nhất</h2>
-          <p>Doanh thu từ giao dịch đã thanh toán, theo tháng</p>
-        </div>
-        <span class="material-symbols-outlined chart-header-icon">bar_chart</span>
-      </div>
-
-      @if (monthlyRevenueMax() > 0) {
-        <div class="monthly-bar-chart">
-          @for (point of monthlyRevenue(); track point.month) {
-            <div class="month-column" [attr.title]="point.month + ': ' + formatCurrency(point.revenue)">
-              <div class="bar-slot">
-                <div class="month-bar" [style.height.%]="getMonthlyBarHeight(point.revenue)"></div>
-              </div>
-              <span class="month-label">{{ formatRevenueMonth(point.month) }}</span>
+<main class="admin-payments-container">
+  <header class="payment-hero">
+    <div class="hero-copy">
+      <span class="hero-icon material-symbols-outlined" aria-hidden="true">account_balance</span>
+      <div>
+        <div class="hero-title-row">
+          <h1>{{ 'admin.paymentReconciliation.pageTitle' | translate }}</h1>
+          @if ((stats()?.paidEnrollmentWithoutTransactionCount ?? 0) > 0) {
+            <div class="payment-alert-menu">
+              <button
+                type="button"
+                class="payment-notification-button"
+                [attr.aria-label]="'admin.paymentReconciliation.notificationAria' | translate: {count: stats()?.paidEnrollmentWithoutTransactionCount}"
+                aria-controls="unverified-payment-notification"
+                [attr.aria-expanded]="showUnverifiedNotification()"
+                (click)="toggleUnverifiedNotification()"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                <span class="notification-count">{{ stats()?.paidEnrollmentWithoutTransactionCount }}</span>
+              </button>
+              @if (showUnverifiedNotification()) {
+                <section id="unverified-payment-notification" class="payment-alert-popover" role="status">
+                  <div class="payment-alert-popover-heading">
+                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                    <strong>{{ 'admin.paymentReconciliation.unverifiedHeading' | translate }}</strong>
+                    <button type="button" (click)="closeUnverifiedNotification()" [attr.aria-label]="'admin.paymentReconciliation.closeNotification' | translate">
+                      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                  <p>{{ 'admin.paymentReconciliation.unverifiedNote' | translate: {
+                    count: stats()?.paidEnrollmentWithoutTransactionCount,
+                    amount: formatCurrency(stats()?.paidEnrollmentWithoutTransaction)
+                  } }}</p>
+                </section>
+              }
             </div>
           }
         </div>
-        <div class="chart-legend">
-          <span class="legend-dot monthly-legend-dot"></span>
-          <span>Doanh thu thực thu</span>
-          <strong>{{ formatCurrency(stats()?.totalRevenue) }}</strong>
-        </div>
-      } @else {
-        <div class="chart-empty-state">Chưa có doanh thu thành công trong 12 tháng gần nhất.</div>
-      }
-    </article>
-
-    <article class="chart-card reconciliation-chart-card">
-      <div class="chart-card-header">
-        <div>
-          <h2>Doanh thu theo hình thức đối soát</h2>
-          <p>So sánh giá trị giao dịch tự động và thủ công</p>
-        </div>
-        <span class="material-symbols-outlined chart-header-icon">account_balance_wallet</span>
       </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <span class="material-symbols-outlined bank-art">account_balance</span>
+      <span class="material-symbols-outlined sync-art">sync</span>
+      <span class="material-symbols-outlined card-art">credit_card</span>
+      <span class="material-symbols-outlined check-art">check_circle</span>
+    </div>
+  </header>
 
-      @if (reconciliationRevenueMax() > 0) {
-        <div class="revenue-source-list">
-          <div class="revenue-source-row">
-            <div class="source-row-heading">
-              <span><i class="legend-dot auto-legend-dot"></i>Ngân hàng tự đối soát</span>
-              <strong>{{ formatCurrency(stats()?.autoReconciledRevenue) }}</strong>
-            </div>
-            <div class="source-track">
-              <div class="source-bar auto-source-bar"
-                   [style.width.%]="getReconciliationBarWidth(stats()?.autoReconciledRevenue)"></div>
-            </div>
-          </div>
-          <div class="revenue-source-row">
-            <div class="source-row-heading">
-              <span><i class="legend-dot manual-legend-dot"></i>Thu tiền mặt thủ công</span>
-              <strong>{{ formatCurrency(stats()?.manualReconciledRevenue) }}</strong>
-            </div>
-            <div class="source-track">
-              <div class="source-bar manual-source-bar"
-                   [style.width.%]="getReconciliationBarWidth(stats()?.manualReconciledRevenue)"></div>
-            </div>
-          </div>
-        </div>
-      } @else {
-        <div class="chart-empty-state">Chưa có dữ liệu đối soát để hiển thị.</div>
-      }
-    </article>
-  </section>
-
-  @if (stats()?.reviewCount && stats()!.reviewCount > 0) {
-    <div class="warning-banner" (click)="setTabFilter('REVIEW')">
-      <span class="material-symbols-outlined icon-warn">warning</span>
-      <div class="banner-text">
-        <strong>Có {{ stats()?.reviewCount }} giao dịch cần kiểm tra lại!</strong>
-        <span>({{ 'admin.colStudent' | translate }} chuyển khoản thiếu tiền hoặc sai lệch sĩ số lớp. Bấm vào đây để đối soát ngay)</span>
-      </div>
-      <span class="material-symbols-outlined icon-arrow">arrow_forward</span>
+  @if (cashActionErrorMsg()) {
+    <div class="payment-alert payment-alert-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ cashActionErrorMsg() }}
     </div>
   }
 
-  <!-- Table Card -->
-  <div class="table-card">
-    <div class="table-filters">
-      <div class="filter-tabs">
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="selectedTab() === 'ALL'"
-          (click)="setTabFilter('ALL')"
-        >
-          <span class="material-symbols-outlined tab-icon">view_list</span>
-          <span>{{ 'admin.accountManagement.all' | translate }}</span>
-          <span class="tab-badge">{{ totalElements() }}</span>
-        </button>
+  <section class="payment-kpi-grid" [attr.aria-label]="'admin.paymentReconciliation.summaryAria' | translate">
+    <article class="payment-kpi-card blue">
+      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">payments</span>
+      <div><strong>{{ stats()?.successCount ?? 0 }}</strong><span>{{ 'admin.paymentReconciliation.statPaid' | translate }}</span></div>
+    </article>
+    <article class="payment-kpi-card green">
+      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">task_alt</span>
+      <div><strong>{{ reconciledCount() }}</strong><span>{{ 'admin.paymentReconciliation.statReconciled' | translate }}</span></div>
+    </article>
+    <article class="payment-kpi-card amber">
+      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">schedule</span>
+      <div><strong>{{ stats()?.pendingCount ?? 0 }}</strong><span>{{ 'admin.paymentReconciliation.statPending' | translate }}</span></div>
+    </article>
+    <article class="payment-kpi-card red">
+      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">warning</span>
+      <div><strong>{{ stats()?.reviewCount ?? 0 }}</strong><span>{{ 'admin.paymentReconciliation.statReview' | translate }}</span></div>
+    </article>
+    <article class="payment-kpi-card violet">
+      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+      <div><strong class="kpi-currency">{{ formatCurrency(stats()?.totalRevenue) }}</strong></div>
+    </article>
+  </section>
 
-        <button
-          type="button"
-          class="tab-btn tab-auto"
-          [class.active]="selectedTab() === 'AUTO_RECONCILED'"
-          (click)="setTabFilter('AUTO_RECONCILED')"
-        >
-          <span class="material-symbols-outlined tab-icon">check_circle</span>
-          <span>Tự đối soát (Ngân hàng)</span>
-          <span class="tab-badge badge-green">{{ stats()?.autoReconciledCount || 0 }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="tab-btn tab-pending"
-          [class.active]="selectedTab() === 'PENDING_CASH'"
-          (click)="setTabFilter('PENDING_CASH')"
-        >
-          <span class="material-symbols-outlined tab-icon">pending_actions</span>
-          <span>Chờ đối soát tay (Tiền mặt)</span>
-          <span class="tab-badge badge-amber">{{ stats()?.pendingCashCount || 0 }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="tab-btn tab-manual"
-          [class.active]="selectedTab() === 'MANUAL_CONFIRMED'"
-          (click)="setTabFilter('MANUAL_CONFIRMED')"
-        >
-          <span class="material-symbols-outlined tab-icon">verified_user</span>
-          <span>Đã đối soát tay (Tiền mặt)</span>
-          <span class="tab-badge badge-purple">{{ stats()?.manualReconciledCount || 0 }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="tab-btn tab-review"
-          [class.active]="selectedTab() === 'REVIEW'"
-          (click)="setTabFilter('REVIEW')"
-        >
-          <span class="material-symbols-outlined tab-icon">rule</span>
-          <span>Cần kiểm tra lại</span>
-          <span class="tab-badge badge-red">{{ stats()?.reviewCount || 0 }}</span>
-        </button>
+  <section class="payment-analytics-grid" [attr.aria-label]="'admin.paymentReconciliation.analyticsAria' | translate">
+    <article class="analytics-card revenue-chart-card">
+      <div class="analytics-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+        <div><h2>{{ 'admin.paymentReconciliation.monthlyTitle' | translate }}</h2><p>{{ 'admin.paymentReconciliation.monthlySubtitle' | translate }}</p></div>
       </div>
-    </div>
-
-    @if (isLoading()) {
-      <div class="loading-state">
-        <div class="spinner"></div>
-        <p>Đang tải danh sách giao dịch đối soát...</p>
-      </div>
-    } @else if (transactions().length === 0) {
-      <div class="empty-state">
-        <span class="material-symbols-outlined icon-empty">inbox</span>
-        <p>Không có giao dịch nào thỏa điều kiện lọc</p>
-      </div>
-    } @else {
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-          <tr>
-            <th>{{ 'payment.history.colTxnCode' | translate }}</th>
-            <th>HỌC VIÊN / ĐƠN</th>
-            <th>{{ 'payment.history.colCourseClass' | translate }}</th>
-            <th>{{ 'payment.history.colAmount' | translate }}</th>
-            <th>PHƯƠNG THỨC</th>
-            <th>HÌNH THỨC ĐỐI SOÁT</th>
-            <th>{{ 'admin.courseManagement.status' | translate }}</th>
-            <th>{{ 'admin.courseManagement.actions' | translate }}</th>
-          </tr>
-          </thead>
-          <tbody>
-            @for (t of transactions(); track t.id) {
-              <tr [class.highlight-pending]="t.reconciliationType === 'PENDING_MANUAL'"
-                  [class.highlight-review]="t.reconciliationType === 'NEEDS_REVIEW'">
-                <td>
-                  <strong class="code-text monospace">{{ t.transactionCode }}</strong>
-                  <div class="ref-sub">Ref: {{ t.referenceCode }}</div>
-                  <div class="date-sub">
-                    {{ t.paidAt ? (t.paidAt | date:'dd/MM/yyyy HH:mm') : (t.createdAt | date:'dd/MM/yyyy HH:mm') }}
+      @if (monthlyRevenue().length) {
+        <div class="revenue-chart" role="img" [attr.aria-label]="'admin.paymentReconciliation.monthlyTitle' | translate">
+          <div class="chart-y-labels" aria-hidden="true">
+            <span>{{ formatCurrency(monthlyRevenueMax()) }}</span><span>{{ formatCurrency(monthlyRevenueMax() / 2) }}</span><span>0 ₫</span>
+          </div>
+          <div class="chart-plot">
+            <div class="chart-gridline grid-top"></div><div class="chart-gridline grid-mid"></div><div class="chart-gridline grid-bottom"></div>
+            <div class="chart-bars">
+              @for (point of monthlyRevenue(); track point.month) {
+                <div class="chart-bar-column" [attr.title]="formatCurrency(point.revenue)">
+                  <div class="bar-track">
+                    <span class="bar-value">{{ point.revenue > 0 ? formatCurrency(point.revenue) : '' }}</span>
+                    <i [style.height.%]="getMonthlyBarHeight(point.revenue)"></i>
                   </div>
-                </td>
-                <td>
-                  <div class="student-name">{{ t.studentName }}</div>
-                  <div class="enrollment-sub monospace">{{ t.enrollmentCode }}</div>
-                  <div class="contact-sub">{{ t.studentPhone }}</div>
-                </td>
-                <td>
-                  <div class="course-name">{{ t.courseName }}</div>
-                  <div class="class-name">{{ 'payment.history.classPrefix' | translate }} {{ t.className }}</div>
-                </td>
-                <td>
-                  <strong class="amount-val">{{ formatCurrency(t.amount) }}</strong>
-                </td>
-                <td>
-                  @if (t.methodCode === 'CASH') {
-                    <span class="method-tag tag-cash">
-                      <span class="material-symbols-outlined icon-xs">payments</span>
-                      Tiền mặt tại quầy
-                    </span>
-                  } @else if (t.methodCode === 'PAYOS') {
-                    <span class="method-tag tag-bank">
-                      <span class="material-symbols-outlined icon-xs">account_balance</span>
-                      PayOS
-                    </span>
-                  } @else {
-                    <span class="method-tag tag-bank">
-                      <span class="material-symbols-outlined icon-xs">account_balance</span>
-                      {{ t.methodName || t.methodCode || 'Ngân hàng' }}
-                    </span>
-                  }
-                </td>
-                <td>
-                  @switch (t.reconciliationType) {
-                    @case ('AUTO') {
-                      <div class="reconcile-pill pill-auto">
-                        <span class="material-symbols-outlined icon-sm">check_circle</span>
-                        <span>Tự động đối soát</span>
-                      </div>
-                      <div class="reconcile-sub text-muted">
-                        {{ t.methodName || t.methodCode }}
-                      </div>
-                    }
-                    @case ('PENDING_MANUAL') {
-                      <div class="reconcile-pill pill-pending">
-                        <span class="material-symbols-outlined icon-sm">pending_actions</span>
-                        <span>Chờ đối soát tay</span>
-                      </div>
-                      <div class="reconcile-sub text-warning">Thu tiền mặt tại quầy</div>
-                    }
-                    @case ('MANUAL') {
-                      <div class="reconcile-pill pill-manual">
-                        <span class="material-symbols-outlined icon-sm">verified_user</span>
-                        <span>Đã đối soát tay</span>
-                      </div>
-                      <div class="reconcile-sub text-muted">
-                        Bởi: <strong>{{ t.reconciledByName || 'Admin' }}</strong>
-                        @if (t.reconciledAt) {
-                          ({{ t.reconciledAt | date:'dd/MM HH:mm' }})
-                        }
-                      </div>
-                    }
-                    @case ('NEEDS_REVIEW') {
-                      <div class="reconcile-pill pill-review">
-                        <span class="material-symbols-outlined icon-sm">error</span>
-                        <span>Cần kiểm tra lại</span>
-                      </div>
-                      <div class="reconcile-sub text-danger">{{ t.note || 'Sai lệch số tiền' }}</div>
-                    }
-                    @default {
-                      <span class="text-muted">-</span>
-                    }
-                  }
-                </td>
-                <td>
-                  <span class="badge" [class.success]="t.status === 'SUCCESS'"
-                        [class.review]="t.status === 'MANUAL_REVIEW'" [class.pending]="t.status === 'PENDING'"
-                        [class.failed]="t.status === 'FAILED' || t.status === 'CANCELLED'">
-                    @switch (t.status) {
-                      @case ('SUCCESS') {
-                        {{ t.reconciliationType === 'AUTO' || t.reconciliationType === 'MANUAL' ? 'Đã đối soát' : 'Đã thanh toán' }}
-                      }
-                      @case ('MANUAL_REVIEW') {
-                        Chờ xử lý
-                      }
-                      @case ('PENDING') {
-                        Chờ thanh toán
-                      }
-                      @case ('FAILED') {
-                        Thất bại
-                      }
-                      @case ('CANCELLED') {
-                        {{ 'admin.filterCancelled' | translate }}
-                      }
-                      @default {
-                        {{ t.status }}
-                      }
-                    }
-                  </span>
-                </td>
-                <td>
-                  @if (t.reconciliationType === 'AUTO') {
-                    <div class="auto-confirmed-label">
-                      <span class="material-symbols-outlined icon-xs text-success">verified</span>
-                      <span>Đã chốt tự động</span>
-                    </div>
-                  } @else if (t.reconciliationType === 'PENDING_MANUAL') {
-                    <div class="cash-payment-actions">
-                      <button type="button" class="btn-action-cash-icon" title="Xác nhận đã thu tiền mặt"
-                              aria-label="Xác nhận đã thu tiền mặt" [disabled]="processingCashTransactionId() !== null"
-                              (click)="openConfirmModal(t)">
-                        <span class="material-symbols-outlined">point_of_sale</span>
-                      </button>
-                      <button type="button" class="btn-action-cash-cancel" title="Chưa nhận được tiền · Hủy đơn"
-                              aria-label="Chưa nhận được tiền, hủy đơn"
-                              [disabled]="processingCashTransactionId() !== null"
-                              (click)="cancelCashNotReceived(t)">
-                        <span class="material-symbols-outlined">
-                          {{ processingCashTransactionId() === t.id ? 'progress_activity' : 'money_off' }}
-                        </span>
-                      </button>
-                    </div>
-                  } @else if (t.status === 'MANUAL_REVIEW' || t.reconciliationType === 'NEEDS_REVIEW') {
-                    <button
-                      type="button"
-                      class="btn-action-review"
-                      (click)="openConfirmModal(t)"
-                    >
-                      <span class="material-symbols-outlined icon-xs">done_all</span>
-                      <span>Duyệt xử lý</span>
-                    </button>
-                  } @else if (t.status === 'CANCELLED') {
-                    <div class="cancelled-payment-label">
-                      <span class="material-symbols-outlined icon-xs">cancel</span>
-                      <span>{{ 'admin.filterCancelled' | translate }} đơn</span>
-                    </div>
-                  } @else {
-                    <div class="manual-confirmed-label">
-                      <span class="material-symbols-outlined icon-xs text-purple">task_alt</span>
-                      <span>Đã đối soát</span>
-                    </div>
-                  }
-                </td>
-              </tr>
+                  <span class="bar-label">{{ formatRevenueMonthNumber(point.month) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="chart-empty"><span class="material-symbols-outlined">bar_chart</span>{{ 'admin.paymentReconciliation.chartEmpty' | translate }}</div>
+      }
+    </article>
+
+    <article class="analytics-card status-chart-card">
+      <div class="analytics-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">donut_small</span>
+        <div><h2>{{ 'admin.paymentReconciliation.statusTitle' | translate }}</h2><p>{{ 'admin.paymentReconciliation.statusSubtitle' | translate }}</p></div>
+      </div>
+      <div class="status-chart-content">
+        <div class="status-donut" [style.background]="statusDonutBackground()" role="img" [attr.aria-label]="'admin.paymentReconciliation.statusTitle' | translate">
+          <div><strong>{{ formatCurrency(stats()?.totalRevenue) }}</strong></div>
+        </div>
+        <ul class="status-legend">
+          @for (item of reconciliationBreakdown; track item.key) {
+            <li><span class="legend-name"><i [class]="'legend-dot ' + item.className"></i>{{ ('admin.paymentReconciliation.' + item.key) | translate }}</span><strong>{{ item.count }}</strong><small>{{ item.percent }}%</small></li>
+          }
+        </ul>
+      </div>
+    </article>
+
+    <article class="analytics-card period-card">
+      <div class="analytics-heading period-heading">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <div><h2>{{ 'admin.paymentReconciliation.timeTitle' | translate }}</h2></div>
+        <div class="period-switch" role="group" [attr.aria-label]="'admin.paymentReconciliation.timeTitle' | translate">
+          <button type="button" [class.active]="periodMode() === 'MONTH'" (click)="periodMode.set('MONTH')">{{ 'admin.paymentReconciliation.month' | translate }}</button>
+          <button type="button" [class.active]="periodMode() === 'QUARTER'" (click)="periodMode.set('QUARTER')">{{ 'admin.paymentReconciliation.quarter' | translate }}</button>
+        </div>
+      </div>
+      <div class="period-stat-row"><span><i class="material-symbols-outlined">today</i>{{ 'admin.paymentReconciliation.currentPeriod' | translate }}</span><strong>{{ currentPeriodSummary()?.label || '—' }}</strong><b>{{ formatCurrency(currentPeriodSummary()?.revenue) }}</b></div>
+      <div class="period-stat-row"><span><i class="material-symbols-outlined">event</i>{{ 'admin.paymentReconciliation.previousPeriod' | translate }}</span><strong>{{ previousPeriodSummary()?.label || '—' }}</strong><b>{{ formatCurrency(previousPeriodSummary()?.revenue) }}</b></div>
+      <div class="period-growth" [class.negative]="(periodChangePercent() ?? 0) < 0">
+        @if (periodChangePercent() !== null) {
+          <span class="material-symbols-outlined">{{ (periodChangePercent() ?? 0) >= 0 ? 'trending_up' : 'trending_down' }}</span>
+          <strong>{{ periodChangePercent() }}%</strong><small>{{ 'admin.paymentReconciliation.periodGrowth' | translate }}</small>
+        } @else {
+          <span class="material-symbols-outlined">info</span><small>{{ 'admin.paymentReconciliation.growthUnavailable' | translate }}</small>
+        }
+      </div>
+    </article>
+  </section>
+
+  <section class="transactions-workspace">
+    <div class="transactions-main">
+      <div class="transactions-heading">
+        <div class="section-title"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span><h2>{{ 'admin.paymentReconciliation.transactionsTitle' | translate }}</h2><span class="transaction-total">{{ totalElements() }}</span></div>
+        <div class="heading-actions">
+          <button type="button" class="outline-button" (click)="refreshData()" [disabled]="isLoading()"><span class="material-symbols-outlined" [class.spinning]="isLoading()">refresh</span>{{ 'admin.paymentReconciliation.refresh' | translate }}</button>
+          <button type="button" class="outline-button export-button" (click)="exportCurrentPage()" [disabled]="!visibleTransactions().length"><span class="material-symbols-outlined">download</span>{{ 'admin.paymentReconciliation.exportCsv' | translate }}</button>
+        </div>
+      </div>
+
+      <nav class="payment-tabs" [attr.aria-label]="'admin.paymentReconciliation.filtersAria' | translate">
+        <button type="button" [class.active]="selectedTab() === 'ALL'" (click)="setTabFilter('ALL')"><span class="material-symbols-outlined">apps</span>{{ 'admin.paymentReconciliation.tabAll' | translate }}<b>{{ allTransactionsCount() }}</b></button>
+        <button type="button" [class.active]="selectedTab() === 'AUTO_RECONCILED'" (click)="setTabFilter('AUTO_RECONCILED')"><span class="material-symbols-outlined">check_circle</span>{{ 'admin.paymentReconciliation.tabAuto' | translate }}<b>{{ stats()?.autoReconciledCount ?? 0 }}</b></button>
+        <button type="button" [class.active]="selectedTab() === 'PENDING_CASH'" (click)="setTabFilter('PENDING_CASH')"><span class="material-symbols-outlined">schedule</span>{{ 'admin.paymentReconciliation.tabPending' | translate }}<b>{{ stats()?.pendingCashCount ?? stats()?.pendingCount ?? 0 }}</b></button>
+        <button type="button" [class.active]="selectedTab() === 'MANUAL_CONFIRMED'" (click)="setTabFilter('MANUAL_CONFIRMED')"><span class="material-symbols-outlined">price_check</span>{{ 'admin.paymentReconciliation.tabManual' | translate }}<b>{{ stats()?.manualReconciledCount ?? 0 }}</b></button>
+        <button type="button" [class.active]="selectedTab() === 'REVIEW'" (click)="setTabFilter('REVIEW')"><span class="material-symbols-outlined">error</span>{{ 'admin.paymentReconciliation.tabReview' | translate }}<b>{{ stats()?.reviewCount ?? 0 }}</b></button>
+      </nav>
+
+      <div class="transaction-search-row">
+        <label class="search-control">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input type="search" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" [placeholder]="'admin.paymentReconciliation.searchPlaceholder' | translate">
+        </label>
+        @if (searchTerm()) { <button type="button" class="clear-search" (click)="searchTerm.set('')" [attr.aria-label]="'admin.paymentReconciliation.clearSearch' | translate"><span class="material-symbols-outlined">close</span></button> }
+      </div>
+
+      <div class="transaction-table-wrap">
+        <table class="payment-table">
+          <thead><tr>
+            <th>{{ 'admin.paymentReconciliation.colTransaction' | translate }}</th>
+            <th>{{ 'admin.paymentReconciliation.colStudent' | translate }}</th>
+            <th>{{ 'admin.paymentReconciliation.colCourseClass' | translate }}</th>
+            <th>{{ 'admin.paymentReconciliation.colAmount' | translate }}</th>
+            <th>{{ 'admin.paymentReconciliation.colProviderStatus' | translate }}</th>
+            <th>{{ 'admin.paymentReconciliation.colReconciliation' | translate }}</th>
+            <th>{{ 'admin.paymentReconciliation.colTime' | translate }}</th>
+          </tr></thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="7" class="table-state"><span class="loading-spinner"></span>{{ 'admin.paymentReconciliation.loading' | translate }}</td></tr>
+            } @else if (!visibleTransactions().length) {
+              <tr><td colspan="7" class="table-state empty-state"><span class="material-symbols-outlined">search_off</span><strong>{{ 'admin.paymentReconciliation.emptyTitle' | translate }}</strong><span>{{ 'admin.paymentReconciliation.emptySearch' | translate }}</span></td></tr>
+            } @else {
+              @for (transaction of visibleTransactions(); track transaction.id) {
+                <tr tabindex="0" (click)="selectTransaction(transaction)" (keydown)="onTransactionRowKeydown($event, transaction)" [class.selected-row]="selectedTransaction()?.id === transaction.id" [class.row-review]="transaction.reconciliationType === 'NEEDS_REVIEW'">
+                  <td><strong class="transaction-code">{{ transaction.transactionCode }}</strong><small class="cell-muted">{{ 'admin.paymentReconciliation.reference' | translate }}: {{ transaction.referenceCode || '—' }}</small></td>
+                  <td><strong>{{ transaction.studentName }}</strong><small class="cell-muted">{{ transaction.enrollmentCode }}</small></td>
+                  <td><strong class="course-cell">{{ transaction.courseName }}</strong><small class="cell-muted">{{ transaction.className }}</small></td>
+                  <td><strong class="amount-cell">{{ formatCurrency(transaction.amount) }}</strong></td>
+                  <td><span class="status-pill" [class.status-success]="transaction.status === 'SUCCESS'" [class.status-pending]="transaction.status === 'PENDING'" [class.status-review]="transaction.status === 'MANUAL_REVIEW'" [class.status-error]="transaction.status === 'FAILED' || transaction.status === 'CANCELLED' || transaction.status === 'EXPIRED'">{{ statusLabel(transaction.status) }}</span></td>
+                  <td><span class="reconciliation-pill" [class.reconciliation-success]="transaction.reconciliationType === 'AUTO' || transaction.reconciliationType === 'MANUAL'" [class.reconciliation-pending]="transaction.reconciliationType === 'PENDING_MANUAL'" [class.reconciliation-review]="transaction.reconciliationType === 'NEEDS_REVIEW'">{{ reconciliationLabel(transaction.reconciliationType) }}</span></td>
+                  <td><strong>{{ (transaction.paidAt || transaction.createdAt) | date:'dd/MM/yyyy' }}</strong><small class="cell-muted">{{ (transaction.paidAt || transaction.createdAt) | date:'HH:mm' }}</small></td>
+                </tr>
+              }
             }
           </tbody>
         </table>
       </div>
 
-      <!-- Pagination -->
       @if (totalPages() > 1) {
-        <div class="pagination-bar">
-          <button
-            type="button"
-            class="page-btn"
-            [disabled]="currentPage() === 0"
-            (click)="loadTransactions(currentPage() - 1)"
-          >
-            {{ 'admin.attendanceMonitor.previous' | translate }}
-          </button>
-          <span class="page-info">{{ 'admin.attendanceMonitor.page' | translate }} {{ currentPage() + 1 }}
-            / {{ totalPages() }} ({{ totalElements() }} giao dịch)</span>
-          <button
-            type="button"
-            class="page-btn"
-            [disabled]="currentPage() >= totalPages() - 1"
-            (click)="loadTransactions(currentPage() + 1)"
-          >
-            {{ 'admin.attendanceMonitor.next' | translate }}
-          </button>
-        </div>
+        <footer class="pagination">
+          <span class="page-summary">@if (searchTerm()) { {{ 'admin.paymentReconciliation.paginationScope' | translate: {count: visibleTransactions().length} }} } @else { {{ 'admin.paymentPagination.showingTransactions' | translate: {count: visibleTransactions().length, total: totalElements()} }} }</span>
+          <div class="page-controls">
+            <span>{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+            <button type="button" class="page-arrow" [disabled]="currentPage() === 0 || isLoading()" (click)="loadTransactions(currentPage() - 1)" [attr.aria-label]="'admin.attendanceMonitor.previous' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="page-arrow" [disabled]="currentPage() + 1 >= totalPages() || isLoading()" (click)="loadTransactions(currentPage() + 1)" [attr.aria-label]="'admin.attendanceMonitor.next' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+          </div>
+        </footer>
       }
-    }
-  </div>
+    </div>
 
-  <!-- Manual Confirm Modal -->
-  @if (selectedTxForConfirm()) {
-    <div class="modal-backdrop" (click)="closeConfirmModal()">
-      <div class="modal-box" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <div class="modal-title-row">
-            <span class="material-symbols-outlined modal-icon">
-              {{ selectedTxForConfirm()?.methodCode === 'CASH' ? 'point_of_sale' : 'verified_user' }}
-            </span>
-            <div>
-              <h3>
-                {{ selectedTxForConfirm()?.methodCode === 'CASH' ? 'Xác nhận thu tiền mặt tại quầy' : 'Duyệt đối soát giao dịch' }}
-              </h3>
-              <p class="modal-sub">
-                Hành động này sẽ đánh dấu giao dịch ĐÃ THU ĐỦ và kích hoạt khóa học cho học viên.
-              </p>
-            </div>
-          </div>
-          <button type="button" class="btn-close" (click)="closeConfirmModal()">
-            <span class="material-symbols-outlined">close</span>
-          </button>
+    <aside class="transaction-detail-panel">
+      @if (selectedTransaction(); as transaction) {
+        <div class="detail-panel-header">
+          <div><span class="material-symbols-outlined" aria-hidden="true">receipt</span><h2>{{ 'admin.paymentReconciliation.detailTitle' | translate }}</h2></div>
+          <span class="status-pill" [class.status-success]="transaction.status === 'SUCCESS'" [class.status-pending]="transaction.status === 'PENDING'" [class.status-review]="transaction.status === 'MANUAL_REVIEW'" [class.status-error]="transaction.status === 'FAILED' || transaction.status === 'CANCELLED' || transaction.status === 'EXPIRED'">{{ statusLabel(transaction.status) }}</span>
         </div>
-
-        <div class="modal-body">
-          @if (modalErrorMsg()) {
-            <div class="alert-modal-error">
-              <span class="material-symbols-outlined">error</span>
-              <span>{{ modalErrorMsg() }}</span>
-            </div>
+        <div class="detail-transaction-code">{{ transaction.transactionCode }}</div>
+        <div class="detail-success-banner" [class.review-banner]="transaction.reconciliationType === 'NEEDS_REVIEW' || transaction.status === 'MANUAL_REVIEW'">
+          <span class="material-symbols-outlined">{{ transaction.reconciliationType === 'NEEDS_REVIEW' || transaction.status === 'MANUAL_REVIEW' ? 'warning' : transaction.status === 'SUCCESS' ? 'check_circle' : 'info' }}</span>
+          <div><strong>{{ reconciliationLabel(transaction.reconciliationType) }}</strong><small>{{ transaction.note || ('admin.paymentReconciliation.noNote' | translate) }}</small></div>
+        </div>
+        <dl class="transaction-details">
+          <div><dt>{{ 'admin.paymentReconciliation.reference' | translate }}</dt><dd>{{ transaction.referenceCode || '—' }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.enrollment' | translate }}</dt><dd>{{ transaction.enrollmentCode || '—' }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.student' | translate }}</dt><dd>{{ transaction.studentName || '—' }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.phone' | translate }}</dt><dd>{{ transaction.studentPhone || transaction.studentEmail || '—' }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.courseClass' | translate }}</dt><dd>{{ transaction.courseName }} · {{ transaction.className }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.amount' | translate }}</dt><dd class="detail-amount">{{ formatCurrency(transaction.amount) }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.method' | translate }}</dt><dd>{{ methodLabel(transaction) }}</dd></div>
+          <div><dt>{{ 'admin.paymentReconciliation.reconciliation' | translate }}</dt><dd>{{ reconciliationLabel(transaction.reconciliationType) }}</dd></div>
+          @if (transaction.reconciledByName) { <div><dt>{{ 'admin.paymentReconciliation.reconciledBy' | translate }}</dt><dd>{{ transaction.reconciledByName }}</dd></div> }
+          @if (transaction.reconciledAt) { <div><dt>{{ 'admin.paymentReconciliation.reconciledAt' | translate }}</dt><dd>{{ transaction.reconciledAt | date:'dd/MM/yyyy HH:mm' }}</dd></div> }
+          @if (transaction.receiptCode) { <div><dt>{{ 'admin.paymentReconciliation.receipt' | translate }}</dt><dd>{{ transaction.receiptCode }}</dd></div> }
+        </dl>
+        <div class="detail-panel-actions">
+          @if (transaction.reconciliationType === 'PENDING_MANUAL') {
+            <button type="button" class="detail-primary-action" [disabled]="processingCashTransactionId() !== null" (click)="openConfirmModal(transaction)"><span class="material-symbols-outlined">point_of_sale</span>{{ 'admin.paymentReconciliation.actionCashConfirm' | translate }}</button>
+            <button type="button" class="detail-danger-action" [disabled]="processingCashTransactionId() !== null" (click)="cancelCashNotReceived(transaction)"><span class="material-symbols-outlined">cancel</span>{{ 'admin.paymentReconciliation.actionCashCancel' | translate }}</button>
+          } @else if (transaction.status === 'MANUAL_REVIEW' || transaction.reconciliationType === 'NEEDS_REVIEW') {
+            <button type="button" class="detail-primary-action" (click)="openConfirmModal(transaction)"><span class="material-symbols-outlined">done_all</span>{{ 'admin.paymentCancelReview.approveAction' | translate }}</button>
+            <button type="button" class="detail-danger-action" [disabled]="processingReviewCancellationId() !== null" (click)="openReviewCancellationModal(transaction)"><span class="material-symbols-outlined">block</span>{{ 'admin.paymentCancelReview.action' | translate }}</button>
           }
+        </div>
+      } @else {
+        <div class="detail-empty-state"><span class="material-symbols-outlined">receipt_long</span><strong>{{ 'admin.paymentReconciliation.detailTitle' | translate }}</strong><p>{{ 'admin.paymentReconciliation.detailEmpty' | translate }}</p></div>
+      }
+    </aside>
+  </section>
 
+  @if (selectedTxForConfirm(); as transaction) {
+    <div class="modal-backdrop" (click)="closeConfirmModal()">
+      <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="payment-confirm-title" (click)="$event.stopPropagation()">
+        <header class="modal-header"><div class="modal-title-row"><span class="material-symbols-outlined modal-icon">{{ transaction.methodCode === 'CASH' ? 'point_of_sale' : 'verified_user' }}</span><div><h2 id="payment-confirm-title">{{ (transaction.methodCode === 'CASH' ? 'admin.paymentReconciliation.confirmCashTitle' : 'admin.paymentReconciliation.approveTitle') | translate }}</h2><p class="modal-sub">{{ 'admin.paymentReconciliation.confirmSubtitle' | translate }}</p></div></div><button type="button" class="btn-close" (click)="closeConfirmModal()" [attr.aria-label]="'admin.paymentReconciliation.close' | translate"><span class="material-symbols-outlined">close</span></button></header>
+        <div class="modal-body">
+          @if (modalErrorMsg()) { <div class="alert-modal-error" role="alert"><span class="material-symbols-outlined">error</span>{{ modalErrorMsg() }}</div> }
           <div class="detail-summary-card">
-            <div class="detail-row">
-              <span class="label">Mã giao dịch:</span>
-              <strong class="val monospace">{{ selectedTxForConfirm()?.transactionCode }}</strong>
-            </div>
-            <div class="detail-row">
-              <span class="label">Mã ghi danh:</span>
-              <strong class="val monospace">{{ selectedTxForConfirm()?.enrollmentCode }}</strong>
-            </div>
-            <div class="detail-row">
-              <span class="label">{{ 'admin.colStudent' | translate }}:</span>
-              <span class="val">{{ selectedTxForConfirm()?.studentName }} ({{ selectedTxForConfirm()?.studentPhone }}
-                )</span>
-            </div>
-            <div class="detail-row">
-              <span class="label">{{ 'admin.colCourse' | translate }}:</span>
-              <span class="val">{{ selectedTxForConfirm()?.courseName }} (Lớp: {{ selectedTxForConfirm()?.className }}
-                )</span>
-            </div>
-            <div class="detail-row highlight-amount">
-              <span class="label">Số tiền cần đối soát:</span>
-              <span class="val-price">{{ formatCurrency(selectedTxForConfirm()?.amount) }}</span>
-            </div>
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.transactionCode' | translate }}</span><strong class="val monospace">{{ transaction.transactionCode }}</strong></div>
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.enrollment' | translate }}</span><strong class="val monospace">{{ transaction.enrollmentCode }}</strong></div>
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.student' | translate }}</span><span class="val">{{ transaction.studentName }} · {{ transaction.studentPhone }}</span></div>
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.courseClass' | translate }}</span><span class="val">{{ transaction.courseName }} · {{ transaction.className }}</span></div>
+            <div class="detail-row highlight-amount"><span class="label">{{ 'admin.paymentReconciliation.amount' | translate }}</span><strong class="val-price">{{ formatCurrency(transaction.amount) }}</strong></div>
           </div>
-
-          <div class="form-group">
-            <label for="confirmNote"
-                   class="form-label">Ghi chú đối soát (tùy chọn)
-              :</label>
-            <textarea
-              id="confirmNote"
-              class="form-control"
-              rows="3"
-              [ngModel]="confirmNote()"
-              (ngModelChange)="confirmNote.set($event)"
-              placeholder="Nhập ghi chú hoặc mã phiếu thu tiền mặt..."
-            ></textarea>
-            <span
-              class="form-hint">Ghi chú này sẽ được lưu vào lịch sử đối soát và hiển thị trên biên lai điện tử.</span>
-          </div>
+          <div class="form-group"><label for="confirmNote" class="form-label">{{ 'admin.paymentReconciliation.confirmNoteLabel' | translate }}</label><textarea id="confirmNote" class="form-control" rows="3" [ngModel]="confirmNote()" (ngModelChange)="confirmNote.set($event)" [placeholder]="'admin.paymentReconciliation.confirmNotePlaceholder' | translate"></textarea><span class="form-hint">{{ 'admin.paymentReconciliation.confirmNoteHelp' | translate }}</span></div>
         </div>
-
-        <div class="modal-footer">
-          <button
-            type="button"
-            class="btn-modal-cancel"
-            [disabled]="isSubmittingConfirm()"
-            (click)="closeConfirmModal()"
-          >
-            {{ 'admin.btnCancel' | translate }} bỏ
-          </button>
-          <button
-            type="button"
-            class="btn-modal-submit"
-            [disabled]="isSubmittingConfirm()"
-            (click)="submitManualConfirm()"
-          >
-            @if (isSubmittingConfirm()) {
-              <span class="spinner-inline"></span>
-              <span>{{ 'admin.attendanceAdjustmentModal.processing' | translate }}</span>
-            } @else {
-              <span class="material-symbols-outlined">check</span>
-              <span>Xác nhận thu đủ & {{ 'admin.voucherStatusCol' | translate }}</span>
-            }
-          </button>
-        </div>
-      </div>
+        <footer class="modal-footer"><button type="button" class="btn-modal-cancel" [disabled]="isSubmittingConfirm()" (click)="closeConfirmModal()">{{ 'admin.paymentReconciliation.close' | translate }}</button><button type="button" class="btn-modal-submit" [disabled]="isSubmittingConfirm()" (click)="submitManualConfirm()">@if (isSubmittingConfirm()) { <span class="spinner-inline"></span>{{ 'admin.paymentReconciliation.processing' | translate }} } @else { <span class="material-symbols-outlined">check</span>{{ (transaction.methodCode === 'CASH' ? 'admin.paymentReconciliation.confirmCashAction' : 'admin.paymentReconciliation.approveAction') | translate }} }</button></footer>
+      </section>
     </div>
   }
-</div>
+
+  @if (selectedTxForReviewCancellation(); as transaction) {
+    <div class="modal-backdrop" (click)="closeReviewCancellationModal()">
+      <section class="modal-box cancellation-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-review-title" (click)="$event.stopPropagation()">
+        <header class="modal-header"><div class="modal-title-row"><span class="material-symbols-outlined modal-icon danger-icon">block</span><div><h2 id="cancel-review-title">{{ 'admin.paymentCancelReview.title' | translate }}</h2><p class="modal-sub">{{ 'admin.paymentCancelReview.notice' | translate }}</p></div></div><button type="button" class="btn-close" (click)="closeReviewCancellationModal()" [attr.aria-label]="'admin.paymentReconciliation.close' | translate"><span class="material-symbols-outlined">close</span></button></header>
+        <div class="modal-body">
+          <div class="detail-summary-card"><div class="detail-row"><span class="label">{{ 'admin.paymentCancelReview.transactionCode' | translate }}</span><strong class="val monospace">{{ transaction.transactionCode }}</strong></div><div class="detail-row highlight-amount"><span class="label">{{ 'admin.paymentCancelReview.amount' | translate }}</span><strong class="val-price">{{ formatCurrency(transaction.amount) }}</strong></div></div>
+          <div class="form-group"><label for="reviewCancellationNote" class="form-label">{{ 'admin.paymentCancelReview.reasonLabel' | translate }}</label><textarea id="reviewCancellationNote" class="form-control" rows="4" maxlength="500" [ngModel]="reviewCancellationNote()" (ngModelChange)="reviewCancellationNote.set($event)" [placeholder]="'admin.paymentCancelReview.reasonPlaceholder' | translate"></textarea></div>
+          @if (reviewCancellationError()) { <div class="alert-modal-error" role="alert"><span class="material-symbols-outlined">error</span>{{ reviewCancellationError() }}</div> }
+        </div>
+        <footer class="modal-footer"><button type="button" class="btn-modal-cancel" [disabled]="isSubmittingReviewCancellation()" (click)="closeReviewCancellationModal()">{{ 'admin.paymentReconciliation.close' | translate }}</button><button type="button" class="btn-modal-danger" [disabled]="isSubmittingReviewCancellation()" (click)="submitReviewCancellation()">@if (isSubmittingReviewCancellation()) { <span class="spinner-inline"></span>{{ 'admin.paymentCancelReview.submitting' | translate }} } @else { <span class="material-symbols-outlined">block</span>{{ 'admin.paymentCancelReview.confirmAction' | translate }} }</button></footer>
+      </section>
+    </div>
+  }
+</main>

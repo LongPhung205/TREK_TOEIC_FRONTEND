@@ -294,6 +294,7 @@ export interface ExamStats {
   totalTests: number;
   totalQuestions: number;
   totalPassages: number;
+  totalBatches?: number;
   testsByStatus?: Record<string, number>;
   questionsByPart?: Record<string, number>;
 }

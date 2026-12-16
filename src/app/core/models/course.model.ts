@@ -25,6 +25,8 @@ export interface CourseClass {
   courseId: number;
   courseName: string;
   courseNameEn?: string;
+  originalFee?: number;
+  discountedFee?: number;
   courseBannerUrl?: string;
   bannerUrl?: string;
   teacherId?: number;
