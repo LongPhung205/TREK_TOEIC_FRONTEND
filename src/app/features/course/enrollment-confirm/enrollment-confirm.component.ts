@@ -1,5 +1,5 @@
 import { canReserveClass, isRegistrationClosed, registrationCutoff } from '../../../core/utils/registration-window';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -33,6 +33,10 @@ export class EnrollmentConfirmComponent implements OnInit {
   readonly translationService = inject(TranslationService);
 
   readonly courseClass = signal<CourseClass | null>(null);
+  readonly courseFee = computed(() => {
+    const course = this.courseClass();
+    return course?.discountedFee ?? course?.originalFee ?? 0;
+  });
   readonly isLoading = signal<boolean>(true);
   readonly isSubmitting = signal<boolean>(false);
   readonly isApplyingVoucher = signal<boolean>(false);

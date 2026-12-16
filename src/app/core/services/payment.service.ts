@@ -99,4 +99,11 @@ export class PaymentService {
     );
   }
 
+  cancelManualReviewTransaction(transactionId: number, reason: string): Observable<ApiResponse<PaymentTransactionResponse>> {
+    const params = new HttpParams().set('reason', reason);
+    return this.http.post<ApiResponse<PaymentTransactionResponse>>(
+      `${this.adminUrl}/${transactionId}/cancel-review`, {}, { params }
+    );
+  }
+
 }

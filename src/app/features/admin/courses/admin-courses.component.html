@@ -2,6 +2,13 @@
   <!-- Header -->
   <header class="admin-header">
     <div class="header-inner">
+      <div class="course-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 9.5A4.5 4.5 0 0 1 9.5 5H22v34H9.5A4.5 4.5 0 0 0 5 43V9.5Z"></path>
+          <path d="M43 9.5A4.5 4.5 0 0 0 38.5 5H26v34h12.5A4.5 4.5 0 0 1 43 43V9.5Z"></path>
+          <path d="M22 10h4M22 16h4M22 22h4"></path>
+        </svg>
+      </div>
       <div class="header-title-box">
         <div class="breadcrumb">
           <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
@@ -10,6 +17,20 @@
         </div>
         <h1>{{ 'admin.courseManagement.crumb' | translate }} (Course Catalog)</h1>
         <p class="subtitle">{{ 'admin.courseManagement.subtitle' | translate }}</p>
+      </div>
+
+      <div class="course-hero-art" aria-hidden="true">
+        <span class="course-book book-a"><b>TOEIC</b></span>
+        <span class="course-book book-b"></span>
+        <span class="course-book book-c"></span>
+        <svg class="course-checklist" viewBox="0 0 64 72" fill="none">
+          <rect x="8" y="8" width="48" height="60" rx="7" fill="#fff" stroke="#72b8ff" stroke-width="3"></rect>
+          <rect x="22" y="3" width="20" height="10" rx="4" fill="#1481f7"></rect>
+          <path d="m17 28 4 4 7-8M17 43l4 4 7-8M17 58l4 4 7-8" stroke="#20b969" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M34 28h14M34 43h14M34 58h14" stroke="#9dc9f7" stroke-width="3" stroke-linecap="round"></path>
+        </svg>
+        <span class="art-spark spark-a"></span>
+        <span class="art-spark spark-b"></span>
       </div>
 
       <div class="header-controls">
@@ -50,8 +71,54 @@
       </div>
     }
 
+    <section class="course-stats" [attr.aria-label]="'admin.courseManagement.title' | translate">
+      <article class="course-stat-card total-stat">
+        <span class="course-stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path>
+          </svg>
+        </span>
+        <span class="course-stat-copy"><small>{{ 'admin.courseManagement.totalCourses' | translate }}</small><strong>{{ courses().length }}</strong></span>
+      </article>
+      <article class="course-stat-card score-450-stat">
+        <span class="course-stat-icon" aria-hidden="true"><span class="material-symbols-outlined">track_changes</span></span>
+        <span class="course-stat-copy"><small>{{ 'admin.courseManagement.score450' | translate }}</small><strong>{{ courseTargetCount(450) }}</strong></span>
+      </article>
+      <article class="course-stat-card score-650-stat">
+        <span class="course-stat-icon" aria-hidden="true"><span class="material-symbols-outlined">track_changes</span></span>
+        <span class="course-stat-copy"><small>{{ 'admin.courseManagement.score650' | translate }}</small><strong>{{ courseTargetCount(650) }}</strong></span>
+      </article>
+      <article class="course-stat-card score-800-stat">
+        <span class="course-stat-icon" aria-hidden="true"><span class="material-symbols-outlined">track_changes</span></span>
+        <span class="course-stat-copy"><small>{{ 'admin.courseManagement.score800' | translate }}</small><strong>{{ courseTargetCount(800) }}</strong></span>
+      </article>
+      <article class="course-stat-card open-classes-stat">
+        <span class="course-stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="8" r="4"></circle><path d="M2 21v-2a7 7 0 0 1 14 0v2H2ZM17 4a4 4 0 0 1 0 8m1 3a6 6 0 0 1 4 5v1h-4"></path>
+          </svg>
+        </span>
+        <span class="course-stat-copy"><small>{{ 'admin.courseManagement.openClasses' | translate }}</small><strong>{{ totalOpenClasses() }}</strong></span>
+      </article>
+    </section>
+
     <!-- DANH SÁCH KHÓA HỌC -->
     <div class="card">
+      <div class="target-filter-row">
+        <span class="target-filter-label">{{ 'admin.courseManagement.ets' | translate }}</span>
+        <button type="button" class="target-filter-chip" [class.active]="targetFilter() === 'ALL'" (click)="setTargetFilter('ALL')">
+          {{ 'admin.courseManagement.allScores' | translate }}
+        </button>
+        <button type="button" class="target-filter-chip" [class.active]="targetFilter() === 450" (click)="setTargetFilter(450)">
+          {{ 'admin.courseManagement.score450' | translate }}
+        </button>
+        <button type="button" class="target-filter-chip" [class.active]="targetFilter() === 650" (click)="setTargetFilter(650)">
+          {{ 'admin.courseManagement.score650' | translate }}
+        </button>
+        <button type="button" class="target-filter-chip" [class.active]="targetFilter() === 800" (click)="setTargetFilter(800)">
+          {{ 'admin.courseManagement.score800' | translate }}
+        </button>
+      </div>
       <!-- Filter Row -->
       <div class="filter-row">
         <div class="search-box">
@@ -63,24 +130,11 @@
             type="text"
             placeholder="Tìm kiếm mã khóa học, tên khóa học..."
             [ngModel]="courseSearch()"
-            (ngModelChange)="courseSearch.set($event)"
+            (ngModelChange)="setCourseSearch($event)"
           />
         </div>
 
         <div class="filter-actions">
-          <label class="filter-label" for="targetSelect">{{ 'admin.courseManagement.ets' | translate }}</label>
-          <select
-            id="targetSelect"
-            class="filter-select"
-            [ngModel]="targetFilter()"
-            (ngModelChange)="targetFilter.set($event)"
-          >
-            <option value="ALL">{{ 'admin.courseManagement.allScores' | translate }}</option>
-            <option [value]="450">{{ 'admin.courseManagement.score450' | translate }}</option>
-            <option [value]="650">{{ 'admin.courseManagement.score650' | translate }}</option>
-            <option [value]="800">{{ 'admin.courseManagement.score800' | translate }}</option>
-          </select>
-
           <button type="button" class="btn-create-item" (click)="openCreateModal()">
             {{ 'admin.courseManagement.create' | translate }}
           </button>
@@ -104,7 +158,7 @@
             </tr>
             </thead>
             <tbody>
-              @for (c of filteredCourses(); track c.id) {
+              @for (c of pagedCourses(); track c.id) {
                 <tr>
                   <td>
                     <div class="code-col banner-only">
@@ -136,15 +190,14 @@
                     </div>
                   </td>
                   <td>
-                    <span class="duration-text">{{ c.durationWeeks }}
-                      tuần &bull; {{ c.totalSessions }} {{ 'student.sessions' | translate }}</span>
+                    <span class="duration-text"><strong>{{ c.totalSessions }} {{ 'student.sessions' | translate }}</strong><small>{{ c.durationWeeks }} {{ 'admin.courseManagement.weeksShort' | translate }}</small></span>
                   </td>
                   <td>
                     <span class="fee-base">{{ formatCurrency(c.originalFee) }}</span>
                   </td>
                   <td>
                     @if (c.discountedFee && c.discountedFee < c.originalFee) {
-                      <strong class="fee-sale">{{ formatCurrency(c.discountedFee) }}</strong>
+                      <span class="discount-price"><strong class="fee-sale">{{ formatCurrency(c.discountedFee) }}</strong><small>-{{ discountPercentage(c) }}%</small></span>
                     } @else {
                       <span class="text-gray">-</span>
                     }
@@ -180,31 +233,31 @@
                         [routerLink]="['/admin/classes']"
                         [queryParams]="{ courseId: c.id }"
                         class="btn-action-sm classes"
-                        title="Xem danh sách lớp của khóa này"
+                        [title]="'admin.courseManagement.viewClasses' | translate"
+                        [attr.aria-label]="'admin.courseManagement.viewClasses' | translate"
                       >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                           <line x1="8" y1="21" x2="16" y2="21"></line>
                           <line x1="12" y1="17" x2="12" y2="21"></line>
                         </svg>
-                        {{ 'admin.courseManagement.viewClasses' | translate }}
                       </a>
                       <button type="button" class="btn-action-sm edit" (click)="openEditCourseModal(c)"
-                              title="Sửa thông tin khóa học">
+                              [title]="'admin.courseManagement.edit' | translate"
+                              [attr.aria-label]="'admin.courseManagement.edit' | translate">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                         </svg>
-                        {{ 'admin.courseManagement.edit' | translate }}
                       </button>
                       <button type="button" class="btn-action-sm danger" (click)="openDeleteCourseModal(c)"
-                              title="Xóa khóa học">
+                              [title]="'admin.courseManagement.delete' | translate"
+                              [attr.aria-label]="'admin.courseManagement.delete' | translate">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <polyline points="3 6 5 6 21 6"></polyline>
                           <path
                             d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         </svg>
-                        {{ 'admin.courseManagement.delete' | translate }}
                       </button>
                     </div>
                   </td>
@@ -213,6 +266,28 @@
             </tbody>
           </table>
         </div>
+        <footer class="pagination">
+          <span class="page-summary">
+            {{ 'admin.courseManagement.showingCourses' | translate:{count: pagedCourses().length, total: filteredCourses().length} }}
+          </span>
+          <div class="page-controls">
+            <span aria-live="polite">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+            <button type="button" class="page-arrow"
+                    [disabled]="currentPage() === 0"
+                    [title]="'admin.accountManagement.prev' | translate"
+                    [attr.aria-label]="'admin.accountManagement.prev' | translate"
+                    (click)="goToPage(currentPage() - 1)">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" class="page-arrow"
+                    [disabled]="currentPage() >= totalPages() - 1"
+                    [title]="'admin.accountManagement.next' | translate"
+                    [attr.aria-label]="'admin.accountManagement.next' | translate"
+                    (click)="goToPage(currentPage() + 1)">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </footer>
       } @else {
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">

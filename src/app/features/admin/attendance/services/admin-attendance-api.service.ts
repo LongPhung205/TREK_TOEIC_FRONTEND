@@ -25,6 +25,7 @@ export interface CampusItem {
   name: string;
   code: string;
   address: string;
+  imageUrl?: string;
   phoneNumber?: string;
   status: string;
   latitude?: number;

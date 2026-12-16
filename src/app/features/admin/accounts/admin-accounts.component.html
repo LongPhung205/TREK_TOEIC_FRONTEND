@@ -297,26 +297,34 @@
 
         <!-- Pagination -->
         @if (totalPages() > 1) {
-          <div class="pagination">
-            <button
-              type="button"
-              class="page-btn"
-              [disabled]="currentPage() === 0"
-              (click)="loadAccounts(currentPage() - 1)"
-            >
-              {{ 'admin.accountManagement.prev' | translate }}
-            </button>
-            <span>{{ 'admin.attendanceMonitor.page' | translate }} {{ currentPage() + 1 }} / {{ totalPages() }}
-              ({{ 'admin.accountManagement.totalAccounts' | translate: {count: totalElements()} }})</span>
-            <button
-              type="button"
-              class="page-btn"
-              [disabled]="currentPage() >= totalPages() - 1"
-              (click)="loadAccounts(currentPage() + 1)"
-            >
-              {{ 'admin.accountManagement.next' | translate }}
-            </button>
-          </div>
+          <footer class="pagination">
+            <span class="page-summary">
+              {{ 'admin.accountManagement.showingAccounts' | translate:{count: accounts().length, total: totalElements()} }}
+            </span>
+            <div class="page-controls">
+              <span aria-live="polite">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+              <button
+                type="button"
+                class="page-arrow"
+                [disabled]="currentPage() === 0"
+                [title]="'admin.accountManagement.prev' | translate"
+                [attr.aria-label]="'admin.accountManagement.prev' | translate"
+                (click)="loadAccounts(currentPage() - 1)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                class="page-arrow"
+                [disabled]="currentPage() >= totalPages() - 1"
+                [title]="'admin.accountManagement.next' | translate"
+                [attr.aria-label]="'admin.accountManagement.next' | translate"
+                (click)="loadAccounts(currentPage() + 1)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </footer>
         }
       </div>
     }
@@ -383,26 +391,34 @@
 
         <!-- Pagination -->
         @if (auditLogTotalPages() > 1) {
-          <div class="pagination">
-            <button
-              type="button"
-              class="page-btn"
-              [disabled]="auditLogPage() === 0"
-              (click)="loadGlobalAuditLogs(auditLogPage() - 1)"
-            >
-              {{ 'admin.accountManagement.prev' | translate }}
-            </button>
-            <span>{{ 'admin.attendanceMonitor.page' | translate }} {{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }}
-              ({{ 'admin.accountManagement.recordCount' | translate: {count: auditLogTotalElements()} }})</span>
-            <button
-              type="button"
-              class="page-btn"
-              [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
-              (click)="loadGlobalAuditLogs(auditLogPage() + 1)"
-            >
-              {{ 'admin.accountManagement.next' | translate }}
-            </button>
-          </div>
+          <footer class="pagination">
+            <span class="page-summary">
+              {{ 'admin.accountManagement.showingAuditRecords' | translate:{count: auditLogs().length, total: auditLogTotalElements()} }}
+            </span>
+            <div class="page-controls">
+              <span aria-live="polite">{{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }}</span>
+              <button
+                type="button"
+                class="page-arrow"
+                [disabled]="auditLogPage() === 0"
+                [title]="'admin.accountManagement.prev' | translate"
+                [attr.aria-label]="'admin.accountManagement.prev' | translate"
+                (click)="loadGlobalAuditLogs(auditLogPage() - 1)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                class="page-arrow"
+                [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
+                [title]="'admin.accountManagement.next' | translate"
+                [attr.aria-label]="'admin.accountManagement.next' | translate"
+                (click)="loadGlobalAuditLogs(auditLogPage() + 1)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </footer>
         }
       </div>
     }

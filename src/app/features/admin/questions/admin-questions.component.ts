@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -12,6 +12,7 @@ import {
 import { QuestionModalComponent } from './question-modal/question-modal.component';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-admin-questions',
@@ -26,6 +27,18 @@ export class AdminQuestionsComponent implements OnInit {
   readonly translationService = inject(TranslationService);
 
   readonly questions = signal<Question[]>([]);
+  readonly selectedQuestion = signal<Question | null>(null);
+  readonly isQuestionPreviewOpen = signal<boolean>(false);
+  readonly partTabs = [
+    { number: 1, icon: 'image' },
+    { number: 2, icon: 'headphones' },
+    { number: 3, icon: 'forum' },
+    { number: 4, icon: 'mic' },
+    { number: 5, icon: 'edit_note' },
+    { number: 6, icon: 'article' },
+    { number: 7, icon: 'menu_book' }
+  ] as const;
+  readonly partCounts = signal<Record<number, number>>({});
   readonly isLoading = signal<boolean>(true);
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -40,13 +53,15 @@ export class AdminQuestionsComponent implements OnInit {
 
   // Pagination
   readonly currentPage = signal<number>(0);
-  readonly pageSize = signal<number>(20);
+  readonly pageSize = signal<number>(5);
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
 
   // Stats
   readonly totalQuestionsCount = signal<number>(0);
   readonly totalPassagesCount = signal<number>(0);
+  readonly totalTestsCount = signal<number>(0);
+  readonly totalBatchesCount = signal<number>(0);
 
   // Question Modal (QD-M01)
   readonly isQuestionModalOpen = signal<boolean>(false);
@@ -68,6 +83,7 @@ export class AdminQuestionsComponent implements OnInit {
   ngOnInit(): void {
     this.loadQuestions();
     this.loadStats();
+    this.loadPartCounts();
   }
 
   loadQuestions(): void {
@@ -86,7 +102,10 @@ export class AdminQuestionsComponent implements OnInit {
       )
       .subscribe({
         next: res => {
-          this.questions.set(res.data.content || []);
+          const nextQuestions = res.data.content || [];
+          this.questions.set(nextQuestions);
+          const selectedId = this.selectedQuestion()?.id;
+          this.selectedQuestion.set(nextQuestions.find(question => question.id === selectedId) || nextQuestions[0] || null);
           this.totalElements.set(res.data.totalElements || 0);
           this.totalPages.set(res.data.totalPages || 0);
           this.isLoading.set(false);
@@ -104,10 +123,35 @@ export class AdminQuestionsComponent implements OnInit {
         if (res.data) {
           this.totalQuestionsCount.set(res.data.totalQuestions || 0);
           this.totalPassagesCount.set(res.data.totalPassages || 0);
+          this.totalTestsCount.set(res.data.totalTests || 0);
+          this.totalBatchesCount.set(res.data.totalBatches || 0);
         }
       },
       error: () => {}
     });
+  }
+
+  loadPartCounts(): void {
+    const requests = this.partTabs.map(({ number }) =>
+      this.examService.filterQuestions(number, 'ALL', '', '', '', 0, 1)
+    );
+
+    forkJoin(requests).subscribe({
+      next: results => {
+        const counts: Record<number, number> = {};
+        results.forEach((result, index) => {
+          counts[this.partTabs[index].number] = result.data.totalElements || 0;
+        });
+        this.partCounts.set(counts);
+      },
+      error: () => this.partCounts.set({})
+    });
+  }
+
+  refreshQuestions(): void {
+    this.loadQuestions();
+    this.loadStats();
+    this.loadPartCounts();
   }
 
   selectPartTab(part: number): void {
@@ -125,6 +169,35 @@ export class AdminQuestionsComponent implements OnInit {
     if (p >= 0 && p < this.totalPages()) {
       this.currentPage.set(p);
       this.loadQuestions();
+    }
+  }
+
+  setPageSize(size: number | string): void {
+    const parsedSize = Number(size);
+    if (![5, 10, 20].includes(parsedSize)) return;
+    this.pageSize.set(parsedSize);
+    this.currentPage.set(0);
+    this.loadQuestions();
+  }
+
+  selectQuestion(question: Question): void {
+    this.selectedQuestion.set(question);
+    this.isQuestionPreviewOpen.set(true);
+  }
+
+  closeQuestionPreview(): void {
+    this.isQuestionPreviewOpen.set(false);
+  }
+
+  editPreviewQuestion(question: Question): void {
+    this.closeQuestionPreview();
+    this.openEditQuestion(question);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isQuestionPreviewOpen()) {
+      this.closeQuestionPreview();
     }
   }
 

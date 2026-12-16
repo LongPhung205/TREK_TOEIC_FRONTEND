@@ -12,6 +12,7 @@ import {
 } from '../../../teacher/attendance/services/teacher-attendance-api.service';
 import {ReviewAdjustmentModalComponent} from '../modals/review-adjustment-modal.component';
 import {TranslationService} from '../../../../core/services/translation.service';
+import {ActivatedRoute, Router} from '@angular/router';
 
 @Component({
   selector: 'app-admin-attendance-monitor',
@@ -25,6 +26,8 @@ export class AdminAttendanceMonitorComponent implements OnInit {
 
   private readonly apiService = inject(AdminAttendanceApiService);
   private readonly translationService = inject(TranslationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly activeTab = signal<'records' | 'adjustments'>('records');
   readonly isLoading = signal<boolean>(false);
@@ -60,11 +63,22 @@ export class AdminAttendanceMonitorComponent implements OnInit {
   readonly selectedRecord = signal<AttendanceRecordDetail | null>(null);
 
   ngOnInit(): void {
+    this.activeTab.set(this.route.snapshot.queryParamMap.get('view') === 'history' ? 'adjustments' : 'records');
     const today = new Date();
     this.fromDate = this.toDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
     this.loadCampuses();
     this.loadRecords();
     this.loadAdjustments();
+  }
+
+  selectTab(tab: 'records' | 'adjustments'): void {
+    this.activeTab.set(tab);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {view: tab === 'adjustments' ? 'history' : null},
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 
   loadCampuses(): void {

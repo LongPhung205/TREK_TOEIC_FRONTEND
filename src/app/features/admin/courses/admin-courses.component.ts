@@ -35,6 +35,8 @@ export class AdminCoursesComponent implements OnInit {
   // Filters
   readonly courseSearch = signal<string>('');
   readonly targetFilter = signal<number | 'ALL'>('ALL');
+  readonly currentPage = signal<number>(0);
+  readonly pageSize = 10;
 
   // Modal Create Course
   readonly isCreateModalOpen = signal<boolean>(false);
@@ -103,10 +105,12 @@ export class AdminCoursesComponent implements OnInit {
     this.courseService.getCourses({size: 100}).subscribe({
       next: res => {
         this.courses.set(res.data?.content || []);
+        this.clampCurrentPage();
         checkDone();
       },
       error: () => {
         this.courses.set([]);
+        this.currentPage.set(0);
         checkDone();
       }
     });
@@ -150,6 +154,50 @@ export class AdminCoursesComponent implements OnInit {
       list = list.filter(c => c.targetScore === target);
     }
     return list;
+  }
+
+  pagedCourses(): CourseSummary[] {
+    const start = this.currentPage() * this.pageSize;
+    return this.filteredCourses().slice(start, start + this.pageSize);
+  }
+
+  totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredCourses().length / this.pageSize));
+  }
+
+  goToPage(page: number): void {
+    this.currentPage.set(Math.max(0, Math.min(page, this.totalPages() - 1)));
+  }
+
+  setCourseSearch(value: string): void {
+    this.courseSearch.set(value);
+    this.currentPage.set(0);
+  }
+
+  setTargetFilter(target: number | 'ALL'): void {
+    this.targetFilter.set(target);
+    this.currentPage.set(0);
+  }
+
+  private clampCurrentPage(): void {
+    this.currentPage.update(page => Math.min(page, this.totalPages() - 1));
+  }
+
+  courseTargetCount(target: 450 | 650 | 800): number {
+    return this.courses().filter(course => {
+      if (target === 450) return course.targetScore >= 450 && course.targetScore < 650;
+      if (target === 650) return course.targetScore >= 650 && course.targetScore < 800;
+      return course.targetScore >= 800;
+    }).length;
+  }
+
+  totalOpenClasses(): number {
+    return this.courses().reduce((total, course) => total + (course.openClassesCount || 0), 0);
+  }
+
+  discountPercentage(course: CourseSummary): number {
+    if (!course.discountedFee || course.originalFee <= 0) return 0;
+    return Math.round((1 - course.discountedFee / course.originalFee) * 100);
   }
 
   openCreateModal(): void {

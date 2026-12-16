@@ -35,6 +35,60 @@
             </div>
           </div>
 
+          <div class="print-invoice-body">
+            <div class="invoice-title-row">
+              <div>
+                <span class="invoice-kicker">{{ 'payment.result.officialTag' | translate }}</span>
+                <h2>{{ 'payment.result.printDocumentTitle' | translate }}</h2>
+              </div>
+              <span class="invoice-paid-stamp"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>{{ 'payment.result.fullyPaidBadge' | translate }}</span>
+            </div>
+
+            <div class="invoice-parties">
+              <section class="invoice-party-box">
+                <span class="invoice-label">{{ 'payment.result.receivedByLabel' | translate }}</span>
+                <strong>{{ 'payment.result.brandName' | translate }}</strong>
+                <small>1900 6886</small>
+              </section>
+              <section class="invoice-party-box">
+                <span class="invoice-label">{{ 'payment.result.payerInfoTitle' | translate }}</span>
+                <strong>{{ receipt()?.studentName || transaction()?.studentName || '—' }}</strong>
+                <small>{{ 'payment.result.enrollmentCodeLabel' | translate }} {{ receipt()?.enrollmentCode || transaction()?.enrollmentCode || '—' }}</small>
+              </section>
+            </div>
+
+            <div class="invoice-payment-meta">
+              <div><span>{{ 'payment.result.methodLabel' | translate }}</span><strong>{{ transaction()?.methodName || ('payment.result.sepayMethodValue' | translate) }}</strong></div>
+              <div><span>{{ 'payment.result.paidAtLabel' | translate }}</span><strong>{{ transaction()?.paidAt ? (transaction()?.paidAt | date:'dd/MM/yyyy HH:mm:ss') : ('now' | date:'dd/MM/yyyy HH:mm:ss') }}</strong></div>
+              <div><span>{{ 'payment.result.gatewayTxnLabel' | translate }}</span><strong class="invoice-monospace">{{ transaction()?.gatewayTransactionId || transaction()?.transactionCode || '—' }}</strong></div>
+            </div>
+
+            <table class="invoice-items-table">
+              <thead>
+                <tr>
+                  <th>{{ 'payment.result.itemDescriptionHeader' | translate }}</th>
+                  <th>{{ 'payment.result.classHeader' | translate }}</th>
+                  <th>{{ 'payment.result.quantityHeader' | translate }}</th>
+                  <th>{{ 'payment.result.amountHeader' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{{ receipt()?.courseName || transaction()?.courseName || '—' }}</td>
+                  <td>{{ receipt()?.className || transaction()?.className || '—' }}</td>
+                  <td class="invoice-quantity">1</td>
+                  <td class="invoice-item-amount">{{ formatCurrency(receipt()?.amountPaid || transaction()?.amount) }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="invoice-total-row">
+              <span>{{ 'payment.result.totalPaidLabel' | translate }}</span>
+              <strong>{{ formatCurrency(receipt()?.amountPaid || transaction()?.amount) }}</strong>
+            </div>
+            <p class="invoice-footer-note">{{ 'payment.result.receiptFooterNote' | translate }}</p>
+          </div>
+
           <div class="receipt-body">
             <div class="info-list">
               <div class="info-item">

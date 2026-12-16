@@ -85,6 +85,9 @@ export class AdminPasskeyMgmtComponent implements OnInit {
   readonly activeCredentials = computed(() => this.credentials().filter(c => c.isActive && !!c.lastUsedAt).length);
   readonly unusedCredentials = computed(() => this.credentials().filter(c => c.isActive && !c.lastUsedAt).length);
   readonly disabledCredentials = computed(() => this.credentials().filter(c => !c.isActive).length);
+  readonly activeRate = computed(() => this.totalCredentials() === 0
+    ? 0
+    : Math.round(this.activeCredentials() / this.totalCredentials() * 100));
 
   onFilterChange(): void {
     this.currentPage.set(1);
