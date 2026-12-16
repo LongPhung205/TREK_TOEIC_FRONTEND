@@ -3,7 +3,7 @@ import { RoleType } from '../../core/models/auth.model';
 
 export function safeInternalRedirect(value: unknown): string | null {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
-  if (/[\u0000-\u001f]/.test(value)) return null;
+  if ([...value].some(character => character.charCodeAt(0) <= 0x1f)) return null;
   try {
     const target = new URL(value, window.location.origin);
     if (target.origin !== window.location.origin) return null;
