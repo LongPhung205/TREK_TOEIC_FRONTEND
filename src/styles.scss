@@ -5,7 +5,7 @@
   --dashboard-font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
 }
 
-/* Keep every dashboard screen on one readable Vietnamese-first typeface. */
+/* Keep dashboard screens on the same Vietnamese-first typeface. */
 app-admin-layout,
 app-admin-layout *:not(.material-symbols-outlined):not(.material-symbols-rounded):not(.material-symbols-sharp),
 app-teacher-layout,
@@ -32,95 +32,53 @@ tui-root {
   overflow-x: clip;
 }
 
-/* Keep pagination controls consistent across admin dashboard screens. */
-.admin-shell :is(.pagination-bar, .pagination-footer, .pagination, .table-footer, .pagination-controls, .page-buttons, .page-controls)
-  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number) {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 10px;
+/* One shared visual pattern for pagers throughout the application. */
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination, .pagination-bar, .pagination-footer, .pagination-wrapper, .table-footer, .admin-roster-pagination, .attendance-modal-pagination, .pagination-controls) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #5c6d86;
+  font-size: 12px;
+}
+
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination, .pagination-bar, .pagination-footer, .pagination-wrapper, .table-footer, .admin-roster-pagination, .attendance-modal-pagination) {
+  min-height: 52px;
+  padding: 8px 14px;
+  border-top: 1px solid #e3ebf7;
+  background: #fbfdff;
+}
+
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-info, .pagination-summary, .pagination-footer > span, .page-summary, .page-info) {
+  color: #5c6d86;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-controls, .page-controls, .page-buttons, .page-numbers) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: #5c6d86;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .page-buttons, .page-numbers, .admin-roster-pagination, .attendance-modal-pagination)
+  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number, button.page-nav-btn, .page-numbers button) {
+  min-width: 34px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid #cbdcf3;
-  border-radius: 8px;
-  background: #fff;
-  color: #2457a7;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
-}
-
-.admin-shell :is(.pagination-bar, .pagination-footer, .pagination, .table-footer, .pagination-controls, .page-buttons, .page-controls)
-  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number):hover:not(:disabled) {
-  border-color: #7fb2ff;
-  background: #eff6ff;
-  color: #075fe8;
-}
-
-.admin-shell :is(.pagination-bar, .pagination-footer, .pagination, .table-footer, .pagination-controls, .page-buttons, .page-controls)
-  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number):focus-visible {
-  outline: 3px solid rgb(37 99 235 / 20%);
-  outline-offset: 2px;
-}
-
-.admin-shell :is(.pagination-bar, .pagination-footer, .pagination, .table-footer, .pagination-controls, .page-buttons, .page-controls)
-  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number):disabled {
-  background: #f5f8fc;
-  color: #93a4bb;
-  cursor: not-allowed;
-  opacity: 1;
-}
-
-.admin-shell :is(.pagination-bar, .pagination-footer, .pagination, .table-footer, .pagination-controls, .page-buttons, .page-controls)
-  :is(button.page-number.current, button.page-number.active, button[aria-current="page"]) {
-  border-color: #1267e8;
-  background: #1267e8;
-  color: #fff;
-}
-
-/* Shared paginator treatment for admin, teacher, student, and account dashboards. */
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination, .pagination-bar, .pagination-footer, .pagination-wrapper, .table-footer, .admin-roster-pagination, .attendance-modal-pagination) {
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  border-top: 1px solid #e3ebf7;
-  background: #fbfdff;
-  color: #5c6d86;
-  font-size: 12px;
-}
-
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination-controls, .pagination-info, .pagination-summary, .pagination-bar > div, .pagination-footer > div, .page-controls, .page-numbers) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #5c6d86;
-  font-size: 12px;
-}
-
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .admin-roster-pagination, .attendance-modal-pagination)
-  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number, button.page-nav-btn, .page-numbers button),
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination, .table-footer, .pagination-controls, .page-controls)
-  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number, button.page-nav-btn, .page-numbers button) {
-  min-width: 34px;
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0;
+  padding: 0 10px;
   border: 1px solid #d5e1f2;
   border-radius: 8px;
   background: #fff;
@@ -128,21 +86,28 @@ tui-root {
   font: inherit;
   font-size: 12px;
   font-weight: 650;
-  line-height: 1;
+  line-height: 1.2;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .admin-roster-pagination, .attendance-modal-pagination)
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .page-buttons, .page-numbers, .admin-roster-pagination, .attendance-modal-pagination)
   :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number, button.page-nav-btn, .page-numbers button):hover:not(:disabled) {
   border-color: #7fb2ff;
   background: #eff6ff;
   color: #075fe8;
 }
 
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .admin-roster-pagination, .attendance-modal-pagination)
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .page-buttons, .page-numbers, .admin-roster-pagination, .attendance-modal-pagination)
+  :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number, button.page-nav-btn, .page-numbers button):focus-visible {
+  outline: 3px solid rgb(37 99 235 / 20%);
+  outline-offset: 2px;
+}
+
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .page-buttons, .page-numbers, .admin-roster-pagination, .attendance-modal-pagination)
   :is(button.page-btn, button.btn-page, button.page-button, button.page-nav, button.page-arrow, button.page-number, button.page-nav-btn, .page-numbers button):disabled {
   background: #f5f8fc;
   color: #93a4bb;
@@ -150,8 +115,8 @@ tui-root {
   opacity: 1;
 }
 
-:is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
-  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .admin-roster-pagination, .attendance-modal-pagination)
+:is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
+  :is(.pagination-bar, .pagination-footer, .pagination-wrapper, .pagination, .table-footer, .pagination-controls, .page-controls, .page-buttons, .page-numbers, .admin-roster-pagination, .attendance-modal-pagination)
   :is(button.page-number.current, button.page-number.active, button.page-btn.active, button.page-button.active, button[aria-current="page"], .page-numbers button.active) {
   border-color: #1267e8;
   background: #1267e8;
@@ -159,7 +124,7 @@ tui-root {
 }
 
 @media (max-width: 640px) {
-  :is(app-admin-layout, app-teacher-layout, app-student-layout, .admin-shell)
+  :is(.admin-shell, app-admin-layout, app-teacher-layout, app-student-layout)
     :is(.pagination, .pagination-bar, .pagination-footer, .pagination-wrapper, .table-footer, .admin-roster-pagination, .attendance-modal-pagination) {
     flex-wrap: wrap;
     row-gap: 8px;
