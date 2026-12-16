@@ -332,6 +332,7 @@
 /* Host SVG styling */
 :host {
   display: block;
+  font-family: var(--trek-font-family);
 
   svg {
     box-sizing: content-box;

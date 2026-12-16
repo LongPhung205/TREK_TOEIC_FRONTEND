@@ -3,6 +3,19 @@ export type AssignmentStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
 export type SubmissionStatus = 'SUBMITTED' | 'GRADED' | 'LATE' | 'RESUBMIT_REQUESTED';
 export type EvaluationPeriod = 'MID_TERM' | 'FINAL' | 'MONTHLY' | 'ON_DEMAND';
 
+export interface HomeworkTestPartSelection {
+  testId: number;
+  partNumber: number;
+}
+
+export type HomeworkAttachmentType = 'MATERIAL' | 'ANSWER_KEY';
+
+export interface HomeworkAttachment {
+  name: string;
+  url: string;
+  type: HomeworkAttachmentType;
+}
+
 export interface HomeworkAssignment {
   id: number;
   courseClassId: number;
@@ -14,6 +27,10 @@ export interface HomeworkAssignment {
   maxScore: number;
   status: AssignmentStatus;
   resourceUrls?: string;
+  testId?: number;
+  testParts?: HomeworkTestPartSelection[];
+  questionIds?: number[];
+  attachments?: HomeworkAttachment[];
   totalSubmissions: number;
   gradedSubmissions: number;
   createdAt?: string;
@@ -29,6 +46,10 @@ export interface CreateHomeworkRequest {
   maxScore?: number;
   status?: AssignmentStatus;
   resourceUrls?: string;
+  testId?: number;
+  testParts?: HomeworkTestPartSelection[];
+  questionIds?: number[];
+  attachments?: HomeworkAttachment[];
 }
 
 export interface UpdateHomeworkRequest {
@@ -39,6 +60,10 @@ export interface UpdateHomeworkRequest {
   maxScore?: number;
   status?: AssignmentStatus;
   resourceUrls?: string;
+  testId?: number;
+  testParts?: HomeworkTestPartSelection[];
+  questionIds?: number[];
+  attachments?: HomeworkAttachment[];
 }
 
 export interface HomeworkSubmission {

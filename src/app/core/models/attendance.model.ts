@@ -45,6 +45,49 @@ export interface AttendanceSessionData {
   attendances: ClassAttendanceItem[];
 }
 
+export interface AttendanceAuditEntry {
+  id: number;
+  attendanceId: number;
+  studentId: number;
+  studentName: string;
+  actorId: number | null;
+  actorName: string | null;
+  actorEmail: string | null;
+  sessionNumber: number;
+  action: 'CREATED' | 'UPDATED';
+  previousStatus: string | null;
+  newStatus: string;
+  previousNote: string | null;
+  newNote: string | null;
+  changedAt: string;
+}
+
+export interface SessionAttendanceOverview {
+  sessionNumber: number;
+  sessionDate: string | null;
+  totalStudents: number;
+  markedStudentCount: number;
+  presentCount: number;
+  lateCount: number;
+  absentCount: number;
+  excusedCount: number;
+  attendanceRatePercent: number;
+  attendanceMarked: boolean;
+}
+
+export interface AttendanceOverview {
+  courseClassId: number;
+  totalStudents: number;
+  totalSessions: number;
+  markedSessionCount: number;
+  totalPresentCount: number;
+  totalLateCount: number;
+  totalAbsentCount: number;
+  totalExcusedCount: number;
+  averageAttendanceRatePercent: number;
+  sessions: SessionAttendanceOverview[];
+}
+
 export interface RecordAttendanceItemRequest {
   studentId: number;
   status: AttendanceStatus;

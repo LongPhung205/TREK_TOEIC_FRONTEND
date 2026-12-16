@@ -33,6 +33,7 @@ export interface CreateLessonRequest {
 }
 
 export interface UpdateLessonRequest {
+  lessonNumber?: number;
   title?: string;
   sessionObjective?: string;
   grammarFocus?: string;
@@ -47,4 +48,11 @@ export interface UpdateLessonRequest {
 
 export interface ReorderLessonsRequest {
   lessonIds: number[];
+}
+
+export interface ClassCurriculumFile {
+  name: string;
+  url: string;
+  size: number;
+  updatedAt: string;
 }

@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { UserStateService } from '../../../core/services/user-state.service';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
-import { TranslationService } from '../../../core/services/translation.service';
+import {ChangeDetectionStrategy, Component, HostListener, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {Router, RouterLink, RouterLinkActive} from '@angular/router';
+import {UserStateService} from '../../../core/services/user-state.service';
+import {AuthService} from '../../../core/services/auth.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {LanguageSwitcherComponent} from '../language-switcher/language-switcher.component';
+import {TranslationService} from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-header',
@@ -23,6 +23,7 @@ export class HeaderComponent {
 
   readonly isDropdownOpen = signal<boolean>(false);
   readonly isMobileMenuOpen = signal<boolean>(false);
+  readonly failedAvatarUrl = signal<string | null>(null);
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -59,23 +60,36 @@ export class HeaderComponent {
     this.isMobileMenuOpen.set(false);
   }
 
+  isAvatarBroken(url?: string | null): boolean {
+    return !!url && this.failedAvatarUrl() === url;
+  }
+
+  onAvatarError(url?: string | null): void {
+    if (url) this.failedAvatarUrl.set(url);
+  }
+
   onLogout(): void {
     if (!window.confirm(this.translationService.translate('admin.logoutModalDesc'))) return;
     this.closeDropdown();
     this.closeMobileMenu();
     this.authService.logout().subscribe({
-      next: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true }),
-      error: () => this.router.navigateByUrl('/auth/login', { replaceUrl: true })
+      next: () => this.router.navigateByUrl('/auth/login', {replaceUrl: true}),
+      error: () => this.router.navigateByUrl('/auth/login', {replaceUrl: true})
     });
   }
 
   getRoleLabel(role?: string): string {
     switch (role) {
-      case 'ADMIN': return 'Quản trị viên';
-      case 'TEACHER': return 'Giảng viên';
-      case 'STUDENT': return 'Học viên';
-      case 'USER': return 'Người dùng';
-      default: return 'Thành viên';
+      case 'ADMIN':
+        return 'Quản trị viên';
+      case 'TEACHER':
+        return 'Giảng viên';
+      case 'STUDENT':
+        return 'Học viên';
+      case 'USER':
+        return 'Người dùng';
+      default:
+        return 'Thành viên';
     }
   }
 }

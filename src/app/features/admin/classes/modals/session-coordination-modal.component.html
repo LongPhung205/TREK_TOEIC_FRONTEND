@@ -7,20 +7,20 @@
           <div class="header-badges">
             <span class="session-badge">Ca #{{ session.sessionNumber }}</span>
             @if (session.sessionType === 'MAKEUP') {
-              <span class="type-tag tag-makeup">Học Bù (Makeup)</span>
+              <span class="type-tag tag-makeup">{{ 'admin.sessionCoordination.makeup' | translate }}</span>
             } @else {
-              <span class="type-tag tag-regular">Ca Chính Khóa</span>
+              <span class="type-tag tag-regular">{{ 'admin.sessionCoordination.regular' | translate }}</span>
             }
 
             @switch (session.status) {
               @case ('SCHEDULED') {
-                <span class="status-tag status-scheduled">Đã lên lịch</span>
+                <span class="status-tag status-scheduled">{{ 'admin.sessionCoordination.scheduled' | translate }}</span>
               }
               @case ('COMPLETED') {
-                <span class="status-tag status-completed">Đã kết thúc</span>
+                <span class="status-tag status-completed">{{ 'admin.sessionCoordination.completed' | translate }}</span>
               }
               @case ('CANCELLED') {
-                <span class="status-tag status-cancelled">Đã báo nghỉ</span>
+                <span class="status-tag status-cancelled">{{ 'admin.sessionCoordination.cancelled' | translate }}</span>
               }
               @default {
                 <span class="status-tag">{{ session.status }}</span>
@@ -31,7 +31,8 @@
           <h3 class="header-title">
             <span class="class-code-highlight">{{ session.classCode }}</span>
             <span class="title-sep">&bull;</span>
-            <span class="class-name-txt">{{ session.className || session.courseName || 'Khóa học TOEIC' }}</span>
+            <span
+              class="class-name-txt">{{ session.className || session.courseName || ('admin.sessionCoordination.unknownCourse' | translate) }}</span>
           </h3>
 
           <!-- Current Session Info Bar -->
@@ -59,7 +60,7 @@
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
               </svg>
-              <span>{{ session.classroomCode || 'Phòng Online' }}</span>
+              <span>{{ session.classroomCode || ('admin.sessionCoordination.onlineRoom' | translate) }}</span>
             </div>
 
             <div class="meta-item teacher-meta">
@@ -67,15 +68,17 @@
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
-              <span>{{ session.teacherName || 'Chưa phân công' }}</span>
+              <span>{{ session.teacherName || ('admin.sessionCoordination.unassignedTeacher' | translate) }}</span>
               @if (session.isSubstitute) {
-                <span class="sub-flag">(Đang dạy thay)</span>
+                <span class="sub-flag">{{ 'admin.sessionCoordination.substituteNow' | translate }}</span>
               }
             </div>
           </div>
         </div>
 
-        <button type="button" class="close-btn" (click)="close()" title="Đóng modal">&times;</button>
+        <button type="button" class="close-btn" (click)="close()"
+                [title]="'admin.sessionCoordination.closeModal' | translate">&times;
+        </button>
       </div>
 
       <!-- SEGMENTED TABS -->
@@ -93,8 +96,8 @@
             <line x1="23" y1="11" x2="17" y2="11"></line>
           </svg>
           <div class="tab-label-group">
-            <span class="tab-title">Xếp Dạy Thay</span>
-            <span class="tab-sub-hint">Đổi giảng viên đứng lớp</span>
+            <span class="tab-title">{{ 'admin.sessionCoordination.title' | translate }}</span>
+            <span class="tab-sub-hint">{{ 'admin.sessionCoordination.changeTeacher' | translate }}</span>
           </div>
         </button>
 
@@ -111,8 +114,8 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
           <div class="tab-label-group">
-            <span class="tab-title">Đổi Giờ / Học Bù</span>
-            <span class="tab-sub-hint">Chuyển ngày, giờ hoặc phòng</span>
+            <span class="tab-title">{{ 'admin.sessionCoordination.changeSchedule' | translate }}</span>
+            <span class="tab-sub-hint">{{ 'admin.sessionCoordination.changeScheduleDesc' | translate }}</span>
           </div>
         </button>
 
@@ -128,8 +131,8 @@
             <line x1="9" y1="9" x2="15" y2="15"></line>
           </svg>
           <div class="tab-label-group">
-            <span class="tab-title">Báo Tạm Nghỉ</span>
-            <span class="tab-sub-hint">Hủy buổi học có ghi chú</span>
+            <span class="tab-title">{{ 'admin.sessionCoordination.cancelSession' | translate }}</span>
+            <span class="tab-sub-hint">{{ 'admin.sessionCoordination.cancelTabHint' | translate }}</span>
           </div>
         </button>
       </div>
@@ -153,12 +156,14 @@
             <!-- Teacher Transfer Visualization Card -->
             <div class="transfer-card">
               <div class="teacher-box source-teacher">
-                <span class="box-label">Giảng viên hiện tại</span>
-                <strong class="teacher-name">{{ session.teacherName || 'Chưa phân công' }}</strong>
+                <span class="box-label">{{ 'admin.sessionCoordination.currentTeacher' | translate }}</span>
+                <strong
+                  class="teacher-name">{{ session.teacherName || ('admin.sessionCoordination.unassignedTeacher' | translate) }}</strong>
                 @if (session.isSubstitute) {
-                  <span class="badge-sub-notice">Đang dạy thay cho {{ session.originalTeacherName || 'GV chính' }}</span>
+                  <span
+                    class="badge-sub-notice">Đang dạy thay cho {{ session.originalTeacherName || ('admin.sessionCoordination.mainTeacher' | translate) }}</span>
                 } @else {
-                  <span class="badge-role">Phụ trách chính</span>
+                  <span class="badge-role">{{ 'admin.sessionCoordination.primaryTeacher' | translate }}</span>
                 }
               </div>
 
@@ -167,28 +172,28 @@
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
-                <span class="transfer-label">Bàn giao ca</span>
+                <span class="transfer-label">{{ 'admin.sessionCoordination.handoff' | translate }}</span>
               </div>
 
               <div class="teacher-box target-teacher" [class.has-selection]="substituteTeacherId">
-                <span class="box-label">Giảng viên nhận dạy thay</span>
+                <span class="box-label">{{ 'admin.sessionCoordination.substituteTeacher' | translate }}</span>
                 @if (getSelectedSubstituteTeacher()) {
                   <strong class="teacher-name highlight">{{ getSelectedSubstituteTeacher()!.fullName }}</strong>
-                  <span class="badge-ready">Sẵn sàng nhận ca</span>
+                  <span class="badge-ready">{{ 'admin.sessionCoordination.ready' | translate }}</span>
                 } @else {
-                  <span class="placeholder-text">Chưa chọn giảng viên</span>
+                  <span class="placeholder-text">{{ 'admin.sessionCoordination.noTeacherSelected' | translate }}</span>
                 }
               </div>
             </div>
 
             <div class="form-group">
               <label for="subTeacherSelect">
-                Chọn Giảng Viên Dạy Thay <span class="required">*</span>
+                {{ 'admin.sessionCoordination.chooseTeacher' | translate }} <span class="required">*</span>
               </label>
               @if (isLoadingTeachers()) {
                 <div class="loading-state-box">
                   <span class="spinner-sm"></span>
-                  <span>Đang kiểm tra lịch trống và kiểm tra xung đột thời khóa biểu...</span>
+                  <span>{{ 'admin.sessionCoordination.checkingAvailability' | translate }}</span>
                 </div>
               } @else if (availableTeachers().length === 0) {
                 <div class="warning-state-box">
@@ -197,11 +202,11 @@
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                   </svg>
-                  <span>Tất cả giảng viên khác đều đã bận lịch giảng dạy vào khung giờ này. Vui lòng xem xét đổi giờ học.</span>
+                  <span>{{ 'admin.sessionCoordination.allBusy' | translate }}</span>
                 </div>
               } @else {
                 <select id="subTeacherSelect" class="form-select custom-select" [(ngModel)]="substituteTeacherId">
-                  <option [ngValue]="null">-- Chọn giảng viên rảnh ca --</option>
+                  <option [ngValue]="null">{{ 'admin.sessionCoordination.chooseAvailable' | translate }}</option>
                   @for (t of availableTeachers(); track t.id) {
                     <option [value]="t.id">{{ t.fullName }} ({{ t.email }})</option>
                   }
@@ -212,28 +217,30 @@
             <!-- Quick Reason Chips -->
             <div class="form-group">
               <div class="chips-label-row">
-                <label for="subReason">Lý Do Phân Công Dạy Thay</label>
-                <span class="chips-hint">Chọn nhanh lý do:</span>
+                <label for="subReason">{{ 'admin.sessionCoordination.substituteReason' | translate }}</label>
+                <span class="chips-hint">{{ 'admin.sessionCoordination.quickReason' | translate }}</span>
               </div>
               <div class="quick-chips-list">
-                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Giảng viên ốm đột xuất')">
-                  GV ốm đột xuất
+                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('internalAgreement')">
+                  {{ 'admin.sessionCoordination.sick' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Bận công tác / Việc cá nhân')">
-                  Bận công tác
+                <button type="button" class="chip-btn"
+                        (click)="setQuickSubstituteReason('Bận công tác / Việc cá nhân')">
+                  {{ 'admin.sessionCoordination.business' | translate }}
                 </button>
                 <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Trùng lịch bảo vệ / Thi cử')">
-                  Trùng lịch thi cử
+                  {{ 'admin.sessionCoordination.examConflict' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickSubstituteReason('Đổi ca theo thỏa thuận nội bộ')">
-                  Thỏa thuận nội bộ
+                <button type="button" class="chip-btn"
+                        (click)="setQuickSubstituteReason('Đổi ca theo thỏa thuận nội bộ')">
+                  {{ 'admin.sessionCoordination.internalAgreement' | translate }}
                 </button>
               </div>
               <input
                 id="subReason"
                 type="text"
                 class="form-control"
-                placeholder="Nhập chi tiết lý do phân công dạy thay..."
+                [placeholder]="'admin.sessionCoordination.substituteReasonPlaceholder' | translate"
                 [(ngModel)]="substituteReason"
               />
             </div>
@@ -247,8 +254,8 @@
                 </svg>
               </div>
               <div class="notice-body">
-                <strong>Tự động kích hoạt luồng thông báo qua Email:</strong>
-                <p>Hệ thống sẽ gửi thư xác nhận ca dạy cho giảng viên dạy thay, thư thông báo tới giảng viên chính và email cập nhật thông tin cho toàn bộ học viên trong lớp.</p>
+                <strong>{{ 'admin.sessionCoordination.emailToggle' | translate }}</strong>
+                <p>{{ 'admin.sessionCoordination.emailNotice' | translate }}</p>
               </div>
             </div>
           </div>
@@ -260,9 +267,10 @@
             <!-- Current vs Target Reschedule Banner -->
             <div class="reschedule-preview-card">
               <div class="reschedule-col current-side">
-                <span class="col-lbl">Lịch hiện tại</span>
+                <span class="col-lbl">{{ 'admin.sessionCoordination.currentSchedule' | translate }}</span>
                 <strong class="col-val">{{ session.sessionDate }}</strong>
-                <span class="col-sub">{{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }} &bull; {{ session.classroomCode || 'Online' }}</span>
+                <span class="col-sub">{{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }}
+                  &bull; {{ session.classroomCode || ('admin.sessionCoordination.unknownRoom' | translate) }}</span>
               </div>
               <div class="reschedule-arrow">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -271,16 +279,19 @@
                 </svg>
               </div>
               <div class="reschedule-col target-side">
-                <span class="col-lbl">Lịch mới dự kiến</span>
-                <strong class="col-val text-primary">{{ newDate || 'Chọn ngày mới' }}</strong>
-                <span class="col-sub">{{ newStartTime || '--:--' }} - {{ newEndTime || '--:--' }} &bull; {{ getSelectedRoom()?.code || 'Chưa chọn phòng' }}</span>
+                <span class="col-lbl">{{ 'admin.sessionCoordination.newSchedule' | translate }}</span>
+                <strong
+                  class="col-val text-primary">{{ newDate || ('admin.sessionCoordination.chooseNewDate' | translate) }}</strong>
+                <span class="col-sub">{{ newStartTime || '--:--' }} - {{ newEndTime || '--:--' }}
+                  &bull; {{ getSelectedRoom()?.code || ('admin.sessionCoordination.roomNotSelected' | translate) }}</span>
               </div>
             </div>
 
             <!-- Date & Time Row -->
             <div class="form-row three-cols">
               <div class="form-group">
-                <label for="rescheduleDate">Ngày Học Mới <span class="required">*</span></label>
+                <label for="rescheduleDate">{{ 'admin.sessionCoordination.newDate' | translate }} <span
+                  class="required">*</span></label>
                 <input
                   id="rescheduleDate"
                   type="date"
@@ -291,7 +302,8 @@
               </div>
 
               <div class="form-group">
-                <label for="rescheduleStart">Giờ Bắt Đầu <span class="required">*</span></label>
+                <label for="rescheduleStart">{{ 'admin.sessionCoordination.startTime' | translate }} <span
+                  class="required">*</span></label>
                 <input
                   id="rescheduleStart"
                   type="time"
@@ -302,7 +314,7 @@
               </div>
 
               <div class="form-group">
-                <label for="rescheduleEnd">Giờ Kết Thúc <span class="required">*</span></label>
+                <label for="rescheduleEnd">{{ 'admin.sessionCoordination.endTime' | translate }} <span class="required">*</span></label>
                 <input
                   id="rescheduleEnd"
                   type="time"
@@ -316,7 +328,7 @@
             <!-- Campus Filter & Room Selector -->
             <div class="form-group">
               <div class="room-filter-header">
-                <label for="rescheduleRoom">Phòng Học Mới Tại Khung Giờ Này</label>
+                <label for="rescheduleRoom">{{ 'admin.sessionCoordination.newRoom' | translate }}</label>
                 <div class="campus-pills">
                   <button
                     type="button"
@@ -324,7 +336,7 @@
                     [class.active]="campusFilter === 'ALL'"
                     (click)="setCampusFilter('ALL')"
                   >
-                    Tất cả cơ sở
+                    {{ 'admin.sessionCoordination.allCampuses' | translate }}
                   </button>
                   <button
                     type="button"
@@ -332,7 +344,7 @@
                     [class.active]="campusFilter === 'CAU_GIAY'"
                     (click)="setCampusFilter('CAU_GIAY')"
                   >
-                    Cầu Giấy
+                    {{ 'admin.sessionCoordination.campusCauGiay' | translate }}
                   </button>
                   <button
                     type="button"
@@ -340,7 +352,7 @@
                     [class.active]="campusFilter === 'BACH_KHOA'"
                     (click)="setCampusFilter('BACH_KHOA')"
                   >
-                    Bách Khoa
+                    {{ 'admin.sessionCoordination.campusBachKhoa' | translate }}
                   </button>
                 </div>
               </div>
@@ -348,17 +360,18 @@
               @if (isLoadingRooms()) {
                 <div class="loading-state-box">
                   <span class="spinner-sm"></span>
-                  <span>Đang dò tìm phòng học còn trống chỗ theo khung giờ...</span>
+                  <span>{{ 'admin.sessionCoordination.searchingRooms' | translate }}</span>
                 </div>
               } @else {
                 <select id="rescheduleRoom" class="form-select custom-select" [(ngModel)]="newClassroomId">
-                  <option [ngValue]="null">-- Trực tuyến (Online / LiveKit) --</option>
+                  <option [ngValue]="null">{{ 'admin.sessionCoordination.onlineOption' | translate }}</option>
                   @if (getCurrentRoomOption(); as currentRoom) {
                     <option [ngValue]="currentRoom.id">Phòng hiện tại ({{ currentRoom.code }})</option>
                   }
                   @for (r of availableRooms(); track r.id) {
                     <option [ngValue]="r.id">
-                      {{ r.code }} ({{ r.capacity }} chỗ - Cơ sở {{ r.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }})
+                      {{ r.code }} ({{ r.capacity }} chỗ - Cơ
+                      sở {{ r.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }})
                     </option>
                   }
                 </select>
@@ -368,28 +381,31 @@
             <!-- Quick Reason Chips -->
             <div class="form-group">
               <div class="chips-label-row">
-                <label for="rescheduleReason">Lý Do Đổi Lịch / Học Bù</label>
-                <span class="chips-hint">Gợi ý lý do:</span>
+                <label for="rescheduleReason">{{ 'admin.sessionCoordination.rescheduleReason' | translate }}</label>
+                <span class="chips-hint">{{ 'admin.sessionCoordination.reasonSuggestions' | translate }}</span>
               </div>
               <div class="quick-chips-list">
-                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Học bù cho buổi nghỉ ngày lễ')">
-                  Bù ngày lễ
+                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('roomMaintenance')">
+                  {{ 'admin.sessionCoordination.holidayMakeup' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Lớp thống nhất biểu quyết đổi lịch')">
-                  Biểu quyết đổi giờ
+                <button type="button" class="chip-btn"
+                        (click)="setQuickRescheduleReason('Lớp thống nhất biểu quyết đổi lịch')">
+                  {{ 'admin.sessionCoordination.voteReschedule' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Tránh lịch thi học kỳ của sinh viên')">
-                  Tránh lịch thi
+                <button type="button" class="chip-btn"
+                        (click)="setQuickRescheduleReason('Tránh lịch thi học kỳ của sinh viên')">
+                  {{ 'admin.sessionCoordination.avoidExam' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickRescheduleReason('Bảo trì cơ sở vật chất phòng học')">
-                  Bảo trì phòng
+                <button type="button" class="chip-btn"
+                        (click)="setQuickRescheduleReason('Bảo trì cơ sở vật chất phòng học')">
+                  {{ 'admin.sessionCoordination.roomMaintenance' | translate }}
                 </button>
               </div>
               <input
                 id="rescheduleReason"
                 type="text"
                 class="form-control"
-                placeholder="Nhập lý do đổi lịch hoặc nội dung buổi học bù..."
+                [placeholder]="'admin.sessionCoordination.rescheduleReasonPlaceholder' | translate"
                 [(ngModel)]="rescheduleReason"
               />
             </div>
@@ -403,8 +419,8 @@
                 </svg>
               </div>
               <div class="notice-body">
-                <strong>Ca học sẽ được gắn nhãn HỌC BÙ (MAKEUP):</strong>
-                <p>Hệ thống tự động đồng bộ lên thời khóa biểu của giảng viên, cập nhật thông báo tới sinh viên và mở phòng học tương ứng.</p>
+                <strong>{{ 'admin.sessionCoordination.makeupToggle' | translate }}</strong>
+                <p>{{ 'admin.sessionCoordination.makeupNotice' | translate }}</p>
               </div>
             </div>
           </div>
@@ -416,18 +432,25 @@
             <div class="cancel-warning-banner">
               <div class="warning-icon-wrapper">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <path
+                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                   <line x1="12" y1="9" x2="12" y2="13"></line>
                   <line x1="12" y1="17" x2="12.01" y2="17"></line>
                 </svg>
               </div>
               <div class="warning-body">
-                <h4>Xác Nhận Báo Tạm Nghỉ Ca Học Này</h4>
+                <h4>{{ 'admin.sessionCoordination.cancelHeading' | translate }}</h4>
                 <p>
-                  Ca học #{{ session.sessionNumber }} ngày <strong>{{ session.sessionDate }}</strong> sẽ được chuyển sang trạng thái <strong>ĐÃ NGHỈ</strong>.
+                  {{
+                    'admin.sessionCoordination.cancelDetails' | translate: {
+                      session: session.sessionNumber,
+                      date: session.sessionDate,
+                      status: ('admin.sessionCoordination.cancelledStatus' | translate)
+                    }
+                  }}
                 </p>
                 <p class="warning-sub">
-                  Sau khi báo nghỉ, trung tâm có thể chủ động xếp lịch học bù mới bất kỳ lúc nào để hoàn thành đúng số buổi cam kết của khóa học.
+                  {{ 'admin.sessionCoordination.cancelNotice' | translate }}
                 </p>
               </div>
             </div>
@@ -435,28 +458,32 @@
             <!-- Quick Reason Chips -->
             <div class="form-group">
               <div class="chips-label-row">
-                <label for="cancelReason">Lý Do Báo Nghỉ Ca <span class="required">*</span></label>
-                <span class="chips-hint">Lý do phổ biến:</span>
+                <label for="cancelReason">{{ 'admin.sessionCoordination.cancelReason' | translate }} <span
+                  class="required">*</span></label>
+                <span class="chips-hint">{{ 'admin.sessionCoordination.commonReasons' | translate }}</span>
               </div>
               <div class="quick-chips-list">
-                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Thời tiết xấu / Bão lụt')">
-                  Thời tiết xấu / Bão
+                <button type="button" class="chip-btn" (click)="setQuickCancelReason('powerOutage')">
+                  {{ 'admin.sessionCoordination.weather' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Trung tâm bảo trì sự kiện đột xuất')">
-                  Bảo trì trung tâm
+                <button type="button" class="chip-btn"
+                        (click)="setQuickCancelReason('Trung tâm bảo trì sự kiện đột xuất')">
+                  {{ 'admin.sessionCoordination.centerMaintenance' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Nghỉ đột xuất theo chỉ thị toàn quốc')">
-                  Chỉ thị đột xuất
+                <button type="button" class="chip-btn"
+                        (click)="setQuickCancelReason('Nghỉ đột xuất theo chỉ thị toàn quốc')">
+                  {{ 'admin.sessionCoordination.unexpectedDirective' | translate }}
                 </button>
-                <button type="button" class="chip-btn" (click)="setQuickCancelReason('Sự cố mất điện hoặc mạng tại cơ sở')">
-                  Sự cố mất điện
+                <button type="button" class="chip-btn"
+                        (click)="setQuickCancelReason('Sự cố mất điện hoặc mạng tại cơ sở')">
+                  {{ 'admin.sessionCoordination.powerOutage' | translate }}
                 </button>
               </div>
               <textarea
                 id="cancelReason"
                 rows="3"
                 class="form-control"
-                placeholder="Nhập cụ thể lý do báo nghỉ ca học để ghi nhận vào lịch sử lớp học..."
+                [placeholder]="'admin.sessionCoordination.cancelReasonPlaceholder' | translate"
                 [(ngModel)]="cancelReason"
               ></textarea>
             </div>
@@ -467,7 +494,7 @@
       <!-- MODAL FOOTER -->
       <div class="modal-footer">
         <button type="button" class="btn-cancel" (click)="close()" [disabled]="isSubmitting()">
-          Hủy Bỏ
+          {{ 'admin.logoutModalCancel' | translate }}
         </button>
 
         @if (activeTab() === 'SUBSTITUTE') {
@@ -479,12 +506,12 @@
           >
             @if (isSubmitting()) {
               <span class="spinner-sm"></span>
-              <span>Đang lưu...</span>
+              <span>{{ 'admin.sessionCoordination.saving' | translate }}</span>
             } @else {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Xác Nhận Dạy Thay</span>
+              <span>{{ 'admin.sessionCoordination.confirmSubstitute' | translate }}</span>
             }
           </button>
         }
@@ -498,12 +525,12 @@
           >
             @if (isSubmitting()) {
               <span class="spinner-sm"></span>
-              <span>Đang lưu...</span>
+              <span>{{ 'admin.sessionCoordination.saving' | translate }}</span>
             } @else {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Xác Nhận Đổi Giờ & Học Bù</span>
+              <span>{{ 'admin.sessionCoordination.confirmReschedule' | translate }}</span>
             }
           </button>
         }
@@ -517,13 +544,13 @@
           >
             @if (isSubmitting()) {
               <span class="spinner-sm"></span>
-              <span>Đang báo nghỉ...</span>
+              <span>{{ 'admin.sessionCoordination.reportingCancel' | translate }}</span>
             } @else {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
-              <span>Xác Nhận Báo Nghỉ Ca</span>
+              <span>{{ 'admin.sessionCoordination.confirmCancel' | translate }}</span>
             }
           </button>
         }

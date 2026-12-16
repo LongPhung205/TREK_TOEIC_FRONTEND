@@ -110,6 +110,10 @@ export class AuthService {
     );
   }
 
+  logoutLocally(): void {
+    this.handleLogoutCleanup();
+  }
+
   forgotPassword(payload: ForgotPasswordPayload): Observable<ApiResponse<void>> {
     return this.http.post<ApiResponse<void>>(`${this.baseUrl}/forgot-password`, payload);
   }

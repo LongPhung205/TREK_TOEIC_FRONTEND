@@ -18,7 +18,7 @@
             </p>
           </div>
         </div>
-        <button type="button" class="btn-close" (click)="onClose()" title="Đóng">
+        <button type="button" class="btn-close" (click)="onClose()" [title]="'admin.btnClose' | translate">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -101,8 +101,10 @@
                 </button>
                 @if (imageUrl) {
                   <div class="media-preview-container">
-                    <img [src]="imageUrl" alt="Preview" class="image-preview" />
-                    <button type="button" class="btn-clear-media" (click)="imageUrl = ''" title="Xóa ảnh">×</button>
+                    <img [src]="imageUrl" alt="Preview" class="image-preview"/>
+                    <button type="button" class="btn-clear-media" (click)="imageUrl = ''"
+                            [title]="'admin.classManagement.deleteImage' | translate">×
+                    </button>
                   </div>
                 }
               </div>
@@ -153,7 +155,8 @@
             <!-- OPTION A -->
             <div class="option-row" [class.is-correct]="correctOption === 'A'">
               <label class="option-indicator" (click)="correctOption = 'A'">
-                <input type="radio" name="correctOpt" value="A" [checked]="correctOption === 'A'" (change)="correctOption = 'A'" />
+                <input type="radio" name="correctOpt" value="A" [checked]="correctOption === 'A'"
+                       (change)="correctOption = 'A'"/>
                 <span class="letter">A</span>
               </label>
               <input
@@ -167,7 +170,8 @@
             <!-- OPTION B -->
             <div class="option-row" [class.is-correct]="correctOption === 'B'">
               <label class="option-indicator" (click)="correctOption = 'B'">
-                <input type="radio" name="correctOpt" value="B" [checked]="correctOption === 'B'" (change)="correctOption = 'B'" />
+                <input type="radio" name="correctOpt" value="B" [checked]="correctOption === 'B'"
+                       (change)="correctOption = 'B'"/>
                 <span class="letter">B</span>
               </label>
               <input
@@ -181,7 +185,8 @@
             <!-- OPTION C -->
             <div class="option-row" [class.is-correct]="correctOption === 'C'">
               <label class="option-indicator" (click)="correctOption = 'C'">
-                <input type="radio" name="correctOpt" value="C" [checked]="correctOption === 'C'" (change)="correctOption = 'C'" />
+                <input type="radio" name="correctOpt" value="C" [checked]="correctOption === 'C'"
+                       (change)="correctOption = 'C'"/>
                 <span class="letter">C</span>
               </label>
               <input
@@ -196,7 +201,8 @@
             @if (partNumber !== 2) {
               <div class="option-row" [class.is-correct]="correctOption === 'D'">
                 <label class="option-indicator" (click)="correctOption = 'D'">
-                  <input type="radio" name="correctOpt" value="D" [checked]="correctOption === 'D'" (change)="correctOption = 'D'" />
+                  <input type="radio" name="correctOpt" value="D" [checked]="correctOption === 'D'"
+                         (change)="correctOption = 'D'"/>
                   <span class="letter">D</span>
                 </label>
                 <input
@@ -269,7 +275,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="isSubmitting()">
-          Hủy Bỏ
+          {{ 'admin.logoutModalCancel' | translate }}
         </button>
         <button
           type="button"
@@ -279,7 +285,7 @@
         >
           @if (isSubmitting()) {
             <span class="spinner-sm"></span>
-            <span>Đang lưu...</span>
+            <span>{{ 'admin.sessionCoordination.saving' | translate }}</span>
           } @else {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>

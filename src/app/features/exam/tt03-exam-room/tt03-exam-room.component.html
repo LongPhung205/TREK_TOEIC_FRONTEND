@@ -43,7 +43,7 @@
 
       <!-- Submit Button (Green) -->
       <button type="button" class="btn-submit-green" (click)="openSubmitModal()">
-        <span>Submit your assignment</span>
+        <span>{{ 'examRoom.submitExam' | translate }}</span>
       </button>
     </div>
   </header>
@@ -170,105 +170,51 @@
     <!-- RIGHT COLUMN: Question, Prompt & Options A, B, C, D -->
     <section class="right-question-column">
       <div class="question-column-header">
-        <h3 class="question-header-title">Question</h3>
-
-        <!-- Flag Toggle Button -->
-        <button
-          type="button"
-          class="btn-flag-toggle"
-          [class.flagged]="isQuestionFlagged(currentQuestion()!.questionId)"
-          (click)="toggleFlag(currentQuestion()!.questionId)"
-          title="Đánh dấu câu hỏi này để xem lại"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
-            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
-            <line x1="4" y1="22" x2="4" y2="15"></line>
-          </svg>
-          <span>{{ isQuestionFlagged(currentQuestion()!.questionId) ? 'Đã đánh dấu' : 'Đánh dấu' }}</span>
-        </button>
-      </div>
-
-      <!-- Question Number & Prompt -->
-      <div class="question-number-prompt">
-        <span class="q-idx-number">{{ currentIndex() + 1 }}.</span>
-        <span *ngIf="currentQuestion()!.questionText" class="q-prompt-text">
-          {{ currentQuestion()!.questionText }}
+        <h3 class="question-header-title">{{ currentQuestionGroup().length > 1 ? 'Question group' : 'Question' }}</h3>
+        <span *ngIf="currentQuestionGroup().length > 1" class="question-group-count">
+          {{ currentQuestionGroupRange().start + 1 }}-{{ currentQuestionGroupRange().end + 1 }} / {{ questions().length }} questions
         </span>
       </div>
 
-      <!-- Option Cards (A, B, C, D) -->
-      <div class="options-radio-list">
-        <!-- Option A -->
-        <div
-          *ngIf="currentQuestion()!.optionA || currentQuestion()!.partNumber <= 2"
-          class="option-radio-card"
-          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'A')"
-          (click)="selectOption(currentQuestion()!.questionId, 'A')"
-        >
-          <div class="radio-indicator">
-            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'A')"></span>
+      <div class="question-group-list">
+        <article *ngFor="let groupQuestion of currentQuestionGroup(); let groupIndex = index" class="grouped-question-card">
+          <div class="question-number-prompt">
+            <span class="q-idx-number">{{ currentQuestionGroupRange().start + groupIndex + 1 }}.</span>
+            <span *ngIf="groupQuestion.questionText" class="q-prompt-text">{{ groupQuestion.questionText }}</span>
+            <button
+              type="button"
+              class="btn-flag-toggle"
+              [class.flagged]="isQuestionFlagged(groupQuestion.questionId)"
+              (click)="toggleFlag(groupQuestion.questionId)"
+              title="Flag this question for review"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4-1-4 1z"></path>
+                <line x1="4" y1="22" x2="4" y2="15"></line>
+              </svg>
+              <span>{{ isQuestionFlagged(groupQuestion.questionId) ? 'Flagged' : 'Flag' }}</span>
+            </button>
           </div>
-          <div class="option-content">
-            <span class="option-label">(A)</span>
-            <span *ngIf="currentQuestion()!.optionA" class="option-text-body">
-              {{ currentQuestion()!.optionA }}
-            </span>
-          </div>
-        </div>
 
-        <!-- Option B -->
-        <div
-          *ngIf="currentQuestion()!.optionB || currentQuestion()!.partNumber <= 2"
-          class="option-radio-card"
-          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'B')"
-          (click)="selectOption(currentQuestion()!.questionId, 'B')"
-        >
-          <div class="radio-indicator">
-            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'B')"></span>
+          <div class="options-radio-list">
+            <div *ngIf="groupQuestion.optionA || groupQuestion.partNumber <= 2" class="option-radio-card" [class.selected]="isOptionSelected(groupQuestion.questionId, 'A')" (click)="selectOption(groupQuestion.questionId, 'A')">
+              <div class="radio-indicator"><span class="radio-dot" [class.active]="isOptionSelected(groupQuestion.questionId, 'A')"></span></div>
+              <div class="option-content"><span class="option-label">(A)</span><span *ngIf="groupQuestion.optionA" class="option-text-body">{{ groupQuestion.optionA }}</span></div>
+            </div>
+            <div *ngIf="groupQuestion.optionB || groupQuestion.partNumber <= 2" class="option-radio-card" [class.selected]="isOptionSelected(groupQuestion.questionId, 'B')" (click)="selectOption(groupQuestion.questionId, 'B')">
+              <div class="radio-indicator"><span class="radio-dot" [class.active]="isOptionSelected(groupQuestion.questionId, 'B')"></span></div>
+              <div class="option-content"><span class="option-label">(B)</span><span *ngIf="groupQuestion.optionB" class="option-text-body">{{ groupQuestion.optionB }}</span></div>
+            </div>
+            <div *ngIf="groupQuestion.optionC || groupQuestion.partNumber <= 2" class="option-radio-card" [class.selected]="isOptionSelected(groupQuestion.questionId, 'C')" (click)="selectOption(groupQuestion.questionId, 'C')">
+              <div class="radio-indicator"><span class="radio-dot" [class.active]="isOptionSelected(groupQuestion.questionId, 'C')"></span></div>
+              <div class="option-content"><span class="option-label">(C)</span><span *ngIf="groupQuestion.optionC" class="option-text-body">{{ groupQuestion.optionC }}</span></div>
+            </div>
+            <div *ngIf="groupQuestion.partNumber !== 2 && (groupQuestion.optionD || groupQuestion.partNumber === 1)" class="option-radio-card" [class.selected]="isOptionSelected(groupQuestion.questionId, 'D')" (click)="selectOption(groupQuestion.questionId, 'D')">
+              <div class="radio-indicator"><span class="radio-dot" [class.active]="isOptionSelected(groupQuestion.questionId, 'D')"></span></div>
+              <div class="option-content"><span class="option-label">(D)</span><span *ngIf="groupQuestion.optionD" class="option-text-body">{{ groupQuestion.optionD }}</span></div>
+            </div>
           </div>
-          <div class="option-content">
-            <span class="option-label">(B)</span>
-            <span *ngIf="currentQuestion()!.optionB" class="option-text-body">
-              {{ currentQuestion()!.optionB }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Option C -->
-        <div
-          *ngIf="currentQuestion()!.optionC || currentQuestion()!.partNumber <= 2"
-          class="option-radio-card"
-          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'C')"
-          (click)="selectOption(currentQuestion()!.questionId, 'C')"
-        >
-          <div class="radio-indicator">
-            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'C')"></span>
-          </div>
-          <div class="option-content">
-            <span class="option-label">(C)</span>
-            <span *ngIf="currentQuestion()!.optionC" class="option-text-body">
-              {{ currentQuestion()!.optionC }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Option D (Part 2 has only A, B, C) -->
-        <div
-          *ngIf="currentQuestion()!.partNumber !== 2 && (currentQuestion()!.optionD || currentQuestion()!.partNumber === 1)"
-          class="option-radio-card"
-          [class.selected]="isOptionSelected(currentQuestion()!.questionId, 'D')"
-          (click)="selectOption(currentQuestion()!.questionId, 'D')"
-        >
-          <div class="radio-indicator">
-            <span class="radio-dot" [class.active]="isOptionSelected(currentQuestion()!.questionId, 'D')"></span>
-          </div>
-          <div class="option-content">
-            <span class="option-label">(D)</span>
-            <span *ngIf="currentQuestion()!.optionD" class="option-text-body">
-              {{ currentQuestion()!.optionD }}
-            </span>
-          </div>
-        </div>
+        </article>
       </div>
     </section>
   </main>
@@ -277,9 +223,12 @@
   <footer *ngIf="!loading() && currentQuestion()" class="room-bottom-nav">
     <div class="bottom-nav-inner">
       <span class="nav-question-status">
-        Câu <strong>{{ currentIndex() + 1 }}</strong> / {{ questions().length }}
-        <span *ngIf="isQuestionAnswered(currentQuestion()!.questionId)" class="answered-tag">
-          · Đã chọn ({{ getQuestionAnswer(currentQuestion()!.questionId) }})
+        Question <strong>{{ currentQuestionGroupRange().start + 1 }}<ng-container *ngIf="currentQuestionGroupRange().end > currentQuestionGroupRange().start">?{{ currentQuestionGroupRange().end + 1 }}</ng-container></strong> / {{ questions().length }}
+        <span *ngIf="currentQuestionGroup().length > 1" class="answered-tag">
+          Answered {{ groupAnsweredCount() }}/{{ currentQuestionGroup().length }} in this group
+        </span>
+        <span *ngIf="currentQuestionGroup().length === 1 && isQuestionAnswered(currentQuestion()!.questionId)" class="answered-tag">
+          Answer selected ({{ getQuestionAnswer(currentQuestion()!.questionId) }})
         </span>
       </span>
 
@@ -288,7 +237,7 @@
         <button
           type="button"
           class="btn-nav-arrow"
-          [disabled]="currentIndex() === 0"
+          [disabled]="currentQuestionGroupRange().start === 0"
           (click)="prevQuestion()"
           title="Câu trước (Mũi tên trái)"
         >
@@ -301,7 +250,7 @@
         <button
           type="button"
           class="btn-nav-arrow"
-          [disabled]="currentIndex() >= questions().length - 1"
+          [disabled]="currentQuestionGroupRange().end >= questions().length - 1"
           (click)="nextQuestion()"
           title="Câu tiếp (Mũi tên phải)"
         >

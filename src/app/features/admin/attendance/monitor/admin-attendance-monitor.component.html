@@ -2,8 +2,11 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-left">
-      <h1 class="page-title">Giám sát Chấm công & Thẩm định Đơn</h1>
-      <p class="page-subtitle">Giám sát điểm danh 5 lớp bảo mật toàn hệ thống, thẩm định khiếu nại và xuất báo cáo bảng công</p>
+      <span class="hero-icon material-symbols-outlined" aria-hidden="true">event_available</span>
+      <div>
+        <h1 class="page-title">{{ 'admin.attendanceMonitor.title' | translate }}</h1>
+        <p class="page-subtitle">{{ 'admin.attendanceMonitor.subtitle' | translate }}</p>
+      </div>
     </div>
 
     <div class="header-actions">
@@ -14,14 +17,14 @@
         [disabled]="isExporting()"
       >
         @if (isExporting()) {
-          <span class="spinner-sm"></span> Đang xuất Excel...
+          <span class="spinner-sm"></span> {{ 'admin.attendanceMonitor.exporting' | translate }}
         } @else {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          Xuất báo cáo Excel
+          {{ 'admin.attendanceMonitor.export' | translate }}
         }
       </button>
     </div>
@@ -49,6 +52,33 @@
     </div>
   }
 
+  <section class="summary-grid" [attr.aria-label]="'admin.attendanceMonitor.summary' | translate">
+    <div class="summary-card blue">
+      <span class="summary-icon material-symbols-outlined" aria-hidden="true">groups</span>
+      <span><small>{{ 'admin.attendanceMonitor.recordCount' | translate }}</small><strong>{{ records().length }}</strong></span>
+    </div>
+    <div class="summary-card green">
+      <span class="summary-icon material-symbols-outlined" aria-hidden="true">task_alt</span>
+      <span><small>{{ 'admin.attendanceMonitor.completed' | translate }}</small><strong>{{ completedCount }}</strong></span>
+    </div>
+    <div class="summary-card orange">
+      <span class="summary-icon material-symbols-outlined" aria-hidden="true">schedule</span>
+      <span><small>{{ 'admin.attendanceMonitor.inProgress' | translate }}</small><strong>{{ inProgressCount }}</strong></span>
+    </div>
+    <div class="summary-card red">
+      <span class="summary-icon material-symbols-outlined" aria-hidden="true">error</span>
+      <span><small>{{ 'admin.attendanceMonitor.notMarked' | translate }}</small><strong>{{ unmarkedCount }}</strong></span>
+    </div>
+    <div class="summary-card teal">
+      <span class="summary-icon material-symbols-outlined" aria-hidden="true">verified_user</span>
+      <span><small>{{ 'admin.attendanceMonitor.fullyVerified' | translate }}</small><strong>{{ fullyVerifiedCount }}</strong></span>
+    </div>
+    <div class="summary-card amber">
+      <span class="summary-icon material-symbols-outlined" aria-hidden="true">notification_important</span>
+      <span><small>{{ 'admin.attendanceMonitor.alerts' | translate }}</small><strong>{{ alertCount }}</strong></span>
+    </div>
+  </section>
+
   <!-- Tab Buttons -->
   <div class="tabs-header">
     <button
@@ -62,7 +92,7 @@
         <line x1="16" y1="2" x2="16" y2="6"></line>
         <line x1="8" y1="2" x2="8" y2="6"></line>
       </svg>
-      Nhật ký điểm danh ({{ totalElements() }})
+      {{ 'admin.attendanceMonitor.recordsTab' | translate }} ({{ totalElements() }})
     </button>
     <button
       type="button"
@@ -74,7 +104,7 @@
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
         <polyline points="14 2 14 8 20 8"></polyline>
       </svg>
-      Hàng đợi duyệt giải trình ({{ adjTotalElements() }})
+      {{ 'admin.attendanceMonitor.adjustmentsTab' | translate }} ({{ adjTotalElements() }})
     </button>
   </div>
 
@@ -85,9 +115,9 @@
       <div class="filter-grid">
         <!-- Campus Filter -->
         <div class="filter-group">
-          <label class="filter-label">Cơ sở:</label>
-          <select [(ngModel)]="selectedCampusId" class="filter-control">
-            <option [ngValue]="null">Tất cả cơ sở</option>
+          <select [(ngModel)]="selectedCampusId" class="filter-control"
+                  [attr.aria-label]="'admin.attendanceMonitor.campus' | translate">
+            <option [ngValue]="null">{{ 'admin.attendanceMonitor.allCampuses' | translate }}</option>
             @for (c of campuses(); track c.id) {
               <option [ngValue]="c.id">{{ c.name }}</option>
             }
@@ -96,27 +126,35 @@
 
         <!-- Status Filter -->
         <div class="filter-group">
-          <label class="filter-label">Trạng thái công:</label>
-          <select [(ngModel)]="selectedStatus" class="filter-control">
-            <option value="">Tất cả trạng thái</option>
-            <option value="VALID">Đúng giờ</option>
-            <option value="LATE">Đi muộn</option>
-            <option value="EARLY_DEPARTURE">Về sớm</option>
-            <option value="MISSED_CHECKOUT">Thiếu Check-out</option>
-            <option value="INVALID">Không hợp lệ</option>
+          <select [(ngModel)]="selectedStatus" class="filter-control"
+                  [attr.aria-label]="'admin.attendanceMonitor.attendanceStatus' | translate">
+            <option value="">{{ 'admin.filterAllStatus' | translate }}</option>
+            <option value="VALID">{{ 'admin.attendanceMonitor.valid' | translate }}</option>
+            <option value="LATE">{{ 'admin.attendanceMonitor.late' | translate }}</option>
+            <option value="EARLY_DEPARTURE">{{ 'admin.attendanceMonitor.early' | translate }}</option>
+            <option value="MISSED_CHECKOUT">{{ 'admin.attendanceMonitor.missedCheckout' | translate }}</option>
+            <option value="INVALID">{{ 'admin.attendanceMonitor.invalid' | translate }}</option>
           </select>
         </div>
 
         <!-- From Date -->
         <div class="filter-group">
-          <label class="filter-label">Từ ngày:</label>
-          <input type="date" [(ngModel)]="fromDate" class="filter-control" />
+          <input type="date" [(ngModel)]="fromDate" class="filter-control"
+                 [attr.aria-label]="'admin.attendanceMonitor.fromDate' | translate"/>
         </div>
 
         <!-- To Date -->
         <div class="filter-group">
-          <label class="filter-label">Đến ngày:</label>
-          <input type="date" [(ngModel)]="toDate" class="filter-control" />
+          <input type="date" [(ngModel)]="toDate" class="filter-control"
+                 [attr.aria-label]="'admin.attendanceMonitor.toDate' | translate"/>
+        </div>
+
+        <div class="filter-group search-filter">
+          <div class="search-control">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input type="search" [(ngModel)]="searchTerm" class="filter-control"
+                   [placeholder]="'admin.attendanceMonitor.searchPlaceholder' | translate"/>
+          </div>
         </div>
 
         <!-- Actions -->
@@ -126,10 +164,11 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            Lọc kết quả
+            {{ 'admin.attendanceMonitor.filter' | translate }}
           </button>
-          <button type="button" class="btn btn-secondary" (click)="onResetFilter()">
-            Đặt lại
+          <button type="button" class="btn btn-secondary refresh-button" (click)="refreshRecords()">
+            <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+            {{ 'admin.attendanceMonitor.refresh' | translate }}
           </button>
         </div>
       </div>
@@ -140,109 +179,125 @@
       @if (isLoading()) {
         <div class="loading-state">
           <span class="spinner"></span>
-          <p>Đang tải dữ liệu điểm danh...</p>
+          <p>{{ 'admin.attendanceMonitor.loading' | translate }}</p>
         </div>
-      } @else if (records().length === 0) {
+      } @else if (visibleRecords.length === 0) {
         <div class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          <p>Không tìm thấy bản ghi chấm công nào phù hợp điều kiện lọc</p>
+          <p>{{ 'admin.attendanceMonitor.empty' | translate }}</p>
         </div>
       } @else {
         <div class="table-responsive">
-          <table class="data-table">
+          <table class="data-table attendance-records-table">
             <thead>
-              <tr>
-                <th>Giảng viên</th>
-                <th>Ca / Cơ sở</th>
-                <th>Check-in (Giờ / Khoảng cách)</th>
-                <th>Check-out (Giờ / Khoảng cách)</th>
-                <th>Xác thực 5 lớp</th>
-                <th>Giờ dạy</th>
-                <th>Trạng thái</th>
-              </tr>
+            <tr>
+              <th>#</th>
+              <th>{{ 'admin.attendanceMonitor.teacher' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.shiftCampus' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.checkIn' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.checkOut' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.security' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.teachingHours' | translate }}</th>
+              <th>{{ 'admin.colStatus' | translate }}</th>
+              <th>{{ 'admin.colActions' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
-              @for (r of records(); track r.id) {
+              @for (r of visibleRecords; track r.id; let i = $index) {
                 <tr>
-                  <td>
+                  <td class="row-number" data-label="#">{{ currentPage() * pageSize() + i + 1 }}</td>
+                  <td [attr.data-label]="'admin.attendanceMonitor.teacher' | translate">
                     <div class="teacher-cell">
-                      <span class="teacher-name">{{ r.teacherName }}</span>
-                      <span class="teacher-meta">ID: #{{ r.teacherId }}</span>
+                      <span class="teacher-avatar">{{ r.teacherName.slice(0, 1) }}</span>
+                      <div><span class="teacher-name">{{ r.teacherName }}</span>
+                        <span class="teacher-meta">#{{ r.teacherId }}</span></div>
                     </div>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'admin.attendanceMonitor.shiftCampus' | translate">
                     <div class="shift-cell">
                       <span class="shift-code">{{ r.shiftCode }}</span>
                       <span class="campus-name">{{ r.campusName }}</span>
                     </div>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'admin.attendanceMonitor.checkIn' | translate">
                     @if (r.checkInTime) {
                       <div class="stamp-cell">
-                        <span class="stamp-time">{{ r.checkInTime | date:'HH:mm:ss dd/MM' }}</span>
+                        <span class="stamp-time"><span
+                          class="stamp-dot"></span>{{ r.checkInTime | date:'HH:mm' }}</span>
                         <div class="stamp-meta">
-                          <span class="ip-text">{{ r.checkInIp || 'IP N/A' }}</span>
                           @if (r.checkInDistanceMeters !== undefined && r.checkInDistanceMeters !== null) {
-                            <span class="dist-text">· {{ r.checkInDistanceMeters }}m</span>
+                            <span class="dist-text">· {{ r.checkInDistanceMeters | number:'1.0-1' }}m</span>
                           }
                         </div>
                       </div>
                     } @else {
-                      <span class="text-muted">Chưa check-in</span>
+                      <span class="text-muted">{{ 'admin.attendanceMonitor.notCheckedIn' | translate }}</span>
                     }
                   </td>
-                  <td>
+                  <td [attr.data-label]="'admin.attendanceMonitor.checkOut' | translate">
                     @if (r.checkOutTime) {
                       <div class="stamp-cell">
-                        <span class="stamp-time">{{ r.checkOutTime | date:'HH:mm:ss dd/MM' }}</span>
+                        <span class="stamp-time"><span
+                          class="stamp-dot"></span>{{ r.checkOutTime | date:'HH:mm' }}</span>
                         <div class="stamp-meta">
-                          <span class="ip-text">{{ r.checkOutIp || 'IP N/A' }}</span>
                           @if (r.checkOutDistanceMeters !== undefined && r.checkOutDistanceMeters !== null) {
-                            <span class="dist-text">· {{ r.checkOutDistanceMeters }}m</span>
+                            <span class="dist-text">· {{ r.checkOutDistanceMeters | number:'1.0-1' }}m</span>
                           }
                         </div>
                       </div>
                     } @else {
-                      <span class="text-muted">Chưa check-out</span>
+                      <span class="text-muted">{{ 'admin.attendanceMonitor.notCheckedOut' | translate }}</span>
                     }
                   </td>
-                  <td>
-                    <div class="auth-pill-group">
+                  <td [attr.data-label]="'admin.attendanceMonitor.security' | translate">
+                    <div class="auth-pill-group" [attr.aria-label]="'admin.attendanceMonitor.security' | translate">
                       <span
                         class="auth-pill"
                         [class.active]="r.checkInUserVerified"
-                        title="Passkey PIN/Sinh trắc học"
+                        [title]="'admin.attendanceMonitor.passkey' | translate"
                       >
-                        Passkey
+                        <span
+                          class="material-symbols-outlined">{{ r.checkInUserVerified ? 'check_circle' : 'radio_button_unchecked' }}</span>
                       </span>
                       <span
                         class="auth-pill"
                         [class.active]="r.gpsStatus === 'IN_RANGE'"
                         [class.warning]="r.gpsStatus === 'OUT_OF_RANGE'"
-                        title="Vị trí GPS trong bán kính cơ sở"
+                        [title]="'admin.attendanceMonitor.gps' | translate"
                       >
-                        GPS
+                        <span
+                          class="material-symbols-outlined">{{ r.gpsStatus === 'IN_RANGE' ? 'check_circle' : (r.gpsStatus === 'OUT_OF_RANGE' ? 'cancel' : 'radio_button_unchecked') }}</span>
                       </span>
                       <span
                         class="auth-pill"
                         [class.active]="r.networkStatus === 'MATCHED'"
-                        title="Mạng Wi-Fi / IP nội bộ trung tâm"
+                        [title]="'admin.attendanceMonitor.network' | translate"
                       >
-                        Network
+                        <span
+                          class="material-symbols-outlined">{{ r.networkStatus === 'MATCHED' ? 'check_circle' : (r.networkStatus === 'UNMATCHED' ? 'cancel' : 'radio_button_unchecked') }}</span>
                       </span>
+                      <small>{{ (r.checkInUserVerified ? 1 : 0) + (r.gpsStatus === 'IN_RANGE' ? 1 : 0) + (r.networkStatus === 'MATCHED' ? 1 : 0) }}
+                        /3</small>
                     </div>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'admin.attendanceMonitor.teachingHours' | translate">
                     <span class="hours-badge">{{ r.actualTeachingHours | number:'1.1-2' }}h</span>
                   </td>
-                  <td>
+                  <td [attr.data-label]="'admin.colStatus' | translate">
                     <span class="status-badge" [ngClass]="'status-' + r.attendanceStatus.toLowerCase()">
                       {{ getAttendanceStatusLabel(r.attendanceStatus) }}
                     </span>
+                  </td>
+                  <td [attr.data-label]="'admin.colActions' | translate">
+                    <button type="button" class="icon-action material-symbols-outlined"
+                            [title]="'admin.attendanceMonitor.viewRecord' | translate"
+                            [attr.aria-label]="'admin.attendanceMonitor.viewRecord' | translate"
+                            (click)="openRecord(r)">visibility
+                    </button>
                   </td>
                 </tr>
               }
@@ -253,7 +308,13 @@
         <!-- Pagination -->
         <div class="pagination-bar">
           <span class="page-info">
-            Hiển thị trang {{ currentPage() + 1 }} / {{ totalPages() || 1 }} (Tổng số {{ totalElements() }} ca)
+            {{
+              'admin.attendanceMonitor.paginationInfo' | translate: {
+                page: currentPage() + 1,
+                pages: totalPages() || 1,
+                total: totalElements()
+              }
+            }}
           </span>
           <div class="page-buttons">
             <button
@@ -262,7 +323,7 @@
               [disabled]="currentPage() === 0"
               (click)="changePage(-1)"
             >
-              Trang trước
+              {{ 'admin.attendanceMonitor.previous' | translate }}
             </button>
             <button
               type="button"
@@ -270,11 +331,52 @@
               [disabled]="currentPage() >= totalPages() - 1"
               (click)="changePage(1)"
             >
-              Trang tiếp
+              {{ 'admin.attendanceMonitor.next' | translate }}
             </button>
           </div>
         </div>
       }
+    </div>
+  }
+
+  @if (selectedRecord(); as record) {
+    <div class="record-backdrop" (click)="selectedRecord.set(null)" (keydown.escape)="selectedRecord.set(null)">
+      <section class="record-dialog" role="dialog" aria-modal="true"
+               [attr.aria-label]="'admin.attendanceMonitor.viewRecord' | translate" (click)="$event.stopPropagation()">
+        <header>
+          <div><h2>{{ record.teacherName }}</h2>
+            <p>{{ record.shiftCode }} · {{ record.campusName }}</p></div>
+          <button type="button" class="dialog-close" (click)="selectedRecord.set(null)"
+                  [attr.aria-label]="'admin.attendanceMonitor.close' | translate">×
+          </button>
+        </header>
+        <dl>
+          <div>
+            <dt>{{ 'admin.attendanceMonitor.checkIn' | translate }}</dt>
+            <dd>{{ record.checkInTime ? (record.checkInTime | date:'HH:mm dd/MM/yyyy') : ('admin.attendanceMonitor.notCheckedIn' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'admin.attendanceMonitor.checkOut' | translate }}</dt>
+            <dd>{{ record.checkOutTime ? (record.checkOutTime | date:'HH:mm dd/MM/yyyy') : ('admin.attendanceMonitor.notCheckedOut' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'admin.attendanceMonitor.security' | translate }}</dt>
+            <dd>{{ (record.checkInUserVerified ? 1 : 0) + (record.gpsStatus === 'IN_RANGE' ? 1 : 0) + (record.networkStatus === 'MATCHED' ? 1 : 0) }}
+              /3
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'admin.attendanceMonitor.teachingHours' | translate }}</dt>
+            <dd>{{ record.actualTeachingHours | number:'1.1-2' }}h</dd>
+          </div>
+          @if (record.note) {
+            <div class="note-row">
+              <dt>{{ 'admin.attendanceMonitor.note' | translate }}</dt>
+              <dd>{{ record.note }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
     </div>
   }
 
@@ -289,7 +391,7 @@
           [class.active]="adjStatusFilter() === 'PENDING'"
           (click)="onAdjFilterChange('PENDING')"
         >
-          Chờ duyệt (Pending)
+          {{ 'admin.attendanceMonitor.pendingReview' | translate }}
         </button>
         <button
           type="button"
@@ -297,7 +399,7 @@
           [class.active]="adjStatusFilter() === 'APPROVED'"
           (click)="onAdjFilterChange('APPROVED')"
         >
-          Đã phê duyệt
+          {{ 'teacher.attendanceHistory.approvalApproved' | translate }}
         </button>
         <button
           type="button"
@@ -305,7 +407,7 @@
           [class.active]="adjStatusFilter() === 'REJECTED'"
           (click)="onAdjFilterChange('REJECTED')"
         >
-          Đã từ chối
+          {{ 'admin.attendanceAdjustmentModal.statusRejected' | translate }}
         </button>
         <button
           type="button"
@@ -313,7 +415,7 @@
           [class.active]="adjStatusFilter() === 'ALL'"
           (click)="onAdjFilterChange('ALL')"
         >
-          Tất cả
+          {{ 'admin.accountManagement.all' | translate }}
         </button>
       </div>
     </div>
@@ -326,28 +428,28 @@
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
           </svg>
-          <p>Không có đơn giải trình nào trong hàng đợi này</p>
+          <p>{{ 'admin.attendanceMonitor.emptyAdjustments' | translate }}</p>
         </div>
       } @else {
         <div class="table-responsive">
           <table class="data-table">
             <thead>
-              <tr>
-                <th>Mã đơn</th>
-                <th>Giảng viên</th>
-                <th>Ca dạy</th>
-                <th>Loại giải trình</th>
-                <th>Đề xuất Check-in/out</th>
-                <th>Lý do</th>
-                <th>Ngày gửi</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
+            <tr>
+              <th>{{ 'admin.colOrderCode' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.teacher' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.shift' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.adjustmentType' | translate }}</th>
+              <th>{{ 'admin.attendanceMonitor.proposedCheck' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.reason' | translate }}</th>
+              <th>{{ 'teacher.attendanceHistory.submittedAt' | translate }}</th>
+              <th>{{ 'admin.colStatus' | translate }}</th>
+              <th>{{ 'admin.colActions' | translate }}</th>
+            </tr>
             </thead>
             <tbody>
               @for (adj of adjustments(); track adj.id) {
                 <tr>
-                  <td><span class="cell-id">#{{ adj.id }}</span></td>
+                  <td><span class="cell-id">{{ 'voucher.colNumber' | translate }}{{ adj.id }}</span></td>
                   <td><span class="font-semibold">{{ adj.teacherName }}</span></td>
                   <td><span class="shift-code">{{ adj.shiftCode }}</span></td>
                   <td>

@@ -1,4 +1,4 @@
-import { environment } from '../../../environments/environment';
+import {environment} from '../../../environments/environment';
 
 /**
  * Rewrites persisted local MinIO URLs to the public MinIO endpoint configured
@@ -7,6 +7,13 @@ import { environment } from '../../../environments/environment';
 export function resolveMediaUrl(value: string | null | undefined): string | null {
   const rawUrl = value?.trim();
   if (!rawUrl) return null;
+
+  // Public media paths stored by the application use /images/minio/<object>.
+  // They are not frontend assets: resolve them against the configured bucket URL.
+  if (rawUrl.startsWith('/images/minio/')) {
+    const minioBaseUrl = environment.minioUrl.replace(/\/+$/, '');
+    return `${minioBaseUrl}${rawUrl.slice('/images/minio'.length)}`;
+  }
 
   try {
     const parsedUrl = new URL(rawUrl);

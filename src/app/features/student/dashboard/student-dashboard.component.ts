@@ -55,6 +55,10 @@ export class StudentDashboardComponent implements OnDestroy {
     return hours ? `${hours}${rest ? `:${rest.toString().padStart(2, '0')}` : ''}h` : `${rest}m`;
   }
 
+  planDayFromTaskTitle(title: string | null | undefined): string | null {
+    return title?.match(/^Kế hoạch học tập\s*[·-]\s*Ngày\s*(\d+)$/i)?.[1] ?? null;
+  }
+
   toggleClassAlerts(): void { this.showClassAlerts.update(open => !open); }
 
   private loadActiveClassSessions(): void {

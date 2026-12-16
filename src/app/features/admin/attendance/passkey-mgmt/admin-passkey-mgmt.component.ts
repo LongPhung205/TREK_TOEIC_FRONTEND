@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { AdminAttendanceApiService } from '../services/admin-attendance-api.service';
-import { WebAuthnCredentialItem } from '../../../teacher/attendance/services/teacher-attendance-api.service';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal, computed} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
+import {FormsModule} from '@angular/forms';
+import {AdminAttendanceApiService} from '../services/admin-attendance-api.service';
+import {WebAuthnCredentialItem} from '../../../teacher/attendance/services/teacher-attendance-api.service';
+import {TranslationService} from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-admin-passkey-mgmt',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './admin-passkey-mgmt.component.html',
   styleUrls: ['./admin-passkey-mgmt.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -15,6 +17,7 @@ import { WebAuthnCredentialItem } from '../../../teacher/attendance/services/tea
 export class AdminPasskeyMgmtComponent implements OnInit {
 
   private readonly apiService = inject(AdminAttendanceApiService);
+  private readonly translationService = inject(TranslationService);
 
   readonly isLoading = signal<boolean>(true);
   readonly isActionInProgress = signal<boolean>(false);
@@ -69,7 +72,7 @@ export class AdminPasskeyMgmtComponent implements OnInit {
   readonly pageNumbers = computed(() => {
     const total = this.totalPages();
     const current = this.currentPage();
-    if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+    if (total <= 7) return Array.from({length: total}, (_, index) => index + 1);
     if (current <= 4) return [1, 2, 3, 4, 5, -1, total];
     if (current >= total - 3) return [1, -1, total - 4, total - 3, total - 2, total - 1, total];
     return [1, -1, current - 1, current, current + 1, -1, total];
@@ -114,7 +117,7 @@ export class AdminPasskeyMgmtComponent implements OnInit {
         if (this.copiedCredentialId() === credentialId) this.copiedCredentialId.set(null);
       }, 1800);
     } catch {
-      this.errorMessage.set('Không thể sao chép mã Credential ID trên trình duyệt này.');
+      this.errorMessage.set(this.translationService.translate('admin.passkeyManagement.copyError'));
     }
   }
 
@@ -135,7 +138,7 @@ export class AdminPasskeyMgmtComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err?.error?.message || 'Không thể tải danh sách khóa Passkey');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.passkeyManagement.loadError'));
         this.isLoading.set(false);
       }
     });
@@ -160,7 +163,7 @@ export class AdminPasskeyMgmtComponent implements OnInit {
 
     const nickname = this.editNickname().trim();
     if (!nickname) {
-      this.errorMessage.set('Vui lòng nhập tên nhận diện thiết bị');
+      this.errorMessage.set(this.translationService.translate('admin.passkeyManagement.nicknameRequired'));
       return;
     }
 
@@ -174,13 +177,13 @@ export class AdminPasskeyMgmtComponent implements OnInit {
       next: () => {
         this.isActionInProgress.set(false);
         this.closeEditModal();
-        this.successMessage.set(`Cập nhật thông tin và trạng thái khóa Passkey "${nickname}" thành công`);
+        this.successMessage.set(this.translationService.translate('admin.passkeyManagement.updateSuccess', {nickname}));
         this.loadCredentials();
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err) => {
         this.isActionInProgress.set(false);
-        this.errorMessage.set(err?.error?.message || 'Không thể cập nhật khóa Passkey');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.passkeyManagement.updateError'));
       }
     });
   }
@@ -192,22 +195,23 @@ export class AdminPasskeyMgmtComponent implements OnInit {
     this.apiService.toggleLockPasskey(cred.id).subscribe({
       next: () => {
         this.isActionInProgress.set(false);
-        const actionLabel = cred.isActive ? 'Khóa tạm thời' : 'Mở khóa';
-        this.successMessage.set(`${actionLabel} khóa Passkey "${cred.credentialNickname}" thành công`);
+        const key = cred.isActive ? 'lockSuccess' : 'unlockSuccess';
+        this.successMessage.set(this.translationService.translate('admin.passkeyManagement.' + key, {nickname: cred.credentialNickname}));
         this.loadCredentials();
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err) => {
         this.isActionInProgress.set(false);
-        this.errorMessage.set(err?.error?.message || 'Không thể thay đổi trạng thái khóa');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.passkeyManagement.toggleError'));
       }
     });
   }
 
   handleRevoke(cred: WebAuthnCredentialItem): void {
-    const confirmed = window.confirm(
-      `CẢNH BÁO: Bạn có chắc chắn muốn THU HỒI VĨNH VIỄN khóa Passkey "${cred.credentialNickname}" của giảng viên ${cred.teacherName}?\nThao tác này không thể hoàn tác.`
-    );
+    const confirmed = window.confirm(this.translationService.translate('admin.passkeyManagement.revokeConfirm', {
+      nickname: cred.credentialNickname,
+      teacher: cred.teacherName
+    }));
     if (!confirmed) return;
 
     this.clearAlerts();
@@ -216,13 +220,13 @@ export class AdminPasskeyMgmtComponent implements OnInit {
     this.apiService.revokePasskey(cred.id).subscribe({
       next: () => {
         this.isActionInProgress.set(false);
-        this.successMessage.set(`Đã thu hồi vĩnh viễn khóa Passkey "${cred.credentialNickname}"`);
+        this.successMessage.set(this.translationService.translate('admin.passkeyManagement.revokeSuccess', {nickname: cred.credentialNickname}));
         this.loadCredentials();
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: (err) => {
         this.isActionInProgress.set(false);
-        this.errorMessage.set(err?.error?.message || 'Không thể thu hồi khóa Passkey');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.passkeyManagement.revokeError'));
       }
     });
   }

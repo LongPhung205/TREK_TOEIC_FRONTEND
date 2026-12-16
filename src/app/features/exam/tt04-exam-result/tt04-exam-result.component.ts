@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { AttemptDiagnosticResponse, AttemptResultResponse } from '../../../core/models/exam-attempt.model';
 import { RemediationPlanService } from '../../../core/services/remediation-plan.service';
+import { StudentDashboardService } from '../../../core/services/student-dashboard.service';
+import { UserStateService } from '../../../core/services/user-state.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
@@ -33,6 +35,8 @@ export class Tt04ExamResultComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly examAttemptService = inject(ExamAttemptService);
   private readonly remediationPlanService = inject(RemediationPlanService);
+  private readonly studentDashboardService = inject(StudentDashboardService);
+  private readonly userState = inject(UserStateService);
   readonly translationService = inject(TranslationService);
 
   readonly attemptId = Number(this.route.snapshot.paramMap.get('attemptId'));
@@ -41,6 +45,11 @@ export class Tt04ExamResultComponent implements OnInit {
   readonly startingPractice = signal<boolean>(false);
   readonly copiedToast = signal<boolean>(false);
   readonly diagnostic = signal<AttemptDiagnosticResponse | null>(null);
+  readonly studentTargetScore = signal<number | null>(this.userState.currentUser()?.targetScore ?? null);
+  readonly benchmarkPercent = computed(() => {
+    const target = this.studentTargetScore();
+    return target == null ? 80 : Math.max(0, Math.min(100, Math.round((target / 990) * 100)));
+  });
   readonly diagnosticLoading = signal<boolean>(false);
   readonly diagnosticError = signal<boolean>(false);
   readonly expandedDiagnosticPart = signal<number | null>(null);
@@ -222,6 +231,18 @@ export class Tt04ExamResultComponent implements OnInit {
 
     this.loadResult();
     this.loadDiagnostic();
+    this.loadStudentTargetScore();
+  }
+
+  private loadStudentTargetScore(): void {
+    this.studentDashboardService.getDashboard().subscribe({
+      next: response => {
+        if (response.data?.targetScore != null) {
+          this.studentTargetScore.set(response.data.targetScore);
+        }
+      },
+      error: () => undefined
+    });
   }
 
   loadDiagnostic(): void {
@@ -250,7 +271,7 @@ export class Tt04ExamResultComponent implements OnInit {
     this.remediationPlanService.createPlan(this.attemptId, this.targetDays()).subscribe({
       next: response => {
         this.creatingPlan.set(false);
-        if (response.data?.id) this.router.navigate(['/exam/learning-plan', response.data.id]);
+        if (response.data?.id) this.router.navigate(['/student/plan']);
         else this.planError.set(true);
       },
       error: () => {

@@ -140,17 +140,10 @@
 
           <section class="payment-method-picker payment-method-card" aria-labelledby="payment-method-title">
             <h3 id="payment-method-title">{{ 'enrollment.paymentMethodsTitle' | translate }}</h3>
-            @if (paymentMethod() === 'PAYOS') {
-            <p class="payment-method-note">{{ 'enrollment.payosLiveWarning' | translate }}</p>
-            }
             <div class="payment-options-grid">
               <label class="payment-method-option" [class.selected]="paymentMethod() === 'PAYOS'">
                 <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'PAYOS'" (change)="paymentMethod.set('PAYOS')" />
                 <span class="payment-method-mark payos-mark">P</span><span><strong>PayOS</strong><small>{{ 'enrollment.payosDesc' | translate }}</small></span>
-              </label>
-              <label class="payment-method-option" [class.selected]="paymentMethod() === 'MOMO_SANDBOX'">
-                <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'MOMO_SANDBOX'" (change)="paymentMethod.set('MOMO_SANDBOX')" />
-                <span class="payment-method-mark momo-mark">mo<br>mo</span><span><strong>MoMo</strong><small>{{ 'enrollment.momoDesc' | translate }}</small></span>
               </label>
               <label class="payment-method-option" [class.selected]="paymentMethod() === 'SEPAY'">
                 <input type="radio" name="paymentMethod" [checked]="paymentMethod() === 'SEPAY'" (change)="paymentMethod.set('SEPAY')" />

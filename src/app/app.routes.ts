@@ -1,5 +1,5 @@
-import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
+import {Routes} from '@angular/router';
+import {authGuard} from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -98,7 +98,7 @@ export const routes: Routes = [
         m => m.AdminLayoutComponent
       ),
     canActivate: [authGuard],
-    data: { roles: ['ADMIN'] },
+    data: {roles: ['ADMIN']},
     children: [
       {
         path: '',
@@ -118,6 +118,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/courses/admin-courses.component').then(
             m => m.AdminCoursesComponent
+          )
+      },
+      {
+        path: 'consultation-requests',
+        loadComponent: () =>
+          import('./features/admin/consultation-requests/admin-consultation-requests.component').then(
+            m => m.AdminConsultationRequestsComponent
           )
       },
       {
@@ -157,17 +164,11 @@ export const routes: Routes = [
       },
       {
         path: 'classes/:id/curriculum',
-        loadComponent: () =>
-          import('./features/teacher/curriculum/teacher-curriculum.component').then(
-            m => m.TeacherCurriculumComponent
-          )
+        redirectTo: 'classes/:id/roster'
       },
       {
         path: 'classes/:id/homework',
-        loadComponent: () =>
-          import('./features/teacher/homework/teacher-homework.component').then(
-            m => m.TeacherHomeworkComponent
-          )
+        redirectTo: 'classes/:id/roster'
       },
       {
         path: 'timetable',
@@ -246,7 +247,7 @@ export const routes: Routes = [
         m => m.TeacherLayoutComponent
       ),
     canActivate: [authGuard],
-    data: { roles: ['TEACHER', 'ADMIN'] },
+    data: {roles: ['TEACHER', 'ADMIN']},
     children: [
       {
         path: '',
@@ -270,10 +271,7 @@ export const routes: Routes = [
       },
       {
         path: 'classes/:id/curriculum',
-        loadComponent: () =>
-          import('./features/teacher/curriculum/teacher-curriculum.component').then(
-            m => m.TeacherCurriculumComponent
-          )
+        redirectTo: 'classes/:id/roster'
       },
       {
         path: 'classes/:id/roster',
@@ -284,10 +282,7 @@ export const routes: Routes = [
       },
       {
         path: 'classes/:id/homework',
-        loadComponent: () =>
-          import('./features/teacher/homework/teacher-homework.component').then(
-            m => m.TeacherHomeworkComponent
-          )
+        redirectTo: 'classes/:id/roster'
       },
       {
         path: 'classes/:id/analytics/:studentId',
@@ -331,7 +326,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/student/layout/student-layout.component').then(m => m.StudentLayoutComponent),
     canActivate: [authGuard],
-    data: { roles: ['STUDENT'] },
+    data: {roles: ['STUDENT']},
     children: [
       {
         path: '',

@@ -1,27 +1,16 @@
 <div class="settings-page">
   <app-header />
 
-  <!-- Page title below the shared platform navigation -->
-  <header class="settings-header">
-    <div class="header-content">
-      <div class="header-title">
-        <h1>{{ 'account.settingsTitle' | translate }}</h1>
-        <p class="subtitle">{{ 'account.settingsSubtitle' | translate }}</p>
-      </div>
-
-      <!-- Quick Role Badge -->
+  <div class="settings-container">
+    <h1 class="visually-hidden">{{ 'account.settingsTitle' | translate }}</h1>
+    <!-- Tab Navigation Bar -->
+    <nav class="settings-tabs" [attr.aria-label]="'account.settingsTitle' | translate">
       @if (profile()) {
         <div class="role-badge" [ngClass]="userRole()?.toLowerCase()">
-          <span class="role-dot"></span>
+          <span class="material-symbols-outlined role-icon" aria-hidden="true">school</span>
           {{ getRoleLabel(userRole()) }}
         </div>
       }
-    </div>
-  </header>
-
-  <div class="settings-container">
-    <!-- Tab Navigation Bar -->
-    <nav class="settings-tabs">
       <button 
         type="button" 
         class="tab-btn" 
@@ -74,18 +63,20 @@
         <span>{{ 'account.tabEnrollments' | translate }}</span>
       </button>
 
-      <button 
-        type="button" 
-        class="tab-btn" 
-        [class.active]="activeTab() === 'audit-logs'"
-        (click)="setTab('audit-logs')"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span>{{ 'account.tabAuditLogs' | translate }}</span>
-      </button>
+      @if (isAdmin()) {
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'audit-logs'"
+          (click)="setTab('audit-logs')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>{{ 'account.tabAuditLogs' | translate }}</span>
+        </button>
+      }
     </nav>
 
     <!-- Global Alert Messages -->
@@ -114,7 +105,8 @@
 
     <!-- TAB 1: THÔNG TIN HỒ SƠ CÁ NHÂN (TK01) -->
     @if (activeTab() === 'profile') {
-      <section class="tab-pane">
+      <section class="tab-pane profile-layout">
+        <aside class="profile-sidebar">
         <!-- Avatar Section -->
         <div class="avatar-card">
           <div class="avatar-display">
@@ -128,10 +120,12 @@
               }
             </div>
             <div class="avatar-meta">
-              <h3>{{ profile()?.fullName || ('account.roleUser' | translate) }}</h3>
-              <p class="email-sub">{{ profile()?.email }}</p>
+              <div class="avatar-identity">
+                <h3>{{ profile()?.fullName || ('account.roleUser' | translate) }}</h3>
+                <p class="email-sub">{{ profile()?.email }}</p>
+              </div>
               <div class="upload-btn-wrap">
-                <label for="avatarUploadInput" class="btn btn-secondary">
+                <label for="avatarUploadInput" class="btn btn-secondary avatar-upload-btn">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                     <circle cx="12" cy="13" r="4"></circle>
@@ -210,6 +204,9 @@
           </div>
         }
 
+        </aside>
+
+        <div class="profile-content">
         <!-- Profile Form -->
         <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="form-card">
           <div class="card-header">
@@ -300,6 +297,7 @@
             </button>
           </div>
         </form>
+        </div>
       </section>
     }
 
@@ -587,7 +585,7 @@
     }
 
     <!-- TAB 5: NHẬT KÝ BẢO MẬT (TK04) -->
-    @if (activeTab() === 'audit-logs') {
+    @if (isAdmin() && activeTab() === 'audit-logs') {
       <section class="tab-pane">
         <div class="form-card">
           <div class="card-header">

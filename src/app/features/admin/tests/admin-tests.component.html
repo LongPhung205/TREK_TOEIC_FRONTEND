@@ -8,7 +8,7 @@
           <span class="crumb-sep">/</span>
           <span class="current">Quản Lý Bộ Đề</span>
         </nav>
-        <h1>Quản Lý Bộ Đề Thi TOEIC</h1>
+        <h1>{{ 'admin.menuTests' | translate }} TOEIC</h1>
         <p class="subtitle">
           Quản lý các bộ đề thi (ETS, Hacker), thêm và phân bổ các bài test (Test 1 - 10) trong từng bộ đề.
         </p>
@@ -162,7 +162,8 @@
             (ngModelChange)="searchKeyword.set($event)"
           />
           @if (searchKeyword()) {
-            <button type="button" class="btn-clear-search" (click)="searchKeyword.set('')" title="Xóa tìm kiếm">×</button>
+            <button type="button" class="btn-clear-search" (click)="searchKeyword.set('')" title="Xóa tìm kiếm">×
+            </button>
           }
         </div>
 
@@ -179,7 +180,7 @@
               <polyline points="17 11 12 6 7 11"></polyline>
               <polyline points="17 18 12 13 7 18"></polyline>
             </svg>
-            <span>Thu gọn</span>
+            <span>{{ 'teacher.collapseAtRiskList' | translate }}</span>
           </button>
         </div>
       </div>
@@ -202,8 +203,8 @@
       </div>
     } @else {
       <!-- ================================================================= -->
-      <!-- 2. HIERARCHICAL TREE VIEW: CATEGORY -> SERIES -> TESTS 1-10       -->
-      <!-- ================================================================= -->
+        <!-- 2. HIERARCHICAL TREE VIEW: CATEGORY -> SERIES -> TESTS 1-10       -->
+        <!-- ================================================================= -->
       <div class="tree-view-wrapper">
         @for (category of categoryGroups(); track category.key) {
           <div class="category-tree-card" [class.collapsed]="!category.expanded">
@@ -266,7 +267,8 @@
 
                         <div class="folder-icon" [class.folder-open]="series.expanded">
                           <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            <path
+                              d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                           </svg>
                         </div>
 
@@ -294,8 +296,10 @@
                         <span class="series-stat-chip questions">
                           {{ series.totalQuestions | number }} câu hỏi
                         </span>
-                        <span class="series-stat-chip status" [class.all-published]="series.publishedTests === series.totalTests">
-                          {{ series.publishedTests }}/{{ series.totalTests }} Đã xuất bản
+                        <span class="series-stat-chip status"
+                              [class.all-published]="series.publishedTests === series.totalTests">
+                          {{ series.publishedTests }}
+                          /{{ series.totalTests }} {{ 'teacher.curriculum.statusPublished' | translate }}
                         </span>
 
                         <button
@@ -357,12 +361,24 @@
                               <div class="test-status-wrap">
                                 <span class="status-badge" [attr.data-status]="test.status">
                                   @switch (test.status) {
-                                    @case ('DRAFT') { Bản nháp }
-                                    @case ('PENDING_REVIEW') { Chờ duyệt }
-                                    @case ('APPROVED') { Đã duyệt }
-                                    @case ('REJECTED') { Bị từ chối }
-                                    @case ('PUBLISHED') { Đang phát hành }
-                                    @case ('ARCHIVED') { Lưu trữ }
+                                    @case ('DRAFT') {
+                                      Bản nháp
+                                    }
+                                    @case ('PENDING_REVIEW') {
+                                      Chờ duyệt
+                                    }
+                                    @case ('APPROVED') {
+                                      Đã duyệt
+                                    }
+                                    @case ('REJECTED') {
+                                      Bị từ chối
+                                    }
+                                    @case ('PUBLISHED') {
+                                      Đang phát hành
+                                    }
+                                    @case ('ARCHIVED') {
+                                      Lưu trữ
+                                    }
                                   }
                                 </span>
                               </div>
@@ -469,7 +485,8 @@
                                 >
                                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    <path
+                                      d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                   </svg>
                                 </button>
                               </div>
@@ -508,25 +525,26 @@
                   <span class="fixed-series-hint">Bài test sẽ được gán trực tiếp vào bộ đề này</span>
                 </div>
               } @else {
-                <input type="text" class="form-control" [(ngModel)]="newSeries" placeholder="Ví dụ: ETS 2025" />
+                <input type="text" class="form-control" [(ngModel)]="newSeries" placeholder="Ví dụ: ETS 2025"/>
               }
             </div>
             <div class="form-group">
               <label class="form-label">Số Thứ Tự Test Trong Bộ (Test Number):</label>
-              <input type="number" class="form-control" [(ngModel)]="newTestNumber" min="1" max="20" />
+              <input type="number" class="form-control" [(ngModel)]="newTestNumber" min="1" max="20"/>
             </div>
           </div>
           <div class="form-group">
             <label class="form-label">Mã bài test (Unique Code) *:</label>
-            <input type="text" class="form-control" [(ngModel)]="newTestCode" placeholder="Ví dụ: ETS2024-T1" />
+            <input type="text" class="form-control" [(ngModel)]="newTestCode" placeholder="Ví dụ: ETS2024-T1"/>
           </div>
           <div class="form-group">
             <label class="form-label">Tên bài test (Tiếng Anh) *:</label>
-            <input type="text" class="form-control" [(ngModel)]="newTestTitle" placeholder="Ví dụ: ETS 2024 Test 1" />
+            <input type="text" class="form-control" [(ngModel)]="newTestTitle" placeholder="Ví dụ: ETS 2024 Test 1"/>
           </div>
           <div class="form-group">
             <label class="form-label">Tiêu đề bài test (Tiếng Việt):</label>
-            <input type="text" class="form-control" [(ngModel)]="newTestTitleVi" placeholder="Ví dụ: Đề thi thử ETS 2024 Đề 1" />
+            <input type="text" class="form-control" [(ngModel)]="newTestTitleVi"
+                   placeholder="Ví dụ: Đề thi thử ETS 2024 Đề 1"/>
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -540,17 +558,17 @@
             </div>
             <div class="form-group">
               <label class="form-label">Điểm mục tiêu:</label>
-              <input type="number" class="form-control" [(ngModel)]="newTargetScore" min="10" max="990" />
+              <input type="number" class="form-control" [(ngModel)]="newTargetScore" min="10" max="990"/>
             </div>
           </div>
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Số câu hỏi:</label>
-              <input type="number" class="form-control" [(ngModel)]="newTotalQuestions" min="1" max="200" />
+              <input type="number" class="form-control" [(ngModel)]="newTotalQuestions" min="1" max="200"/>
             </div>
             <div class="form-group">
               <label class="form-label">Thời lượng (phút):</label>
-              <input type="number" class="form-control" [(ngModel)]="newDurationMinutes" min="1" max="180" />
+              <input type="number" class="form-control" [(ngModel)]="newDurationMinutes" min="1" max="180"/>
             </div>
           </div>
           <div class="form-group">
@@ -581,7 +599,9 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isCreateModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isCreateModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button type="button" class="btn-save" (click)="submitCreateTest()" [disabled]="isSubmittingCreate()">
             {{ isSubmittingCreate() ? 'Đang tạo...' : (modalMode === 'CREATE_NEW_SET' ? 'Tạo Bộ Đề Mới' : 'Thêm Test & Soạn Đề') }}
           </button>
@@ -602,7 +622,7 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Bộ đề mục tiêu:</label>
-              <input type="text" class="form-control" [(ngModel)]="randomSeries" />
+              <input type="text" class="form-control" [(ngModel)]="randomSeries"/>
             </div>
             <div class="form-group">
               <label class="form-label">Loại đề:</label>
@@ -614,32 +634,34 @@
           </div>
           <div class="form-group">
             <label class="form-label">Mã bài test mới *:</label>
-            <input type="text" class="form-control" [(ngModel)]="randomTestCode" />
+            <input type="text" class="form-control" [(ngModel)]="randomTestCode"/>
           </div>
           <div class="form-group">
             <label class="form-label">Tiêu đề bài test *:</label>
-            <input type="text" class="form-control" [(ngModel)]="randomTestTitle" />
+            <input type="text" class="form-control" [(ngModel)]="randomTestTitle"/>
           </div>
           <div class="form-group">
             <label class="form-label">Tỷ lệ độ khó (%):</label>
             <div class="form-row-3">
               <div class="diff-box">
                 <span class="diff-title">Dễ (Easy):</span>
-                <input type="number" class="form-control" [(ngModel)]="randomDiffEasy" min="0" max="100" />
+                <input type="number" class="form-control" [(ngModel)]="randomDiffEasy" min="0" max="100"/>
               </div>
               <div class="diff-box">
                 <span class="diff-title">Trung bình (Med):</span>
-                <input type="number" class="form-control" [(ngModel)]="randomDiffMed" min="0" max="100" />
+                <input type="number" class="form-control" [(ngModel)]="randomDiffMed" min="0" max="100"/>
               </div>
               <div class="diff-box">
                 <span class="diff-title">Khó (Hard):</span>
-                <input type="number" class="form-control" [(ngModel)]="randomDiffHard" min="0" max="100" />
+                <input type="number" class="form-control" [(ngModel)]="randomDiffHard" min="0" max="100"/>
               </div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isRandomModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isRandomModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button type="button" class="btn-save" (click)="submitRandomGeneration()" [disabled]="isSubmittingRandom()">
             {{ isSubmittingRandom() ? 'Đang tạo & sinh câu hỏi...' : 'Sinh Test Ngay' }}
           </button>
@@ -659,29 +681,29 @@
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Chọn tệp JSON chuẩn TOEIC *:</label>
-            <input type="file" accept=".json" (change)="onImportFileSelected($event)" class="file-picker" />
+            <input type="file" accept=".json" (change)="onImportFileSelected($event)" class="file-picker"/>
           </div>
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Bộ đề mục tiêu (Series):</label>
-              <input type="text" class="form-control" [(ngModel)]="importSeries" placeholder="ETS 2024" />
+              <input type="text" class="form-control" [(ngModel)]="importSeries" placeholder="ETS 2024"/>
             </div>
             <div class="form-group">
               <label class="form-label">Số thứ tự Test (1-10):</label>
-              <input type="number" class="form-control" [(ngModel)]="importTestNumber" min="1" max="10" />
+              <input type="number" class="form-control" [(ngModel)]="importTestNumber" min="1" max="10"/>
             </div>
           </div>
           <div class="form-group">
             <label class="form-label">Tên bài test (để trống sẽ tự sinh):</label>
-            <input type="text" class="form-control" [(ngModel)]="importTitle" placeholder="Ví dụ: ETS 2024 Test 01" />
+            <input type="text" class="form-control" [(ngModel)]="importTitle" placeholder="Ví dụ: ETS 2024 Test 01"/>
           </div>
           <div class="form-row-2 checkboxes">
             <label class="checkbox-label">
-              <input type="checkbox" [(ngModel)]="importSkipExisting" />
+              <input type="checkbox" [(ngModel)]="importSkipExisting"/>
               <span>Bỏ qua câu hỏi đã tồn tại mã</span>
             </label>
             <label class="checkbox-label">
-              <input type="checkbox" [(ngModel)]="importCreateTest" />
+              <input type="checkbox" [(ngModel)]="importCreateTest"/>
               <span>Tạo bài test và gán câu hỏi vào bộ đề</span>
             </label>
           </div>
@@ -698,7 +720,9 @@
           }
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isImportModalOpen.set(false)">Đóng</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isImportModalOpen.set(false)">{{ 'admin.btnClose' | translate }}
+          </button>
           <button type="button" class="btn-save" (click)="submitImportJson()" [disabled]="isSubmittingImport()">
             {{ isSubmittingImport() ? 'Đang import...' : 'Bắt Đầu Import' }}
           </button>
@@ -715,7 +739,8 @@
           <div>
             <h3>Cập Nhật Ảnh Bìa Bộ Đề: {{ targetSeriesForCover?.name }}</h3>
             <p class="modal-subtitle">
-              Chọn hoặc kéo thả ảnh bìa từ máy tính của bạn. Ảnh này sẽ tự động đồng bộ làm ảnh bìa cho tất cả {{ targetSeriesForCover?.totalTests }} bài test trong bộ đề.
+              Chọn hoặc kéo thả ảnh bìa từ máy tính của bạn. Ảnh này sẽ tự động đồng bộ làm ảnh bìa cho tất
+              cả {{ targetSeriesForCover?.totalTests }} bài test trong bộ đề.
             </p>
           </div>
           <button type="button" class="btn-close" (click)="isChangeCoverModalOpen.set(false)">×</button>
@@ -759,7 +784,7 @@
             @if (coverPreviewUrl) {
               <div class="cover-preview-card">
                 <div class="preview-thumb-box">
-                  <img [src]="coverPreviewUrl" alt="Ảnh bìa xem trước" class="preview-cover-image" />
+                  <img [src]="coverPreviewUrl" alt="Ảnh bìa xem trước" class="preview-cover-image"/>
                 </div>
                 <div class="preview-meta">
                   <div class="preview-meta-title">
@@ -768,7 +793,8 @@
                   </div>
                   @if (selectedCoverFile) {
                     <p class="preview-filename">
-                      <strong>Tệp:</strong> {{ selectedCoverFile.name }} ({{ (selectedCoverFile.size / 1024) | number: '1.0-1' }} KB)
+                      <strong>Tệp:</strong> {{ selectedCoverFile.name }}
+                      ({{ (selectedCoverFile.size / 1024) | number: '1.0-1' }} KB)
                     </p>
                   } @else {
                     <p class="preview-filename">
@@ -817,7 +843,9 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isChangeCoverModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isChangeCoverModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save"
@@ -836,17 +864,20 @@
     <div class="modal-backdrop" (click)="deletingTest.set(null)">
       <div class="modal-container modal-sm" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>Xác Nhận Xóa Bài Test</h3>
+          <h3>{{ 'admin.btnConfirm' | translate }} Xóa Bài Test</h3>
           <button type="button" class="btn-close" (click)="deletingTest.set(null)">×</button>
         </div>
         <div class="modal-body">
           <p>
-            Bạn có chắc chắn muốn xóa mềm bài test <strong>{{ deletingTest()?.testCode }}</strong> - {{ deletingTest()?.title }} khỏi bộ đề <strong>{{ deletingTest()?.series }}</strong>?
+            Bạn có chắc chắn muốn xóa mềm bài test <strong>{{ deletingTest()?.testCode }}</strong>
+            - {{ deletingTest()?.title }} khỏi bộ đề <strong>{{ deletingTest()?.series }}</strong>?
           </p>
           <p class="warning-text">Các câu hỏi trong ngân hàng vẫn được giữ nguyên và không bị xóa.</p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="deletingTest.set(null)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="deletingTest.set(null)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button type="button" class="btn-danger" (click)="executeDelete()">Xóa Bài Test</button>
         </div>
       </div>
@@ -864,7 +895,8 @@
         <div class="modal-body">
           <div class="form-group">
             <label class="form-label">Mã bài test:</label>
-            <input type="text" class="form-control" [value]="quickEditTest?.testCode" readonly style="background: #f1f5f9; cursor: not-allowed;" />
+            <input type="text" class="form-control" [value]="quickEditTest?.testCode" readonly
+                   style="background: #f1f5f9; cursor: not-allowed;"/>
           </div>
           <div class="form-group">
             <label class="form-label">Tiêu đề đề thi (Tiếng Anh) *:</label>
@@ -886,7 +918,9 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isQuickEditTitleModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isQuickEditTitleModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-save"

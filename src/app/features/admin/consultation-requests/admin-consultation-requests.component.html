@@ -1,0 +1,279 @@
+<main class="consult-admin-page">
+  <header class="consult-hero">
+    <div class="hero-copy">
+      <div class="breadcrumb">{{ 'admin.consultationRequests.breadcrumb' | translate }}</div>
+      <div class="hero-title-row">
+        <span class="hero-title-icon material-symbols-outlined" aria-hidden="true">headset_mic</span>
+        <h1>{{ 'admin.consultationRequests.title' | translate }}</h1>
+      </div>
+      <p>{{ 'admin.consultationRequests.subtitle' | translate }}</p>
+    </div>
+    <div class="hero-illustration" aria-hidden="true">
+      <div class="book-stack"><span>TOEIC</span><i></i><b></b></div>
+      <div class="advisor-orb"><span class="material-symbols-outlined">support_agent</span></div>
+      <span class="hero-plant material-symbols-outlined">potted_plant</span>
+      <span class="hero-spark spark-one"></span><span class="hero-spark spark-two"></span>
+    </div>
+  </header>
+
+  <section class="stats-grid" [attr.aria-label]="'admin.consultationRequests.summary' | translate">
+    <article class="stat-card">
+      <span class="stat-icon blue material-symbols-outlined" aria-hidden="true">mail</span>
+      <div><span
+        class="stat-label">{{ 'admin.consultationRequests.total' | translate }}</span><strong>{{ counts().total }}</strong>
+      </div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon orange material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+      <div><span class="stat-label">{{ 'admin.consultationRequests.status.pending' | translate }}</span><strong
+        class="text-orange">{{ counts().pending }}</strong></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon blue-soft material-symbols-outlined" aria-hidden="true">call</span>
+      <div><span class="stat-label">{{ 'admin.consultationRequests.status.contacted' | translate }}</span><strong
+        class="text-blue">{{ counts().contacted }}</strong></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon green material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <div><span class="stat-label">{{ 'admin.consultationRequests.status.converted' | translate }}</span><strong
+        class="text-green">{{ counts().converted }}</strong></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon red material-symbols-outlined" aria-hidden="true">cancel</span>
+      <div><span class="stat-label">{{ 'admin.consultationRequests.status.closed' | translate }}</span><strong
+        class="text-red">{{ counts().closed }}</strong></div>
+    </article>
+  </section>
+
+  <section class="requests-workspace">
+    <div class="requests-main-panel">
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input [ngModel]="search()" (ngModelChange)="setSearch($event)"
+                 [placeholder]="'admin.consultationRequests.search' | translate"/>
+        </label>
+        <label class="filter-select">
+          <span class="visually-hidden">{{ 'admin.consultationRequests.allStatuses' | translate }}</span>
+          <select [ngModel]="statusFilter()" (ngModelChange)="setStatusFilter($event)">
+            <option value="ALL">{{ 'admin.consultationRequests.allStatuses' | translate }}</option>
+            <option value="PENDING">{{ 'admin.consultationRequests.status.pending' | translate }}</option>
+            <option value="CONTACTED">{{ 'admin.consultationRequests.status.contacted' | translate }}</option>
+            <option value="CONVERTED">{{ 'admin.consultationRequests.status.converted' | translate }}</option>
+            <option value="CLOSED">{{ 'admin.consultationRequests.status.closed' | translate }}</option>
+          </select>
+          <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </label>
+        <label class="date-filter">
+          <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+          <input type="date" [attr.aria-label]="'admin.consultationRequests.dateFrom' | translate"
+                 [ngModel]="dateFrom()" (ngModelChange)="setDateFrom($event)"/>
+          <span class="date-separator">—</span>
+          <input type="date" [attr.aria-label]="'admin.consultationRequests.dateTo' | translate" [ngModel]="dateTo()"
+                 (ngModelChange)="setDateTo($event)"/>
+        </label>
+        <button class="refresh-button" type="button" (click)="load()" [disabled]="loading()"
+                [attr.aria-label]="'admin.consultationRequests.refresh' | translate">
+          <span class="material-symbols-outlined" [class.spin]="loading()">refresh</span>
+        </button>
+        @if (search() || statusFilter() !== 'ALL' || dateFrom() || dateTo()) {
+          <button class="clear-filters" type="button"
+                  (click)="clearFilters()">{{ 'admin.consultationRequests.clearFilters' | translate }}
+          </button>
+        }
+      </div>
+
+      @if (actionError()) {
+        <div class="action-error" role="alert"><span class="material-symbols-outlined"
+                                                     aria-hidden="true">error</span>{{ 'admin.consultationRequests.updateError' | translate }}
+        </div>
+      }
+
+      <div class="list-heading">
+        <div><span class="material-symbols-outlined" aria-hidden="true">groups</span>
+          <h2>{{ 'admin.consultationRequests.listTitle' | translate }}</h2></div>
+        <span class="result-count">{{ filtered().length }} {{ 'admin.consultationRequests.results' | translate }}</span>
+      </div>
+
+      @if (loading()) {
+        <div class="state-message"><span class="material-symbols-outlined spin"
+                                         aria-hidden="true">progress_activity</span>{{ 'admin.consultationRequests.loading' | translate }}
+        </div>
+      } @else if (error()) {
+        <div class="state-message error-state"><span class="material-symbols-outlined"
+                                                     aria-hidden="true">cloud_off</span><span>{{ 'admin.consultationRequests.loadError' | translate }}</span>
+          <button type="button" (click)="load()">{{ 'admin.consultationRequests.tryAgain' | translate }}</button>
+        </div>
+      } @else if (!filtered().length) {
+        <div class="state-message"><span class="material-symbols-outlined"
+                                         aria-hidden="true">inbox</span>{{ 'admin.consultationRequests.empty' | translate }}
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+            <tr>
+              <th class="number-col">#</th>
+              <th>{{ 'admin.consultationRequests.customer' | translate }}</th>
+              <th>{{ 'admin.consultationRequests.contact' | translate }}</th>
+              <th>{{ 'admin.consultationRequests.goal' | translate }}</th>
+              <th>{{ 'admin.consultationRequests.submittedAt' | translate }}</th>
+              <th>{{ 'admin.consultationRequests.statusLabel' | translate }}</th>
+              <th class="action-col">{{ 'admin.consultationRequests.actions' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (row of visibleRequests(); track row.id; let index = $index) {
+                <tr [class.selected]="isSelected(row)" (click)="selectRequest(row)" (keydown.enter)="selectRequest(row)"
+                    tabindex="0">
+                  <td class="number-col">{{ (page() - 1) * pageSize() + index + 1 }}</td>
+                  <td>
+                    <div class="customer-cell">
+                      <span class="customer-avatar avatar-{{ index % 5 }}">{{ initials(row.fullName) }}</span>
+                      <span
+                        class="customer-copy"><strong>{{ row.fullName }}</strong><small>{{ row.school || ('admin.consultationRequests.noSchool' | translate) }}</small></span>
+                    </div>
+                  </td>
+                  <td>
+                    <a class="phone-link" [href]="'tel:' + row.phone" (click)="$event.stopPropagation()"><span
+                      class="material-symbols-outlined" aria-hidden="true">call</span>{{ row.phone }}</a>
+                    @if (row.socialLink) {
+                      <a class="social-link" [href]="row.socialLink" target="_blank" rel="noopener noreferrer"
+                         (click)="$event.stopPropagation()"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>{{ 'admin.consultationRequests.social' | translate }}</a>
+                    }
+                  </td>
+                  <td><strong class="goal-main">{{ targetKey(row.targetScore) | translate }}</strong><small
+                    class="goal-sub">{{ trackKey(row.trackType) | translate }}</small></td>
+                  <td class="submitted-date">{{ formatDate(row.createdAt) }}</td>
+                  <td><span
+                    class="status-pill status-{{ row.status.toLowerCase() }}"><i></i>{{ statusKey(row.status) | translate }}</span>
+                  </td>
+                  <td class="action-col">
+                    <button class="row-action" type="button" (click)="$event.stopPropagation(); selectRequest(row)"
+                            [attr.aria-label]="('admin.consultationRequests.details' | translate) + ': ' + row.fullName">
+                      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="table-footer">
+          <span>{{
+              'admin.consultationRequests.range' | translate:{
+                start: rangeStart(),
+                end: rangeEnd(),
+                total: filtered().length
+              }
+            }}</span>
+          <div class="pagination-controls">
+            <label class="page-size-select">
+              <select [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)"
+                      [attr.aria-label]="'admin.consultationRequests.pageSize' | translate">
+                <option [ngValue]="6">6 / {{ 'admin.consultationRequests.page' | translate }}</option>
+                <option [ngValue]="10">10 / {{ 'admin.consultationRequests.page' | translate }}</option>
+                <option [ngValue]="20">20 / {{ 'admin.consultationRequests.page' | translate }}</option>
+              </select>
+            </label>
+            <button type="button" class="page-button" (click)="goToPage(page() - 1)" [disabled]="page() <= 1"
+                    [attr.aria-label]="'admin.consultationRequests.previousPage' | translate"><span
+              class="material-symbols-outlined">chevron_left</span></button>
+            <span class="page-indicator">{{ page() }} / {{ pageCount() }}</span>
+            <button type="button" class="page-button" (click)="goToPage(page() + 1)" [disabled]="page() >= pageCount()"
+                    [attr.aria-label]="'admin.consultationRequests.nextPage' | translate"><span
+              class="material-symbols-outlined">chevron_right</span></button>
+          </div>
+        </footer>
+      }
+    </div>
+
+    <aside class="request-details-panel" aria-live="polite">
+      @if (selectedRequest(); as request) {
+        <header class="details-heading">
+          <div><span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+            <h2>{{ 'admin.consultationRequests.detailsTitle' | translate }}</h2></div>
+          <span
+            class="status-pill status-{{ request.status.toLowerCase() }}"><i></i>{{ statusKey(request.status) | translate }}</span>
+        </header>
+
+        <div class="details-customer">
+          <span class="customer-avatar avatar-large">{{ initials(request.fullName) }}</span>
+          <div>
+            <strong>{{ request.fullName }}</strong><span>{{ request.school || ('admin.consultationRequests.noSchool' | translate) }}</span>
+          </div>
+        </div>
+
+        <section class="detail-section">
+          <h3><span class="material-symbols-outlined"
+                    aria-hidden="true">call</span>{{ 'admin.consultationRequests.contact' | translate }}</h3>
+          <a class="detail-line contact-link" [href]="'tel:' + request.phone"><span class="material-symbols-outlined"
+                                                                                    aria-hidden="true">phone_in_talk</span>{{ request.phone }}</a>
+          @if (request.socialLink) {
+            <a class="detail-line contact-link" [href]="request.socialLink" target="_blank"
+               rel="noopener noreferrer"><span class="material-symbols-outlined"
+                                               aria-hidden="true">link</span>{{ request.socialLink }}</a>
+          } @else {
+            <span class="detail-line muted-line"><span class="material-symbols-outlined"
+                                                       aria-hidden="true">link_off</span>{{ 'admin.consultationRequests.noSocial' | translate }}</span>
+          }
+          <span class="detail-line muted-line"><span class="material-symbols-outlined"
+                                                     aria-hidden="true">schedule</span>{{ 'admin.consultationRequests.contactTime' | translate }}
+            : {{ timeKey(request.contactTime) | translate }}</span>
+        </section>
+
+        <section class="detail-section">
+          <h3><span class="material-symbols-outlined"
+                    aria-hidden="true">school</span>{{ 'admin.consultationRequests.goal' | translate }}</h3>
+          <div class="interest-card">
+            <strong>{{ targetKey(request.targetScore) | translate }}</strong>
+            <span>{{ purposeKey(request.purpose) | translate }}</span>
+            <small>{{ levelKey(request.currentLevel) | translate }}
+              · {{ trackKey(request.trackType) | translate }}</small>
+          </div>
+        </section>
+
+        <section class="detail-section submitted-section">
+          <h3><span class="material-symbols-outlined"
+                    aria-hidden="true">calendar_clock</span>{{ 'admin.consultationRequests.submittedAt' | translate }}
+          </h3>
+          <span>{{ formatDate(request.createdAt) }}</span>
+        </section>
+
+        <label class="note-field">
+          <span><span class="material-symbols-outlined"
+                      aria-hidden="true">edit_note</span>{{ 'admin.consultationRequests.adminNote' | translate }}</span>
+          <textarea [ngModel]="noteDraft()" (ngModelChange)="noteDraft.set($event)" rows="3"
+                    [placeholder]="'admin.consultationRequests.notePlaceholder' | translate"></textarea>
+        </label>
+
+        <div class="details-actions">
+          <label class="status-action">
+            <span>{{ 'admin.consultationRequests.updateStatus' | translate }}</span>
+            <select [ngModel]="request.status" (ngModelChange)="setStatus(request, $event)"
+                    [disabled]="savingIds().includes(request.id)"
+                    [class]="'status-select status-' + request.status.toLowerCase()">
+              <option value="PENDING">{{ statusKey('PENDING') | translate }}</option>
+              <option value="CONTACTED">{{ statusKey('CONTACTED') | translate }}</option>
+              <option value="CONVERTED">{{ statusKey('CONVERTED') | translate }}</option>
+              <option value="CLOSED">{{ statusKey('CLOSED') | translate }}</option>
+            </select>
+          </label>
+          <div class="action-buttons">
+            <a class="call-action" [href]="'tel:' + request.phone"><span class="material-symbols-outlined"
+                                                                         aria-hidden="true">call</span>{{ 'admin.consultationRequests.callNow' | translate }}</a>
+            <button class="save-note" type="button" (click)="saveSelectedNote()"
+                    [disabled]="savingIds().includes(request.id)">
+              <span class="material-symbols-outlined"
+                    aria-hidden="true">{{ savingIds().includes(request.id) ? 'progress_activity' : 'save' }}</span>
+              {{ (savingIds().includes(request.id) ? 'admin.consultationRequests.saving' : 'admin.consultationRequests.saveNote') | translate }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="details-empty"><span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+          <p>{{ 'admin.consultationRequests.noSelection' | translate }}</p></div>
+      }
+    </aside>
+  </section>
+</main>

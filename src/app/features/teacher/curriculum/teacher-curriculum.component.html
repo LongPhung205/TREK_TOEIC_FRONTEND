@@ -15,10 +15,29 @@
       <span>{{ 'teacher.classes' | translate }}</span>
     </a>
     <span class="crumb-sep">/</span>
-    <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }} ({{ currentClass()?.classCode }})</span>
+    <span class="crumb-current">{{ currentClass()?.className || ('teacher.class' | translate) }}
+      ({{ currentClass()?.classCode }})</span>
     <span class="crumb-sep">/</span>
-    <span class="crumb-tag">{{ 'teacher.curriculum.title' | translate }}</span>
+    <span
+      class="crumb-tag">{{ 'teacher.curriculum.title' | translate: {count: currentClass()?.totalSessions || 24} }}</span>
   </div>
+
+  <nav class="class-work-tabs" [attr.aria-label]="'teacher.classWorkspace' | translate">
+    <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']"
+       [class.active]="activeClassTab === 'roster'"
+       [attr.aria-current]="activeClassTab === 'roster' ? 'page' : null"><span class="material-symbols-outlined"
+                                                                               aria-hidden="true">groups</span>{{ 'teacher.viewStudents' | translate }}</a>
+    <a
+      [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'curriculum'] : ['/teacher/classes', classId(), 'curriculum']"
+      [class.active]="activeClassTab === 'curriculum'"
+      [attr.aria-current]="activeClassTab === 'curriculum' ? 'page' : null"><span class="material-symbols-outlined"
+                                                                                  aria-hidden="true">menu_book</span>{{ 'teacher.curriculum.title' | translate: {count: currentClass()?.totalSessions || 24} }}</a>
+    <a
+      [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'homework'] : ['/teacher/classes', classId(), 'homework']"
+      [class.active]="activeClassTab === 'homework'"
+      [attr.aria-current]="activeClassTab === 'homework' ? 'page' : null"><span class="material-symbols-outlined"
+                                                                                aria-hidden="true">assignment</span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</a>
+  </nav>
 
   <!-- 2. CLASS SUMMARY HEADER -->
   <div class="class-hero-card">
@@ -31,30 +50,15 @@
             {{ currentClass()?.status || 'IN_PROGRESS' }}
           </span>
         </div>
-        <h1 class="class-name-heading">{{ currentClass()?.className || 'Lộ trình đào tạo chuẩn 24 buổi' }}</h1>
-        <p class="class-code-sub">{{ currentClass()?.classCode }} • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
+        <h1
+          class="class-name-heading">{{ currentClass()?.className || ('teacher.curriculum.title' | translate: {count: currentClass()?.totalSessions || 24}) }}</h1>
+        <p class="class-code-sub">{{ currentClass()?.classCode }}
+          • {{ currentClass()?.scheduleText || 'Lịch học tiêu chuẩn' }}</p>
       </div>
 
       <!-- Quick Class Links -->
       <div class="hero-actions">
-        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']" class="btn btn-secondary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-          <span>{{ 'teacher.curriculum.rosterBtn' | translate }}</span>
-        </a>
-        <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'homework'] : ['/teacher/classes', classId(), 'homework']" class="btn btn-secondary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-          <span>{{ 'teacher.curriculum.homeworkBtn' | translate }}</span>
-        </a>
+
         <button type="button" class="btn btn-zip" (click)="downloadZip()" [disabled]="isDownloadingZip()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -78,7 +82,8 @@
       <div class="meter-info">
         <span class="meter-label">{{ 'teacher.curriculum.progressLabel' | translate }}</span>
         <span class="meter-value">
-          <strong>{{ completedCount() }}</strong> / {{ lessons().length }} {{ 'teacher.session' | translate }} ({{ progressPercent() }}%)
+          <strong>{{ completedCount() }}</strong> / {{ lessons().length }} {{ 'teacher.session' | translate }}
+          ({{ progressPercent() }}%)
         </span>
       </div>
       <div class="meter-track">
@@ -86,6 +91,7 @@
       </div>
     </div>
   </div>
+
 
   <!-- 3. SEARCH & FILTER TOOLBAR -->
   <div class="curriculum-toolbar">
@@ -131,7 +137,8 @@
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
       <span>{{ errorMessage() }}</span>
-      <button type="button" class="btn-retry" (click)="loadCurriculum(classId())">{{ 'common.confirm' | translate }}</button>
+      <button type="button" class="btn-retry" (click)="loadCurriculum(classId())">{{ 'common.confirm' | translate }}
+      </button>
     </div>
   } @else if (filteredLessons().length === 0) {
     <div class="empty-state">
@@ -150,12 +157,14 @@
   } @else {
     <div class="lessons-container">
       @for (lesson of filteredLessons(); track lesson.id) {
-        <div class="lesson-card" [class.completed]="lesson.status === 'COMPLETED'" [class.draft]="lesson.status === 'DRAFT'">
+        <div class="lesson-card" [class.completed]="lesson.status === 'COMPLETED'"
+             [class.draft]="lesson.status === 'DRAFT'">
           <!-- Card Header -->
           <div class="card-header-row">
             <div class="session-badge">
               <span class="session-label">{{ 'teacher.session' | translate }}</span>
-              <span class="session-digit">{{ lesson.lessonNumber < 10 ? '0' + lesson.lessonNumber : lesson.lessonNumber }}</span>
+              <span
+                class="session-digit">{{ lesson.lessonNumber < 10 ? '0' + lesson.lessonNumber : lesson.lessonNumber }}</span>
             </div>
 
             <div class="lesson-title-area">
@@ -237,7 +246,8 @@
                 </div>
 
                 <div class="audio-controls-row">
-                  <audio #audioEl [src]="lesson.audioUrl" preload="metadata" (ended)="playingLessonId.set(null)"></audio>
+                  <audio #audioEl [src]="lesson.audioUrl" preload="metadata"
+                         (ended)="playingLessonId.set(null)"></audio>
 
                   <button
                     type="button"
@@ -317,7 +327,9 @@
               }
 
               <!-- Shortcut to Homework for this lesson -->
-              <a [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'homework'] : ['/teacher/classes', classId(), 'homework']" class="material-link homework">
+              <a
+                [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'homework'] : ['/teacher/classes', classId(), 'homework']"
+                class="material-link homework">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                   <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
@@ -347,132 +359,35 @@
           </button>
         </div>
 
-        <form [formGroup]="lessonForm" (ngSubmit)="saveLesson()" class="modal-body">
-          <div class="form-grid">
-            <!-- Lesson Number -->
-            <div class="form-group">
-              <label class="form-label required">{{ 'teacher.curriculum.lessonNo' | translate }} (1 - 24)</label>
-              <input type="number" formControlName="lessonNumber" min="1" max="24" class="form-input" />
-              @if (lessonForm.get('lessonNumber')?.touched && lessonForm.get('lessonNumber')?.invalid) {
-                <span class="form-error">{{ 'teacher.curriculum.lessonNoInvalid' | translate }}</span>
-              }
-            </div>
-
-            <!-- Status -->
-            <div class="form-group">
-              <label class="form-label required">{{ 'teacher.curriculum.status' | translate }}</label>
-              <select formControlName="status" class="form-select">
-                <option value="DRAFT">{{ 'teacher.curriculum.statusDraft' | translate }}</option>
-                <option value="PUBLISHED">{{ 'teacher.curriculum.statusPublished' | translate }}</option>
-                <option value="COMPLETED">{{ 'teacher.curriculum.statusCompleted' | translate }}</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Title -->
+        <form [formGroup]="lessonForm" (ngSubmit)="saveLesson()" class="modal-body compact-material-form">
           <div class="form-group">
             <label class="form-label required">{{ 'teacher.curriculum.lessonTitle' | translate }}</label>
-            <input
-              type="text"
-              formControlName="title"
-              class="form-input"
-              [placeholder]="'teacher.curriculum.lessonTitlePlaceholder' | translate"
-            />
+            <input type="text" formControlName="title" class="form-input" maxlength="255"
+                   [placeholder]="'teacher.curriculum.lessonTitlePlaceholder' | translate"/>
             @if (lessonForm.get('title')?.touched && lessonForm.get('title')?.invalid) {
               <span class="form-error">{{ 'teacher.curriculum.titleRequired' | translate }}</span>
             }
           </div>
-
-          <!-- Objective -->
           <div class="form-group">
-            <label class="form-label">{{ 'teacher.curriculum.sessionObjective' | translate }}</label>
-            <textarea
-              formControlName="sessionObjective"
-              rows="2"
-              class="form-textarea"
-              [placeholder]="'teacher.curriculum.sessionObjectivePlaceholder' | translate"
-            ></textarea>
+            <label class="form-label"
+                   for="curriculum-material-file">{{ 'teacher.materialFileLabel' | translate }}</label>
+            <label class="material-file-picker" for="curriculum-material-file">
+              <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+              <span>{{ isUploadingFile() ? ('teacher.materialUploading' | translate) : (selectedFileName() || ('teacher.materialChooseFile' | translate)) }}</span>
+              <span class="material-file-action">{{ 'teacher.materialBrowse' | translate }}</span>
+            </label>
+            <input id="curriculum-material-file" class="native-file-input" type="file"
+                   accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" (change)="onLessonFileSelected($event)"
+                   [disabled]="isUploadingFile()"/>
+            <small
+              class="form-hint">{{ editingLessonId() ? ('teacher.materialReplaceHint' | translate) : ('teacher.materialRequiredHint' | translate) }}</small>
           </div>
-
-          <!-- Grammar Focus & Vocab Topic -->
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label">{{ 'teacher.curriculum.grammarFocus' | translate }}</label>
-              <input
-                type="text"
-                formControlName="grammarFocus"
-                class="form-input"
-                [placeholder]="'teacher.curriculum.grammarPlaceholder' | translate"
-              />
-            </div>
-            <div class="form-group">
-              <label class="form-label">{{ 'teacher.curriculum.vocabTopic' | translate }}</label>
-              <input
-                type="text"
-                formControlName="vocabularyTopic"
-                class="form-input"
-                [placeholder]="'teacher.curriculum.vocabPlaceholder' | translate"
-              />
-            </div>
-          </div>
-
-          <!-- Audio URL & Slide URL -->
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label">{{ 'teacher.curriculum.audioUrl' | translate }}</label>
-              <input
-                type="text"
-                formControlName="audioUrl"
-                class="form-input"
-                placeholder="https://.../part1-audio.mp3"
-              />
-            </div>
-            <div class="form-group">
-              <label class="form-label">{{ 'teacher.curriculum.slideUrl' | translate }}</label>
-              <input
-                type="text"
-                formControlName="slideUrl"
-                class="form-input"
-                placeholder="https://.../buoi01-slide.pdf"
-              />
-            </div>
-          </div>
-
-          <!-- Document URLs (Dynamic array) -->
-          <div class="form-group">
-            <div class="array-header">
-              <label class="form-label">{{ 'teacher.curriculum.documentUrls' | translate }}</label>
-              <button type="button" class="btn-add-item" (click)="addDocumentUrl()">
-                + {{ 'teacher.curriculum.addDocUrl' | translate }}
-              </button>
-            </div>
-
-            <div formArrayName="documentUrls" class="array-list">
-              @for (ctrl of documentUrlsArray.controls; track $index) {
-                <div class="array-row">
-                  <input
-                    type="text"
-                    [formControlName]="$index"
-                    class="form-input"
-                    placeholder="https://.../handout.pdf"
-                  />
-                  <button type="button" class="btn-remove-item" (click)="removeDocumentUrl($index)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                  </button>
-                </div>
-              }
-            </div>
-          </div>
-
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="isSaving()">
-              {{ 'common.cancel' | translate }}
+            <button type="button" class="btn btn-secondary" (click)="closeModal()"
+                    [disabled]="isSaving() || isUploadingFile()">{{ 'common.cancel' | translate }}
             </button>
-            <button type="submit" class="btn btn-primary" [disabled]="isSaving() || lessonForm.invalid">
-              {{ isSaving() ? ('common.loading' | translate) : ('common.save' | translate) }}
+            <button type="submit" class="btn btn-primary"
+                    [disabled]="isSaving() || isUploadingFile() || lessonForm.get('title')?.invalid || (!editingLessonId() && documentUrlsArray.length === 0)">{{ isSaving() ? ('common.loading' | translate) : ('common.save' | translate) }}
             </button>
           </div>
         </form>

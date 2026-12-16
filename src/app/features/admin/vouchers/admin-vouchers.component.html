@@ -12,7 +12,7 @@
     </div>
 
     <div class="header-right">
-          <button type="button" class="btn-primary" (click)="openCreateModal()">
+      <button type="button" class="btn-primary" (click)="openCreateModal()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -182,32 +182,35 @@
       <div class="table-responsive">
         <table class="data-table">
           <thead>
-            <tr>
-              <th class="number-column">#</th>
-              <th>{{ 'voucher.colCode' | translate }}</th>
-              <th>{{ 'voucher.colCampaign' | translate }}</th>
-              <th>{{ 'voucher.colOffer' | translate }}</th>
-              <th>{{ 'voucher.colConditions' | translate }}</th>
-              <th>{{ 'voucher.colUsage' | translate }}</th>
-              <th>{{ 'voucher.colValidity' | translate }}</th>
-              <th>{{ 'voucher.colStatus' | translate }}</th>
-              <th class="sticky-actions-heading">{{ 'voucher.colActions' | translate }}</th>
-            </tr>
+          <tr>
+            <th class="number-column">{{ 'voucher.colNumber' | translate }}</th>
+            <th>{{ 'voucher.colCode' | translate }}</th>
+            <th>{{ 'voucher.colCampaign' | translate }}</th>
+            <th>{{ 'voucher.colOffer' | translate }}</th>
+            <th>{{ 'voucher.colConditions' | translate }}</th>
+            <th>{{ 'voucher.colUsage' | translate }}</th>
+            <th>{{ 'voucher.colValidity' | translate }}</th>
+            <th>{{ 'voucher.colStatus' | translate }}</th>
+            <th class="sticky-actions-heading">{{ 'voucher.colActions' | translate }}</th>
+          </tr>
           </thead>
           <tbody>
             @for (v of pagedVouchers(); track v.id; let index = $index) {
               <tr [class.row-inactive]="!v.active || v.status === 'DISABLED'">
                 <td class="number-column">{{ (currentPage() - 1) * pageSize() + index + 1 }}</td>
                 <td>
-                  <div class="coupon-chip" (click)="copyCode(v.voucherCode, $event)" [title]="'voucher.clickToCopy' | translate">
+                  <div class="coupon-chip" (click)="copyCode(v.voucherCode, $event)"
+                       [title]="'voucher.clickToCopy' | translate">
                     <span class="code-text">{{ v.voucherCode }}</span>
-                    <button type="button" class="btn-copy" (click)="copyCode(v.voucherCode, $event)" [attr.aria-label]="'voucher.clickToCopy' | translate">
+                    <button type="button" class="btn-copy" (click)="copyCode(v.voucherCode, $event)"
+                            [attr.aria-label]="'voucher.clickToCopy' | translate">
                       @if (copiedCode() === v.voucherCode) {
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5">
                           <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
                       } @else {
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2">
                           <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
@@ -227,8 +230,10 @@
 
                 <td>
                   <div class="offer-cell">
-                    <span class="type-pill" [class.percent]="v.discountType === 'PERCENT'" [class.fixed]="v.discountType === 'FIXED_AMOUNT'">
-                      <span class="material-symbols-outlined" aria-hidden="true">{{ v.discountType === 'PERCENT' ? 'percent' : 'payments' }}</span>
+                    <span class="type-pill" [class.percent]="v.discountType === 'PERCENT'"
+                          [class.fixed]="v.discountType === 'FIXED_AMOUNT'">
+                      <span class="material-symbols-outlined"
+                            aria-hidden="true">{{ v.discountType === 'PERCENT' ? 'percent' : 'payments' }}</span>
                       {{ v.discountType === 'PERCENT' ? ('voucher.typePercent' | translate) : ('voucher.typeFixed' | translate) }}
                     </span>
                     <strong class="discount-main">
@@ -275,15 +280,26 @@
                 </td>
 
                 <td>
-                  <div class="validity-cell"><span><b>{{ 'voucher.starts' | translate }}</b>{{ formatDate(v.startDate) }}</span><span><b>{{ 'voucher.ends' | translate }}</b>{{ formatDate(v.endDate) }}</span></div>
+                  <div class="validity-cell">
+                    <span><b>{{ 'voucher.starts' | translate }}</b>{{ formatDate(v.startDate) }}</span><span><b>{{ 'voucher.ends' | translate }}</b>{{ formatDate(v.endDate) }}</span>
+                  </div>
                 </td>
 
                 <td>
-                  <button type="button" class="status-pill" [class.active]="v.status === 'ACTIVE' && v.active" [class.disabled]="v.status === 'DISABLED'" [class.expired]="v.status === 'EXPIRED' || (!v.active && v.status !== 'DISABLED')" (click)="toggleStatus(v)" [title]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)" [attr.aria-label]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)">
+                  <button type="button" class="status-pill" [class.active]="v.status === 'ACTIVE' && v.active"
+                          [class.disabled]="v.status === 'DISABLED'"
+                          [class.expired]="v.status === 'EXPIRED' || (!v.active && v.status !== 'DISABLED')"
+                          (click)="toggleStatus(v)"
+                          [title]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)"
+                          [attr.aria-label]="v.status === 'ACTIVE' ? ('voucher.deactivateHint' | translate) : ('voucher.activateHint' | translate)">
                     <span class="status-dot"></span>
-                    @if (v.status === 'DISABLED') { {{ 'voucher.statusDisabled' | translate }} }
-                    @else if (v.status === 'EXPIRED' || !v.active) { {{ 'voucher.statusExpired' | translate }} }
-                    @else { {{ 'voucher.statusActive' | translate }} }
+                    @if (v.status === 'DISABLED') {
+                      {{ 'voucher.statusDisabled' | translate }}
+                    } @else if (v.status === 'EXPIRED' || !v.active) {
+                      {{ 'voucher.statusExpired' | translate }}
+                    } @else {
+                      {{ 'voucher.statusActive' | translate }}
+                    }
                   </button>
                 </td>
 
@@ -295,7 +311,8 @@
                       (click)="openEditModal(v)"
                       [title]="'voucher.editBtn' | translate"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                           stroke-width="2">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                       </svg>
@@ -307,7 +324,8 @@
                       (click)="openDeleteModal(v)"
                       [title]="'voucher.deleteBtn' | translate"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                           stroke-width="2">
                         <polyline points="3 6 5 6 21 6"></polyline>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         <line x1="10" y1="11" x2="10" y2="17"></line>
@@ -324,17 +342,38 @@
     }
     @if (!isLoading() && filteredVouchers().length > 0) {
       <footer class="table-footer">
-        <span class="table-range">{{ 'voucher.showing' | translate:{ start: pageStart(), end: pageEnd(), total: filteredVouchers().length } }}</span>
+        <span class="table-range">{{
+            'voucher.showing' | translate:{
+              start: pageStart(),
+              end: pageEnd(),
+              total: filteredVouchers().length
+            }
+          }}</span>
         <div class="pagination-controls">
           <label class="page-size-label">{{ 'voucher.perPage' | translate }}
-            <select [value]="pageSize()" (change)="pageSize.set(+$any($event.target).value); onFiltersChanged()" [attr.aria-label]="'voucher.perPage' | translate"><option [value]="6">6</option><option [value]="10">10</option><option [value]="20">20</option></select>
+            <select [value]="pageSize()" (change)="pageSize.set(+$any($event.target).value); onFiltersChanged()"
+                    [attr.aria-label]="'voucher.perPage' | translate">
+              <option [value]="6">6</option>
+              <option [value]="10">10</option>
+              <option [value]="20">20</option>
+            </select>
           </label>
-          <button type="button" class="page-nav" (click)="setPage(currentPage() - 1)" [disabled]="currentPage() <= 1" [attr.aria-label]="'voucher.previousPage' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+          <button type="button" class="page-nav" (click)="setPage(currentPage() - 1)" [disabled]="currentPage() <= 1"
+                  [attr.aria-label]="'voucher.previousPage' | translate"><span class="material-symbols-outlined"
+                                                                               aria-hidden="true">chevron_left</span>
+          </button>
           @for (page of pageNumbers(); track $index) {
-            @if (page === -1) { <span class="page-ellipsis">…</span> }
-            @else { <button type="button" class="page-number" [class.current]="currentPage() === page" (click)="setPage(page)" [attr.aria-current]="currentPage() === page ? 'page' : null">{{ page }}</button> }
+            @if (page === -1) {
+              <span class="page-ellipsis">…</span>
+            } @else {
+              <button type="button" class="page-number" [class.current]="currentPage() === page" (click)="setPage(page)"
+                      [attr.aria-current]="currentPage() === page ? 'page' : null">{{ page }}
+              </button>
+            }
           }
-          <button type="button" class="page-nav" (click)="setPage(currentPage() + 1)" [disabled]="currentPage() >= totalPages()" [attr.aria-label]="'voucher.nextPage' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+          <button type="button" class="page-nav" (click)="setPage(currentPage() + 1)"
+                  [disabled]="currentPage() >= totalPages()" [attr.aria-label]="'voucher.nextPage' | translate"><span
+            class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
         </div>
       </footer>
     }
@@ -473,7 +512,7 @@
                 required
               />
               @if (isEditing()) {
-                <span class="form-hint">{{ 'voucher.minUsageLimitHint' | translate : { count: currentUsedCount } }}</span>
+                <span class="form-hint">{{ 'voucher.minUsageLimitHint' | translate : {count: currentUsedCount} }}</span>
               }
             </div>
           </div>
@@ -532,7 +571,12 @@
         </div>
         <div class="modal-body">
           <p>
-            {{ 'voucher.deleteConfirmText' | translate : { code: deletingVoucher()?.voucherCode, name: deletingVoucher()?.voucherName } }}
+            {{
+              'voucher.deleteConfirmText' | translate : {
+                code: deletingVoucher()?.voucherCode,
+                name: deletingVoucher()?.voucherName
+              }
+            }}
           </p>
           <div class="delete-voucher-summary">
             <div>

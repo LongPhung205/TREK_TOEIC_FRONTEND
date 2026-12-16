@@ -66,6 +66,9 @@ export class StudentPlanComponent {
     });
   }
   activePlan(): RemediationPlanResponse | null { return this.plans().find(plan => plan.status === 'ACTIVE') ?? null; }
+  focusLabelKey(label: string | null | undefined): string {
+    return label === 'Ôn tập tổng hợp' ? 'student.mixedReview' : (label ?? '');
+  }
   completedCount(plan: RemediationPlanResponse): number { return plan.days.filter(day => day.status === 'COMPLETED').length; }
   weeks(plan: RemediationPlanResponse): number[] { return Array.from({ length: Math.max(1, Math.ceil(plan.days.length / 7)) }, (_, index) => index + 1); }
   weekDays(plan: RemediationPlanResponse): RemediationPlanDay[] { return plan.days.slice((this.selectedWeek() - 1) * 7, this.selectedWeek() * 7); }

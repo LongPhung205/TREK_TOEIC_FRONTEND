@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { CourseService } from '../../../core/services/course.service';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
+import {CourseService} from '../../../core/services/course.service';
 import {
   CourseCategory,
   CourseStatus,
@@ -10,8 +10,8 @@ import {
   CreateCourseRequest,
   UpdateCourseRequest
 } from '../../../core/models/course.model';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-courses',
@@ -100,7 +100,7 @@ export class AdminCoursesComponent implements OnInit {
     };
 
     // 1. Courses
-    this.courseService.getCourses({ size: 100 }).subscribe({
+    this.courseService.getCourses({size: 100}).subscribe({
       next: res => {
         this.courses.set(res.data?.content || []);
         checkDone();
@@ -164,7 +164,7 @@ export class AdminCoursesComponent implements OnInit {
 
   submitCreateCourse(): void {
     if (!this.newCourseCode || !this.newCourseName || !this.newCourseCategoryId || !this.newCourseOriginalFee) {
-      this.modalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
+      this.modalError.set(this.translationService.translate('admin.courseManagement.requiredFields'));
       return;
     }
 
@@ -188,14 +188,14 @@ export class AdminCoursesComponent implements OnInit {
     this.courseService.createCourse(payload).subscribe({
       next: () => {
         this.isSubmitting.set(false);
-        this.successMessage.set(`Tạo thành công khóa học: ${payload.courseName}`);
+        this.successMessage.set(this.translationService.translate('admin.courseManagement.createSuccess', {name: payload.courseName}));
         this.closeCreateModal();
         this.resetCourseForm();
         this.loadData();
       },
       error: err => {
         this.isSubmitting.set(false);
-        this.modalError.set(err.error?.message || 'Không thể tạo khóa học. Mã khóa học có thể đã tồn tại.');
+        this.modalError.set(err.error?.message || this.translationService.translate('admin.courseManagement.createError'));
       }
     });
   }
@@ -238,7 +238,7 @@ export class AdminCoursesComponent implements OnInit {
     if (!courseId) return;
 
     if (!this.editCourseName || !this.editCourseCategoryId || !this.editCourseOriginalFee) {
-      this.editModalError.set('Vui lòng điền đầy đủ các trường bắt buộc (*)');
+      this.editModalError.set(this.translationService.translate('admin.courseManagement.requiredFields'));
       return;
     }
 
@@ -262,13 +262,13 @@ export class AdminCoursesComponent implements OnInit {
     this.courseService.updateCourse(courseId, payload).subscribe({
       next: () => {
         this.isUpdatingCourse.set(false);
-        this.successMessage.set(`Đã cập nhật thành công khóa học: ${payload.courseName}`);
+        this.successMessage.set(this.translationService.translate('admin.courseManagement.updateSuccess', {name: payload.courseName}));
         this.closeEditCourseModal();
         this.loadData();
       },
       error: err => {
         this.isUpdatingCourse.set(false);
-        this.editModalError.set(err.error?.message || 'Không thể cập nhật khóa học. Vui lòng thử lại.');
+        this.editModalError.set(err.error?.message || this.translationService.translate('admin.courseManagement.updateError'));
       }
     });
   }
@@ -296,13 +296,16 @@ export class AdminCoursesComponent implements OnInit {
     this.courseService.deleteCourse(course.id).subscribe({
       next: () => {
         this.isDeletingCourse.set(false);
-        this.successMessage.set(`Đã xóa thành công khóa học: ${course.courseName} (${course.courseCode})`);
+        this.successMessage.set(this.translationService.translate('admin.courseManagement.deleteSuccess', {
+          name: course.courseName,
+          code: course.courseCode
+        }));
         this.closeDeleteCourseModal();
         this.loadData();
       },
       error: err => {
         this.isDeletingCourse.set(false);
-        this.deleteCourseError.set(err.error?.message || 'Không thể xóa khóa học này.');
+        this.deleteCourseError.set(err.error?.message || this.translationService.translate('admin.courseManagement.deleteError'));
       }
     });
   }
@@ -376,13 +379,13 @@ export class AdminCoursesComponent implements OnInit {
   formatCurrency(value?: number): string {
     if (value == null) return '0 đ';
     const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'VND' }).format(value);
+    return new Intl.NumberFormat(locale, {style: 'currency', currency: 'VND'}).format(value);
   }
 
   formatDate(dateStr?: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
     const locale = this.translationService.currentLang() === 'en' ? 'en-US' : 'vi-VN';
-    return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return date.toLocaleDateString(locale, {day: '2-digit', month: '2-digit', year: 'numeric'});
   }
 }

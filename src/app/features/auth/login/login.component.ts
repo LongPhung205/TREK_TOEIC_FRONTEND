@@ -1,15 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { LoginPayload } from '../../../core/models/auth.model';
-import { HeaderComponent } from '../../../shared/components/header/header.component';
-import { FooterComponent } from '../../../shared/components/footer/footer.component';
-import { GoogleSignInButtonComponent } from '../../../shared/components/google-sign-in-button/google-sign-in-button.component';
-import { navigateForRole, safeInternalRedirect } from '../auth-navigation';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {AuthService} from '../../../core/services/auth.service';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {LoginPayload} from '../../../core/models/auth.model';
+import {HeaderComponent} from '../../../shared/components/header/header.component';
+import {FooterComponent} from '../../../shared/components/footer/footer.component';
+import {
+  GoogleSignInButtonComponent
+} from '../../../shared/components/google-sign-in-button/google-sign-in-button.component';
+import {navigateForRole, safeInternalRedirect} from '../auth-navigation';
 
 @Component({
   selector: 'app-login',
@@ -37,7 +39,6 @@ export class LoginComponent implements OnInit {
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly infoMessage = signal<string | null>(null);
-  readonly socialNotice = signal<string | null>(null);
   readonly showPassword = signal<boolean>(false);
 
   readonly form: FormGroup = this.fb.group({
@@ -59,16 +60,10 @@ export class LoginComponent implements OnInit {
     this.showPassword.update(v => !v);
   }
 
-  onSocialLogin(provider: string): void {
-    const msg = this.translationService.translate('auth.socialComingSoon', { provider });
-    this.socialNotice.set(msg);
-  }
-
   onGoogleCredential(credential: string): void {
     if (this.isLoading()) return;
     this.isLoading.set(true);
     this.errorMessage.set(null);
-    this.socialNotice.set(null);
     this.authService.loginWithGoogle(credential, Boolean(this.form.get('rememberMe')?.value)).subscribe({
       next: response => {
         this.isLoading.set(false);
@@ -76,11 +71,13 @@ export class LoginComponent implements OnInit {
         const params = this.route.snapshot.queryParams;
         const redirect = safeInternalRedirect(params['redirectUrl'] ?? params['returnUrl']);
         if (result?.state === 'LINK_REQUIRED' && result.challengeId) {
-          void this.router.navigate(['/auth/google/link'], { queryParams: {
-            challengeId: result.challengeId,
-            maskedEmail: result.maskedEmail,
-            redirectUrl: redirect ?? undefined
-          } });
+          void this.router.navigate(['/auth/google/link'], {
+            queryParams: {
+              challengeId: result.challengeId,
+              maskedEmail: result.maskedEmail,
+              redirectUrl: redirect ?? undefined
+            }
+          });
           return;
         }
         navigateForRole(this.router, result?.user?.role, redirect);
@@ -92,10 +89,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  onGoogleFailure(): void {
-    this.errorMessage.set(this.translationService.translate('auth.googleUnavailable'));
-  }
-
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -104,7 +97,6 @@ export class LoginComponent implements OnInit {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
-    this.socialNotice.set(null);
 
     const val = this.form.value;
     const payload: LoginPayload = {

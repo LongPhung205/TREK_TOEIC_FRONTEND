@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
+import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../../core/services/translation.service';
 import {
   AdminAttendanceApiService,
   CampusItem,
@@ -10,7 +13,7 @@ import {
 @Component({
   selector: 'app-admin-geofence-config',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './admin-geofence-config.component.html',
   styleUrls: ['./admin-geofence-config.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -19,18 +22,22 @@ export class AdminGeofenceConfigComponent implements OnInit {
 
   private readonly apiService = inject(AdminAttendanceApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly translationService = inject(TranslationService);
 
   readonly isLoading = signal<boolean>(true);
   readonly isSaving = signal<boolean>(false);
   readonly isFetchingIp = signal<boolean>(false);
   readonly campuses = signal<CampusItem[]>([]);
   readonly selectedCampus = signal<CampusItem | null>(null);
-
+  readonly activeTab = signal<'configuration' | 'map' | 'history'>('configuration');
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly gpsNotice = signal<string | null>(null);
 
   geofenceForm!: FormGroup;
+  private cachedMapLocation = '';
+  private cachedMapUrl: SafeResourceUrl | null = null;
 
   ngOnInit(): void {
     this.initForm();
@@ -60,7 +67,7 @@ export class AdminGeofenceConfigComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err?.error?.message || 'Không thể tải danh sách cơ sở');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.attendanceGeofence.loadError'));
         this.isLoading.set(false);
       }
     });
@@ -68,6 +75,7 @@ export class AdminGeofenceConfigComponent implements OnInit {
 
   selectCampus(campus: CampusItem): void {
     this.selectedCampus.set(campus);
+    this.activeTab.set('configuration');
     this.clearAlerts();
 
     this.geofenceForm.patchValue({
@@ -80,10 +88,40 @@ export class AdminGeofenceConfigComponent implements OnInit {
     });
   }
 
+  setTab(tab: 'configuration' | 'map' | 'history'): void {
+    this.activeTab.set(tab);
+  }
+
+  cancelChanges(): void {
+    const campus = this.selectedCampus();
+    if (campus) this.selectCampus(campus);
+  }
+
+  radiusPreviewSize(): number {
+    const radius = Number(this.geofenceForm?.get('geofenceRadiusMeters')?.value) || 200;
+    return Math.min(236, Math.max(92, Math.round(Math.sqrt(radius / 50) * 92)));
+  }
+
+  mapEmbedUrl(): SafeResourceUrl {
+    const latitude = Number(this.geofenceForm?.get('latitude')?.value);
+    const longitude = Number(this.geofenceForm?.get('longitude')?.value);
+    const lat = Number.isFinite(latitude) ? latitude : 10.7769;
+    const lon = Number.isFinite(longitude) ? longitude : 106.7009;
+    const locationKey = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+    if (locationKey !== this.cachedMapLocation || !this.cachedMapUrl) {
+      const params = new URLSearchParams({q: locationKey, z: '16', output: 'embed'});
+      this.cachedMapLocation = locationKey;
+      this.cachedMapUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+        `https://maps.google.com/maps?${params.toString()}`
+      );
+    }
+    return this.cachedMapUrl;
+  }
+
   fetchCurrentGps(): void {
     this.gpsNotice.set(null);
     if (!navigator.geolocation) {
-      this.gpsNotice.set('Trình duyệt không hỗ trợ Geolocation');
+      this.gpsNotice.set(this.translationService.translate('admin.attendanceGeofence.gpsUnsupported'));
       return;
     }
 
@@ -93,12 +131,12 @@ export class AdminGeofenceConfigComponent implements OnInit {
           latitude: parseFloat(pos.coords.latitude.toFixed(6)),
           longitude: parseFloat(pos.coords.longitude.toFixed(6))
         });
-        this.gpsNotice.set(`Đã lấy vị trí hiện tại (Độ chính xác: ~${Math.round(pos.coords.accuracy)}m)`);
+        this.gpsNotice.set(this.translationService.translate('admin.attendanceGeofence.gpsSuccess', {accuracy: Math.round(pos.coords.accuracy)}));
       },
       () => {
-        this.gpsNotice.set('Không thể lấy vị trí GPS hiện tại. Vui lòng cấp quyền truy cập vị trí trên trình duyệt.');
+        this.gpsNotice.set(this.translationService.translate('admin.attendanceGeofence.gpsError'));
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      {enableHighAccuracy: true, timeout: 10000, maximumAge: 0}
     );
   }
 
@@ -131,12 +169,12 @@ export class AdminGeofenceConfigComponent implements OnInit {
         if (data.ip) {
           this.applyResolvedIp(data.ip, true, 'CLIENT_ECHO');
         } else {
-          this.gpsNotice.set('Không thể lấy địa chỉ IP mạng. Vui lòng kiểm tra lại kết nối.');
+          this.gpsNotice.set(this.translationService.translate('admin.attendanceGeofence.ipUnavailable'));
         }
       })
       .catch(() => {
         this.isFetchingIp.set(false);
-        this.gpsNotice.set('Không thể lấy địa chỉ IP mạng. Vui lòng kiểm tra lại kết nối hoặc nhập thủ công.');
+        this.gpsNotice.set(this.translationService.translate('admin.attendanceGeofence.ipManual'));
       });
   }
 
@@ -150,9 +188,13 @@ export class AdminGeofenceConfigComponent implements OnInit {
       updatedIpVal = `${updatedIpVal}, ${myIp}`;
     }
 
-    this.geofenceForm.patchValue({ allowedIpRanges: updatedIpVal });
-    const ipTypeLabel = isPublic !== false ? 'Public WAN IP' : 'Local IP';
-    this.gpsNotice.set(`Đã tự động lấy ${ipTypeLabel}: ${myIp}${source ? ` (${source})` : ''}`);
+    this.geofenceForm.patchValue({allowedIpRanges: updatedIpVal});
+    const ipTypeLabel = isPublic !== false ? this.translationService.translate('admin.attendanceGeofence.publicIp') : this.translationService.translate('admin.attendanceGeofence.localIp');
+    this.gpsNotice.set(this.translationService.translate('admin.attendanceGeofence.ipDetected', {
+      type: ipTypeLabel,
+      ip: myIp,
+      source: source ? ' (' + source + ')' : ''
+    }));
   }
 
   onSave(): void {
@@ -180,7 +222,7 @@ export class AdminGeofenceConfigComponent implements OnInit {
     this.apiService.updateCampusGeofence(campus.id, payload).subscribe({
       next: (res) => {
         this.isSaving.set(false);
-        this.successMessage.set(`Đã cập nhật cấu hình Geofence cho cơ sở ${campus.name} thành công`);
+        this.successMessage.set(this.translationService.translate('admin.attendanceGeofence.saveSuccess', {campus: campus.name}));
         // Update local state
         const updated = res.data;
         if (updated) {
@@ -190,7 +232,7 @@ export class AdminGeofenceConfigComponent implements OnInit {
       },
       error: (err) => {
         this.isSaving.set(false);
-        this.errorMessage.set(err?.error?.message || 'Không thể lưu cấu hình Geofence');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.attendanceGeofence.loadError'));
       }
     });
   }

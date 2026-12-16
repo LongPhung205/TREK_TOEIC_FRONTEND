@@ -13,11 +13,12 @@
           </svg>
         </div>
         <div>
-          <h3 class="modal-title">Thẩm định đơn giải trình giờ công</h3>
-          <p class="modal-subtitle">Mã đơn: #{{ adjustment.id }} - Ca dạy: {{ adjustment.shiftCode }}</p>
+          <h3 class="modal-title">{{ 'admin.attendanceAdjustmentModal.title' | translate }}</h3>
+          <p class="modal-subtitle">{{ 'admin.colOrderCode' | translate }}: #{{ adjustment.id }}
+            - {{ 'admin.attendanceAdjustmentModal.subtitle' | translate:{shiftCode: adjustment.shiftCode} }}</p>
         </div>
       </div>
-      <button type="button" class="btn-close" (click)="onClose()" aria-label="Close">
+      <button type="button" class="btn-close" (click)="onClose()" [attr.aria-label]="'admin.btnClose' | translate">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -42,54 +43,54 @@
       <!-- Info Grid -->
       <div class="info-grid">
         <div class="info-item">
-          <span class="info-label">Giảng viên gửi:</span>
+          <span class="info-label">{{ 'admin.attendanceAdjustmentModal.teacherSubmitted' | translate }}</span>
           <span class="info-val font-semibold">{{ adjustment.teacherName }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label">Loại giải trình:</span>
+          <span class="info-label">{{ 'admin.attendanceAdjustmentModal.reasonType' | translate }}</span>
           <span class="info-val highlight">{{ getAdjustmentTypeLabel(adjustment.adjustmentType) }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label">Giờ Check-in yêu cầu:</span>
+          <span class="info-label">{{ 'admin.attendanceAdjustmentModal.requestedCheckIn' | translate }}</span>
           <span class="info-val">
-            {{ adjustment.requestedCheckIn ? (adjustment.requestedCheckIn | date:'HH:mm:ss dd/MM/yyyy') : 'Giữ nguyên' }}
+            {{ adjustment.requestedCheckIn ? (adjustment.requestedCheckIn | date:'HH:mm:ss dd/MM/yyyy') : ('admin.attendanceAdjustmentModal.keepOriginal' | translate) }}
           </span>
         </div>
         <div class="info-item">
-          <span class="info-label">Giờ Check-out yêu cầu:</span>
+          <span class="info-label">{{ 'admin.attendanceAdjustmentModal.requestedCheckOut' | translate }}</span>
           <span class="info-val">
-            {{ adjustment.requestedCheckOut ? (adjustment.requestedCheckOut | date:'HH:mm:ss dd/MM/yyyy') : 'Giữ nguyên' }}
+            {{ adjustment.requestedCheckOut ? (adjustment.requestedCheckOut | date:'HH:mm:ss dd/MM/yyyy') : ('admin.attendanceAdjustmentModal.keepOriginal' | translate) }}
           </span>
         </div>
         <div class="info-item">
-          <span class="info-label">Thời gian nộp:</span>
+          <span class="info-label">{{ 'admin.attendanceAdjustmentModal.submittedAt' | translate }}</span>
           <span class="info-val">{{ adjustment.createdAt | date:'HH:mm dd/MM/yyyy' }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label">Trạng thái hiện tại:</span>
+          <span class="info-label">{{ 'admin.attendanceAdjustmentModal.currentStatus' | translate }}</span>
           <span class="status-badge" [ngClass]="'status-' + adjustment.approvalStatus.toLowerCase()">
-            {{ adjustment.approvalStatus }}
+            {{ getApprovalStatusLabel(adjustment.approvalStatus) }}
           </span>
         </div>
       </div>
 
       <!-- Teacher Reason -->
       <div class="reason-section">
-        <h4 class="section-title">Lý do giảng viên trình bày:</h4>
+        <h4 class="section-title">{{ 'admin.attendanceAdjustmentModal.teacherReason' | translate }}</h4>
         <div class="reason-content">{{ adjustment.reason }}</div>
       </div>
 
       <!-- Proof Image Link -->
       @if (adjustment.proofImageUrl) {
         <div class="proof-section">
-          <span class="proof-label">Hình ảnh minh chứng:</span>
+          <span class="proof-label">{{ 'admin.attendanceAdjustmentModal.proofImage' | translate }}</span>
           <a [href]="adjustment.proofImageUrl" target="_blank" rel="noopener noreferrer" class="proof-link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
               <polyline points="15 3 21 3 21 9"></polyline>
               <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
-            Mở xem hình ảnh minh chứng đính kèm
+            {{ 'admin.attendanceAdjustmentModal.openProof' | translate }}
           </a>
         </div>
       }
@@ -97,12 +98,13 @@
       <!-- Rejection Note Input (if toggle active) -->
       @if (showRejectInput()) {
         <div class="reject-box">
-          <label for="adminRejectNote" class="reject-label">Lý do từ chối (gửi phản hồi cho giảng viên):</label>
+          <label for="adminRejectNote"
+                 class="reject-label">{{ 'admin.attendanceAdjustmentModal.rejectReason' | translate }}</label>
           <textarea
             id="adminRejectNote"
             rows="2"
             [(ngModel)]="rejectReason"
-            placeholder="Nhập lý do không chấp thuận đơn giải trình này..."
+            [placeholder]="'admin.attendanceAdjustmentModal.rejectPlaceholder' | translate"
             class="reject-textarea"
           ></textarea>
         </div>
@@ -112,25 +114,31 @@
     <!-- Actions -->
     <div class="modal-actions">
       <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="isSubmitting()">
-        Đóng
+        {{ 'admin.btnClose' | translate }}
       </button>
 
       @if (adjustment.approvalStatus === 'PENDING') {
         @if (!showRejectInput()) {
           <button type="button" class="btn btn-danger-outline" (click)="toggleRejectView()" [disabled]="isSubmitting()">
-            Từ chối đơn
+            {{ 'admin.attendanceAdjustmentModal.reject' | translate }}
           </button>
           <button type="button" class="btn btn-success" (click)="handleApprove()" [disabled]="isSubmitting()">
-            @if (isSubmitting()) { <span class="spinner-sm"></span> Đang duyệt... }
-            @else { Phê duyệt & Cập nhật giờ công }
+            @if (isSubmitting()) {
+              <span class="spinner-sm"></span> {{ 'admin.attendanceAdjustmentModal.approving' | translate }}
+            } @else {
+              {{ 'admin.attendanceAdjustmentModal.approve' | translate }}
+            }
           </button>
         } @else {
           <button type="button" class="btn btn-secondary" (click)="toggleRejectView()" [disabled]="isSubmitting()">
-            Hủy từ chối
+            {{ 'admin.attendanceAdjustmentModal.cancelReject' | translate }}
           </button>
           <button type="button" class="btn btn-danger" (click)="handleReject()" [disabled]="isSubmitting()">
-            @if (isSubmitting()) { <span class="spinner-sm"></span> Đang xử lý... }
-            @else { Xác nhận Từ chối }
+            @if (isSubmitting()) {
+              <span class="spinner-sm"></span> {{ 'admin.attendanceAdjustmentModal.processing' | translate }}
+            } @else {
+              {{ 'admin.attendanceAdjustmentModal.confirmReject' | translate }}
+            }
           </button>
         }
       }

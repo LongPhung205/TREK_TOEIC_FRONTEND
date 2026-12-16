@@ -16,7 +16,7 @@
   flex-direction: column;
   background-color: #f8fafc;
   color: #0f172a;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--trek-font-family);
 }
 
 .home-main {
@@ -853,7 +853,6 @@
     opacity: 0.5;
   }
 }
-
 
 
 // ==========================================
@@ -1754,4 +1753,16 @@
       overflow: hidden;
     }
   }
+}
+
+.consult-submit-error {
+  margin: 12px 0 0;
+  color: #b91c1c;
+  font-size: .875rem;
+  font-weight: 600
+}
+
+.btn-submit-consult:disabled {
+  opacity: .65;
+  cursor: wait
 }

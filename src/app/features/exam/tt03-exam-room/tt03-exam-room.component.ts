@@ -6,6 +6,7 @@ import { interval, Subject, Subscription } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
 import { resolveMediaUrl } from '../../../core/utils/media-url.util';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import {
   AttemptStartResponse,
   ExamQuestionItem,
@@ -20,7 +21,7 @@ interface LocalAnswerState {
 @Component({
   selector: 'app-tt03-exam-room',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './tt03-exam-room.component.html',
   styleUrls: ['./tt03-exam-room.component.scss']
 })
@@ -87,6 +88,34 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     return list[idx] || null;
   });
 
+  readonly currentQuestionGroupRange = computed(() => {
+    const list = this.questions();
+    const index = this.currentIndex();
+    const question = list[index];
+    const key = question && !this.embedded ? this.getPassageGroupKey(question) : null;
+    let start = index;
+    let end = index;
+
+    if (key) {
+      while (start > 0 && this.getPassageGroupKey(list[start - 1]) === key) start--;
+      while (end < list.length - 1 && this.getPassageGroupKey(list[end + 1]) === key) end++;
+    }
+
+    return { start, end };
+  });
+
+  readonly currentQuestionGroup = computed(() => {
+    const { start, end } = this.currentQuestionGroupRange();
+    return this.questions().slice(start, end + 1);
+  });
+
+  readonly groupAnsweredCount = computed(() => {
+    this.answersVersion();
+    return this.currentQuestionGroup().filter(question =>
+      Boolean(this.answersMap.get(question.questionId)?.option)
+    ).length;
+  });
+
   readonly currentPartName = computed<string>(() => {
     const q = this.currentQuestion();
     if (!q) return 'Part 1: Photographs';
@@ -140,11 +169,11 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     if (!q || q.partNumber <= 4) return [];
 
     const main = this.displayImage();
-    if (!q.passageImageUrls || q.passageImageUrls.length <= 1) return [];
+    const imageUrls = [q.imageUrl, ...(q.passageImageUrls ?? [])]
+      .map(url => url?.trim())
+      .filter((url): url is string => Boolean(url));
 
-    return q.passageImageUrls
-      .map(url => url.trim())
-      .filter(url => url.length > 0 && url !== main);
+    return [...new Set(imageUrls)].filter(url => url !== main);
   });
 
   readonly answeredCount = computed(() => {
@@ -494,11 +523,31 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
   }
 
   prevQuestion(): void {
-    this.goToQuestion(this.currentIndex() - 1);
+    const previousIndex = this.embedded
+      ? this.currentIndex() - 1
+      : this.currentQuestionGroupRange().start - 1;
+    this.goToQuestion(previousIndex);
   }
 
   nextQuestion(): void {
-    this.goToQuestion(this.currentIndex() + 1);
+    const nextIndex = this.embedded
+      ? this.currentIndex() + 1
+      : this.currentQuestionGroupRange().end + 1;
+    this.goToQuestion(nextIndex);
+  }
+
+  private getPassageGroupKey(question: ExamQuestionItem): string | null {
+    if (![3, 4, 6, 7].includes(question.partNumber)) return null;
+    if (question.passageId != null) return `${question.partNumber}:passage-${question.passageId}`;
+
+    const fallback = question.passageText?.trim()
+      || question.passageAudioUrl?.trim()
+      || (question.partNumber <= 4 ? question.audioUrl?.trim() : '');
+    return fallback
+      ? `${question.partNumber}:${fallback}`
+      : question.passageCode?.trim() || question.passageTitle?.trim()
+        ? `${question.partNumber}:${question.passageCode?.trim() || question.passageTitle?.trim()}`
+        : null;
   }
 
   setSheetTab(tab: number | 'ALL'): void {

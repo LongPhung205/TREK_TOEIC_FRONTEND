@@ -19,7 +19,8 @@
           }
         </div>
         <p class="subtitle">
-          Bộ đề: <strong>{{ test()?.series || 'Chưa gán' }}</strong> • Mã test: <strong>{{ test()?.testCode }}</strong> •
+          Bộ đề: <strong>{{ test()?.series || 'Chưa gán' }}</strong> • Mã test: <strong>{{ test()?.testCode }}</strong>
+          •
           Số câu: <strong>{{ questions().length }}/{{ test()?.totalQuestions }}</strong>
         </p>
       </div>
@@ -36,9 +37,10 @@
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <span>Quản Trị Viên</span>
+            <span>{{ 'admin.defaultAdminName' | translate }}</span>
           </button>
           <button
             type="button"
@@ -137,7 +139,7 @@
             [class.active]="selectedPart() === 0"
             (click)="selectPart(0)"
           >
-            Tất cả <span class="pill-count">({{ partCounts()[0] }})</span>
+            {{ 'admin.accountManagement.all' | translate }} <span class="pill-count">({{ partCounts()[0] }})</span>
           </button>
           @for (partNum of [1, 2, 3, 4, 5, 6, 7]; track partNum) {
             @if (partCounts()[partNum] > 0) {
@@ -204,7 +206,7 @@
                           @if (group.imageUrls.length > 1) {
                             <div class="doc-tag">Tài liệu {{ imgIdx + 1 }}</div>
                           }
-                          <img [src]="img" alt="Stimulus Document" class="stimulus-img" loading="lazy" />
+                          <img [src]="img" alt="Stimulus Document" class="stimulus-img" loading="lazy"/>
                           <div class="zoom-overlay">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                               <circle cx="11" cy="11" r="8"></circle>
@@ -238,7 +240,7 @@
                     >
                       <div class="q-header">
                         <div class="q-order-info">
-                          <span class="q-order">Câu {{ item.displayOrder }}</span>
+                          <span class="q-order">{{ 'ragChat.question' | translate }} {{ item.displayOrder }}</span>
                           <span class="q-code">{{ item.question.questionCode }}</span>
                         </div>
                         @if (previewMode() === 'ADMIN' && item.question.difficulty) {
@@ -266,7 +268,7 @@
                           class="opt-choice"
                           [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'A'"
                         >
-                          <input type="radio" [name]="'q_' + item.id" value="A" [disabled]="true" />
+                          <input type="radio" [name]="'q_' + item.id" value="A" [disabled]="true"/>
                           <span class="opt-letter">A</span>
                           <span class="opt-text">{{ item.question.optionA || '(Chưa có nội dung)' }}</span>
                           @if (previewMode() === 'ADMIN' && item.question.correctOption === 'A') {
@@ -278,7 +280,7 @@
                           class="opt-choice"
                           [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'B'"
                         >
-                          <input type="radio" [name]="'q_' + item.id" value="B" [disabled]="true" />
+                          <input type="radio" [name]="'q_' + item.id" value="B" [disabled]="true"/>
                           <span class="opt-letter">B</span>
                           <span class="opt-text">{{ item.question.optionB || '(Chưa có nội dung)' }}</span>
                           @if (previewMode() === 'ADMIN' && item.question.correctOption === 'B') {
@@ -290,7 +292,7 @@
                           class="opt-choice"
                           [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'C'"
                         >
-                          <input type="radio" [name]="'q_' + item.id" value="C" [disabled]="true" />
+                          <input type="radio" [name]="'q_' + item.id" value="C" [disabled]="true"/>
                           <span class="opt-letter">C</span>
                           <span class="opt-text">{{ item.question.optionC || '(Chưa có nội dung)' }}</span>
                           @if (previewMode() === 'ADMIN' && item.question.correctOption === 'C') {
@@ -303,7 +305,7 @@
                             class="opt-choice"
                             [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'D'"
                           >
-                            <input type="radio" [name]="'q_' + item.id" value="D" [disabled]="true" />
+                            <input type="radio" [name]="'q_' + item.id" value="D" [disabled]="true"/>
                             <span class="opt-letter">D</span>
                             <span class="opt-text">{{ item.question.optionD }}</span>
                             @if (previewMode() === 'ADMIN' && item.question.correctOption === 'D') {
@@ -360,7 +362,7 @@
                     >
                       <div class="q-header">
                         <div class="q-order-info">
-                          <span class="q-order">Câu {{ item.displayOrder }}</span>
+                          <span class="q-order">{{ 'ragChat.question' | translate }} {{ item.displayOrder }}</span>
                           <span class="q-code">{{ item.question.questionCode }}</span>
                         </div>
                         @if (previewMode() === 'ADMIN' && item.question.difficulty) {
@@ -388,7 +390,7 @@
                           class="opt-choice"
                           [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'A'"
                         >
-                          <input type="radio" [name]="'q_' + item.id" value="A" [disabled]="true" />
+                          <input type="radio" [name]="'q_' + item.id" value="A" [disabled]="true"/>
                           <span class="opt-letter">A</span>
                           <span class="opt-text">{{ item.question.optionA || '(Chưa có nội dung)' }}</span>
                           @if (previewMode() === 'ADMIN' && item.question.correctOption === 'A') {
@@ -400,7 +402,7 @@
                           class="opt-choice"
                           [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'B'"
                         >
-                          <input type="radio" [name]="'q_' + item.id" value="B" [disabled]="true" />
+                          <input type="radio" [name]="'q_' + item.id" value="B" [disabled]="true"/>
                           <span class="opt-letter">B</span>
                           <span class="opt-text">{{ item.question.optionB || '(Chưa có nội dung)' }}</span>
                           @if (previewMode() === 'ADMIN' && item.question.correctOption === 'B') {
@@ -412,7 +414,7 @@
                           class="opt-choice"
                           [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'C'"
                         >
-                          <input type="radio" [name]="'q_' + item.id" value="C" [disabled]="true" />
+                          <input type="radio" [name]="'q_' + item.id" value="C" [disabled]="true"/>
                           <span class="opt-letter">C</span>
                           <span class="opt-text">{{ item.question.optionC || '(Chưa có nội dung)' }}</span>
                           @if (previewMode() === 'ADMIN' && item.question.correctOption === 'C') {
@@ -425,7 +427,7 @@
                             class="opt-choice"
                             [class.is-correct]="previewMode() === 'ADMIN' && item.question.correctOption === 'D'"
                           >
-                            <input type="radio" [name]="'q_' + item.id" value="D" [disabled]="true" />
+                            <input type="radio" [name]="'q_' + item.id" value="D" [disabled]="true"/>
                             <span class="opt-letter">D</span>
                             <span class="opt-text">{{ item.question.optionD }}</span>
                             @if (previewMode() === 'ADMIN' && item.question.correctOption === 'D') {
@@ -563,7 +565,8 @@
 
         <div class="modal-footer">
           <span class="footer-hint">Mẹo: Bạn có thể mở ma trận này bất kỳ lúc nào qua nút trên header hoặc nút nổi ở góc phải</span>
-          <button type="button" class="btn-cancel" (click)="closeMatrixModal()">Đóng</button>
+          <button type="button" class="btn-cancel" (click)="closeMatrixModal()">{{ 'admin.btnClose' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -581,7 +584,7 @@
             </svg>
             <div>
               <h3>Luồng Phê Duyệt & Xuất Bản</h3>
-              <p class="modal-sub">Trạng thái hiện tại và các hành động xử lý bài test</p>
+              <p class="modal-sub">{{ 'admin.colStatus' | translate }} hiện tại và các hành động xử lý bài test</p>
             </div>
           </div>
           <button type="button" class="btn-close" (click)="closeApprovalModal()">✕</button>
@@ -590,7 +593,7 @@
         <div class="modal-body">
           <!-- STATUS BADGE -->
           <div class="status-summary-box">
-            <span class="sub-label">Trạng thái hiện tại:</span>
+            <span class="sub-label">{{ 'admin.colStatus' | translate }} hiện tại:</span>
             <span class="status-badge-lg" [attr.data-status]="test()?.status">
               {{ test()?.status }}
             </span>
@@ -607,7 +610,7 @@
           <!-- TEST METADATA -->
           <div class="meta-list">
             <div class="meta-item">
-              <span class="meta-k">Mã đề:</span>
+              <span class="meta-k">{{ 'exam.result.testCode' | translate }}</span>
               <span class="meta-v">{{ test()?.testCode }}</span>
             </div>
             <div class="meta-item">
@@ -708,7 +711,8 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="closeApprovalModal()">Đóng</button>
+          <button type="button" class="btn-cancel" (click)="closeApprovalModal()">{{ 'admin.btnClose' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -721,7 +725,7 @@
         <button type="button" class="btn-modal-close" (click)="activeZoomImage.set(null)" aria-label="Close">
           ✕
         </button>
-        <img [src]="activeZoomImage()" alt="Phóng to tài liệu đề thi" class="zoomed-image" />
+        <img [src]="activeZoomImage()" alt="Phóng to tài liệu đề thi" class="zoomed-image"/>
       </div>
     </div>
   }
@@ -736,7 +740,8 @@
         </div>
         <div class="modal-body">
           <p class="modal-desc">
-            Vui lòng nhập lý do từ chối cụ thể để người soạn đề thi biết điểm cần chỉnh sửa (bổ sung audio, viết lại lời giải thích, thay đổi độ khó...):
+            Vui lòng nhập lý do từ chối cụ thể để người soạn đề thi biết điểm cần chỉnh sửa (bổ sung audio, viết lại lời
+            giải thích, thay đổi độ khó...):
           </p>
           <div class="form-group">
             <label class="form-label">Lý do từ chối <span class="required">*</span>:</label>
@@ -749,7 +754,9 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="isRejectModalOpen.set(false)">Hủy</button>
+          <button type="button" class="btn-cancel"
+                  (click)="isRejectModalOpen.set(false)">{{ 'admin.btnCancel' | translate }}
+          </button>
           <button
             type="button"
             class="btn-danger"

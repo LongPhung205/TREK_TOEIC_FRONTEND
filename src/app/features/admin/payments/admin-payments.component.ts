@@ -38,8 +38,6 @@ export class AdminPaymentsComponent implements OnInit {
   readonly confirmNote = signal<string>('');
   readonly isSubmittingConfirm = signal<boolean>(false);
   readonly modalErrorMsg = signal<string | null>(null);
-  readonly reconcileErrorMsg = signal<string | null>(null);
-  readonly reconcilingTransactionId = signal<number | null>(null);
   readonly processingCashTransactionId = signal<number | null>(null);
   readonly cashActionErrorMsg = signal<string | null>(null);
 
@@ -111,44 +109,6 @@ export class AdminPaymentsComponent implements OnInit {
     this.loadTransactions(0);
   }
 
-  reconcileMomo(tx: PaymentTransactionResponse): void {
-    if (this.reconcilingTransactionId() !== null) return;
-    this.reconcilingTransactionId.set(tx.id);
-    this.reconcileErrorMsg.set(null);
-    this.paymentService.reconcileMomoTransaction(tx.id).subscribe({
-      next: () => {
-        this.reconcilingTransactionId.set(null);
-        this.loadStats();
-        this.loadTransactions(this.currentPage());
-      },
-      error: (err) => {
-        this.reconcilingTransactionId.set(null);
-        this.reconcileErrorMsg.set(err.error?.message || 'Không thể truy vấn trạng thái giao dịch MoMo.');
-      }
-    });
-  }
-
-  closeUnpaidMomoAttempt(tx: PaymentTransactionResponse): void {
-    if (this.reconcilingTransactionId() !== null) return;
-    const confirmed = window.confirm(
-      `Chỉ tiếp tục nếu đã kiểm tra MoMo Partner Portal và xác nhận giao dịch ${tx.transactionCode} chưa nhận được tiền. Đơn giữ chỗ vẫn được giữ để học viên có thể thanh toán lại.`
-    );
-    if (!confirmed) return;
-
-    this.reconcilingTransactionId.set(tx.id);
-    this.reconcileErrorMsg.set(null);
-    this.paymentService.cancelUnpaidMomoTransaction(tx.id).subscribe({
-      next: () => {
-        this.reconcilingTransactionId.set(null);
-        this.loadTransactions(this.currentPage());
-      },
-      error: err => {
-        this.reconcilingTransactionId.set(null);
-        this.reconcileErrorMsg.set(err.error?.message || 'Không thể đóng giao dịch MoMo chưa thanh toán.');
-      }
-    });
-  }
-
   cancelCashNotReceived(tx: PaymentTransactionResponse): void {
     if (this.processingCashTransactionId() !== null) return;
     const confirmed = window.confirm(
@@ -176,8 +136,6 @@ export class AdminPaymentsComponent implements OnInit {
     this.modalErrorMsg.set(null);
     if (tx.methodCode === 'CASH') {
       this.confirmNote.set(`Đã thu đủ ${this.formatCurrency(tx.amount)} tiền mặt tại quầy lễ tân`);
-    } else if (tx.methodCode === 'MOMO_SANDBOX') {
-      this.confirmNote.set('');
     } else {
       this.confirmNote.set('Admin duyệt đối soát sau khi kiểm tra thông tin giao dịch');
     }

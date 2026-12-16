@@ -1,14 +1,20 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { TeacherAttendanceApiService, TeachingShiftItem, WebAuthnCredentialItem } from '../services/teacher-attendance-api.service';
-import { WebAuthnBrowserService } from '../services/webauthn-browser.service';
-import { UserStateService } from '../../../../core/services/user-state.service';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {RouterLink} from '@angular/router';
+import {
+  TeacherAttendanceApiService,
+  TeachingShiftItem,
+  WebAuthnCredentialItem
+} from '../services/teacher-attendance-api.service';
+import {WebAuthnBrowserService} from '../services/webauthn-browser.service';
+import {UserStateService} from '../../../../core/services/user-state.service';
+import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-teacher-checkin',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './teacher-checkin.component.html',
   styleUrls: ['./teacher-checkin.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -18,6 +24,7 @@ export class TeacherCheckinComponent implements OnInit {
   private readonly apiService = inject(TeacherAttendanceApiService);
   private readonly webAuthnBrowser = inject(WebAuthnBrowserService);
   readonly userState = inject(UserStateService);
+  private readonly translationService = inject(TranslationService);
 
   readonly isLoading = signal<boolean>(true);
   readonly isActionInProgress = signal<boolean>(false);
@@ -43,7 +50,7 @@ export class TeacherCheckinComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: err => {
-        this.errorMessage.set(err?.error?.message || 'Không thể tải danh sách ca dạy');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('teacher.checkin.loadError'));
         this.isLoading.set(false);
       }
     });
@@ -52,14 +59,15 @@ export class TeacherCheckinComponent implements OnInit {
       next: res => {
         this.credentials.set(res.data || []);
       },
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
   requestGpsLocation(): void {
     this.gpsError.set(null);
     if (!navigator.geolocation) {
-      this.gpsError.set('Trình duyệt không hỗ trợ định vị GPS Geolocation');
+      this.gpsError.set(this.translationService.translate('teacher.checkin.gpsUnsupported'));
       return;
     }
 
@@ -70,9 +78,9 @@ export class TeacherCheckinComponent implements OnInit {
         this.currentAccuracy.set(Math.round(pos.coords.accuracy));
       },
       () => {
-        this.gpsError.set('Vui lòng bật quyền truy cập vị trí trên trình duyệt để điểm danh');
+        this.gpsError.set(this.translationService.translate('teacher.checkin.gpsPermission'));
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}
     );
   }
 
@@ -80,12 +88,12 @@ export class TeacherCheckinComponent implements OnInit {
     this.clearAlerts();
 
     if (!this.currentLat() || !this.currentLng()) {
-      this.errorMessage.set('Chưa có tọa độ GPS. Vui lòng bấm "Lấy lại vị trí GPS" và cho phép truy cập vị trí.');
+      this.errorMessage.set(this.translationService.translate('teacher.checkin.gpsRequired'));
       return;
     }
 
     if (this.credentials().length === 0) {
-      this.errorMessage.set('Bạn chưa đăng ký thiết bị Passkey nào. Vui lòng vào "Quản lý Passkey" để tạo khóa trước khi điểm danh.');
+      this.errorMessage.set(this.translationService.translate('teacher.checkin.passkeyRequired'));
       return;
     }
 
@@ -94,7 +102,7 @@ export class TeacherCheckinComponent implements OnInit {
       // 1. Get Assertion options from backend
       const optionsRes = await this.apiService.startAssertion(shift.id).toPromise();
       if (!optionsRes?.data) {
-        throw new Error('Không thể khởi tạo yêu cầu xác thực Passkey');
+        throw new Error(this.translationService.translate('teacher.checkin.assertionInitError'));
       }
 
       // 2. Trigger hardware PIN / Biometric via browser WebAuthn API
@@ -109,12 +117,15 @@ export class TeacherCheckinComponent implements OnInit {
         credentialJson
       }).toPromise();
 
-      this.successMessage.set(`Check-in thành công ca dạy ${shift.shiftCode}! Trạng thái: ${checkInRes?.data?.attendanceStatus}`);
+      this.successMessage.set(this.translationService.translate('teacher.checkin.checkInSuccess', {
+        code: shift.shiftCode,
+        status: this.getAttendanceStatusLabel(checkInRes?.data?.attendanceStatus)
+      }));
       this.loadData();
     } catch (err: any) {
-      let msg = err?.error?.message || err?.message || 'Xác thực Check-in thất bại';
+      let msg = err?.error?.message || err?.message || this.translationService.translate('teacher.checkin.checkInFailure');
       if (err?.name === 'NotAllowedError') {
-        msg = 'Thao tác xác thực Passkey bị hủy hoặc quá thời gian chờ trên thiết bị.';
+        msg = this.translationService.translate('teacher.checkin.passkeyCancelled');
       }
       this.errorMessage.set(msg);
     } finally {
@@ -126,7 +137,7 @@ export class TeacherCheckinComponent implements OnInit {
     this.clearAlerts();
 
     if (!this.currentLat() || !this.currentLng()) {
-      this.errorMessage.set('Chưa có tọa độ GPS. Vui lòng bấm "Lấy lại vị trí GPS"');
+      this.errorMessage.set(this.translationService.translate('teacher.checkin.gpsRequired'));
       return;
     }
 
@@ -135,7 +146,7 @@ export class TeacherCheckinComponent implements OnInit {
       // 1. Get Assertion options
       const optionsRes = await this.apiService.startAssertion(shift.id).toPromise();
       if (!optionsRes?.data) {
-        throw new Error('Không thể khởi tạo yêu cầu xác thực Passkey');
+        throw new Error(this.translationService.translate('teacher.checkin.assertionInitError'));
       }
 
       // 2. Trigger browser PIN / Biometric
@@ -150,12 +161,14 @@ export class TeacherCheckinComponent implements OnInit {
         credentialJson
       }).toPromise();
 
-      this.successMessage.set(`Check-out thành công! Tổng thời lượng giảng dạy: ${checkOutRes?.data?.actualTeachingHours} giờ`);
+      this.successMessage.set(this.translationService.translate('teacher.checkin.checkOutSuccess', {
+        hours: checkOutRes?.data?.actualTeachingHours
+      }));
       this.loadData();
     } catch (err: any) {
-      let msg = err?.error?.message || err?.message || 'Xác thực Check-out thất bại';
+      let msg = err?.error?.message || err?.message || this.translationService.translate('teacher.checkin.checkOutFailure');
       if (err?.name === 'NotAllowedError') {
-        msg = 'Thao tác xác thực Passkey bị hủy hoặc quá thời gian chờ trên thiết bị.';
+        msg = this.translationService.translate('teacher.checkin.passkeyCancelled');
       }
       this.errorMessage.set(msg);
     } finally {
@@ -196,12 +209,26 @@ export class TeacherCheckinComponent implements OnInit {
       const openDate = new Date(windowOpen);
       const hh = String(openDate.getHours()).padStart(2, '0');
       const mm = String(openDate.getMinutes()).padStart(2, '0');
-      return `Chưa mở điểm danh (Mở từ ${hh}:${mm})`;
+      return this.translationService.translate('teacher.checkin.checkInOpensAt', {time: `${hh}:${mm}`});
     }
     if (now > windowClose && (!shift.attendanceRecord || !shift.attendanceRecord.checkInTime)) {
-      return 'Đã quá hạn điểm danh (Cần gửi giải trình)';
+      return this.translationService.translate('teacher.checkin.checkInOverdue');
     }
     return null;
+  }
+
+  getShiftStatusLabel(status: string): string {
+    const key = status === 'SCHEDULED' ? 'notStarted' : status === 'IN_PROGRESS' ? 'inProgress' : 'completed';
+    return this.translationService.translate(`teacher.checkin.shiftStatus.${key}`);
+  }
+
+  getAttendanceStatusLabel(status?: string): string {
+    if (!status) return this.translationService.translate('teacher.checkin.attendanceStatus.unknown');
+    const labels: Record<string, string> = {
+      VALID: 'valid', LATE: 'late', EARLY_LEAVE: 'earlyLeave', INVALID: 'invalid', PENDING: 'pending'
+    };
+    const key = labels[status.toUpperCase()];
+    return key ? this.translationService.translate('teacher.checkin.attendanceStatus.' + key) : this.translationService.translate('teacher.checkin.attendanceStatus.unknown');
   }
 
   clearAlerts(): void {

@@ -173,9 +173,9 @@
                   class="course-poster-card"
                   [title]="'course.viewCourseDetails' | translate:{ name: getCourseName(course) }"
                 >
-                  @if (course.bannerUrl) {
+                  @if (getCourseBanner(course); as courseBanner) {
                     <div class="poster-image-box">
-                      <img [src]="course.bannerUrl" [alt]="getCourseName(course)" class="poster-img" loading="lazy" decoding="async" width="280" height="380" />
+                      <img [src]="courseBanner" [alt]="getCourseName(course)" class="poster-img" loading="lazy" decoding="async" width="280" height="380" />
                     </div>
                   } @else {
                     <div class="poster-graphic-box" [ngClass]="'target-' + course.targetScore">

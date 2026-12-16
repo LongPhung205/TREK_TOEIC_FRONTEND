@@ -4,12 +4,13 @@
     <div class="header-inner">
       <div class="header-title-box">
         <div class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">Bảng Điều Hành</a>
+          <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
           <span class="crumb-sep">&rsaquo;</span>
-          <span class="current">Thời Khóa Biểu Tổng Thể Hàng Tuần</span>
+          <span
+            class="current">{{ 'admin.menuTimetable' | translate }} {{ 'admin.timetable.weeklyTitle' | translate }}</span>
         </div>
-        <h1>Thời Khóa Biểu Tổng Thể Hàng Tuần</h1>
-        <p class="subtitle">Lưới ma trận điều phối phòng học theo tuần, kiểm soát tỷ lệ lấp đầy phòng và xuất file Excel theo chuẩn trung tâm.</p>
+        <h1>{{ 'admin.menuTimetable' | translate }} {{ 'admin.timetable.weeklyTitle' | translate }}</h1>
+        <p class="subtitle">{{ 'admin.timetable.subtitle' | translate }}</p>
       </div>
 
       <div class="header-actions">
@@ -20,14 +21,14 @@
           [disabled]="isExporting() || isLoading()"
         >
           @if (isExporting()) {
-            <span class="btn-spinner"></span> Đang Kết Xuất...
+            <span class="btn-spinner"></span> {{ 'admin.timetable.exporting' | translate }}
           } @else {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            Xuất File Excel
+            {{ 'admin.timetable.exportExcel' | translate }}
           }
         </button>
       </div>
@@ -59,8 +60,9 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Tổng Ca Học Trong Tuần</span>
-          <span class="stat-value text-primary">{{ gridData()?.totalSessionsInWeek || 0 }} <small>ca học</small></span>
+          <span class="stat-label">{{ 'admin.timetable.totalSessions' | translate }}</span>
+          <span class="stat-value text-primary">{{ gridData()?.totalSessionsInWeek || 0 }}
+            <small>{{ 'teacher.scheduleSessionUnit' | translate }}</small></span>
         </div>
       </div>
 
@@ -72,8 +74,9 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Phòng Học Đang Phục Vụ</span>
-          <span class="stat-value text-success">{{ gridData()?.totalRooms || 0 }} <small>phòng</small></span>
+          <span class="stat-label">{{ 'admin.timetable.roomsInService' | translate }}</span>
+          <span class="stat-value text-success">{{ gridData()?.totalRooms || 0 }}
+            <small>{{ 'admin.classroomManagement.roomUnit' | translate }}</small></span>
         </div>
       </div>
 
@@ -86,7 +89,7 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Tỷ Lệ Lấp Đầy Trung Bình</span>
+          <span class="stat-label">{{ 'admin.timetable.averageUtilization' | translate }}</span>
           <span class="stat-value text-warning">{{ gridData()?.averageUtilizationRate || 0 }}%</span>
         </div>
       </div>
@@ -99,9 +102,10 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Khoảng Thời Gian</span>
+          <span class="stat-label">{{ 'admin.timetable.dateRange' | translate }}</span>
           <span class="stat-value text-info font-sm">
-            {{ formatShortDate(gridData()?.weekStartDate || '') }} - {{ formatShortDate(gridData()?.weekEndDate || '') }}
+            {{ formatShortDate(gridData()?.weekStartDate || '') }}
+            - {{ formatShortDate(gridData()?.weekEndDate || '') }}
           </span>
         </div>
       </div>
@@ -117,7 +121,7 @@
             [class.active]="selectedCampus() === opt.value"
             (click)="onCampusChange(opt.value)"
           >
-            {{ opt.label }}
+            {{ opt.label | translate }}
           </button>
         }
       </div>
@@ -130,30 +134,32 @@
           </svg>
           <input
             type="text"
-            placeholder="Tìm mã lớp / GV..."
+            [placeholder]="'admin.timetable.searchPlaceholder' | translate"
             [value]="filterKeyword()"
             (input)="onFilterKeywordChange($event)"
             class="filter-input"
           />
           @if (filterKeyword()) {
-            <button type="button" class="btn-clear-filter" (click)="clearFilter()" title="Xóa bộ lọc">&times;</button>
+            <button type="button" class="btn-clear-filter" (click)="clearFilter()"
+                    [title]="'admin.timetable.clearFilter' | translate">&times;
+            </button>
           }
         </div>
-        <button type="button" class="btn-nav" (click)="prevWeek()" title="Tuần trước">
-          &lsaquo; Tuần Trước
+        <button type="button" class="btn-nav" (click)="prevWeek()" [title]="'teacher.prevWeek' | translate">
+          &lsaquo; {{ 'admin.timetable.previousWeek' | translate }}
         </button>
-        <button type="button" class="btn-today" (click)="resetToToday()" title="Trở về tuần hiện tại">
-          Hôm Nay
+        <button type="button" class="btn-today" (click)="resetToToday()" [title]="'admin.timetable.today' | translate">
+          {{ 'admin.timetable.today' | translate }}
         </button>
-        <button type="button" class="btn-nav" (click)="nextWeek()" title="Tuần sau">
-          Tuần Sau &rsaquo;
+        <button type="button" class="btn-nav" (click)="nextWeek()" [title]="'teacher.nextWeek' | translate">
+          {{ 'admin.timetable.nextWeek' | translate }} &rsaquo;
         </button>
         <div class="date-picker-box">
           <input
             type="date"
             [value]="currentDate()"
             (change)="onDatePick($event)"
-            title="Chọn ngày bất kỳ để nhảy đến tuần tương ứng"
+            [title]="'admin.timetable.pickDate' | translate"
           />
         </div>
       </div>
@@ -164,45 +170,53 @@
       <div class="grid-table-responsive">
         <table class="timetable-matrix-table">
           <thead>
-            <tr>
-              <th class="col-room-header">
-                <div class="room-header-title">Phòng Học / Cơ Sở</div>
-                <div class="room-header-sub">Công suất lấp đầy</div>
-              </th>
-              @for (dateStr of gridData()?.weekDates; track dateStr; let i = $index) {
-                <th
-                  class="col-day-header"
-                  [class.today-header]="isToday(dateStr)"
-                >
-                  <div class="day-name">
-                    @if (i === 0) { Thứ 2 }
-                    @else if (i === 1) { Thứ 3 }
-                    @else if (i === 2) { Thứ 4 }
-                    @else if (i === 3) { Thứ 5 }
-                    @else if (i === 4) { Thứ 6 }
-                    @else if (i === 5) { Thứ 7 }
-                    @else { Chủ Nhật }
-                  </div>
-                  <div class="day-date">{{ formatShortDate(dateStr) }}</div>
-                  @if (isToday(dateStr)) {
-                    <span class="badge-today-pill">Hôm nay</span>
+          <tr>
+            <th class="col-room-header">
+              <div class="room-header-title">{{ 'admin.timetable.roomCampus' | translate }}</div>
+              <div class="room-header-sub">{{ 'admin.timetable.occupancy' | translate }}</div>
+            </th>
+            @for (dateStr of gridData()?.weekDates; track dateStr; let i = $index) {
+              <th
+                class="col-day-header"
+                [class.today-header]="isToday(dateStr)"
+              >
+                <div class="day-name">
+                  @if (i === 0) {
+                    {{ 'admin.timetable.monday' | translate }}
+                  } @else if (i === 1) {
+                    {{ 'admin.timetable.tuesday' | translate }}
+                  } @else if (i === 2) {
+                    {{ 'admin.timetable.wednesday' | translate }}
+                  } @else if (i === 3) {
+                    {{ 'admin.timetable.thursday' | translate }}
+                  } @else if (i === 4) {
+                    {{ 'admin.timetable.friday' | translate }}
+                  } @else if (i === 5) {
+                    {{ 'admin.timetable.saturday' | translate }}
+                  } @else {
+                    {{ 'admin.timetable.sunday' | translate }}
                   }
-                </th>
-              }
-            </tr>
+                </div>
+                <div class="day-date">{{ formatShortDate(dateStr) }}</div>
+                @if (isToday(dateStr)) {
+                  <span class="badge-today-pill">{{ 'teacher.scheduleToday' | translate }}</span>
+                }
+              </th>
+            }
+          </tr>
           </thead>
           <tbody>
             @if (isLoading()) {
               <tr>
                 <td colspan="8" class="grid-loading">
                   <div class="spinner"></div>
-                  <span>Đang tải ma trận thời khóa biểu tuần...</span>
+                  <span>{{ 'admin.timetable.loading' | translate }}</span>
                 </td>
               </tr>
             } @else if (!gridData() || gridData()?.rows?.length === 0) {
               <tr>
                 <td colspan="8" class="grid-empty">
-                  <p>Không có phòng học hoặc dữ liệu ca học nào trong tuần được chọn.</p>
+                  <p>{{ 'admin.timetable.empty' | translate }}</p>
                 </td>
               </tr>
             } @else {
@@ -212,14 +226,16 @@
                   <td class="cell-room-info">
                     <div class="room-badge-row">
                       <span class="room-code-badge">{{ row.classroomCode }}</span>
-                      <span class="room-campus-tag">{{ row.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }}</span>
+                      <span
+                        class="room-campus-tag">{{ row.campus === 'CAU_GIAY' ? ('admin.timetable.campusCauGiay' | translate) : ('admin.timetable.campusBachKhoa' | translate) }}</span>
                     </div>
                     <div class="room-capacity-meta">
-                      Sức chứa: <strong>{{ row.capacity || '-' }}</strong> chỗ
+                      {{ 'admin.classroomManagement.capacityLabel' | translate }}
+                      <strong>{{ row.capacity || '-' }}</strong> {{ 'admin.classroomManagement.seatUnit' | translate }}
                     </div>
                     <div class="room-util-meta">
                       <div class="util-text">
-                        <span>Lấp đầy: {{ row.roomUtilizationRate }}%</span>
+                        <span>{{ 'admin.timetable.occupancyRate' | translate: {rate: row.roomUtilizationRate} }}</span>
                         <span>{{ row.totalSessionsInWeek }} ca</span>
                       </div>
                       <div class="util-track">
@@ -239,7 +255,7 @@
                       [class.today-cell]="isToday(cell.date)"
                     >
                       @if (cell.sessions.length === 0) {
-                        <div class="empty-slot-label">Trống</div>
+                        <div class="empty-slot-label">{{ 'teacher.scheduleEmptySlot' | translate }}</div>
                       } @else {
                         <div class="sessions-stack">
                           @for (session of cell.sessions; track session.sessionId) {
@@ -248,14 +264,14 @@
                               (click)="openSessionModal(session)"
                               [class.substitute]="session.isSubstitute"
                               [class.highlighted-session]="isHighlighted(session)"
-                              [title]="'Xem chi tiết ca học: ' + session.classCode"
+                              [title]="'admin.timetable.viewSessionDetails' | translate: {code: session.classCode}"
                             >
                               <div class="session-box-header">
                                 <span class="session-shift-time">
                                   {{ session.startTime.substring(0, 5) }} - {{ session.endTime.substring(0, 5) }}
                                 </span>
                                 @if (session.isSubstitute) {
-                                  <span class="substitute-pill" title="Giảng viên dạy thay">[DT]</span>
+                                  <span class="substitute-pill" [title]="'teacher.scheduleSubstituteTitle' | translate">[DT]</span>
                                 }
                               </div>
                               <div class="session-class-code">{{ session.classCode }}</div>
@@ -264,18 +280,23 @@
                                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                   <circle cx="12" cy="7" r="4"></circle>
                                 </svg>
-                                {{ session.teacherName || 'Chưa phân công' }}
+                                {{ session.teacherName || ('admin.timetable.unassignedTeacher' | translate) }}
                               </div>
                               <div class="session-footer-meta">
-                                <span class="students-count">{{ session.currentStudents }}/{{ session.maxStudents }} hv</span>
+                                <span class="students-count">{{ session.currentStudents }}/{{ session.maxStudents }}
+                                  hv</span>
                                 @if (session.status === 'COMPLETED') {
-                                  <span class="status-indicator completed">Đã học</span>
+                                  <span
+                                    class="status-indicator completed">{{ 'admin.classManagement.studied' | translate }}</span>
                                 } @else if (session.status === 'CANCELLED') {
-                                  <span class="status-indicator cancelled">Nghỉ</span>
+                                  <span
+                                    class="status-indicator cancelled">{{ 'admin.timetable.cancelled' | translate }}</span>
                                 } @else if (hasSessionStarted(session.sessionDate, session.startTime)) {
-                                  <span class="status-indicator started">Đã bắt đầu</span>
+                                  <span
+                                    class="status-indicator started">{{ 'admin.classManagement.startedStatus' | translate }}</span>
                                 } @else {
-                                  <span class="status-indicator scheduled">Sắp tới</span>
+                                  <span
+                                    class="status-indicator scheduled">{{ 'admin.classManagement.upcoming' | translate }}</span>
                                 }
                               </div>
                             </div>
@@ -299,7 +320,9 @@
       <div class="modal-container modal-md" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div>
-            <div class="modal-sub">Chi Tiết Ca Học #{{ selectedSession()?.sessionNumber }}</div>
+            <div
+              class="modal-sub">{{ 'admin.timetable.sessionDetailsTitle' | translate: {number: selectedSession()?.sessionNumber} }}
+            </div>
             <h3>{{ selectedSession()?.classCode }} - {{ selectedSession()?.className }}</h3>
           </div>
           <button type="button" class="close-btn" (click)="closeSessionModal()">&times;</button>
@@ -308,65 +331,70 @@
         <div class="modal-body">
           <div class="session-detail-grid">
             <div class="detail-item">
-              <label>Khóa Học</label>
-              <div class="detail-val font-semibold">{{ selectedSession()?.courseCode }} - {{ selectedSession()?.courseName }}</div>
+              <label>{{ 'admin.timetable.course' | translate }}</label>
+              <div class="detail-val font-semibold">{{ selectedSession()?.courseCode }}
+                - {{ selectedSession()?.courseName }}
+              </div>
             </div>
 
             <div class="detail-item">
-              <label>Ngày Học</label>
+              <label>{{ 'admin.timetable.classDate' | translate }}</label>
               <div class="detail-val font-bold text-primary">{{ selectedSession()?.sessionDate }}</div>
             </div>
 
             <div class="detail-item">
-              <label>Khung Giờ Ca Học</label>
+              <label>{{ 'admin.timetable.timeSlot' | translate }}</label>
               <div class="detail-val font-bold">
                 {{ selectedSession()?.startTime?.substring(0, 5) }} - {{ selectedSession()?.endTime?.substring(0, 5) }}
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Phòng Học</label>
+              <label>{{ 'admin.timetable.classroom' | translate }}</label>
               <div class="detail-val">
                 <span class="badge-room">{{ selectedSession()?.classroomCode || 'Online/LiveKit' }}</span>
                 @if (selectedSession()?.campus) {
-                  <span class="badge-campus">({{ selectedSession()?.campus === 'CAU_GIAY' ? 'Cầu Giấy' : 'Bách Khoa' }})</span>
+                  <span
+                    class="badge-campus">({{ selectedSession()?.campus === 'CAU_GIAY' ? ('admin.timetable.campusCauGiay' | translate) : ('admin.timetable.campusBachKhoa' | translate) }}
+                    )</span>
                 }
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Giảng Viên Đứng Lớp</label>
+              <label>{{ 'admin.timetable.teacher' | translate }}</label>
               <div class="detail-val font-semibold">
-                {{ selectedSession()?.teacherName || 'Chưa phân công' }}
+                {{ selectedSession()?.teacherName || ('admin.timetable.unassignedTeacher' | translate) }}
                 @if (selectedSession()?.isSubstitute) {
-                  <span class="badge-sub-alert">[Giảng viên dạy thay]</span>
+                  <span class="badge-sub-alert">[{{ 'admin.timetable.substitute' | translate }}]</span>
                 }
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Sĩ Số & Tỷ Lệ</label>
+              <label>{{ 'admin.timetable.capacityRate' | translate }}</label>
               <div class="detail-val">
-                {{ selectedSession()?.currentStudents }} / {{ selectedSession()?.maxStudents }} học viên
+                {{ selectedSession()?.currentStudents }}
+                / {{ selectedSession()?.maxStudents }} {{ 'admin.classManagement.students' | translate }}
               </div>
             </div>
 
             <div class="detail-item">
-              <label>Trạng Thái Buổi Học</label>
+              <label>{{ 'admin.timetable.sessionStatus' | translate }}</label>
               <div class="detail-val">
                 @if (selectedSession()?.status === 'COMPLETED') {
-                  <span class="tag-status completed">Đã học hoàn tất</span>
+                  <span class="tag-status completed">{{ 'admin.timetable.completed' | translate }}</span>
                 } @else if (selectedSession()?.status === 'CANCELLED') {
-                  <span class="tag-status cancelled">Đã báo nghỉ ca</span>
+                  <span class="tag-status cancelled">{{ 'admin.timetable.sessionCancelled' | translate }}</span>
                 } @else {
-                  <span class="tag-status scheduled">Đang lên lịch (Scheduled)</span>
+                  <span class="tag-status scheduled">{{ 'admin.timetable.scheduled' | translate }}</span>
                 }
               </div>
             </div>
 
             @if (selectedSession()?.livekitRoomName) {
               <div class="detail-item full-width">
-                <label>Phòng Học Trực Tuyến (LiveKit)</label>
+                <label>{{ 'admin.timetable.onlineRoom' | translate }}</label>
                 <div class="detail-val">
                   <code>{{ selectedSession()?.livekitRoomName }}</code>
                 </div>
@@ -377,21 +405,21 @@
 
         <div class="modal-footer">
           <button type="button" class="btn-cancel" (click)="closeSessionModal()">
-            Đóng
+            {{ 'admin.btnClose' | translate }}
           </button>
           <button
             type="button"
             class="btn-coordinate"
             (click)="openCoordinationFromTimetable()"
           >
-            Điều Phối Ca Học &rsaquo;
+            {{ 'admin.timetable.coordinateSession' | translate }}
           </button>
           <a
             routerLink="/admin/classes"
             class="btn-view-class"
             (click)="closeSessionModal()"
           >
-            Mở Workspace Lớp Học &rsaquo;
+            {{ 'admin.timetable.openWorkspace' | translate }}
           </a>
         </div>
       </div>

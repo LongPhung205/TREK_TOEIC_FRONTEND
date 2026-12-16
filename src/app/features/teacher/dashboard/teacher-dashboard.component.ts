@@ -1,16 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { TeacherService } from '../../../core/services/teacher.service';
-import { AttendanceService } from '../../../core/services/attendance.service';
-import { TeacherDashboardOverview } from '../../../core/models/teacher.model';
-import { AtRiskStudent } from '../../../core/models/attendance.model';
-import { UserStateService } from '../../../core/services/user-state.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { ScheduledSession } from '../../../core/models/class-management.model';
+import {ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {RouterLink} from '@angular/router';
+import {forkJoin, of} from 'rxjs';
+import {catchError} from 'rxjs/operators';
+import {TeacherService} from '../../../core/services/teacher.service';
+import {AttendanceService} from '../../../core/services/attendance.service';
+import {TeacherDashboardOverview} from '../../../core/models/teacher.model';
+import {AtRiskStudent} from '../../../core/models/attendance.model';
+import {UserStateService} from '../../../core/services/user-state.service';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {ScheduledSession} from '../../../core/models/class-management.model';
 
 @Component({
   selector: 'app-teacher-dashboard',
@@ -23,12 +23,12 @@ import { ScheduledSession } from '../../../core/models/class-management.model';
 export class TeacherDashboardComponent implements OnInit, OnDestroy {
   private readonly teacherService = inject(TeacherService);
   private readonly attendanceService = inject(AttendanceService);
-  private readonly router = inject(Router);
   readonly userState = inject(UserStateService);
   readonly translationService = inject(TranslationService);
 
   readonly overview = signal<TeacherDashboardOverview | null>(null);
   readonly atRiskStudents = signal<AtRiskStudent[]>([]);
+  readonly showAtRiskStudents = signal(false);
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
   readonly showClassAlerts = signal(false);
@@ -49,7 +49,23 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
     if (this.classAlertTimer) clearInterval(this.classAlertTimer);
   }
 
-  toggleClassAlerts(): void { this.showClassAlerts.update(open => !open); }
+  toggleClassAlerts(): void {
+    this.showClassAlerts.update(open => !open);
+  }
+
+  toggleAtRiskStudents(): void {
+    this.showAtRiskStudents.update(open => !open);
+  }
+
+  classStatusKey(status: string): string {
+    const statusKeys: Record<string, string> = {
+      OPEN: 'teacher.classStatusOpen',
+      IN_PROGRESS: 'teacher.classStatusInProgress',
+      FULL: 'teacher.classStatusFull',
+      CLOSED: 'teacher.classStatusClosed'
+    };
+    return statusKeys[status] ?? 'teacher.classStatusUnknown';
+  }
 
   private isSessionInProgress(session: ScheduledSession, now: Date): boolean {
     if (session.status === 'COMPLETED' || session.status === 'CANCELLED') return false;
@@ -84,7 +100,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
   private loadAtRiskStudents(classIds: number[]): void {
     const calls = classIds.map((cid) =>
       this.attendanceService.getAtRiskStudents(cid).pipe(
-        catchError(() => of({ data: [] }))
+        catchError(() => of({data: []}))
       )
     );
 

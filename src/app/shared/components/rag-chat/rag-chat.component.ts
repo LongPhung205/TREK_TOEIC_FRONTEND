@@ -81,13 +81,16 @@ export class RagChatComponent {
   readonly isOpen = signal(false);
   readonly isOnLiveClassroom = signal(this.isLiveClassroomPath(this.router.url));
   readonly isOnAdminPage = signal(this.isAdminPagePath(this.router.url));
+  readonly isOnExamPage = signal(this.isExamPagePath(this.router.url));
+  readonly isOnExamResultOrReview = signal(this.isExamResultOrReviewPath(this.router.url));
   readonly question = signal('');
   readonly busy = signal(false);
   readonly messages = signal<RagMessage[]>([]);
   private readonly conversationId = signal<string | null>(null);
   readonly canUseChat = computed(() => {
     const role = this.userState.userRole();
-    return !this.isOnLiveClassroom() && !this.isOnAdminPage()
+    const hiddenDuringExam = this.isOnExamPage() && !this.isOnExamResultOrReview();
+    return !this.isOnLiveClassroom() && !this.isOnAdminPage() && !hiddenDuringExam
       && this.userState.isAuthenticated() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
   });
 
@@ -97,9 +100,13 @@ export class RagChatComponent {
       .subscribe(event => {
         const liveClassroom = this.isLiveClassroomPath(event.urlAfterRedirects);
         const adminPage = this.isAdminPagePath(event.urlAfterRedirects);
+        const examPage = this.isExamPagePath(event.urlAfterRedirects);
+        const examResultOrReview = this.isExamResultOrReviewPath(event.urlAfterRedirects);
         this.isOnLiveClassroom.set(liveClassroom);
         this.isOnAdminPage.set(adminPage);
-        const suppressed = liveClassroom || adminPage;
+        this.isOnExamPage.set(examPage);
+        this.isOnExamResultOrReview.set(examResultOrReview);
+        const suppressed = liveClassroom || adminPage || (examPage && !examResultOrReview);
         if (suppressed) this.isOpen.set(false);
       });
     this.launcher.prompts$
@@ -177,5 +184,15 @@ export class RagChatComponent {
   private isAdminPagePath(url: string): boolean {
     const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
     return pathname === '/admin' || pathname.startsWith('/admin/');
+  }
+
+  private isExamPagePath(url: string): boolean {
+    const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return pathname === '/exam' || pathname.startsWith('/exam/');
+  }
+
+  private isExamResultOrReviewPath(url: string): boolean {
+    const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return /^\/exam\/(?:result|review)\/[^/]+$/.test(pathname);
   }
 }

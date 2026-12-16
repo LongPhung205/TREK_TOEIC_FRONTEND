@@ -137,9 +137,23 @@
         <div class="tab-content">
           @if (activeSyllabusTab() === 'overview') {
             <div class="overview-box">
-              <p class="syllabus-desc">
-                {{ course()?.syllabus || ('course.defaultSyllabus' | translate:{ target: course()?.targetScore }) }}
-              </p>
+              @if (syllabusStages().length) {
+                <div class="syllabus-stages">
+                  @for (stage of syllabusStages(); track $index) {
+                    <article class="syllabus-stage">
+                      <span class="stage-week">{{ stage.week }}</span>
+                      <div class="stage-details">
+                        <h4>{{ stage.title }}</h4>
+                        <p>{{ stage.content }}</p>
+                      </div>
+                    </article>
+                  }
+                </div>
+              } @else {
+                <p class="syllabus-desc">
+                  {{ course()?.syllabus || ('course.defaultSyllabus' | translate:{ target: course()?.targetScore }) }}
+                </p>
+              }
               <div class="highlight-grid">
                 <div class="highlight-card">
                   <div class="hl-number">01</div>

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
+import {FormsModule} from '@angular/forms';
 import {
   AdminAttendanceApiService,
   CampusItem
@@ -9,12 +10,13 @@ import {
   AttendanceAdjustmentItem,
   AttendanceRecordDetail
 } from '../../../teacher/attendance/services/teacher-attendance-api.service';
-import { ReviewAdjustmentModalComponent } from '../modals/review-adjustment-modal.component';
+import {ReviewAdjustmentModalComponent} from '../modals/review-adjustment-modal.component';
+import {TranslationService} from '../../../../core/services/translation.service';
 
 @Component({
   selector: 'app-admin-attendance-monitor',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReviewAdjustmentModalComponent],
+  imports: [CommonModule, FormsModule, ReviewAdjustmentModalComponent, TranslatePipe],
   templateUrl: './admin-attendance-monitor.component.html',
   styleUrls: ['./admin-attendance-monitor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -22,6 +24,7 @@ import { ReviewAdjustmentModalComponent } from '../modals/review-adjustment-moda
 export class AdminAttendanceMonitorComponent implements OnInit {
 
   private readonly apiService = inject(AdminAttendanceApiService);
+  private readonly translationService = inject(TranslationService);
 
   readonly activeTab = signal<'records' | 'adjustments'>('records');
   readonly isLoading = signal<boolean>(false);
@@ -37,6 +40,7 @@ export class AdminAttendanceMonitorComponent implements OnInit {
   selectedStatus = '';
   fromDate = '';
   toDate = '';
+  searchTerm = '';
 
   // Records Page
   readonly records = signal<AttendanceRecordDetail[]>([]);
@@ -53,8 +57,11 @@ export class AdminAttendanceMonitorComponent implements OnInit {
 
   // Selected adjustment for modal
   readonly selectedAdjustmentForReview = signal<AttendanceAdjustmentItem | null>(null);
+  readonly selectedRecord = signal<AttendanceRecordDetail | null>(null);
 
   ngOnInit(): void {
+    const today = new Date();
+    this.fromDate = this.toDate = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
     this.loadCampuses();
     this.loadRecords();
     this.loadAdjustments();
@@ -63,7 +70,8 @@ export class AdminAttendanceMonitorComponent implements OnInit {
   loadCampuses(): void {
     this.apiService.getAllCampuses().subscribe({
       next: (res) => this.campuses.set(res.data || []),
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
@@ -91,7 +99,7 @@ export class AdminAttendanceMonitorComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err?.error?.message || 'Không thể tải dữ liệu chấm công');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.attendanceMonitor.loadError'));
         this.isLoading.set(false);
       }
     });
@@ -106,13 +114,56 @@ export class AdminAttendanceMonitorComponent implements OnInit {
           this.adjTotalElements.set(res.data.totalElements);
         }
       },
-      error: () => {}
+      error: () => {
+      }
     });
   }
 
   onFilterSubmit(): void {
     this.currentPage.set(0);
     this.loadRecords();
+  }
+
+  get visibleRecords(): AttendanceRecordDetail[] {
+    const query = this.searchTerm.trim().toLocaleLowerCase();
+    if (!query) return this.records();
+    return this.records().filter((record) =>
+      [record.teacherName, record.shiftCode, record.campusName, String(record.teacherId)]
+        .some((value) => value?.toLocaleLowerCase().includes(query))
+    );
+  }
+
+  get completedCount(): number {
+    return this.records().filter((record) => Boolean(record.checkInTime && record.checkOutTime)).length;
+  }
+
+  get inProgressCount(): number {
+    return this.records().filter((record) => Boolean(record.checkInTime && !record.checkOutTime)).length;
+  }
+
+  get unmarkedCount(): number {
+    return this.records().filter((record) => !record.checkInTime).length;
+  }
+
+  get fullyVerifiedCount(): number {
+    return this.records().filter((record) => record.checkInUserVerified && record.gpsStatus === 'IN_RANGE' && record.networkStatus === 'MATCHED').length;
+  }
+
+  get alertCount(): number {
+    return this.records().filter((record) => ['INVALID', 'MISSED_CHECKOUT', 'EARLY_DEPARTURE'].includes(record.attendanceStatus)).length;
+  }
+
+  setStatusFilter(status: string): void {
+    this.selectedStatus = status;
+    this.onFilterSubmit();
+  }
+
+  refreshRecords(): void {
+    this.loadRecords();
+  }
+
+  openRecord(record: AttendanceRecordDetail): void {
+    this.selectedRecord.set(record);
   }
 
   onResetFilter(): void {
@@ -148,7 +199,7 @@ export class AdminAttendanceMonitorComponent implements OnInit {
 
   onAdjustmentResolved(): void {
     this.selectedAdjustmentForReview.set(null);
-    this.successMessage.set('Đã cập nhật trạng thái đơn giải trình và tự động đồng bộ giờ công');
+    this.successMessage.set(this.translationService.translate('admin.attendanceMonitor.adjustmentResolved'));
     this.loadAdjustments();
     this.loadRecords();
     setTimeout(() => this.successMessage.set(null), 5000);
@@ -170,25 +221,32 @@ export class AdminAttendanceMonitorComponent implements OnInit {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
-        this.successMessage.set('Xuất báo cáo Excel thành công');
+        this.successMessage.set(this.translationService.translate('admin.attendanceMonitor.exportSuccess'));
         setTimeout(() => this.successMessage.set(null), 4000);
       },
       error: () => {
         this.isExporting.set(false);
-        this.errorMessage.set('Có lỗi xảy ra khi xuất báo cáo Excel');
+        this.errorMessage.set(this.translationService.translate('admin.attendanceMonitor.exportError'));
       }
     });
   }
 
   getAttendanceStatusLabel(status: string): string {
     switch (status) {
-      case 'VALID': return 'Đúng giờ';
-      case 'LATE': return 'Đi muộn';
-      case 'EARLY_DEPARTURE': return 'Về sớm';
-      case 'MISSED_CHECKOUT': return 'Thiếu Checkout';
-      case 'INVALID': return 'Không hợp lệ';
-      case 'PENDING': return 'Đang xử lý';
-      default: return status;
+      case 'VALID':
+        return this.translationService.translate('admin.attendanceMonitor.valid');
+      case 'LATE':
+        return this.translationService.translate('admin.attendanceMonitor.late');
+      case 'EARLY_DEPARTURE':
+        return this.translationService.translate('admin.attendanceMonitor.early');
+      case 'MISSED_CHECKOUT':
+        return this.translationService.translate('admin.attendanceMonitor.missedCheckout');
+      case 'INVALID':
+        return this.translationService.translate('admin.attendanceMonitor.invalid');
+      case 'PENDING':
+        return this.translationService.translate('admin.attendanceMonitor.processing');
+      default:
+        return status;
     }
   }
 }

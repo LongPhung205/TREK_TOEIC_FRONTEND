@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { ClassroomService } from '../../../core/services/classroom.service';
+import {ChangeDetectionStrategy, Component, OnInit, computed, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
+import {ClassroomService} from '../../../core/services/classroom.service';
 import {
   CampusItem,
   Classroom,
@@ -15,8 +15,8 @@ import {
   UpdateCampusRequest,
   UpdateClassroomRequest
 } from '../../../core/models/classroom.model';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import {TranslationService} from '../../../core/services/translation.service';
+import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
 interface EquipmentOption {
   code: string;
@@ -73,7 +73,8 @@ export class AdminClassroomsComponent implements OnInit {
 
   // Grouped Campus Sections (Card Grid architecture)
   readonly campusSections = computed(() => {
-    const campusList = this.campuses();
+    const selectedCampus = this.campusFilter();
+    const campusList = this.campuses().filter(campus => selectedCampus === 'ALL' || campus.code === selectedCampus);
     const roomList = this.classrooms();
     const collapsedMap = this.collapsedCampuses();
 
@@ -169,6 +170,9 @@ export class AdminClassroomsComponent implements OnInit {
   formCampusAddress = '';
   formCampusPhone = '';
   formCampusStatus: 'ACTIVE' | 'INACTIVE' = 'ACTIVE';
+  formCampusImageUrl = '';
+  readonly campusImagePreview = signal<string | null>(null);
+  readonly isCampusImageUploading = signal(false);
 
   // Modal Delete Campus
   readonly isDeleteCampusModalOpen = signal<boolean>(false);
@@ -178,13 +182,13 @@ export class AdminClassroomsComponent implements OnInit {
 
   // Standard Equipment List
   readonly availableEquipment: EquipmentOption[] = [
-    { code: 'PROJECTOR', label: 'Máy chiếu / Màn LED' },
-    { code: 'SOUND_SYSTEM', label: 'Hệ thống âm thanh' },
-    { code: 'AIR_CONDITIONER', label: 'Điều hòa 2 chiều' },
-    { code: 'CAMERA_360', label: 'Camera góc rộng 360' },
-    { code: 'MIC_WIRELESS', label: 'Micro không dây' },
-    { code: 'LIVEKIT_SERVER', label: 'LiveKit Media Server' },
-    { code: 'RECORDING_BOT', label: 'Bot ghi hình bài giảng' }
+    {code: 'PROJECTOR', label: 'admin.classroomManagement.equipmentProjector'},
+    {code: 'SOUND_SYSTEM', label: 'admin.classroomManagement.equipmentSound'},
+    {code: 'AIR_CONDITIONER', label: 'admin.classroomManagement.equipmentAirConditioner'},
+    {code: 'CAMERA_360', label: 'admin.classroomManagement.equipmentCamera'},
+    {code: 'MIC_WIRELESS', label: 'admin.classroomManagement.equipmentMic'},
+    {code: 'LIVEKIT_SERVER', label: 'admin.classroomManagement.equipmentLivekit'},
+    {code: 'RECORDING_BOT', label: 'admin.classroomManagement.equipmentRecording'}
   ];
 
   ngOnInit(): void {
@@ -240,6 +244,8 @@ export class AdminClassroomsComponent implements OnInit {
     this.formCampusAddress = '';
     this.formCampusPhone = '';
     this.formCampusStatus = 'ACTIVE';
+    this.formCampusImageUrl = '';
+    this.campusImagePreview.set(null);
 
     this.isCampusModalOpen.set(true);
   }
@@ -254,6 +260,8 @@ export class AdminClassroomsComponent implements OnInit {
     this.formCampusAddress = campus.address || '';
     this.formCampusPhone = campus.phone || '';
     this.formCampusStatus = campus.status;
+    this.formCampusImageUrl = campus.imageUrl || '';
+    this.campusImagePreview.set(campus.imageUrl || null);
 
     this.isCampusModalOpen.set(true);
   }
@@ -263,17 +271,60 @@ export class AdminClassroomsComponent implements OnInit {
     this.campusModalError.set(null);
   }
 
+  onCampusImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      this.campusModalError.set(this.translationService.translate('admin.classroomManagement.imageInvalid'));
+      input.value = '';
+      return;
+    }
+
+    this.campusModalError.set(null);
+    this.isCampusImageUploading.set(true);
+    const objectUrl = URL.createObjectURL(file);
+    this.campusImagePreview.set(objectUrl);
+    this.classroomService.uploadCampusImage(file).subscribe({
+      next: response => {
+        URL.revokeObjectURL(objectUrl);
+        this.formCampusImageUrl = response.data || '';
+        this.campusImagePreview.set(this.formCampusImageUrl || null);
+        this.isCampusImageUploading.set(false);
+        input.value = '';
+      },
+      error: error => {
+        URL.revokeObjectURL(objectUrl);
+        this.campusImagePreview.set(this.formCampusImageUrl || null);
+        this.campusModalError.set(error.error?.message || this.translationService.translate('admin.classroomManagement.imageUploadError'));
+        this.isCampusImageUploading.set(false);
+        input.value = '';
+      }
+    });
+  }
+
+  removeCampusImage(): void {
+    this.formCampusImageUrl = '';
+    this.campusImagePreview.set(null);
+  }
+
+  getCampusImage(campusCode: string): string | null {
+    return this.campuses().find(campus => campus.code === campusCode)?.imageUrl || null;
+  }
+
   submitCampusModal(): void {
     const name = this.formCampusName.trim();
     if (!name) {
-      this.campusModalError.set('Vui lòng nhập tên cơ sở đào tạo');
+      this.campusModalError.set(this.translationService.translate('admin.classroomManagement.campusNameRequired'));
       return;
     }
 
     if (!this.isCampusEditing()) {
       const code = this.formCampusCode.trim().toUpperCase();
       if (!code) {
-        this.campusModalError.set('Vui lòng nhập mã cơ sở (VD: CAU_GIAY, MY_DINH)');
+        this.campusModalError.set(this.translationService.translate('admin.classroomManagement.campusCodeRequired'));
         return;
       }
 
@@ -285,6 +336,7 @@ export class AdminClassroomsComponent implements OnInit {
         name,
         address: this.formCampusAddress.trim() || undefined,
         phone: this.formCampusPhone.trim() || undefined,
+        imageUrl: this.formCampusImageUrl,
         status: this.formCampusStatus
       };
 
@@ -292,13 +344,13 @@ export class AdminClassroomsComponent implements OnInit {
         next: res => {
           this.isCampusSubmitting.set(false);
           this.closeCampusModal();
-          this.successMessage.set(`Tạo mới cơ sở "${res.data?.name}" thành công`);
+          this.successMessage.set(this.translationService.translate('admin.classroomManagement.createCampusSuccess', {name: res.data?.name}));
           this.loadCampuses();
           this.loadStats();
         },
         error: err => {
           this.isCampusSubmitting.set(false);
-          this.campusModalError.set(err.error?.message || 'Có lỗi xảy ra khi tạo mới cơ sở');
+          this.campusModalError.set(err.error?.message || this.translationService.translate('admin.classroomManagement.createCampusError'));
         }
       });
     } else {
@@ -312,6 +364,7 @@ export class AdminClassroomsComponent implements OnInit {
         name,
         address: this.formCampusAddress.trim() || undefined,
         phone: this.formCampusPhone.trim() || undefined,
+        imageUrl: this.formCampusImageUrl,
         status: this.formCampusStatus
       };
 
@@ -319,13 +372,13 @@ export class AdminClassroomsComponent implements OnInit {
         next: res => {
           this.isCampusSubmitting.set(false);
           this.closeCampusModal();
-          this.successMessage.set(`Cập nhật cơ sở "${res.data?.name}" thành công`);
+          this.successMessage.set(this.translationService.translate('admin.classroomManagement.updateCampusSuccess', {name: res.data?.name}));
           this.loadCampuses();
           this.loadClassrooms();
         },
         error: err => {
           this.isCampusSubmitting.set(false);
-          this.campusModalError.set(err.error?.message || 'Có lỗi xảy ra khi cập nhật cơ sở');
+          this.campusModalError.set(err.error?.message || this.translationService.translate('admin.classroomManagement.updateCampusError'));
         }
       });
     }
@@ -361,13 +414,13 @@ export class AdminClassroomsComponent implements OnInit {
       next: () => {
         this.isCampusDeleting.set(false);
         this.closeDeleteCampusModal();
-        this.successMessage.set(`Đã xóa cơ sở "${campus.name}" thành công`);
+        this.successMessage.set(this.translationService.translate('admin.classroomManagement.deleteCampusSuccess', {name: campus.name}));
         this.loadCampuses();
         this.loadStats();
       },
       error: err => {
         this.isCampusDeleting.set(false);
-        this.deleteCampusError.set(err.error?.message || 'Không thể xóa cơ sở đào tạo');
+        this.deleteCampusError.set(err.error?.message || this.translationService.translate('admin.classroomManagement.deleteCampusError'));
       }
     });
   }
@@ -415,7 +468,7 @@ export class AdminClassroomsComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: () => {
-        this.errorMessage.set('Không thể tải danh sách phòng học');
+        this.errorMessage.set(this.translationService.translate('admin.classroomManagement.loadRoomsError'));
         this.isLoading.set(false);
       }
     });
@@ -500,12 +553,15 @@ export class AdminClassroomsComponent implements OnInit {
         if (res.code === 1000 && res.data) {
           this.classrooms.update(list => list.map(r => r.id === room.id ? res.data : r));
           this.loadStats();
-          this.successMessage.set(`Đã đổi trạng thái phòng ${room.code} sang "${newStatus === 'AVAILABLE' ? 'Khả dụng' : 'Đang bảo trì'}"`);
+          this.successMessage.set(this.translationService.translate('admin.classroomManagement.roomStatusSuccess', {
+            code: room.code,
+            status: this.translationService.translate(newStatus === 'AVAILABLE' ? 'admin.classroomManagement.available' : 'admin.classroomManagement.maintenance')
+          }));
           setTimeout(() => this.successMessage.set(null), 3000);
         }
       },
       error: err => {
-        this.errorMessage.set(err?.error?.message || 'Không thể đổi trạng thái phòng học');
+        this.errorMessage.set(err?.error?.message || this.translationService.translate('admin.classroomManagement.roomStatusError'));
         setTimeout(() => this.errorMessage.set(null), 4000);
       }
     });
@@ -545,17 +601,17 @@ export class AdminClassroomsComponent implements OnInit {
 
   submitModal(): void {
     if (!this.formCode.trim()) {
-      this.modalError.set('Vui lòng nhập mã phòng học');
+      this.modalError.set(this.translationService.translate('admin.classroomManagement.roomCodeRequired'));
       return;
     }
 
     if (!this.formCampus) {
-      this.modalError.set('Vui lòng chọn cơ sở đào tạo');
+      this.modalError.set(this.translationService.translate('admin.classroomManagement.roomCampusRequired'));
       return;
     }
 
     if (this.formCapacity <= 0 || this.formCapacity > 500) {
-      this.modalError.set('Sức chứa phòng học phải từ 1 đến 500');
+      this.modalError.set(this.translationService.translate('admin.classroomManagement.roomCapacityRange'));
       return;
     }
 
@@ -577,14 +633,14 @@ export class AdminClassroomsComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.closeModal();
-          this.successMessage.set(`Cập nhật phòng học ${res.data?.code} thành công`);
+          this.successMessage.set(this.translationService.translate('admin.classroomManagement.updateRoomSuccess', {code: res.data?.code}));
           this.loadStats();
           this.loadClassrooms();
           this.loadCampuses();
         },
         error: err => {
           this.isSubmitting.set(false);
-          this.modalError.set(err.error?.message || 'Có lỗi xảy ra khi cập nhật phòng học');
+          this.modalError.set(err.error?.message || this.translationService.translate('admin.classroomManagement.updateRoomError'));
         }
       });
     } else {
@@ -600,14 +656,14 @@ export class AdminClassroomsComponent implements OnInit {
         next: res => {
           this.isSubmitting.set(false);
           this.closeModal();
-          this.successMessage.set(`Tạo mới phòng học ${res.data?.code} thành công`);
+          this.successMessage.set(this.translationService.translate('admin.classroomManagement.createRoomSuccess', {code: res.data?.code}));
           this.loadStats();
           this.loadClassrooms();
           this.loadCampuses();
         },
         error: err => {
           this.isSubmitting.set(false);
-          this.modalError.set(err.error?.message || 'Có lỗi xảy ra khi tạo phòng học');
+          this.modalError.set(err.error?.message || this.translationService.translate('admin.classroomManagement.createRoomError'));
         }
       });
     }
@@ -632,14 +688,14 @@ export class AdminClassroomsComponent implements OnInit {
       next: () => {
         this.isDeleting.set(false);
         this.closeDeleteModal();
-        this.successMessage.set(`Đã xóa phòng học ${room.code} thành công`);
+        this.successMessage.set(this.translationService.translate('admin.classroomManagement.deleteRoomSuccess', {code: room.code}));
         this.loadStats();
         this.loadClassrooms();
         this.loadCampuses();
       },
       error: err => {
         this.isDeleting.set(false);
-        this.errorMessage.set(err.error?.message || 'Không thể xóa phòng học');
+        this.errorMessage.set(err.error?.message || this.translationService.translate('admin.classroomManagement.deleteRoomError'));
       }
     });
   }
@@ -666,9 +722,9 @@ export class AdminClassroomsComponent implements OnInit {
     }
     switch (campusCode) {
       case 'CAU_GIAY':
-        return 'Cơ sở Cầu Giấy';
+        return this.translationService.translate('admin.classroomManagement.campusCauGiayLabel');
       case 'BACH_KHOA':
-        return 'Cơ sở Bách Khoa';
+        return this.translationService.translate('admin.classroomManagement.campusBachKhoaLabel');
       default:
         return campusCode;
     }
@@ -677,11 +733,11 @@ export class AdminClassroomsComponent implements OnInit {
   getRoomTypeLabel(type: RoomType): string {
     switch (type) {
       case 'OFFLINE':
-        return 'Trực tiếp (Offline)';
+        return this.translationService.translate('admin.classroomManagement.offline');
       case 'ONLINE':
-        return 'Trực tuyến (Online)';
+        return this.translationService.translate('admin.classroomManagement.online');
       case 'HYBRID':
-        return 'Kết hợp (Hybrid)';
+        return this.translationService.translate('admin.classroomManagement.hybrid');
       default:
         return type;
     }
@@ -689,7 +745,7 @@ export class AdminClassroomsComponent implements OnInit {
 
   getEquipmentLabel(code: string): string {
     const opt = this.availableEquipment.find(e => e.code === code);
-    return opt ? opt.label : code;
+    return opt ? this.translationService.translate(opt.label) : code;
   }
 
   clearAlerts(): void {

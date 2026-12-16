@@ -1,31 +1,109 @@
-<app-header />
+<app-header/>
+
 <main class="google-link-page">
-  <section class="google-link-card">
-    <span class="material-symbols-outlined google-link-icon" aria-hidden="true">mark_email_read</span>
-    <h1>{{ 'auth.googleLinkTitle' | translate }}</h1>
-    <p>{{ 'auth.googleLinkInstructions' | translate }}</p>
-    @if (maskedEmail()) {
-      <p class="masked-email">{{ maskedEmail() }}</p>
-    }
-    @if (errorMessage()) {
-      <div class="link-error" role="alert">{{ errorMessage() }}</div>
-    }
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <label for="google-link-otp">{{ 'auth.otpCode' | translate }}</label>
-      <input id="google-link-otp" type="text" inputmode="numeric" autocomplete="one-time-code"
-        maxlength="6" formControlName="otp" [placeholder]="'auth.otpPlaceholder' | translate" />
-      @if (form.controls.otp.touched && form.controls.otp.invalid) {
-        <small class="field-error">{{ 'auth.googleOtpFormat' | translate }}</small>
-      }
-      <label class="remember-row">
-        <input type="checkbox" formControlName="rememberMe" />
-        <span>{{ 'auth.rememberMe' | translate }}</span>
-      </label>
-      <button type="submit" [disabled]="isLoading()">
-        {{ (isLoading() ? 'auth.googleLinkVerifying' : 'auth.googleLinkConfirm') | translate }}
-      </button>
-    </form>
-    <a routerLink="/auth/login">{{ 'auth.backToLogin' | translate }}</a>
-  </section>
+  <div class="google-link-container">
+    <div class="google-link-card">
+      <section class="google-link-hero" aria-hidden="true">
+        <img
+          src="images/auth-reset-password-mascot.webp"
+          alt=""
+          class="google-link-mascot"
+          width="480"
+          height="480"
+          decoding="async"
+        />
+        <div class="hero-security-badge">
+          <span class="material-symbols-outlined">verified_user</span>
+          <span>{{ 'auth.sslShieldNotice' | translate }}</span>
+        </div>
+      </section>
+
+      <section class="google-link-form-panel">
+        <div class="google-link-content">
+          <div class="security-header-row">
+            <span class="security-pill">
+              <span class="material-symbols-outlined">verified_user</span>
+              {{ 'auth.securityPillLastStep' | translate }}
+            </span>
+            <span class="step-counter">{{ 'auth.stepCounter2of2' | translate }}</span>
+          </div>
+
+          <div class="google-link-heading">
+            <h1>{{ 'auth.googleLinkTitle' | translate }}</h1>
+            <p>{{ 'auth.googleLinkInstructions' | translate }}</p>
+            @if (maskedEmail()) {
+              <span class="masked-email">
+                <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                {{ maskedEmail() }}
+              </span>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <div class="auth-alert alert-error" role="alert">
+              <span class="material-symbols-outlined" aria-hidden="true">error</span>
+              <span>{{ errorMessage() }}</span>
+            </div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="google-link-form">
+            <div class="otp-cluster-container">
+              <label for="google-link-otp-0">{{ 'auth.otpCode' | translate }}</label>
+              <div class="otp-digit-matrix" (paste)="onDigitPaste($event)">
+                @for (digit of digits(); track $index) {
+                  <input
+                    id="google-link-otp-{{ $index }}"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="1"
+                    [value]="digit"
+                    (input)="onDigitInput($event, $index)"
+                    (keydown)="onDigitKeyDown($event, $index)"
+                    class="otp-digit-input"
+                    [class.digit-filled]="digit.length > 0"
+                    [class.digit-invalid]="form.controls.otp.touched && form.controls.otp.invalid"
+                    [attr.aria-label]="('auth.otpDigitAriaLabel' | translate) + ' ' + ($index + 1)"
+                  />
+                }
+              </div>
+              @if (form.controls.otp.touched && form.controls.otp.invalid) {
+                <small class="field-error">{{ 'auth.googleOtpFormat' | translate }}</small>
+              }
+              <p class="otp-hint-text">
+                <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                <span>{{ 'auth.otpInputHint' | translate }}</span>
+              </p>
+            </div>
+
+            <label class="remember-row">
+              <input type="checkbox" formControlName="rememberMe"/>
+              <span>{{ 'auth.rememberMe' | translate }}</span>
+            </label>
+
+            <button
+              type="submit"
+              class="submit-action-btn"
+              [disabled]="isLoading() || form.controls.otp.value.length !== 6"
+            >
+              @if (isLoading()) {
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span>{{ 'auth.googleLinkVerifying' | translate }}</span>
+              } @else {
+                <span>{{ 'auth.googleLinkConfirm' | translate }}</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              }
+            </button>
+          </form>
+
+          <a routerLink="/auth/login" class="back-to-login">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            {{ 'auth.backToLogin' | translate }}
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
-<app-footer />
+
+<app-footer/>

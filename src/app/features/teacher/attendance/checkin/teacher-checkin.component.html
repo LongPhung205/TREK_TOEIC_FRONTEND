@@ -2,9 +2,9 @@
   <!-- PAGE HEADER -->
   <div class="page-header">
     <div class="header-left">
-      <div class="badge-role">GIẢNG VIÊN</div>
-      <h1 class="page-title">Chấm công & Điểm danh Ca dạy</h1>
-      <p class="page-sub">Hệ thống xác thực 5 tầng bảo mật: JWT, WebAuthn Passkey (PIN/Sinh trắc), GPS Geofencing, Network IP</p>
+      <div class="badge-role">{{ 'teacher.checkin.role' | translate }}</div>
+      <h1 class="page-title">{{ 'teacher.checkin.title' | translate }}</h1>
+      <p class="page-sub">{{ 'teacher.checkin.subtitle' | translate }}</p>
     </div>
     <div class="header-actions">
       <a routerLink="/teacher/attendance/passkey" class="btn-action btn-outline">
@@ -12,14 +12,14 @@
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
-        <span>Quản lý Passkey ({{ credentials().length }})</span>
+        <span>{{ 'teacher.checkin.managePasskeys' | translate:{count: credentials().length} }}</span>
       </a>
       <a routerLink="/teacher/attendance/history" class="btn-action btn-outline">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        <span>Lịch sử & Giải trình</span>
+        <span>{{ 'teacher.checkin.history' | translate }}</span>
       </a>
     </div>
   </div>
@@ -59,9 +59,9 @@
         </svg>
       </div>
       <div class="card-content">
-        <span class="card-label">1. Phiên làm việc JWT</span>
-        <strong class="card-value">{{ userState.userFullName() || 'Giảng viên' }}</strong>
-        <span class="badge badge-success">Đã xác thực</span>
+        <span class="card-label">{{ 'teacher.checkin.jwtSession' | translate }}</span>
+        <strong class="card-value">{{ userState.userFullName() || ('teacher.checkin.teacher' | translate) }}</strong>
+        <span class="badge badge-success">{{ 'teacher.checkin.authenticated' | translate }}</span>
       </div>
     </div>
 
@@ -74,12 +74,14 @@
         </svg>
       </div>
       <div class="card-content">
-        <span class="card-label">2. Khóa bảo mật Passkey</span>
-        <strong class="card-value">{{ credentials().length }} thiết bị đã gắn</strong>
+        <span class="card-label">{{ 'teacher.checkin.passkeySecurity' | translate }}</span>
+        <strong
+          class="card-value">{{ 'teacher.checkin.devicesAttached' | translate:{count: credentials().length} }}</strong>
         @if (credentials().length > 0) {
-          <span class="badge badge-success">Sẵn sàng (Yubico FIDO2)</span>
+          <span class="badge badge-success">{{ 'teacher.checkin.passkeyReady' | translate }}</span>
         } @else {
-          <a routerLink="/teacher/attendance/passkey" class="badge badge-warning">Tạo Passkey ngay</a>
+          <a routerLink="/teacher/attendance/passkey"
+             class="badge badge-warning">{{ 'teacher.checkin.createPasskey' | translate }}</a>
         }
       </div>
     </div>
@@ -93,8 +95,9 @@
       </div>
       <div class="card-content">
         <div class="card-header-line">
-          <span class="card-label">3. Định vị GPS Geofence</span>
-          <button class="btn-refresh" (click)="requestGpsLocation()" title="Lấy lại vị trí">
+          <span class="card-label">{{ 'teacher.checkin.gpsGeofence' | translate }}</span>
+          <button class="btn-refresh" (click)="requestGpsLocation()"
+                  [title]="'teacher.checkin.refreshLocation' | translate">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M23 4v6h-6"></path>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -102,11 +105,13 @@
           </button>
         </div>
         @if (currentLat()) {
-          <strong class="card-value coords">{{ currentLat() | number:'1.4-4' }}, {{ currentLng() | number:'1.4-4' }}</strong>
-          <span class="badge badge-success">Sai số ±{{ currentAccuracy() }}m</span>
+          <strong class="card-value coords">{{ currentLat() | number:'1.4-4' }}
+            , {{ currentLng() | number:'1.4-4' }}</strong>
+          <span
+            class="badge badge-success">{{ 'teacher.checkin.gpsAccuracy' | translate:{accuracy: currentAccuracy()} }}</span>
         } @else {
-          <strong class="card-value text-muted">Chưa có vị trí</strong>
-          <span class="badge badge-danger">{{ gpsError() || 'Đang lấy vị trí...' }}</span>
+          <strong class="card-value text-muted">{{ 'teacher.checkin.noLocation' | translate }}</strong>
+          <span class="badge badge-danger">{{ gpsError() || ('teacher.checkin.gettingLocation' | translate) }}</span>
         }
       </div>
     </div>
@@ -122,9 +127,9 @@
         </svg>
       </div>
       <div class="card-content">
-        <span class="card-label">4. Kết nối Mạng</span>
-        <strong class="card-value">Hạ tầng trung tâm</strong>
-        <span class="badge badge-info">Kiểm tra Client IP</span>
+        <span class="card-label">{{ 'teacher.checkin.network' | translate }}</span>
+        <strong class="card-value">{{ 'teacher.checkin.networkInfrastructure' | translate }}</strong>
+        <span class="badge badge-info">{{ 'teacher.checkin.clientIpCheck' | translate }}</span>
       </div>
     </div>
   </div>
@@ -132,20 +137,20 @@
   <!-- SHIFTS SECTION -->
   <div class="shifts-section">
     <div class="section-header">
-      <h2 class="section-title">Danh sách ca dạy hôm nay</h2>
+      <h2 class="section-title">{{ 'teacher.checkin.todayShifts' | translate }}</h2>
       <button class="btn-refresh-text" (click)="loadData()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M23 4v6h-6"></path>
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
         </svg>
-        <span>Làm mới ca dạy</span>
+        <span>{{ 'teacher.checkin.refreshShifts' | translate }}</span>
       </button>
     </div>
 
     @if (isLoading()) {
       <div class="loading-state">
         <div class="spinner"></div>
-        <p>Đang tải thông tin ca dạy...</p>
+        <p>{{ 'teacher.checkin.loadingShifts' | translate }}</p>
       </div>
     } @else if (shifts().length === 0) {
       <div class="empty-state">
@@ -157,13 +162,14 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
         </div>
-        <h3>Hôm nay bạn không có ca dạy nào</h3>
-        <p>Lịch giảng dạy phân công theo thời khóa biểu sẽ xuất hiện tự động tại đây.</p>
+        <h3>{{ 'teacher.checkin.noShiftsTitle' | translate }}</h3>
+        <p>{{ 'teacher.checkin.noShiftsDescription' | translate }}</p>
       </div>
     } @else {
       <div class="shifts-grid">
         @for (shift of shifts(); track shift.id) {
-          <div class="shift-card" [class.in-progress]="shift.shiftStatus === 'IN_PROGRESS'" [class.completed]="shift.shiftStatus === 'COMPLETED'">
+          <div class="shift-card" [class.in-progress]="shift.shiftStatus === 'IN_PROGRESS'"
+               [class.completed]="shift.shiftStatus === 'COMPLETED'">
             <div class="card-top">
               <div class="shift-code-tag">{{ shift.shiftCode }}</div>
               <div class="top-status-group">
@@ -171,7 +177,7 @@
                   <span class="badge-notice">{{ getCheckInWindowNotice(shift) }}</span>
                 }
                 <span class="status-pill" [ngClass]="shift.shiftStatus.toLowerCase()">
-                  {{ shift.shiftStatus === 'SCHEDULED' ? 'Chưa bắt đầu' : (shift.shiftStatus === 'IN_PROGRESS' ? 'Đang diễn ra' : 'Đã kết thúc') }}
+                  {{ getShiftStatusLabel(shift.shiftStatus) }}
                 </span>
               </div>
             </div>
@@ -188,18 +194,20 @@
                   <span class="class-text">
                     <strong>{{ shift.className || shift.classCode }}</strong>
                     @if (shift.sessionNumber) {
-                      <span class="session-badge">Buổi {{ shift.sessionNumber }}</span>
+                      <span
+                        class="session-badge">{{ 'teacher.checkin.session' | translate:{number: shift.sessionNumber} }}</span>
                     }
                   </span>
                 </div>
               }
-              
+
               <div class="info-row">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
-                <span>{{ shift.scheduledStartTime | date:'HH:mm' }} – {{ shift.scheduledEndTime | date:'HH:mm' }} ({{ shift.scheduledStartTime | date:'dd/MM/yyyy' }})</span>
+                <span>{{ shift.scheduledStartTime | date:'HH:mm' }} – {{ shift.scheduledEndTime | date:'HH:mm' }}
+                  ({{ shift.scheduledStartTime | date:'dd/MM/yyyy' }})</span>
               </div>
 
               <div class="info-row">
@@ -210,9 +218,10 @@
                 <span>
                   {{ shift.campusName }}
                   @if (calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude) !== null) {
-                    <strong [class.text-danger]="calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude)! > (shift.geofenceRadiusMeters || 50)">
-                      — Cách {{ calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude) }}m
-                      (Tối đa {{ shift.geofenceRadiusMeters || 50 }}m)
+                    <strong
+                      [class.text-danger]="calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude)! > (shift.geofenceRadiusMeters || 50)">
+                      — {{ 'teacher.checkin.distance' | translate:{distance: calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude)} }}
+                      ({{ 'teacher.checkin.maxDistance' | translate:{distance: shift.geofenceRadiusMeters || 50} }})
                     </strong>
                   }
                 </span>
@@ -222,17 +231,18 @@
               @if (shift.attendanceRecord) {
                 <div class="attendance-summary-box">
                   <div class="summary-line">
-                    <span class="label">Check-in:</span>
+                    <span class="label">{{ 'teacher.checkin.checkIn' | translate }}:</span>
                     <strong>{{ shift.attendanceRecord.checkInTime | date:'HH:mm:ss' }}</strong>
                     <span class="status-tag" [ngClass]="shift.attendanceRecord.attendanceStatus.toLowerCase()">
-                      {{ shift.attendanceRecord.attendanceStatus === 'VALID' ? 'Đúng giờ' : shift.attendanceRecord.attendanceStatus }}
+                      {{ getAttendanceStatusLabel(shift.attendanceRecord.attendanceStatus) }}
                     </span>
                   </div>
                   @if (shift.attendanceRecord.checkOutTime) {
                     <div class="summary-line">
-                      <span class="label">Check-out:</span>
+                      <span class="label">{{ 'teacher.checkin.checkOut' | translate }}:</span>
                       <strong>{{ shift.attendanceRecord.checkOutTime | date:'HH:mm:ss' }}</strong>
-                      <span class="hours">({{ shift.attendanceRecord.actualTeachingHours }} giờ)</span>
+                      <span
+                        class="hours">{{ 'teacher.checkin.hours' | translate:{hours: shift.attendanceRecord.actualTeachingHours} }}</span>
                     </div>
                   }
                 </div>
@@ -251,7 +261,7 @@
                       <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
-                    <span>Xác thực Passkey & Check-in</span>
+                    <span>{{ 'teacher.checkin.checkInAction' | translate }}</span>
                   </button>
                 } @else if (!shift.attendanceRecord.checkOutTime) {
                   <button
@@ -263,7 +273,7 @@
                       <polyline points="16 17 21 12 16 7"></polyline>
                       <line x1="21" y1="12" x2="9" y2="12"></line>
                     </svg>
-                    <span>Xác thực Passkey & Check-out</span>
+                    <span>{{ 'teacher.checkin.checkOutAction' | translate }}</span>
                   </button>
                 } @else {
                   <div class="completed-badge">
@@ -271,7 +281,7 @@
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                       <polyline points="22 4 12 14.01 9 11.01"></polyline>
                     </svg>
-                    <span>Ca dạy đã hoàn tất chấm công</span>
+                    <span>{{ 'teacher.checkin.attendanceComplete' | translate }}</span>
                   </div>
                 }
 
@@ -285,7 +295,7 @@
                       <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                       <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
-                    <span>Điểm danh học viên lớp</span>
+                    <span>{{ 'teacher.checkin.classRoster' | translate }}</span>
                   </a>
                 }
               </div>

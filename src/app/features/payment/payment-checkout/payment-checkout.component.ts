@@ -6,7 +6,7 @@ import { PaymentService } from '../../../core/services/payment.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
 
-type PaymentMethod = 'SEPAY' | 'MOMO_SANDBOX' | 'PAYOS' | 'CASH';
+type PaymentMethod = 'SEPAY' | 'PAYOS' | 'CASH';
 
 @Component({
   selector: 'app-payment-checkout',
@@ -34,7 +34,7 @@ export class PaymentCheckoutComponent implements OnInit {
     const method = this.route.snapshot.queryParamMap.get('method');
     if (method === 'SEPAY' || method === 'SEPAY_SANDBOX') {
       this.selectedMethod = 'SEPAY';
-    } else if (method === 'PAYOS' || method === 'MOMO_SANDBOX' || method === 'CASH') {
+    } else if (method === 'PAYOS' || method === 'CASH') {
       this.selectedMethod = method;
     }
     if (!this.enrollmentCode) {
@@ -69,11 +69,9 @@ export class PaymentCheckoutComponent implements OnInit {
     this.errorMsg.set(null);
     const payment$ = this.selectedMethod === 'PAYOS'
       ? this.paymentService.initPayosCheckout(this.enrollmentCode)
-      : this.selectedMethod === 'MOMO_SANDBOX'
-        ? this.paymentService.initMomoCheckout(this.enrollmentCode)
-        : this.selectedMethod === 'CASH'
-          ? this.paymentService.initCashCheckout(this.enrollmentCode)
-          : this.paymentService.initSepayCheckout(this.enrollmentCode);
+      : this.selectedMethod === 'CASH'
+        ? this.paymentService.initCashCheckout(this.enrollmentCode)
+        : this.paymentService.initSepayCheckout(this.enrollmentCode);
 
     payment$.subscribe({
       next: response => {
