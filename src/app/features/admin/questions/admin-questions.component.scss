@@ -785,7 +785,7 @@
     margin: 8px 10px 0;
     padding: 12px 0;
     border: 1px solid #d8e7ff;
-    border-radius: 12px;
+    border-radius: 0;
     background:
       radial-gradient(ellipse at 78% 120%, rgba(111, 179, 255, 0.34) 0 14%, transparent 14.5%),
       radial-gradient(ellipse at 87% 100%, rgba(187, 220, 255, 0.56) 0 20%, transparent 20.5%),
@@ -1307,4 +1307,186 @@
     .question-preview-panel { width: min(100%, 760px); max-height: 92vh; }
     .question-table { min-width: 680px; }
   }
+}
+
+/* Keep question-bank controls and list copy readable and consistent. */
+.question-bank-page {
+  .question-stats .question-stat small,
+  .question-stats .question-stat strong,
+  .question-part-tabs .part-tab strong,
+  .question-part-tabs .part-tab small,
+  .question-part-tabs .part-tab .part-count,
+  .question-filters input,
+  .question-filters select,
+  .question-list-heading h2,
+  .question-total,
+  .question-table th,
+  .question-table td,
+  .question-summary button,
+  .question-summary small,
+  .part-pill,
+  .difficulty-tag,
+  .question-list-panel .page-summary,
+  .question-list-panel .page-controls,
+  .question-page-size select {
+    font-size: 11.5px;
+  }
+}
+
+
+.question-bank-page [admin-page-header-art].hero-illustration {
+  position: absolute;
+  top: -13px;
+  right: 295px;
+  width: 122px;
+  height: 76px;
+  color: #0675ee;
+  opacity: .58;
+  pointer-events: none;
+
+  .hero-clipboard {
+    position: absolute;
+    top: 2px;
+    right: 16px;
+    display: grid;
+    width: 53px;
+    height: 63px;
+    place-items: center;
+    border: 3px solid #2588f6;
+    border-radius: 8px;
+    background: linear-gradient(160deg, #fff, #d9ecff);
+    box-shadow: 0 4px 9px rgba(22, 100, 193, .18);
+    font-size: 32px;
+    transform: rotate(-7deg);
+  }
+
+  strong {
+    position: absolute;
+    top: 14px;
+    right: 21px;
+    z-index: 1;
+    color: #075fcf;
+    font-size: 8px;
+    transform: rotate(-7deg);
+  }
+
+  .hero-book {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    width: 55px;
+    height: 10px;
+    border: 1px solid #fff;
+    border-radius: 3px;
+    background: #f7c34c;
+    box-shadow: 0 2px 4px rgba(24, 74, 134, .16);
+    transform: skewY(-7deg);
+  }
+
+  .hero-book-two { right: 5px; bottom: 18px; background: #1485f8; }
+}
+
+/* Use the account table's icon action style in the question list and preview. */
+.question-bank-page .question-actions,
+.question-bank-page .preview-heading-actions { gap: 4px; }
+
+.question-bank-page :is(.question-actions, .preview-heading-actions) > button {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cfe0fb;
+  border-radius: 8px;
+  background: #fff;
+  color: #1769e8;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+
+  .action-icon { display: block; width: 15px; height: 15px; }
+
+  &:hover {
+    z-index: 2;
+    transform: translateY(-1px);
+    border-color: #8db9f6;
+    background: #eff6ff;
+    color: #1769e8;
+    box-shadow: 0 3px 8px rgb(28 103 205 / 12%);
+  }
+
+  &:focus-visible { z-index: 2; outline: 3px solid rgb(37 131 245 / 35%); outline-offset: 2px; }
+  &.edit { border-color: #c4dcff; background: #edf5ff; color: #1769e8; }
+  &.edit:hover { border-color: #8db9f6; background: #e5f1ff; color: #1769e8; }
+  &.delete, &.preview-close { border-color: #ffd0d5; background: #fff; color: #cf3447; }
+  &.delete:hover, &.preview-close:hover { border-color: #f39aa4; background: #fff1f2; color: #cf3447; }
+}
+
+/* Give the action buttons their actual width and keep the table inside the viewport. */
+.question-bank-page .question-table {
+  min-width: 0;
+}
+
+.question-bank-page .question-table th,
+.question-bank-page .question-table td {
+  padding-inline: 4px;
+}
+
+.question-bank-page .question-table th {
+  white-space: normal;
+}
+
+.question-bank-page .question-table :is(th, td):nth-child(1) { width: 30px; }
+.question-bank-page .question-table :is(th, td):nth-child(2) { width: 42px; }
+.question-bank-page .question-table :is(th, td):nth-child(3) { width: 42px; }
+.question-bank-page .question-table :is(th, td):nth-child(5) { width: 72px; }
+.question-bank-page .question-table :is(th, td):nth-child(6) { width: 68px; }
+.question-bank-page .question-table :is(th, td):nth-child(7) { width: 108px; }
+
+@media (max-width: 620px) {
+  .question-bank-page .question-table-wrap { overflow-x: visible; }
+  .question-bank-page .question-table,
+  .question-bank-page .question-table tbody { display: block; width: 100%; }
+  .question-bank-page .question-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .question-bank-page .question-table tbody { padding: 7px; }
+  .question-bank-page .question-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    margin-bottom: 8px;
+    padding: 9px;
+    border: 1px solid #dce7f7;
+    border-radius: 9px;
+  }
+  .question-bank-page .question-table td {
+    width: auto !important;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left !important;
+  }
+  .question-bank-page .question-table td::before {
+    display: block;
+    margin-bottom: 2px;
+    color: #687a99;
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .question-bank-page .question-table td:nth-child(4) { order: -1; grid-column: 1 / -1; }
+  .question-bank-page .question-table .question-summary { overflow: visible; }
+  .question-bank-page .question-table .question-summary button { -webkit-line-clamp: 3; }
+  .question-bank-page .question-table .question-topic { white-space: normal; }
+  .question-bank-page .question-table .question-actions { justify-content: flex-start; }
 }

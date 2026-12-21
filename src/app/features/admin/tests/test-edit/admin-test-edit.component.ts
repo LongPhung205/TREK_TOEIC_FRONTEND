@@ -21,10 +21,11 @@ import {
 import { TranslationService } from '../../../../core/services/translation.service';
 import { TranslatePipe } from '../../../../core/pipes/translate.pipe';
 
+import {AdminPageHeaderComponent} from '../../../../shared/components/admin-page-header/admin-page-header.component';
 @Component({
   selector: 'app-admin-test-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [AdminPageHeaderComponent, CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-test-edit.component.html',
   styleUrl: './admin-test-edit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -57,6 +58,7 @@ export class AdminTestEditComponent implements OnInit {
   readonly isEditQuestionModalOpen = signal<boolean>(false);
   readonly isSubmittingEditQuestion = signal<boolean>(false);
   editingQuestionId = 0;
+  editingPassageId: number | null = null;
   editingPartNumber = 5;
   editingQuestionCode = '';
   editingQuestionText = '';
@@ -207,6 +209,7 @@ export class AdminTestEditComponent implements OnInit {
   openEditQuestionModal(item: TestQuestionItem): void {
     const q = item.question;
     this.editingQuestionId = q.id;
+    this.editingPassageId = q.passageId ?? item.passage?.id ?? null;
     this.editingPartNumber = q.partNumber;
     this.editingQuestionCode = q.questionCode;
     this.editingQuestionText = q.questionText || '';
@@ -230,6 +233,7 @@ export class AdminTestEditComponent implements OnInit {
     }
     this.isSubmittingEditQuestion.set(true);
     const req: UpdateQuestionRequest = {
+      passageId: this.editingPassageId,
       partNumber: this.editingPartNumber,
       questionText: this.editingQuestionText.trim(),
       optionA: this.editingOptionA.trim(),

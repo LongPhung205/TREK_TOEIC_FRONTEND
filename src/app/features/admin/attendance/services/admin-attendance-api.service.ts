@@ -20,6 +20,25 @@ export interface PageResponse<T> {
   empty: boolean;
 }
 
+export interface CalendarShift {
+  id: number;
+  shiftCode: string;
+  teacherId: number;
+  teacherName: string;
+  campusId: number;
+  campusName: string;
+  scheduledStartTime: string;
+  scheduledEndTime: string;
+  shiftStatus: string;
+  attendanceRecord: AttendanceRecordDetail | null;
+}
+
+export interface CalendarTeacher {
+  teacherId: number;
+  teacherName: string;
+  avatarUrl?: string;
+}
+
 export interface CampusItem {
   id: number;
   name: string;
@@ -71,6 +90,16 @@ export class AdminAttendanceApiService {
   }
 
   // --- CC04: ATTENDANCE MONITOR & RECORDS ---
+
+  getCalendarShifts(fromTime: string, toTime: string, campusId?: number | null): Observable<ApiResponse<CalendarShift[]>> {
+    let params = new HttpParams().set('fromTime', fromTime).set('toTime', toTime);
+    if (campusId) params = params.set('campusId', campusId.toString());
+    return this.http.get<ApiResponse<CalendarShift[]>>(`${this.baseUrl}/admin/attendance/calendar`, {params});
+  }
+
+  getCalendarTeachers(): Observable<ApiResponse<CalendarTeacher[]>> {
+    return this.http.get<ApiResponse<CalendarTeacher[]>>(`${this.baseUrl}/admin/attendance/calendar/teachers`);
+  }
 
   getAttendanceRecords(
     filters: {
@@ -131,12 +160,14 @@ export class AdminAttendanceApiService {
   exportAttendanceExcel(
     campusId?: number | null,
     fromTime?: string | null,
-    toTime?: string | null
+    toTime?: string | null,
+    status?: string | null
   ): Observable<Blob> {
     let params = new HttpParams();
     if (campusId) params = params.set('campusId', campusId.toString());
     if (fromTime) params = params.set('fromTime', fromTime);
     if (toTime) params = params.set('toTime', toTime);
+    if (status) params = params.set('status', status);
 
     return this.http.get(`${this.baseUrl}/admin/attendance/export`, {
       params,

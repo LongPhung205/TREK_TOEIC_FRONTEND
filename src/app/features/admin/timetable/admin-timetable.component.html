@@ -1,44 +1,36 @@
 <div class="admin-page">
+  <app-admin-page-template>
   <!-- Header -->
-  <header class="admin-header">
-    <div class="header-inner">
-      <div class="header-title-box">
-        <div class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
-          <span class="crumb-sep">&rsaquo;</span>
-          <span
-            class="current">{{ 'admin.menuTimetable' | translate }} {{ 'admin.timetable.weeklyTitle' | translate }}</span>
-        </div>
-        <h1>{{ 'admin.menuTimetable' | translate }} {{ 'admin.timetable.weeklyTitle' | translate }}</h1>
-        <p class="subtitle">{{ 'admin.timetable.subtitle' | translate }}</p>
-      </div>
+  <app-admin-page-header admin-page-header [headerTitle]="('admin.menuTimetable' | translate) + ' ' + ('admin.timetable.weeklyTitle' | translate)"
+                         [headerSubtitle]="'admin.timetable.subtitle' | translate"
+                         headerIcon="calendar_view_week"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.menuTimetable' | translate">
+    <div class="header-actions" admin-page-header-actions>
+            <button
+              type="button"
+              class="btn-top-action excel"
+              (click)="exportExcel()"
+              [disabled]="isExporting() || isLoading()"
+            >
+              @if (isExporting()) {
+                <span class="btn-spinner"></span> {{ 'admin.timetable.exporting' | translate }}
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                {{ 'admin.timetable.exportExcel' | translate }}
+              }
+            </button>
+          </div>
+  </app-admin-page-header>
 
-      <div class="header-actions">
-        <button
-          type="button"
-          class="btn-top-action excel"
-          (click)="exportExcel()"
-          [disabled]="isExporting() || isLoading()"
-        >
-          @if (isExporting()) {
-            <span class="btn-spinner"></span> {{ 'admin.timetable.exporting' | translate }}
-          } @else {
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            {{ 'admin.timetable.exportExcel' | translate }}
-          }
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="admin-container">
     <!-- Alerts -->
     @if (errorMessage()) {
-      <div class="alert alert-error">
+      <div class="alert alert-error" admin-page-alerts>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -49,68 +41,9 @@
     }
 
     <!-- 4 KPI Cards -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon-wrapper primary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">{{ 'admin.timetable.totalSessions' | translate }}</span>
-          <span class="stat-value text-primary">{{ gridData()?.totalSessionsInWeek || 0 }}
-            <small>{{ 'teacher.scheduleSessionUnit' | translate }}</small></span>
-        </div>
-      </div>
+    <app-admin-stats-section admin-page-stats [items]="summaryItems()"/>
 
-      <div class="stat-card">
-        <div class="stat-icon-wrapper success">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">{{ 'admin.timetable.roomsInService' | translate }}</span>
-          <span class="stat-value text-success">{{ gridData()?.totalRooms || 0 }}
-            <small>{{ 'admin.classroomManagement.roomUnit' | translate }}</small></span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon-wrapper warning">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">{{ 'admin.timetable.averageUtilization' | translate }}</span>
-          <span class="stat-value text-warning">{{ gridData()?.averageUtilizationRate || 0 }}%</span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon-wrapper info">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-        </div>
-        <div class="stat-content">
-          <span class="stat-label">{{ 'admin.timetable.dateRange' | translate }}</span>
-          <span class="stat-value text-info font-sm">
-            {{ formatShortDate(gridData()?.weekStartDate || '') }}
-            - {{ formatShortDate(gridData()?.weekEndDate || '') }}
-          </span>
-        </div>
-      </div>
-    </section>
-
+    <div class="admin-workspace" admin-page-content>
     <!-- Toolbar: Campus Filter & Week Navigator -->
     <section class="toolbar-nav-card">
       <div class="campus-tabs">
@@ -312,7 +245,8 @@
         </table>
       </div>
     </section>
-  </div>
+    </div>
+  </app-admin-page-template>
 
   <!-- SESSION DETAIL MODAL -->
   @if (isSessionModalOpen() && selectedSession()) {
@@ -415,7 +349,7 @@
             {{ 'admin.timetable.coordinateSession' | translate }}
           </button>
           <a
-            routerLink="/admin/classes"
+            [routerLink]="['/admin/classes', selectedSession()?.classId, 'roster']"
             class="btn-view-class"
             (click)="closeSessionModal()"
           >

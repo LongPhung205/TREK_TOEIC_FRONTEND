@@ -1167,19 +1167,47 @@
 .admin-vouchers-page .btn-primary, .admin-vouchers-page .alert,
 .admin-vouchers-page .toolbar-card .search-input,
 .admin-vouchers-page .toolbar-card .form-select { font-size: 12px; }
-.admin-vouchers-page .kpi-card .kpi-label { font-size: 12px; white-space: normal; }
-.admin-vouchers-page .kpi-card:nth-child(1) { background: linear-gradient(120deg,#fff,#eef7ff); }
-.admin-vouchers-page .kpi-card:nth-child(2) { background: linear-gradient(120deg,#fff,#effcf4); }
-.admin-vouchers-page .kpi-card:nth-child(3) { background: linear-gradient(120deg,#fff,#fff8e9); }
-.admin-vouchers-page .kpi-card:nth-child(4) { background: linear-gradient(120deg,#fff,#fff0f3); }
-.admin-vouchers-page .kpi-card:nth-child(5) { background: linear-gradient(120deg,#fff,#f6f0ff); }
-.admin-vouchers-page .kpi-card:nth-child(6) { background: linear-gradient(120deg,#fff,#edf5ff); }
-.admin-vouchers-page .kpi-card:nth-child(1) .kpi-icon-box { background: #dbeafe; color: #1675e8; }
-.admin-vouchers-page .kpi-card:nth-child(2) .kpi-icon-box { background: #dcfce7; color: #16a34a; }
-.admin-vouchers-page .kpi-card:nth-child(3) .kpi-icon-box { background: #fef3c7; color: #d97706; }
-.admin-vouchers-page .kpi-card:nth-child(4) .kpi-icon-box { background: #ffe4e6; color: #e11d48; }
-.admin-vouchers-page .kpi-card:nth-child(5) .kpi-icon-box { background: #f3e8ff; color: #9333ea; }
-.admin-vouchers-page .kpi-card:nth-child(6) .kpi-icon-box { background: #dbeafe; color: #2563eb; }
+.admin-vouchers-page .kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+.admin-vouchers-page .kpi-card {
+  min-height: 58px;
+  gap: 9px;
+  padding: 9px 11px;
+  border-color: #dce7f8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgba(46, 86, 145, .07);
+}
+.admin-vouchers-page .kpi-card .kpi-icon-box {
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  border: 0;
+  border-radius: 9px;
+}
+.admin-vouchers-page .kpi-card .kpi-icon-box svg { width: 25px; height: 25px; }
+.admin-vouchers-page .kpi-card .kpi-text { gap: 1px; }
+.admin-vouchers-page .kpi-card .kpi-num { color: #13234b; font-size: 20px; font-weight: 800; line-height: 1.15; }
+.admin-vouchers-page .kpi-card .kpi-label { color: #293b62; font-size: 10px; font-weight: 600; line-height: 1.3; white-space: normal; }
+.admin-vouchers-page .kpi-card:nth-child(1) {
+  border-color: #1679f9;
+  background: linear-gradient(115deg, #1685ff 0%, #0068ed 100%);
+  box-shadow: 0 5px 14px rgba(0, 104, 237, .22);
+}
+.admin-vouchers-page .kpi-card:nth-child(1) .kpi-icon-box { background: rgba(255, 255, 255, .18); color: #fff; }
+.admin-vouchers-page .kpi-card:nth-child(1) .kpi-num,
+.admin-vouchers-page .kpi-card:nth-child(1) .kpi-label { color: #fff; }
+.admin-vouchers-page .kpi-card:nth-child(2) { background: linear-gradient(110deg, #f1fff6, #e7faee); }
+.admin-vouchers-page .kpi-card:nth-child(2) .kpi-icon-box { background: #d9f8e4; color: #20b64f; }
+.admin-vouchers-page .kpi-card:nth-child(3) { background: linear-gradient(110deg, #f8f2ff, #f0eaff); }
+.admin-vouchers-page .kpi-card:nth-child(3) .kpi-icon-box { background: #eee0ff; color: #913dff; }
+.admin-vouchers-page .kpi-card:nth-child(4) { background: linear-gradient(110deg, #fff9ee, #fff2df); }
+.admin-vouchers-page .kpi-card:nth-child(4) .kpi-icon-box { background: #fff0d5; color: #f39a18; }
+.admin-vouchers-page .kpi-card:not(:first-child) .kpi-num { color: #13234b; }
+.admin-vouchers-page .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(21, 79, 148, .1); }
 .admin-vouchers-page .status-filter, .admin-vouchers-page .filter-tab { border-radius: 8px; }
 .admin-vouchers-page .table-card { border-color: #d5e4f8; box-shadow: 0 5px 16px rgb(22 76 143 / 8%); }
 .admin-vouchers-page .data-table thead { background: linear-gradient(90deg,#eaf3ff,#f3f7ff); }
@@ -1211,8 +1239,26 @@
 .admin-vouchers-page .page-number, .admin-vouchers-page .page-nav,
 .admin-vouchers-page .page-ellipsis { font-size: 12px; }
 .admin-vouchers-page .page-number, .admin-vouchers-page .page-nav { width: 32px; height: 32px; }
+.admin-vouchers-page { max-width: none; padding: 0; }
+.voucher-page-numbers { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 640px) {
+  .voucher-page-numbers { flex-wrap: wrap; justify-content: flex-end; }
+  .page-size-label { margin-right: 0; }
+}
 
 @media (max-width: 640px) {
   .admin-vouchers-page .page-header .page-title { font-size: 20px; }
   .admin-vouchers-page .page-header .btn-primary { font-size: 0; }
+}
+
+@media (max-width: 1050px) {
+  .admin-vouchers-page .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .admin-vouchers-page .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .admin-vouchers-page .kpi-card { min-height: 53px; gap: 7px; padding: 7px; }
+  .admin-vouchers-page .kpi-card .kpi-icon-box { width: 32px; height: 32px; flex-basis: 32px; }
+  .admin-vouchers-page .kpi-card .kpi-icon-box svg { width: 20px; height: 20px; }
+  .admin-vouchers-page .kpi-card .kpi-label { font-size: 8px; }
 }

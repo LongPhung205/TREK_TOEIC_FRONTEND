@@ -1,7 +1,8 @@
 <div class="admin-page">
   <!-- HEADER -->
-  <header class="admin-header">
-    <div class="header-inner">
+  <app-admin-page-header>
+  <header class="admin-header" admin-page-header-content>
+    <div class="header-inner" admin-page-header-inner>
       <div>
         <nav class="breadcrumb">
           <a routerLink="/admin" class="crumb-link">Admin</a>
@@ -51,6 +52,7 @@
       </div>
     </div>
   </header>
+  </app-admin-page-header>
 
   <div class="content-body">
     <!-- TOASTS -->

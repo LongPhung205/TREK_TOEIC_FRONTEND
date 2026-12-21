@@ -1,10 +1,13 @@
-<main class="history-container">
-  <header class="page-header">
-    <div>
-      <p class="eyebrow">{{ 'teacher.attendanceHistory.eyebrow' | translate }}</p>
-      <h1 class="page-title">{{ 'teacher.attendanceHistory.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'teacher.attendanceHistory.subtitle' | translate }}</p>
-    </div>
+<div class="history-page">
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+      [headerTitle]="'teacher.attendanceHistory.title' | translate"
+      [headerSubtitle]="'teacher.attendanceHistory.subtitle' | translate"
+      headerIcon="event_available"
+      breadcrumbLink="/teacher/attendance"
+      [breadcrumbLinkLabel]="'teacher.checkin.title' | translate"
+      [breadcrumbLabel]="'teacher.attendanceHistory.title' | translate">
+      <div admin-page-header-actions class="history-header-actions">
     <div class="month-navigation" [attr.aria-label]="'teacher.attendanceHistory.monthNavigation' | translate">
       <button type="button" class="icon-button" (click)="previousMonth()"
               [attr.aria-label]="'teacher.attendanceHistory.previousMonth' | translate">
@@ -19,7 +22,10 @@
         <span aria-hidden="true">›</span>
       </button>
     </div>
-  </header>
+      </div>
+    </app-admin-page-header>
+
+  <div class="history-container" admin-page-content>
 
   @if (hasLoadError()) {
     <div class="notice error-notice" role="alert">{{ 'teacher.attendanceHistory.loadError' | translate }}</div>
@@ -299,4 +305,6 @@
       (submitted)="onAdjustmentSubmitted()"
     />
   }
-</main>
+  </div>
+  </app-admin-page-template>
+</div>

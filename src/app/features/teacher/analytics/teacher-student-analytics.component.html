@@ -1,27 +1,35 @@
 <div class="student-analytics-page">
-  <!-- Toast notification -->
-  @if (toastMessage()) {
-    <div class="toast-alert">
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+      [headerTitle]="'teacher.analytics.title' | translate"
+      [headerSubtitle]="headerSubtitle()"
+      headerIcon="groups"
+      breadcrumbLink="/teacher/classes"
+      [breadcrumbLinkLabel]="'teacher.classes' | translate"
+      [breadcrumbLabel]="'teacher.analytics.title' | translate">
+      <div class="analytics-header-actions" admin-page-header-actions>
+        <a class="btn-top-action secondary" [routerLink]="['/teacher/classes', classId(), 'roster']">
+          <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+          {{ 'teacher.analytics.backToRoster' | translate }}
+        </a>
+        <button type="button" class="btn-top-action primary" (click)="openEvalModal()"
+                [disabled]="!analytics() || isLoading()">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          {{ 'teacher.analytics.addEvalBtn' | translate }}
+        </button>
+      </div>
+    </app-admin-page-header>
+
+  <!-- Keep projection slots outside control-flow blocks so the shared template can render them. -->
+  <div class="analytics-alert-slot" admin-page-alerts>
+    @if (toastMessage()) {
+    <div class="toast-alert" role="status">
       <span>{{ toastMessage() }}</span>
     </div>
-  }
-
-  <!-- 1. BREADCRUMBS & TOP NAV -->
-  <div class="analytics-breadcrumbs">
-    <a routerLink="/teacher/classes" class="crumb-link">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-      <span>{{ 'teacher.classes' | translate }}</span>
-    </a>
-    <span class="crumb-sep">/</span>
-    <a [routerLink]="['/teacher/classes', classId(), 'roster']" class="crumb-link">
-      <span>{{ currentClass()?.classCode || ('teacher.class' | translate) }}</span>
-    </a>
-    <span class="crumb-sep">/</span>
-    <span class="crumb-tag">{{ 'teacher.analytics.title' | translate }}</span>
+    }
   </div>
 
+  <div class="analytics-state" admin-page-content>
   @if (isLoading()) {
     <div class="loading-state">
       <div class="spinner"></div>
@@ -41,6 +49,7 @@
     </div>
   } @else {
     @if (analytics(); as st) {
+    <div class="analytics-content">
       <!-- 2. STUDENT HERO PROFILE -->
     <div class="student-profile-hero">
       <div class="profile-left">
@@ -49,7 +58,7 @@
         </div>
         <div class="student-details">
           <div class="name-row">
-            <h1 class="student-name">{{ st.studentName }}</h1>
+            <h2 class="student-name">{{ st.studentName }}</h2>
             <span class="badge class-badge">{{ st.classCode }}</span>
           </div>
           <p class="student-email">{{ st.studentEmail }} • Lớp {{ st.className }}</p>
@@ -168,7 +177,7 @@
           </div>
 
           <div class="score-timeline">
-            @for (sc of st.scoreHistory; track sc.assessmentName) {
+            @for (sc of st.scoreHistory; track $index) {
               <div class="score-item">
                 <div class="sc-badge">
                   <span class="sc-total">{{ sc.totalScore }}</span>
@@ -176,8 +185,8 @@
                 </div>
                 <div class="sc-body">
                   <div class="sc-head">
-                    <span class="sc-test-name">{{ sc.assessmentName }}</span>
-                    <span class="sc-date">{{ sc.date }}</span>
+                    <span class="sc-test-name">{{ sc.testName }}</span>
+                    <span class="sc-date">{{ sc.testDate | date:'dd/MM/yyyy' }}</span>
                   </div>
                   <div class="sc-breakdown">
                     <span class="sc-listening">{{ 'teacher.analytics.listening' | translate }}: {{ sc.listeningScore }}</span>
@@ -186,6 +195,8 @@
                   </div>
                 </div>
               </div>
+            } @empty {
+              <p class="score-history-empty">{{ 'teacher.analytics.noScoreHistory' | translate }}</p>
             }
           </div>
         </div>
@@ -219,7 +230,8 @@
       </div>
     </div>
 
-    <!-- 4. PERIODIC TEACHER EVALUATIONS -->
+    <!-- Show the evaluations card only when there is content to display. -->
+    @if (st.evaluations.length > 0) {
     <div class="card evaluations-card">
       <div class="card-header space-between">
         <div class="header-title-wrap">
@@ -232,22 +244,10 @@
           </svg>
           <h2>{{ 'teacher.analytics.evaluationsTitle' | translate }}</h2>
         </div>
-        <button type="button" class="btn btn-primary" (click)="openEvalModal()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>{{ 'teacher.analytics.addEvalBtn' | translate }}</span>
-        </button>
       </div>
 
-      @if (st.evaluations.length === 0) {
-        <div class="empty-evals">
-          <p>{{ 'teacher.analytics.noEvalsYet' | translate }}</p>
-        </div>
-      } @else {
-        <div class="evaluations-list">
-          @for (ev of st.evaluations; track ev.id) {
+      <div class="evaluations-list">
+        @for (ev of st.evaluations; track ev.id) {
             <div class="eval-card">
               <div class="eval-top">
                 <div class="eval-meta">
@@ -277,12 +277,16 @@
                 </div>
               </div>
             </div>
-          }
-        </div>
-      }
+        }
+      </div>
+    </div>
+    }
     </div>
     }
   }
+  </div>
+
+  </app-admin-page-template>
 
   <!-- 5. MODAL KH-M03: CREATE EVALUATION -->
   @if (isEvalModalOpen()) {

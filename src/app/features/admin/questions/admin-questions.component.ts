@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 import { ExamService } from '../../../core/services/exam.service';
 import {
   CreatePassageRequest,
-  DifficultyLevel,
   PassageType,
   Question
 } from '../../../core/models/exam.model';
@@ -14,10 +13,13 @@ import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { forkJoin } from 'rxjs';
 
+type QuestionBankDifficultyFilter = 'ALL' | 'EASY' | 'MEDIUM' | 'HARD';
+
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, QuestionModalComponent, TranslatePipe],
+  imports: [AdminPageHeaderComponent, CommonModule, FormsModule, RouterLink, QuestionModalComponent, TranslatePipe],
   templateUrl: './admin-questions.component.html',
   styleUrl: './admin-questions.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,7 +40,7 @@ export class AdminQuestionsComponent implements OnInit {
     { number: 6, icon: 'article' },
     { number: 7, icon: 'menu_book' }
   ] as const;
-  readonly partCounts = signal<Record<number, number>>({});
+  readonly partCounts = signal<Partial<Record<number, number>>>({});
   readonly isLoading = signal<boolean>(true);
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -47,7 +49,7 @@ export class AdminQuestionsComponent implements OnInit {
   readonly activePartTab = signal<number>(0);
 
   // Filters
-  readonly difficultyFilter = signal<DifficultyLevel | 'ALL'>('ALL');
+  readonly difficultyFilter = signal<QuestionBankDifficultyFilter>('ALL');
   readonly topicTagFilter = signal<string>('');
   readonly searchKeyword = signal<string>('');
 

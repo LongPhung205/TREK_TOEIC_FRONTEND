@@ -1621,3 +1621,125 @@ th:nth-child(7), td:nth-child(7) { width: 7%; }
     padding: 0 8px;
   }
 }
+
+/* Shared admin header and metric-card styling used by the course catalog. */
+.consult-admin-page {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #f4f8ff 0%, #f8fbff 55%, #f8fafc 100%);
+  color: #101b4b;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.consultation-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.consultation-stats .course-stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #fff, #f8fbff);
+  box-shadow: 0 3px 9px rgb(46 86 145 / 7%);
+}
+
+.consultation-stats .course-stat-icon {
+  display: grid;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf4ff;
+  color: #0877f9;
+  font-size: 24px;
+}
+
+.consultation-stats .course-stat-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.consultation-stats .course-stat-copy small {
+  overflow: hidden;
+  color: #293b62;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consultation-stats .course-stat-copy strong {
+  color: #101b4b;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.consultation-stats .total-stat {
+  border-color: #1681ff;
+  background: linear-gradient(110deg, #1987ff, #0068ed);
+  box-shadow: 0 4px 12px rgb(0 104 237 / 20%);
+}
+
+.consultation-stats .total-stat .course-stat-icon {
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.consultation-stats .total-stat .course-stat-copy small,
+.consultation-stats .total-stat .course-stat-copy strong {
+  color: #fff;
+}
+
+.consultation-stats .pending-stat { background: linear-gradient(110deg, #fff9ee, #fff2df); }
+.consultation-stats .pending-stat .course-stat-icon { background: #fff0d5; color: #f39a18; }
+.consultation-stats .pending-stat .course-stat-copy strong { color: #a96600; }
+
+.consultation-stats .contacted-stat { background: linear-gradient(110deg, #f8f2ff, #f0eaff); }
+.consultation-stats .contacted-stat .course-stat-icon { background: #eee0ff; color: #913dff; }
+.consultation-stats .contacted-stat .course-stat-copy strong { color: #7137bd; }
+
+.consultation-stats .converted-stat { background: linear-gradient(110deg, #f1fff6, #e7faee); }
+.consultation-stats .converted-stat .course-stat-icon { background: #d9f8e4; color: #20b64f; }
+.consultation-stats .converted-stat .course-stat-copy strong { color: #178b3d; }
+
+.consultation-stats .closed-stat { background: linear-gradient(110deg, #f4f7fb, #edf2f7); }
+.consultation-stats .closed-stat .course-stat-icon { background: #e2e8f0; color: #64748b; }
+.consultation-stats .closed-stat .course-stat-copy strong { color: #475569; }
+
+.consult-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.request-details-panel :where(h1, h2, h3, p, span, strong, small, label, button, input, select, textarea, a, dt, dd, li) {
+  font-size: 11.5px !important;
+}
+.request-details-panel :where(.material-symbols-outlined, svg) { font-size: initial !important; }
+
+@media (max-width: 1050px) {
+  .consultation-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .consultation-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .consultation-stats .course-stat-card { min-height: 53px; gap: 7px; padding: 7px; }
+  .consultation-stats .course-stat-icon { flex-basis: 33px; width: 33px; height: 33px; font-size: 21px; }
+}

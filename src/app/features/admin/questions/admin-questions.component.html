@@ -1,57 +1,45 @@
 <div class="admin-page question-bank-page">
   <!-- HEADER & BREADCRUMB -->
-  <header class="admin-header">
-    <div class="header-inner">
-      <div class="question-bank-title">
-        <span class="hero-icon material-symbols-outlined" aria-hidden="true">layers</span>
-        <div class="question-bank-title-copy">
-        <nav class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">Admin</a>
-          <span class="crumb-sep">/</span>
-          <a routerLink="/admin/tests" class="crumb-link">Quản Lý Đề Thi</a>
-          <span class="crumb-sep">/</span>
-          <span class="current">{{ 'admin.menuQuestions' | translate }}</span>
-        </nav>
-        <h1>{{ 'admin.questionBankDashboard.title' | translate }}</h1>
-        <p class="subtitle">{{ 'admin.questionBankDashboard.subtitle' | translate }}</p>
-        </div>
-      </div>
-
-      <div class="header-controls">
-        <a routerLink="/admin/tests" class="btn-top-action outline">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
-          <span>{{ 'admin.questionBankDashboard.testList' | translate }}</span>
-        </a>
-        <button type="button" class="btn-top-action outline" (click)="openCreatePassage()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="12" y1="18" x2="12" y2="12"></line>
-            <line x1="9" y1="15" x2="15" y2="15"></line>
-          </svg>
-          <span class="material-symbols-outlined" aria-hidden="true">library_add</span>
-          <span>{{ 'admin.questionBankDashboard.createPassage' | translate }}</span>
-        </button>
-        <button type="button" class="btn-top-action primary" (click)="openCreateQuestion()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>
-          <span>{{ 'admin.questionBankDashboard.addQuestion' | translate }}</span>
-        </button>
-      </div>
-      <div class="hero-illustration" aria-hidden="true">
-        <span class="hero-clipboard material-symbols-outlined">fact_check</span>
-        <strong>TOEIC</strong>
-        <span class="hero-book hero-book-one"></span>
-        <span class="hero-book hero-book-two"></span>
-      </div>
-    </div>
-  </header>
+  <app-admin-page-header [headerTitle]="'admin.questionBankDashboard.title' | translate"
+                         [headerSubtitle]="'admin.questionBankDashboard.subtitle' | translate"
+                         headerIcon="layers"
+                         breadcrumbLink="/admin/tests"
+                         [breadcrumbLinkLabel]="'admin.menuTests' | translate"
+                         [breadcrumbLabel]="'admin.questionBankDashboard.title' | translate">
+    <div class="hero-illustration" admin-page-header-art aria-hidden="true">
+            <span class="hero-clipboard material-symbols-outlined">fact_check</span>
+            <strong>TOEIC</strong>
+            <span class="hero-book hero-book-one"></span>
+            <span class="hero-book hero-book-two"></span>
+          </div>
+    <div class="header-controls" admin-page-header-actions>
+            <a routerLink="/admin/tests" class="btn-top-action outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
+              <span>{{ 'admin.questionBankDashboard.testList' | translate }}</span>
+            </a>
+            <button type="button" class="btn-top-action outline" (click)="openCreatePassage()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+              <span class="material-symbols-outlined" aria-hidden="true">library_add</span>
+              <span>{{ 'admin.questionBankDashboard.createPassage' | translate }}</span>
+            </button>
+            <button type="button" class="btn-top-action primary" (click)="openCreateQuestion()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              <span>{{ 'admin.questionBankDashboard.addQuestion' | translate }}</span>
+            </button>
+          </div>
+  </app-admin-page-header>
 
   <div class="content-body">
     <!-- TOAST NOTIFICATIONS -->
@@ -105,7 +93,7 @@
       @for (part of partTabs; track part.number) {
         <button type="button" class="part-tab" [class.active]="activePartTab() === part.number" (click)="selectPartTab(part.number)">
           <span class="material-symbols-outlined" aria-hidden="true">{{ part.icon }}</span>
-          <span><strong>Part {{ part.number }}</strong><small>{{ ('admin.questionBankDashboard.partNames.' + part.number) | translate }}</small></span>
+        <span><strong>Part {{ part.number }}</strong></span>
           <small class="part-count">{{ partCounts()[part.number] ?? '—' }}</small>
         </button>
       }
@@ -120,11 +108,9 @@
       <select [ngModel]="difficultyFilter()" (ngModelChange)="difficultyFilter.set($event); onFilterChange()"
         [attr.aria-label]="'admin.questionBankDashboard.difficultyLabel' | translate">
         <option value="ALL">{{ 'admin.questionBankDashboard.allDifficulties' | translate }}</option>
-        <option value="VERY_EASY">{{ 'admin.questionBankDashboard.difficulty.VERY_EASY' | translate }}</option>
         <option value="EASY">{{ 'admin.questionBankDashboard.difficulty.EASY' | translate }}</option>
         <option value="MEDIUM">{{ 'admin.questionBankDashboard.difficulty.MEDIUM' | translate }}</option>
         <option value="HARD">{{ 'admin.questionBankDashboard.difficulty.HARD' | translate }}</option>
-        <option value="VERY_HARD">{{ 'admin.questionBankDashboard.difficulty.VERY_HARD' | translate }}</option>
       </select>
       <label class="question-topic-filter">
         <span class="material-symbols-outlined" aria-hidden="true">sell</span>
@@ -157,24 +143,24 @@
               <tbody>
                 @for (q of questions(); track q.id; let index = $index) {
                   <tr [class.selected]="selectedQuestion()?.id === q.id">
-                    <td class="row-number">{{ currentPage() * pageSize() + index + 1 }}</td>
-                    <td><span class="part-pill" [attr.data-part]="q.partNumber">P{{ q.partNumber }}</span></td>
-                    <td class="question-media-type">
+                    <td class="row-number" data-label="#">{{ currentPage() * pageSize() + index + 1 }}</td>
+                    <td [attr.data-label]="'admin.questionBankDashboard.part' | translate"><span class="part-pill" [attr.data-part]="q.partNumber">P{{ q.partNumber }}</span></td>
+                    <td class="question-media-type" [attr.data-label]="'admin.questionBankDashboard.type' | translate">
                       @if (q.imageUrl) { <span class="material-symbols-outlined" [title]="'admin.questionBankDashboard.image' | translate">image</span> }
                       @if (q.audioUrl) { <span class="material-symbols-outlined" [title]="'admin.questionBankDashboard.audio' | translate">headphones</span> }
                       @if (!q.imageUrl && !q.audioUrl) { <span class="material-symbols-outlined">edit_note</span> }
                     </td>
-                    <td class="question-summary">
+                    <td class="question-summary" [attr.data-label]="'admin.questionBankDashboard.question' | translate">
                       <button type="button" (click)="selectQuestion(q)" [title]="'admin.questionBankDashboard.previewQuestion' | translate">{{ q.questionText }}</button>
                       <small>{{ q.questionCode }}</small>
                     </td>
-                    <td class="question-topic">{{ q.topicTag || '—' }}</td>
-                    <td><span class="difficulty-tag" [attr.data-diff]="q.difficulty">{{ ('admin.questionBankDashboard.difficulty.' + q.difficulty) | translate }}</span></td>
-                    <td>
+                    <td class="question-topic" [attr.data-label]="'admin.questionBankDashboard.topic' | translate">{{ q.topicTag || '—' }}</td>
+                    <td [attr.data-label]="'admin.questionBankDashboard.difficultyLabel' | translate"><span class="difficulty-tag" [attr.data-diff]="q.difficulty">{{ ('admin.questionBankDashboard.difficulty.' + q.difficulty) | translate }}</span></td>
+                    <td [attr.data-label]="'admin.questionBankDashboard.actions' | translate">
                       <div class="question-actions">
-                        <button type="button" class="view" (click)="selectQuestion(q)" [title]="'admin.questionBankDashboard.previewQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.previewQuestion' | translate"><span class="material-symbols-outlined">visibility</span></button>
-                        <button type="button" class="edit" (click)="openEditQuestion(q)" [title]="'admin.questionBankDashboard.editQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.editQuestion' | translate"><span class="material-symbols-outlined">edit</span></button>
-                        <button type="button" class="delete" (click)="confirmDelete(q)" [title]="'admin.questionBankDashboard.deleteQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.deleteQuestion' | translate"><span class="material-symbols-outlined">delete</span></button>
+                        <button type="button" class="view" (click)="selectQuestion(q)" [title]="'admin.questionBankDashboard.previewQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.previewQuestion' | translate"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button type="button" class="edit" (click)="openEditQuestion(q)" [title]="'admin.questionBankDashboard.editQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.editQuestion' | translate"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+                        <button type="button" class="delete" (click)="confirmDelete(q)" [title]="'admin.questionBankDashboard.deleteQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.deleteQuestion' | translate"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                       </div>
                     </td>
                   </tr>
@@ -206,8 +192,8 @@
           <header class="preview-heading">
             <div><span class="material-symbols-outlined" aria-hidden="true">visibility</span><h2>{{ 'admin.questionBankDashboard.previewTitle' | translate }}</h2></div>
             <div class="preview-heading-actions">
-              <button type="button" (click)="editPreviewQuestion(q)" [title]="'admin.questionBankDashboard.editQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.editQuestion' | translate"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
-              <button type="button" class="preview-close" (click)="closeQuestionPreview()" [title]="'admin.questionBankDashboard.closePreview' | translate" [attr.aria-label]="'admin.questionBankDashboard.closePreview' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+              <button type="button" class="edit" (click)="editPreviewQuestion(q)" [title]="'admin.questionBankDashboard.editQuestion' | translate" [attr.aria-label]="'admin.questionBankDashboard.editQuestion' | translate"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+              <button type="button" class="preview-close" (click)="closeQuestionPreview()" [title]="'admin.questionBankDashboard.closePreview' | translate" [attr.aria-label]="'admin.questionBankDashboard.closePreview' | translate"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
           </header>
           <div class="preview-scroll-body">

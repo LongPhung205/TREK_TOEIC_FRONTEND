@@ -4,11 +4,24 @@
 }
 
 .history-container {
-  width: min(1440px, 100%);
-  margin: 0 auto;
-  padding: clamp(18px, 3vw, 36px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
   display: grid;
-  gap: 22px;
+  gap: 14px;
+}
+
+.history-page {
+  margin: -1.5rem;
+  padding-bottom: 24px;
+}
+
+:host ::ng-deep .history-page *:not(.material-symbols-outlined) {
+  font-size: 11.5px !important;
+}
+
+:host ::ng-deep app-admin-page-header [admin-page-header-content] {
+  max-width: none !important;
 }
 
 .page-header,
@@ -706,8 +719,11 @@ td strong {
 
 @media (max-width: 640px) {
   .history-container {
-    padding: 18px 14px 28px;
+    padding: 0;
     gap: 16px;
+  }
+  .history-page {
+    margin: -1rem -0.75rem;
   }
   .page-header {
     align-items: flex-start;

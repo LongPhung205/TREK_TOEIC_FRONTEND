@@ -1250,6 +1250,7 @@
   }
 }
 
+
 @media (max-width: 420px) {
   .kpi-grid {
     grid-template-columns: 1fr;
@@ -2795,4 +2796,406 @@
   .kpi-grid .kpi-card:hover {
     transform: none;
   }
+}
+
+/* Compact welcome card aligned with the teacher content edge. */
+.teacher-dashboard {
+  width: auto;
+  max-width: none;
+  margin: -1.5rem;
+  gap: 12px;
+}
+
+.welcome-banner {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(310px, 36%);
+  align-items: center;
+  min-height: 114px;
+  gap: 16px;
+  padding: 10px 16px;
+  border: 1px solid #c8ddfa;
+  border-radius: 12px;
+  background: linear-gradient(105deg, #e8f2ff 0%, #dceaff 58%, #c7e1ff 100%);
+  box-shadow: 0 7px 20px -16px rgb(34 88 158 / 45%);
+}
+
+.welcome-banner .hero-avatar {
+  width: 68px;
+  height: 76px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #68a9f2, #246fd0);
+  box-shadow: 0 5px 14px rgb(34 88 158 / 16%);
+  font-size: 1.7rem;
+}
+
+.welcome-banner .hero-avatar .avatar-img {
+  border-radius: 16px;
+}
+
+.welcome-banner .hero-info {
+  min-width: 0;
+  gap: 5px;
+}
+
+.welcome-banner .hero-top {
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-banner .teacher-name {
+  color: #14234c;
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.welcome-banner .role-pill {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #2f80eb;
+  color: #fff;
+  font-size: .62rem;
+  text-transform: none;
+}
+
+.welcome-banner .teacher-spec {
+  max-width: 540px;
+  color: #31496b;
+  font-size: .68rem;
+  line-height: 1.45;
+}
+
+.welcome-banner .hero-profile-meta {
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 66%);
+}
+
+.welcome-banner .hero-credentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px 7px;
+  margin: 0;
+}
+
+.welcome-banner .hero-credentials .cred-item {
+  min-width: 0;
+  gap: 5px;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #304562;
+  font-size: .59rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.welcome-banner .hero-credentials .cred-item .material-symbols-outlined {
+  flex: 0 0 auto;
+  color: #2875d5;
+  font-size: 14px;
+}
+
+.welcome-banner .hero-credentials .score-pill {
+  background: transparent;
+  color: #8a4c0c;
+}
+
+.welcome-banner .hero-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+
+.welcome-banner .hero-schedule-link,
+.welcome-banner .hero-class-alert {
+  min-width: 0;
+  min-height: 30px;
+  flex: 1 1 0;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: .59rem;
+}
+
+.welcome-banner .hero-schedule-link {
+  background: #2878df;
+}
+
+.welcome-banner .hero-class-alert {
+  background: #fff;
+}
+
+.welcome-banner .hero-schedule-link .material-symbols-outlined,
+.welcome-banner .hero-class-alert .material-symbols-outlined {
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .teacher-dashboard {
+    margin: -1.5rem;
+  }
+
+  .welcome-banner {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 9px 12px;
+  }
+
+  .welcome-banner .hero-avatar {
+    width: 54px;
+    height: 60px;
+  }
+
+  .welcome-banner .hero-profile-meta {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 34%);
+    align-items: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .teacher-dashboard {
+    margin: -1rem -0.75rem;
+  }
+
+  .welcome-banner {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px 10px;
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .welcome-banner .hero-avatar {
+    width: 42px;
+    height: 46px;
+    border-radius: 11px;
+    font-size: 1.2rem;
+  }
+
+  .welcome-banner .hero-avatar .avatar-img {
+    border-radius: 11px;
+  }
+
+  .welcome-banner .hero-info {
+    text-align: left;
+  }
+
+  .welcome-banner .hero-top {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .welcome-banner .teacher-name {
+    font-size: 1rem;
+  }
+
+  .welcome-banner .teacher-spec {
+    font-size: .62rem;
+  }
+
+  .welcome-banner .hero-profile-meta {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .welcome-banner .hero-credentials {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: initial;
+  }
+
+  .welcome-banner .hero-credentials .cred-item {
+    font-size: .56rem;
+  }
+
+  .welcome-banner .hero-actions {
+    flex-wrap: wrap;
+  }
+
+  .welcome-banner .hero-schedule-link,
+  .welcome-banner .hero-class-alert {
+    min-height: 30px;
+    font-size: .58rem;
+  }
+
+  .hero-decoration {
+    right: 6%;
+    opacity: .2;
+  }
+}
+
+/* Keep dashboard detail sections compact and consistent. */
+:is(.teacher-dashboard .at-risk-warning-banner, .teacher-dashboard .dashboard-grid .classes-panel, .teacher-dashboard .dashboard-grid .progress-panel, .teacher-dashboard .dashboard-grid .today-panel) {
+  font-size: 11.5px !important;
+}
+
+:is(.teacher-dashboard .at-risk-warning-banner, .teacher-dashboard .dashboard-grid .classes-panel, .teacher-dashboard .dashboard-grid .progress-panel, .teacher-dashboard .dashboard-grid .today-panel) *:not(.material-symbols-outlined) {
+  font-size: 11.5px !important;
+}
+
+:is(.teacher-dashboard .at-risk-warning-banner, .teacher-dashboard .dashboard-grid .classes-panel, .teacher-dashboard .dashboard-grid .progress-panel, .teacher-dashboard .dashboard-grid .today-panel) .material-symbols-outlined {
+  font-size: 18px !important;
+}
+
+.teacher-dashboard-header-actions .at-risk-icon-toggle {
+  display: inline-grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #f5c7c4;
+  border-radius: 50%;
+  background: #fff7f6;
+  color: #d94b45;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+
+.teacher-dashboard-header-actions .at-risk-icon-toggle:hover {
+  transform: translateY(-1px);
+  background: #ffe7e5;
+}
+
+.teacher-dashboard-header-actions .at-risk-icon-toggle:focus-visible {
+  outline: 2px solid #d94b45;
+  outline-offset: 2px;
+}
+
+.teacher-dashboard-header-actions .at-risk-icon-toggle .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.at-risk-warning-banner[hidden] {
+  display: none !important;
+}
+
+.at-risk-warning-banner:not([hidden]) {
+  display: block;
+  padding: 11px 14px;
+  border: 1px solid #ffc8c4;
+  border-radius: 12px;
+  background: #fff8f7;
+}
+
+.at-risk-warning-banner .warning-info {
+  padding: 0;
+}
+
+.warning-details-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teacher-dashboard .teacher-dashboard-header-avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #68a9f2, #246fd0);
+  box-shadow: 0 3px 9px rgb(34 88 158 / 18%);
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.teacher-dashboard .teacher-dashboard-header-avatar .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.teacher-dashboard-header-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.teacher-dashboard-header-actions .at-risk-icon-toggle {
+  display: inline-grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #f5c7c4;
+  border-radius: 50%;
+  background: #fff7f6;
+  color: #d94b45;
+  cursor: pointer;
+}
+
+.teacher-dashboard-header-actions .at-risk-icon-toggle .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.teacher-dashboard-header-actions .class-alert-action {
+  border-color: #bdd7f8;
+  background: #fff;
+  box-shadow: none;
+  color: #1d4f91;
+}
+
+.teacher-dashboard-header-actions .class-alert-action:hover {
+  background: #edf5ff;
+}
+
+.teacher-dashboard-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.teacher-profile-card {
+  padding: 9px 11px;
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.teacher-profile-card .hero-credentials {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.teacher-profile-card .cred-item {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #e2ebf7;
+  border-radius: 7px;
+  background: #fff;
+  color: #344c70;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.teacher-profile-card .cred-item .material-symbols-outlined {
+  flex: 0 0 auto;
+  color: #2875d5;
+  font-size: 15px;
 }

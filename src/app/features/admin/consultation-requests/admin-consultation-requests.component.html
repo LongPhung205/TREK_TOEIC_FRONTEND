@@ -1,49 +1,45 @@
-<main class="consult-admin-page">
-  <header class="consult-hero">
-    <div class="hero-copy">
-      <div class="breadcrumb">{{ 'admin.consultationRequests.breadcrumb' | translate }}</div>
-      <div class="hero-title-row">
-        <span class="hero-title-icon material-symbols-outlined" aria-hidden="true">headset_mic</span>
-        <h1>{{ 'admin.consultationRequests.title' | translate }}</h1>
+<div class="consult-admin-page">
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header class="consult-sticky-header"
+                           [headerTitle]="'admin.consultationRequests.title' | translate"
+                           [headerSubtitle]="'admin.consultationRequests.subtitle' | translate"
+                           headerIcon="support_agent"
+                           [breadcrumbLink]="'/admin'"
+                           [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                           [breadcrumbLabel]="'admin.consultationRequests.breadcrumb' | translate">
+      <div admin-page-header-art class="hero-illustration" aria-hidden="true">
+        <div class="book-stack"><span>TOEIC</span><i></i><b></b></div>
+        <div class="advisor-orb"><span class="material-symbols-outlined">support_agent</span></div>
+        <span class="hero-plant material-symbols-outlined">potted_plant</span>
+        <span class="hero-spark spark-one"></span><span class="hero-spark spark-two"></span>
       </div>
-      <p>{{ 'admin.consultationRequests.subtitle' | translate }}</p>
-    </div>
-    <div class="hero-illustration" aria-hidden="true">
-      <div class="book-stack"><span>TOEIC</span><i></i><b></b></div>
-      <div class="advisor-orb"><span class="material-symbols-outlined">support_agent</span></div>
-      <span class="hero-plant material-symbols-outlined">potted_plant</span>
-      <span class="hero-spark spark-one"></span><span class="hero-spark spark-two"></span>
-    </div>
-  </header>
+    </app-admin-page-header>
 
-  <section class="stats-grid" [attr.aria-label]="'admin.consultationRequests.summary' | translate">
-    <article class="stat-card">
-      <span class="stat-icon blue material-symbols-outlined" aria-hidden="true">mail</span>
-      <div><span
-        class="stat-label">{{ 'admin.consultationRequests.total' | translate }}</span><strong>{{ counts().total }}</strong>
-      </div>
-    </article>
-    <article class="stat-card">
-      <span class="stat-icon orange material-symbols-outlined" aria-hidden="true">hourglass_top</span>
-      <div><span class="stat-label">{{ 'admin.consultationRequests.status.pending' | translate }}</span><strong
-        class="text-orange">{{ counts().pending }}</strong></div>
-    </article>
-    <article class="stat-card">
-      <span class="stat-icon blue-soft material-symbols-outlined" aria-hidden="true">call</span>
-      <div><span class="stat-label">{{ 'admin.consultationRequests.status.contacted' | translate }}</span><strong
-        class="text-blue">{{ counts().contacted }}</strong></div>
-    </article>
-    <article class="stat-card">
-      <span class="stat-icon green material-symbols-outlined" aria-hidden="true">check_circle</span>
-      <div><span class="stat-label">{{ 'admin.consultationRequests.status.converted' | translate }}</span><strong
-        class="text-green">{{ counts().converted }}</strong></div>
-    </article>
-    <article class="stat-card">
-      <span class="stat-icon red material-symbols-outlined" aria-hidden="true">cancel</span>
-      <div><span class="stat-label">{{ 'admin.consultationRequests.status.closed' | translate }}</span><strong
-        class="text-red">{{ counts().closed }}</strong></div>
-    </article>
-  </section>
+    <section class="course-stats consultation-stats" admin-page-stats
+             [attr.aria-label]="'admin.consultationRequests.summary' | translate">
+      <article class="course-stat-card total-stat">
+        <span class="course-stat-icon material-symbols-outlined" aria-hidden="true">mail</span>
+        <span class="course-stat-copy"><small>{{ 'admin.consultationRequests.total' | translate }}</small><strong>{{ counts().total }}</strong></span>
+      </article>
+      <article class="course-stat-card pending-stat">
+        <span class="course-stat-icon material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+        <span class="course-stat-copy"><small>{{ 'admin.consultationRequests.status.pending' | translate }}</small><strong>{{ counts().pending }}</strong></span>
+      </article>
+      <article class="course-stat-card contacted-stat">
+        <span class="course-stat-icon material-symbols-outlined" aria-hidden="true">call</span>
+        <span class="course-stat-copy"><small>{{ 'admin.consultationRequests.status.contacted' | translate }}</small><strong>{{ counts().contacted }}</strong></span>
+      </article>
+      <article class="course-stat-card converted-stat">
+        <span class="course-stat-icon material-symbols-outlined" aria-hidden="true">check_circle</span>
+        <span class="course-stat-copy"><small>{{ 'admin.consultationRequests.status.converted' | translate }}</small><strong>{{ counts().converted }}</strong></span>
+      </article>
+      <article class="course-stat-card closed-stat">
+        <span class="course-stat-icon material-symbols-outlined" aria-hidden="true">cancel</span>
+        <span class="course-stat-copy"><small>{{ 'admin.consultationRequests.status.closed' | translate }}</small><strong>{{ counts().closed }}</strong></span>
+      </article>
+    </section>
+
+    <main class="consult-content admin-workspace" admin-page-content>
 
   <nav class="status-filter-tabs" [attr.aria-label]="'admin.consultationRequests.allStatuses' | translate">
     <button type="button" class="status-filter-tab" [class.active]="statusFilter() === 'ALL'"
@@ -298,4 +294,6 @@
       }
     </aside>
   </section>
-</main>
+    </main>
+  </app-admin-page-template>
+</div>

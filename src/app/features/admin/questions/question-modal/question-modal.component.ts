@@ -196,6 +196,7 @@ export class QuestionModalComponent implements OnChanges {
     if (this.questionToEdit) {
       // Update existing
       const updateReq: UpdateQuestionRequest = {
+        passageId: this.questionToEdit.passageId,
         partNumber: this.partNumber,
         questionText: this.questionText.trim(),
         imageUrl: this.imageUrl.trim() || undefined,

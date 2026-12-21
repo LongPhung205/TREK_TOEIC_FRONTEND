@@ -1,80 +1,54 @@
-<main class="admin-payments-container">
-  <header class="payment-hero">
-    <div class="hero-copy">
-      <span class="hero-icon material-symbols-outlined" aria-hidden="true">account_balance</span>
-      <div>
-        <div class="hero-title-row">
-          <h1>{{ 'admin.paymentReconciliation.pageTitle' | translate }}</h1>
+<div class="admin-payments-container">
+  <app-admin-page-template>
+  <app-admin-page-header admin-page-header [headerTitle]="'admin.paymentReconciliation.pageTitle' | translate"
+                         [headerSubtitle]="'admin.paymentReconciliation.pageSubtitle' | translate"
+                         headerIcon="account_balance"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.paymentReconciliation.pageTitle' | translate">
+    <div class="payment-header-actions" admin-page-header-actions>
           @if ((stats()?.paidEnrollmentWithoutTransactionCount ?? 0) > 0) {
-            <div class="payment-alert-menu">
-              <button
-                type="button"
-                class="payment-notification-button"
-                [attr.aria-label]="'admin.paymentReconciliation.notificationAria' | translate: {count: stats()?.paidEnrollmentWithoutTransactionCount}"
-                aria-controls="unverified-payment-notification"
-                [attr.aria-expanded]="showUnverifiedNotification()"
-                (click)="toggleUnverifiedNotification()"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
-                <span class="notification-count">{{ stats()?.paidEnrollmentWithoutTransactionCount }}</span>
-              </button>
-              @if (showUnverifiedNotification()) {
-                <section id="unverified-payment-notification" class="payment-alert-popover" role="status">
-                  <div class="payment-alert-popover-heading">
-                    <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-                    <strong>{{ 'admin.paymentReconciliation.unverifiedHeading' | translate }}</strong>
-                    <button type="button" (click)="closeUnverifiedNotification()" [attr.aria-label]="'admin.paymentReconciliation.closeNotification' | translate">
-                      <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                    </button>
-                  </div>
-                  <p>{{ 'admin.paymentReconciliation.unverifiedNote' | translate: {
-                    count: stats()?.paidEnrollmentWithoutTransactionCount,
-                    amount: formatCurrency(stats()?.paidEnrollmentWithoutTransaction)
-                  } }}</p>
-                </section>
-              }
-            </div>
+    <div class="payment-alert-menu">
+                  <button
+                    type="button"
+                    class="payment-notification-button"
+                    [attr.aria-label]="'admin.paymentReconciliation.notificationAria' | translate: {count: stats()?.paidEnrollmentWithoutTransactionCount}"
+                    aria-controls="unverified-payment-notification"
+                    [attr.aria-expanded]="showUnverifiedNotification()"
+                    (click)="toggleUnverifiedNotification()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                    <span class="notification-count">{{ stats()?.paidEnrollmentWithoutTransactionCount }}</span>
+                  </button>
+                  @if (showUnverifiedNotification()) {
+                    <section id="unverified-payment-notification" class="payment-alert-popover" role="status">
+                      <div class="payment-alert-popover-heading">
+                        <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                        <strong>{{ 'admin.paymentReconciliation.unverifiedHeading' | translate }}</strong>
+                        <button type="button" (click)="closeUnverifiedNotification()" [attr.aria-label]="'admin.paymentReconciliation.closeNotification' | translate">
+                          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                        </button>
+                      </div>
+                      <p>{{ 'admin.paymentReconciliation.unverifiedNote' | translate: {
+                        count: stats()?.paidEnrollmentWithoutTransactionCount,
+                        amount: formatCurrency(stats()?.paidEnrollmentWithoutTransaction)
+                      } }}</p>
+                    </section>
+                  }
+                </div>
           }
         </div>
-      </div>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <span class="material-symbols-outlined bank-art">account_balance</span>
-      <span class="material-symbols-outlined sync-art">sync</span>
-      <span class="material-symbols-outlined card-art">credit_card</span>
-      <span class="material-symbols-outlined check-art">check_circle</span>
-    </div>
-  </header>
+  </app-admin-page-header>
 
   @if (cashActionErrorMsg()) {
-    <div class="payment-alert payment-alert-error" role="alert">
+    <div class="payment-alert payment-alert-error" role="alert" admin-page-alerts>
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ cashActionErrorMsg() }}
     </div>
   }
 
-  <section class="payment-kpi-grid" [attr.aria-label]="'admin.paymentReconciliation.summaryAria' | translate">
-    <article class="payment-kpi-card blue">
-      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">payments</span>
-      <div><strong>{{ stats()?.successCount ?? 0 }}</strong><span>{{ 'admin.paymentReconciliation.statPaid' | translate }}</span></div>
-    </article>
-    <article class="payment-kpi-card green">
-      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">task_alt</span>
-      <div><strong>{{ reconciledCount() }}</strong><span>{{ 'admin.paymentReconciliation.statReconciled' | translate }}</span></div>
-    </article>
-    <article class="payment-kpi-card amber">
-      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">schedule</span>
-      <div><strong>{{ stats()?.pendingCount ?? 0 }}</strong><span>{{ 'admin.paymentReconciliation.statPending' | translate }}</span></div>
-    </article>
-    <article class="payment-kpi-card red">
-      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">warning</span>
-      <div><strong>{{ stats()?.reviewCount ?? 0 }}</strong><span>{{ 'admin.paymentReconciliation.statReview' | translate }}</span></div>
-    </article>
-    <article class="payment-kpi-card violet">
-      <span class="kpi-icon material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
-      <div><strong class="kpi-currency">{{ formatCurrency(stats()?.totalRevenue) }}</strong></div>
-    </article>
-  </section>
+  <app-admin-stats-section admin-page-stats [items]="summaryItems()" [ariaLabel]="'admin.paymentReconciliation.summaryAria' | translate" [columns]="5"/>
 
+  <div class="payments-page-content" admin-page-content>
   <section class="payment-analytics-grid" [attr.aria-label]="'admin.paymentReconciliation.analyticsAria' | translate">
     <article class="analytics-card revenue-chart-card">
       <div class="analytics-heading">
@@ -204,16 +178,6 @@
         </table>
       </div>
 
-      @if (totalPages() > 1) {
-        <footer class="pagination">
-          <span class="page-summary">@if (searchTerm()) { {{ 'admin.paymentReconciliation.paginationScope' | translate: {count: visibleTransactions().length} }} } @else { {{ 'admin.paymentPagination.showingTransactions' | translate: {count: visibleTransactions().length, total: totalElements()} }} }</span>
-          <div class="page-controls">
-            <span>{{ currentPage() + 1 }} / {{ totalPages() }}</span>
-            <button type="button" class="page-arrow" [disabled]="currentPage() === 0 || isLoading()" (click)="loadTransactions(currentPage() - 1)" [attr.aria-label]="'admin.attendanceMonitor.previous' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-            <button type="button" class="page-arrow" [disabled]="currentPage() + 1 >= totalPages() || isLoading()" (click)="loadTransactions(currentPage() + 1)" [attr.aria-label]="'admin.attendanceMonitor.next' | translate"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
-          </div>
-        </footer>
-      }
     </div>
 
     <aside class="transaction-detail-panel">
@@ -225,7 +189,7 @@
         <div class="detail-transaction-code">{{ transaction.transactionCode }}</div>
         <div class="detail-success-banner" [class.review-banner]="transaction.reconciliationType === 'NEEDS_REVIEW' || transaction.status === 'MANUAL_REVIEW'">
           <span class="material-symbols-outlined">{{ transaction.reconciliationType === 'NEEDS_REVIEW' || transaction.status === 'MANUAL_REVIEW' ? 'warning' : transaction.status === 'SUCCESS' ? 'check_circle' : 'info' }}</span>
-          <div><strong>{{ reconciliationLabel(transaction.reconciliationType) }}</strong><small>{{ transaction.note || ('admin.paymentReconciliation.noNote' | translate) }}</small></div>
+          <div><strong>{{ reconciliationLabel(transaction.reconciliationType) }}</strong><small>{{ transaction.note === 'Automatically reconciled from verified PayOS webhook.' ? ('admin.paymentReconciliation.verifiedPayosNote' | translate) : transaction.note || ('admin.paymentReconciliation.noNote' | translate) }}</small></div>
         </div>
         <dl class="transaction-details">
           <div><dt>{{ 'admin.paymentReconciliation.reference' | translate }}</dt><dd>{{ transaction.referenceCode || '—' }}</dd></div>
@@ -248,12 +212,31 @@
             <button type="button" class="detail-primary-action" (click)="openConfirmModal(transaction)"><span class="material-symbols-outlined">done_all</span>{{ 'admin.paymentCancelReview.approveAction' | translate }}</button>
             <button type="button" class="detail-danger-action" [disabled]="processingReviewCancellationId() !== null" (click)="openReviewCancellationModal(transaction)"><span class="material-symbols-outlined">block</span>{{ 'admin.paymentCancelReview.action' | translate }}</button>
           }
+          <button type="button" class="detail-secondary-action" (click)="openReconciliationAdjustment(transaction)"><span class="material-symbols-outlined">tune</span>{{ 'admin.paymentReconciliation.adjustReconciliation' | translate }}</button>
         </div>
       } @else {
         <div class="detail-empty-state"><span class="material-symbols-outlined">receipt_long</span><strong>{{ 'admin.paymentReconciliation.detailTitle' | translate }}</strong><p>{{ 'admin.paymentReconciliation.detailEmpty' | translate }}</p></div>
       }
     </aside>
   </section>
+  </div>
+
+  @if (totalPages() > 1) {
+    <app-admin-pagination admin-page-footer
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [disabled]="isLoading()"
+      [previousLabel]="'admin.attendanceMonitor.previous' | translate"
+      [nextLabel]="'admin.attendanceMonitor.next' | translate"
+      (pageChange)="loadTransactions($event)">
+      @if (searchTerm()) {
+        {{ 'admin.paymentReconciliation.paginationScope' | translate: {count: visibleTransactions().length} }}
+      } @else {
+        {{ 'admin.paymentPagination.showingTransactions' | translate: {count: visibleTransactions().length, total: totalElements()} }}
+      }
+    </app-admin-pagination>
+  }
+  </app-admin-page-template>
 
   @if (selectedTxForConfirm(); as transaction) {
     <div class="modal-backdrop" (click)="closeConfirmModal()">
@@ -288,4 +271,49 @@
       </section>
     </div>
   }
-</main>
+
+  @if (selectedTxForReconciliationAdjustment(); as transaction) {
+    <div class="modal-backdrop" (click)="closeReconciliationAdjustment()">
+      <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="reconciliation-adjustment-title" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div class="modal-title-row">
+            <span class="material-symbols-outlined modal-icon">tune</span>
+            <div>
+              <h2 id="reconciliation-adjustment-title">{{ 'admin.paymentReconciliation.adjustReconciliationTitle' | translate }}</h2>
+              <p class="modal-sub">{{ 'admin.paymentReconciliation.adjustReconciliationSubtitle' | translate }}</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" (click)="closeReconciliationAdjustment()" [attr.aria-label]="'admin.paymentReconciliation.close' | translate"><span class="material-symbols-outlined">close</span></button>
+        </header>
+        <div class="modal-body">
+          <div class="detail-summary-card">
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.transactionCode' | translate }}</span><strong class="val monospace">{{ transaction.transactionCode }}</strong></div>
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.providerStatus' | translate }}</span><strong class="val">{{ statusLabel(transaction.status) }}</strong></div>
+            <div class="detail-row"><span class="label">{{ 'admin.paymentReconciliation.reconciliation' | translate }}</span><strong class="val">{{ reconciliationLabel(transaction.reconciliationType) }}</strong></div>
+          </div>
+          <div class="reconciliation-adjustment-notice"><span class="material-symbols-outlined">info</span><p>{{ 'admin.paymentReconciliation.adjustReconciliationNotice' | translate }}</p></div>
+          <div class="form-group">
+            <label for="reconciliationAdjustmentTarget" class="form-label">{{ 'admin.paymentReconciliation.adjustReconciliationTarget' | translate }}</label>
+            <select id="reconciliationAdjustmentTarget" class="form-control" [ngModel]="reconciliationAdjustmentTarget()" (ngModelChange)="reconciliationAdjustmentTarget.set($event)">
+              @for (option of reconciliationAdjustmentOptions(transaction); track option) {
+                <option [value]="option">{{ reconciliationLabel(option) }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reconciliationAdjustmentNote" class="form-label">{{ 'admin.paymentReconciliation.adjustReconciliationNote' | translate }}</label>
+            <textarea id="reconciliationAdjustmentNote" class="form-control" rows="4" maxlength="500" [ngModel]="reconciliationAdjustmentNote()" (ngModelChange)="reconciliationAdjustmentNote.set($event)" [placeholder]="'admin.paymentReconciliation.adjustReconciliationPlaceholder' | translate"></textarea>
+            <span class="form-hint">{{ 'admin.paymentReconciliation.adjustReconciliationHelp' | translate }}</span>
+          </div>
+          @if (reconciliationAdjustmentError()) { <div class="alert-modal-error" role="alert"><span class="material-symbols-outlined">error</span>{{ reconciliationAdjustmentError() }}</div> }
+        </div>
+        <footer class="modal-footer">
+          <button type="button" class="btn-modal-cancel" [disabled]="isSubmittingReconciliationAdjustment()" (click)="closeReconciliationAdjustment()">{{ 'admin.paymentReconciliation.close' | translate }}</button>
+          <button type="button" class="btn-modal-submit" [disabled]="isSubmittingReconciliationAdjustment() || !reconciliationAdjustmentNote().trim()" (click)="submitReconciliationAdjustment()">
+            @if (isSubmittingReconciliationAdjustment()) { <span class="spinner-inline"></span>{{ 'admin.paymentReconciliation.processing' | translate }} } @else { <span class="material-symbols-outlined">save</span>{{ 'admin.paymentReconciliation.saveAdjustment' | translate }} }
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+</div>

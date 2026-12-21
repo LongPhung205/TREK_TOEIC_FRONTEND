@@ -101,6 +101,18 @@ export class StudentResultsComponent implements OnDestroy {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
   }
 
+  private formatChartTime(value?: string | null): string {
+    if (!value) return '—';
+    const locale = this.i18n.currentLang() === 'vi' ? 'vi-VN' : 'en-US';
+    return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+  }
+
+  private formatChartDate(value?: string | null): string {
+    if (!value) return '—';
+    const locale = this.i18n.currentLang() === 'vi' ? 'vi-VN' : 'en-US';
+    return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(new Date(value));
+  }
+
   formatTime(seconds?: number | null): string {
     const value = seconds ?? 0;
     return `${Math.floor(value / 60)}m ${value % 60}s`;
@@ -131,7 +143,7 @@ export class StudentResultsComponent implements OnDestroy {
     return point.totalQuestions ? Math.round(point.totalCorrect * 100 / point.totalQuestions) : 0;
   }
 
-  get chartPoints(): { x: number; y: number; width: number; date: string; score: number; title: string; totalCorrect: number; totalQuestions: number }[] {
+  get chartPoints(): { x: number; y: number; width: number; time: string; date: string; score: number; title: string; totalCorrect: number; totalQuestions: number }[] {
     const trend = this.summary()?.scoreTrend ?? [];
     if (!trend.length) return [];
     const plotWidth = 366;
@@ -141,7 +153,8 @@ export class StudentResultsComponent implements OnDestroy {
       x: 34 + slotWidth * (index + 0.5),
       y: 125 - Math.max(3, (Math.max(0, Math.min(990, item.totalScore)) / this.chartScaleMax) * 101),
       width: barWidth,
-      date: this.formatDate(item.submittedAt).split(',')[0],
+      time: this.formatChartTime(item.submittedAt),
+      date: this.formatChartDate(item.submittedAt),
       score: item.totalScore,
       title: item.testTitle,
       totalCorrect: item.totalCorrect,

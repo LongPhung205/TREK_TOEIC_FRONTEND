@@ -8,6 +8,7 @@ import {
   PaymentReceiptResponse,
   PaymentStats,
   PaymentTransactionResponse,
+  ReconciliationType,
   SepayInitResponse
 } from '../models/payment.model';
 
@@ -91,6 +92,19 @@ export class PaymentService {
       params = params.set('note', note);
     }
     return this.http.post<ApiResponse<PaymentTransactionResponse>>(`${this.adminUrl}/${transactionId}/manual-confirm`, {}, { params });
+  }
+
+  adjustReconciliationStatus(
+    transactionId: number,
+    reconciliationType: ReconciliationType,
+    note: string
+  ): Observable<ApiResponse<PaymentTransactionResponse>> {
+    const params = new HttpParams()
+      .set('reconciliationType', reconciliationType)
+      .set('note', note);
+    return this.http.put<ApiResponse<PaymentTransactionResponse>>(
+      `${this.adminUrl}/${transactionId}/reconciliation`, {}, {params}
+    );
   }
 
   cancelCashTransactionNotReceived(transactionId: number): Observable<ApiResponse<PaymentTransactionResponse>> {

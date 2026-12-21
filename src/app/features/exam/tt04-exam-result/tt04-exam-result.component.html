@@ -534,7 +534,7 @@
             <div class="radar-legend-row">
               <div class="legend-item">
                 <span class="indicator-bar bg-orange"></span>
-                <span>{{ 'exam.result.yourResult' | translate: { score: res.totalScore } }}</span>
+                <span>{{ 'exam.result.yourResult' | translate: { score: radarAveragePercent() ?? 0 } }}</span>
               </div>
               <div class="legend-item">
                 <span class="indicator-bar dashed-blue"></span>

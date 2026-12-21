@@ -11,6 +11,8 @@ import {
 } from '../../../core/models/homework.model';
 import { TeacherClassSummary } from '../../../core/models/teacher.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { AdminPageHeaderComponent } from '../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../shared/components/admin-page-template/admin-page-template.component';
 
 interface RadarPoint {
   x: number;
@@ -24,7 +26,8 @@ interface RadarPoint {
 @Component({
   selector: 'app-teacher-student-analytics',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe,
+    AdminPageHeaderComponent, AdminPageTemplateComponent],
   templateUrl: './teacher-student-analytics.component.html',
   styleUrl: './teacher-student-analytics.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +42,10 @@ export class TeacherStudentAnalyticsComponent implements OnInit {
   readonly studentId = signal<number>(0);
   readonly currentClass = signal<TeacherClassSummary | null>(null);
   readonly analytics = signal<StudentAnalytics | null>(null);
+  readonly headerSubtitle = computed(() => {
+    const student = this.analytics();
+    return student ? `${student.studentName} · ${student.className}` : '';
+  });
 
   readonly isLoading = signal<boolean>(true);
   readonly isSavingEval = signal<boolean>(false);

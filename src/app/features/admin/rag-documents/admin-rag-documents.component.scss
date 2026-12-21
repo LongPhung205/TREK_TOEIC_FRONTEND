@@ -2,16 +2,16 @@
   display: block;
   min-width: 0;
   color: #172033;
-  font-family: 'Be Vietnam Pro', sans-serif;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
 }
 
 .rag-page {
-  width: min(100%, 92rem);
+  width: 100%;
+  min-height: 100vh;
   min-width: 0;
-  margin-inline: auto;
-  padding: 12px 14px 20px;
-  display: grid;
-  gap: 11px;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #f4f8ff 0%, #f8fbff 55%, #f8fafc 100%);
 }
 
 .page-header,
@@ -191,7 +191,7 @@ h2 { margin-bottom: 0; color: #17294c; font-size: 12px; font-weight: 800; }
   .upload-panel form { grid-template-columns: minmax(150px, 1fr) minmax(120px, 190px) auto; }
 }
 @media (max-width: 600px) {
-  .rag-page { padding: 9px 8px 16px; gap: 9px; }
+  .rag-page { padding: 0; }
   .page-header { align-items: flex-start; padding: 7px; }
   .header-total { min-width: 0; gap: 5px; padding: 5px; }
   .header-total > .material-symbols-outlined { font-size: 17px; }
@@ -214,6 +214,13 @@ h2 { margin-bottom: 0; color: #17294c; font-size: 12px; font-weight: 800; }
   .edit-fields { grid-template-columns: 1fr; }
   .edit-fields .row-actions { grid-column: auto; grid-row: auto; justify-content: flex-end; }
 }
+
+/* Keep all readable text on this page at the requested size. */
+.rag-page,
+.rag-page :where(h1, h2, h3, p, span, strong, small, label, button, input, select, th, td, a, div, li) {
+  font-size: 11.5px !important;
+}
+.rag-page :where(.material-symbols-outlined, svg) { font-size: initial !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
@@ -283,27 +290,30 @@ h2 { margin-bottom: 0; color: #17294c; font-size: 12px; font-weight: 800; }
 .rag-page .header-total > .material-symbols-outlined { color: #287bf2; font-size: 25px; }
 .rag-page .header-total strong { font-size: 21px; }
 
-.rag-page .stats-grid { gap: 12px; }
+.rag-page .stats-grid { gap: 10px; }
 .rag-page .stat-card {
-  min-height: 82px;
-  gap: 12px;
-  padding: 12px 14px;
-  border-color: #d7e5fa;
-  border-radius: 13px;
-  box-shadow: 0 4px 13px rgb(26 75 143 / 8%);
+  min-height: 58px;
+  gap: 9px;
+  padding: 9px 11px;
+  border-color: #dce7f8;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px rgb(46 86 145 / 7%);
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .rag-page .stat-card:hover { transform: translateY(-2px); box-shadow: 0 7px 17px rgb(26 75 143 / 12%); }
-.rag-page .stat-icon { width: 46px; height: 46px; border: 0; border-radius: 13px; font-size: 23px; }
-.rag-page .total-card { background: linear-gradient(115deg, #fff, #edf7ff); }
-.rag-page .indexed-card { background: linear-gradient(115deg, #fff, #effbf4); }
-.rag-page .chunks-card { background: linear-gradient(115deg, #fff, #fff7e9); }
-.rag-page .categories-card { background: linear-gradient(115deg, #fff, #f6f0ff); }
-.rag-page .total-card .stat-icon { background: #dceeff; color: #1283e8; }
+.rag-page .stat-icon { width: 39px; height: 39px; border: 0; border-radius: 9px; font-size: 23px; }
+.rag-page .total-card { border-color: #1681ff; background: linear-gradient(110deg, #1987ff, #0068ed); box-shadow: 0 4px 12px rgb(0 104 237 / 20%); }
+.rag-page .indexed-card { background: linear-gradient(110deg, #f1fff6, #e7faee); }
+.rag-page .chunks-card { background: linear-gradient(110deg, #f8f2ff, #f0eaff); }
+.rag-page .categories-card { background: linear-gradient(110deg, #fff9ee, #fff2df); }
+.rag-page .total-card .stat-icon { background: rgb(255 255 255 / 20%); color: #fff; }
 .rag-page .indexed-card .stat-icon { background: #d9f8e5; color: #16a34a; }
-.rag-page .chunks-card .stat-icon { background: #fff0cf; color: #e58a00; }
-.rag-page .categories-card .stat-icon { background: #eee3ff; color: #8550da; }
-.rag-page .stat-card strong { font-size: 23px; }
+.rag-page .chunks-card .stat-icon { background: #eee0ff; color: #913dff; }
+.rag-page .categories-card .stat-icon { background: #fff0d5; color: #f39a18; }
+.rag-page .stat-label { font-size: 10px; font-weight: 500; }
+.rag-page .stat-card strong { font-size: 20px; }
+.rag-page .total-card .stat-label,
+.rag-page .total-card strong { color: #fff; }
 
 .rag-page .upload-panel {
   grid-template-columns: minmax(220px, 285px) minmax(0, 1fr);

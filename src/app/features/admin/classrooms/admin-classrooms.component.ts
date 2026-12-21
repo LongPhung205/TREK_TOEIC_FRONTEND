@@ -17,16 +17,21 @@ import {
 } from '../../../core/models/classroom.model';
 import {TranslationService} from '../../../core/services/translation.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {forkJoin} from 'rxjs';
 
 interface EquipmentOption {
   code: string;
   label: string;
 }
 
+import { AdminPageHeaderComponent } from '../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../shared/components/admin-page-template/admin-page-template.component';
+import { AdminStatItem, AdminStatsSectionComponent } from '../../../shared/components/admin-stats-section/admin-stats-section.component';
+
 @Component({
   selector: 'app-admin-classrooms',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, AdminStatsSectionComponent, CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-classrooms.component.html',
   styleUrl: './admin-classrooms.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -55,6 +60,7 @@ export class AdminClassroomsComponent implements OnInit {
     totalCapacity: 0
   });
   readonly isLoading = signal<boolean>(true);
+  private classroomLoadId = 0;
 
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -153,6 +159,12 @@ export class AdminClassroomsComponent implements OnInit {
   // CAMPUSES (CƠ SỞ) SIGNALS & STATE
   // ==========================================
   readonly campuses = signal<CampusItem[]>([]);
+  readonly summaryItems = computed<AdminStatItem[]>(() => [
+    { labelKey: 'admin.classroomManagement.campusCount', value: this.campuses().length, icon: 'campus', tone: 'primary' },
+    { labelKey: 'admin.classroomManagement.roomCount', value: this.stats().totalRooms, icon: 'room', tone: 'success' },
+    { labelKey: 'admin.classroomManagement.availableRooms', value: this.stats().availableRooms, icon: 'clock', tone: 'info' },
+    { labelKey: 'admin.classroomManagement.capacity', value: this.stats().totalCapacity, icon: 'learners', tone: 'warning', unitKey: 'admin.classroomManagement.seatUnit' }
+  ]);
   readonly isCampusLoading = signal<boolean>(false);
   readonly campusSearchKeyword = signal<string>('');
   readonly campusStatusFilter = signal<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
@@ -442,6 +454,7 @@ export class AdminClassroomsComponent implements OnInit {
   }
 
   loadClassrooms(): void {
+    const loadId = ++this.classroomLoadId;
     this.isLoading.set(true);
     const filter: ClassroomFilter = {};
 
@@ -458,16 +471,39 @@ export class AdminClassroomsComponent implements OnInit {
       filter.status = this.statusFilter() as ClassroomStatus;
     }
 
-    this.classroomService.getClassrooms(filter, this.currentPage(), this.pageSize()).subscribe({
+    this.classroomService.getClassrooms(filter, 0, this.pageSize()).subscribe({
       next: res => {
+        if (loadId !== this.classroomLoadId) return;
         if (res.code === 1000 && res.data) {
-          this.classrooms.set(res.data.content);
           this.totalElements.set(res.data.totalElements);
           this.totalPages.set(res.data.totalPages);
+          if (res.data.totalPages > 1) {
+            const remainingPages = Array.from({length: res.data.totalPages - 1}, (_, index) =>
+              this.classroomService.getClassrooms(filter, index + 1, this.pageSize())
+            );
+            forkJoin(remainingPages).subscribe({
+              next: pages => {
+                if (loadId !== this.classroomLoadId) return;
+                this.classrooms.set([
+                  ...res.data!.content,
+                  ...pages.flatMap(page => page.data?.content ?? [])
+                ]);
+                this.isLoading.set(false);
+              },
+              error: () => {
+                if (loadId !== this.classroomLoadId) return;
+                this.errorMessage.set(this.translationService.translate('admin.classroomManagement.loadRoomsError'));
+                this.isLoading.set(false);
+              }
+            });
+            return;
+          }
+          this.classrooms.set(res.data.content);
         }
         this.isLoading.set(false);
       },
       error: () => {
+        if (loadId !== this.classroomLoadId) return;
         this.errorMessage.set(this.translationService.translate('admin.classroomManagement.loadRoomsError'));
         this.isLoading.set(false);
       }

@@ -1366,7 +1366,7 @@
   gap: 4px;
 }
 
-.admin-row-actions button, .admin-row-actions a, .attendance-edit-btn {
+.admin-row-actions button, .admin-row-actions a {
   display: inline-grid;
   width: 27px;
   height: 27px;
@@ -1379,7 +1379,12 @@
   cursor: pointer;
 }
 
-.admin-row-actions .material-symbols-outlined, .attendance-edit-btn .material-symbols-outlined {
+.admin-row-actions button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.admin-row-actions .material-symbols-outlined {
   font-size: 16px;
 }
 
@@ -1489,7 +1494,65 @@
 }
 
 .quick-actions button .material-symbols-outlined, .quick-actions a .material-symbols-outlined {
+  display: grid;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 6px;
   font-size: 16px;
+}
+
+.quick-actions button {
+  min-height: 38px;
+  border-radius: 8px;
+  font-weight: 650;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.quick-actions .quick-action-attendance {
+  border-color: #a9e5bd;
+  background: linear-gradient(100deg, #e9f9ef, #f3fff6);
+  color: #137b3c;
+}
+
+.quick-actions .quick-action-attendance .material-symbols-outlined {
+  background: #d2f3dd;
+  color: #159447;
+}
+
+.quick-actions .quick-action-export {
+  border-color: #afd0ff;
+  background: linear-gradient(100deg, #eaf3ff, #f4f8ff);
+  color: #155eb6;
+}
+
+.quick-actions .quick-action-export .material-symbols-outlined {
+  background: #d8eaff;
+  color: #176fe5;
+}
+
+.quick-actions .quick-action-curriculum {
+  border-color: #d1bdff;
+  background: linear-gradient(100deg, #f2edff, #faf7ff);
+  color: #6342b5;
+}
+
+.quick-actions .quick-action-curriculum .material-symbols-outlined {
+  background: #e7dcff;
+  color: #7951d4;
+}
+
+.quick-actions .quick-action-attendance:hover,
+.quick-actions .quick-action-export:hover,
+.quick-actions .quick-action-curriculum:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgb(20 48 91 / 10%);
+}
+
+.quick-actions button:focus-visible {
+  outline: 2px solid #0877f9;
+  outline-offset: 2px;
 }
 
 .admin-roster-state, .admin-roster-error {
@@ -1902,23 +1965,8 @@
   height: 21px;
 }
 
-.attendance-edit-btn {
-  width: 24px;
-  height: 24px;
-}
-
 .attendance-modal-pagination {
   padding: 7px 2px;
-}
-
-.attendance-status-select {
-  max-width: 95px;
-  padding: 5px;
-  border: 1px solid #93c5fd;
-  border-radius: 6px;
-  background: #fff;
-  color: #1e3a8a;
-  font-size: 10px;
 }
 
 .attendance-modal-tab-content {
@@ -2403,3 +2451,528 @@
   border-color: #3285f5;
   outline: 2px solid #dbeafe;
 }
+
+/* Shared admin dashboard treatment for the class roster page. */
+.admin-roster-page {
+  width: 100%;
+  max-width: none;
+  margin: -1.5rem;
+  padding: 0;
+  color: #101b4b;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.admin-roster-page.admin-view {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 18px 3rem;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view app-admin-page-header {
+  display: block;
+  width: calc(100% + 36px);
+  max-width: none;
+  margin-left: -18px;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view app-admin-page-header [admin-page-header-content] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view app-admin-page-header [admin-page-header-inner] {
+  box-sizing: border-box !important;
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding-inline: 16px !important;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view app-admin-page-header .course-hero-icon {
+  display: grid !important;
+  flex: 0 0 52px !important;
+  width: 52px !important;
+  height: 52px !important;
+  place-items: center !important;
+  padding: 0 !important;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view app-admin-page-header .course-hero-icon svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: auto;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view [admin-page-header-art].course-hero-art {
+  position: absolute;
+  right: 170px;
+  bottom: -11px;
+  width: 215px;
+  height: 72px;
+  pointer-events: none;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art::before {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  width: 190px;
+  height: 33px;
+  border-radius: 50%;
+  background: rgb(75 159 248 / 18%);
+  content: "";
+  transform: rotate(-10deg);
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .course-book {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  width: 82px;
+  height: 17px;
+  align-items: center;
+  border: 2px solid #fff;
+  border-radius: 5px 8px 8px 5px;
+  background: linear-gradient(90deg, #ffbd42 0 12px, #0877f9 12px 100%);
+  box-shadow: 0 4px 8px rgb(37 99 235 / 17%);
+  transform: skewX(-14deg) rotate(-7deg);
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .course-book b {
+  padding-left: 17px;
+  color: #fff;
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .book-a { bottom: 17px; left: 12px; }
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .book-b {
+  bottom: 34px;
+  left: 34px;
+  background: linear-gradient(90deg, #ffd366 0 12px, #7555ef 12px 100%);
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .book-c {
+  bottom: 3px;
+  left: 22px;
+  width: 103px;
+  background: linear-gradient(90deg, #ff9f23 0 12px, #20a6e7 12px 100%);
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .course-checklist {
+  position: absolute;
+  z-index: 2;
+  top: -3px;
+  right: 9px;
+  width: 61px;
+  height: 69px;
+  filter: drop-shadow(0 4px 3px rgb(30 76 148 / 15%));
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .art-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffbd42;
+  transform: rotate(45deg);
+}
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .spark-a { top: 12px; right: 0; }
+
+:host ::ng-deep .admin-roster-page.admin-view .course-hero-art .spark-b {
+  top: 2px;
+  left: 7px;
+  width: 5px;
+  height: 5px;
+  background: #19a6ec;
+}
+
+:host ::ng-deep app-admin-page-header [admin-page-header-content] {
+  max-width: none !important;
+}
+
+.admin-roster-page .admin-header .header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-roster-page .hero-icon {
+  display: grid;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 11px;
+  background: #dcedff;
+  color: #0877f9;
+  font-size: 30px;
+}
+
+.admin-roster-page .header-title-box {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-roster-page .admin-class-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-roster-page .admin-class-title-row h1 {
+  color: #101b4b;
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.admin-roster-page .subtitle {
+  margin: 4px 0 0;
+  color: #405578;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.admin-roster-page .admin-class-status {
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+.admin-roster-page .header-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-roster-page .btn-top-action.primary {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #0877ef;
+  border-radius: 7px;
+  background: #0877ef;
+  color: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-roster-page .btn-top-action.primary .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.roster-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.roster-stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgb(46 86 145 / 7%);
+}
+
+.roster-stat-card .stat-icon {
+  display: grid;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 24px;
+}
+
+.roster-stat-card .stat-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.roster-stat-card .stat-copy small {
+  color: #293b62;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.roster-stat-card .stat-copy strong {
+  overflow: hidden;
+  color: #101b4b;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roster-stat-card .stat-copy strong i {
+  margin-left: 3px;
+  color: #405578;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.roster-stat-card.tone-total {
+  border-color: #1681ff;
+  background: linear-gradient(110deg, #1987ff, #0068ed);
+  box-shadow: 0 4px 12px rgb(0 104 237 / 20%);
+}
+
+.roster-stat-card.tone-total .stat-icon {
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.roster-stat-card.tone-total .stat-copy small,
+.roster-stat-card.tone-total .stat-copy strong,
+.roster-stat-card.tone-total .stat-copy strong i {
+  color: #fff;
+}
+
+.roster-stat-card.tone-active {
+  background: linear-gradient(110deg, #f1fff6, #e7faee);
+}
+
+.roster-stat-card.tone-active .stat-icon {
+  background: #d9f8e4;
+  color: #20b64f;
+}
+
+.roster-stat-card.tone-progress {
+  background: linear-gradient(110deg, #f8f2ff, #f0eaff);
+}
+
+.roster-stat-card.tone-progress .stat-icon {
+  background: #eee0ff;
+  color: #913dff;
+}
+
+.roster-stat-card.tone-capacity {
+  background: linear-gradient(110deg, #fff9ee, #fff2df);
+}
+
+.roster-stat-card.tone-capacity .stat-icon {
+  background: #fff0d5;
+  color: #f39a18;
+}
+
+.roster-dashboard-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+  font-size: 11.5px;
+}
+
+.roster-class-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.roster-meta-item {
+  display: grid;
+  min-width: 0;
+  min-height: 48px;
+  grid-template-columns: 23px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid #e0eaf8;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #f8fbff, #eef5ff);
+}
+
+.roster-meta-item > .material-symbols-outlined {
+  grid-row: 1 / 3;
+  align-self: center;
+  color: #1479f8;
+  font-size: 19px;
+}
+
+.roster-meta-item small {
+  color: #60718d;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.roster-meta-item strong {
+  overflow: hidden;
+  color: #14234d;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-roster-tabs a,
+.admin-roster-tabs button,
+.admin-roster-toolbar input,
+.admin-roster-toolbar select,
+.admin-roster-action,
+.admin-roster-table,
+.admin-aside-card,
+.admin-roster-state,
+.admin-roster-error {
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+  font-size: 11.5px;
+}
+
+.admin-roster-toolbar input,
+.admin-roster-toolbar select {
+  min-height: 34px;
+}
+
+.admin-roster-table th {
+  font-size: 11px;
+}
+
+.admin-roster-table td {
+  font-size: 11.5px;
+}
+
+.admin-aside-card h2 {
+  font-size: 12px;
+}
+
+@media (max-width: 1050px) {
+  .roster-stats-grid,
+  .roster-class-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-roster-page {
+    margin: -1rem -0.75rem;
+  }
+
+  .admin-roster-page.admin-view {
+    margin: 0;
+    padding-inline: 8px;
+  }
+
+  :host ::ng-deep .admin-roster-page.admin-view app-admin-page-header {
+    width: calc(100% + 16px);
+    margin-left: -8px;
+  }
+
+  :host ::ng-deep .admin-roster-page.admin-view app-admin-page-header [admin-page-header-inner] {
+    padding-inline: 12px !important;
+  }
+
+  :host ::ng-deep .admin-roster-page.admin-view [admin-page-header-art].course-hero-art {
+    display: none;
+  }
+
+  .admin-roster-page .admin-header .header-inner {
+    flex-wrap: wrap;
+  }
+
+  .admin-roster-page .header-title-box {
+    flex-basis: calc(100% - 64px);
+  }
+
+  .admin-roster-page .header-controls {
+    width: 100%;
+    padding-left: 64px;
+  }
+
+  .admin-roster-page .header-controls .btn-top-action.primary {
+    width: 100%;
+  }
+
+  .roster-stats-grid,
+  .roster-class-details {
+    gap: 7px;
+  }
+
+  .roster-stat-card {
+    min-height: 53px;
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .roster-stat-card .stat-icon {
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+    font-size: 21px;
+  }
+
+  .roster-stat-card .stat-copy strong {
+    font-size: 17px;
+  }
+
+  .roster-meta-item {
+    padding: 6px;
+  }
+}
+
+/* Keep the roster's operational copy consistently readable at 11.5px. */
+.admin-roster-page .admin-class-status,
+.roster-stat-card .stat-copy small,
+.roster-stat-card .stat-copy strong,
+.roster-stat-card .stat-copy strong i,
+.roster-meta-item small,
+.roster-meta-item strong,
+.admin-roster-tabs a,
+.admin-roster-tabs button,
+.admin-roster-toolbar input,
+.admin-roster-toolbar select,
+.admin-roster-action,
+.admin-roster-table,
+.admin-roster-table th,
+.admin-roster-table td,
+.admin-student-id,
+.admin-student-name,
+.admin-student-name i,
+.admin-attendance-status,
+.admin-aside-card,
+.admin-aside-card h2,
+.admin-aside-card > div,
+.admin-roster-state,
+.admin-roster-error {
+  font-size: 11.5px;
+}
+
+.admin-roster-page :where(h1, h2, h3, p, span, strong, small, label, button, a, input, select, th, td, dt, dd, li) {
+  font-size: 11.5px !important;
+}
+.admin-roster-page :where(.material-symbols-outlined, svg) { font-size: initial !important; }
+
+:host ::ng-deep .admin-roster-page app-admin-pagination .pagination,
+:host ::ng-deep .admin-roster-page app-admin-pagination .page-controls > span {
+  font-size: 11.5px;
+}
+
+.attendance-status-options { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 230px; }
+.attendance-status-options label { display: inline-flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1px solid #dce7f8; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.attendance-status-options label:has(input:checked) { border-color: #7bb8ff; background: #edf6ff; color: #0759b8; }
+.attendance-status-options input { margin: 0; accent-color: #0877f9; }

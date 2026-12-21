@@ -13,6 +13,14 @@
       <p class="room-subtitle">{{ 'live.lobby.subtitle' | translate }}</p>
     </header>
 
+    @if (waitingForTeacher()) {
+      <div class="lobby-waiting-notice" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        <span>{{ 'live.lobby.waitingForTeacher' | translate }}</span>
+        <button type="button" class="retry-token-button" (click)="retryLoadToken()">{{ 'live.lobby.retryToken' | translate }}</button>
+      </div>
+    }
+
     @if (errorMessage()) {
       <div class="lobby-alert-error">
         <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -135,7 +143,7 @@
             </div>
             <div class="info-row">
               <span class="info-label">{{ 'live.lobby.participantIdentity' | translate }}</span>
-              <span class="info-value">{{ tokenResponse()?.participantName }} (ID: {{ tokenResponse()?.participantIdentity }})</span>
+              <span class="info-value">{{ tokenResponse() ? tokenResponse()?.participantName + ' (ID: ' + tokenResponse()?.participantIdentity + ')' : ('live.lobby.pendingIdentity' | translate) }}</span>
             </div>
             <div class="info-row">
               <span class="info-label">{{ 'live.lobby.role' | translate }}</span>
@@ -215,7 +223,7 @@
                 <polyline points="10 17 15 12 10 7"></polyline>
                 <line x1="15" y1="12" x2="3" y2="12"></line>
               </svg>
-              <span>{{ 'live.lobby.joinRoomBtn' | translate }}</span>
+              <span>{{ (waitingForTeacher() ? 'live.lobby.waitingToJoin' : 'live.lobby.joinRoomBtn') | translate }}</span>
             </button>
           </div>
         </div>

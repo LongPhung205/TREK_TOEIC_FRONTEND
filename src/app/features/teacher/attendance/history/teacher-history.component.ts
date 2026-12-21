@@ -13,6 +13,8 @@ import {
 } from '../services/teacher-attendance-api.service';
 import {AdjustmentModalComponent} from '../modals/adjustment-modal.component';
 import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
+import {AdminPageHeaderComponent} from '../../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../../shared/components/admin-page-template/admin-page-template.component';
 
 interface CalendarDay {
   date: string;
@@ -43,7 +45,7 @@ interface MarkedClassSession {
 @Component({
   selector: 'app-teacher-history',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, AdjustmentModalComponent],
+  imports: [CommonModule, TranslatePipe, AdjustmentModalComponent, AdminPageHeaderComponent, AdminPageTemplateComponent],
   templateUrl: './teacher-history.component.html',
   styleUrls: ['./teacher-history.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

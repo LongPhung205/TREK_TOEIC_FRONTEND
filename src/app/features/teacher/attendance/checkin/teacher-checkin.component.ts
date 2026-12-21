@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, computed, inject, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {
@@ -10,11 +10,13 @@ import {WebAuthnBrowserService} from '../services/webauthn-browser.service';
 import {UserStateService} from '../../../../core/services/user-state.service';
 import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
 import {TranslationService} from '../../../../core/services/translation.service';
+import {AdminPageHeaderComponent} from '../../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../../shared/components/admin-page-template/admin-page-template.component';
 
 @Component({
   selector: 'app-teacher-checkin',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe, AdminPageHeaderComponent, AdminPageTemplateComponent],
   templateUrl: './teacher-checkin.component.html',
   styleUrls: ['./teacher-checkin.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +31,21 @@ export class TeacherCheckinComponent implements OnInit {
   readonly isLoading = signal<boolean>(true);
   readonly isActionInProgress = signal<boolean>(false);
   readonly shifts = signal<TeachingShiftItem[]>([]);
+  readonly nearestCampusName = computed(() => {
+    const latitude = this.currentLat();
+    const longitude = this.currentLng();
+    if (latitude === null || longitude === null) return null;
+
+    let nearest: {name: string; distance: number} | null = null;
+    for (const shift of this.shifts()) {
+      if (shift.campusLatitude == null || shift.campusLongitude == null) continue;
+      const distance = this.calculateDistanceToCampus(shift.campusLatitude, shift.campusLongitude);
+      if (distance !== null && (nearest === null || distance < nearest.distance)) {
+        nearest = {name: shift.campusName, distance};
+      }
+    }
+    return nearest?.name ?? this.shifts()[0]?.campusName ?? null;
+  });
   readonly credentials = signal<WebAuthnCredentialItem[]>([]);
   readonly currentLat = signal<number | null>(null);
   readonly currentLng = signal<number | null>(null);

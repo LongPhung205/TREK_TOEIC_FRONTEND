@@ -12,11 +12,14 @@ import {
 } from '../../../core/models/course.model';
 import {TranslationService} from '../../../core/services/translation.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
+import {AdminPageTemplateComponent} from '../../../shared/components/admin-page-template/admin-page-template.component';
+import {AdminPaginationComponent} from '../../../shared/components/admin-pagination/admin-pagination.component';
 
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
 @Component({
   selector: 'app-admin-courses',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [AdminPageHeaderComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, AdminPageTemplateComponent, AdminPaginationComponent],
   templateUrl: './admin-courses.component.html',
   styleUrl: './admin-courses.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

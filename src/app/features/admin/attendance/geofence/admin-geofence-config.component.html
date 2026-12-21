@@ -1,18 +1,18 @@
 <div class="geofence-container">
-  <div class="breadcrumb"><span>{{ 'admin.attendanceGeofence.attendance' | translate }}</span><span
-    class="material-symbols-outlined">chevron_right</span><strong>{{ 'admin.attendanceGeofence.title' | translate }}</strong>
-  </div>
-
-  <header class="geofence-hero">
-    <div class="hero-icon material-symbols-outlined">location_on</div>
-    <div class="hero-copy"><h1>{{ 'admin.attendanceGeofence.title' | translate }}</h1>
-      <p>{{ 'admin.attendanceGeofence.subtitle' | translate }}</p></div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-radar"></div>
-      <span class="material-symbols-outlined hero-pin">location_on</span><span
-      class="material-symbols-outlined hero-building">account_balance</span><i class="hero-tree tree-one"></i><i
-      class="hero-tree tree-two"></i></div>
-  </header>
+  <app-admin-page-header [headerTitle]="'admin.attendanceGeofence.title' | translate"
+                         [headerSubtitle]="'admin.attendanceGeofence.subtitle' | translate"
+                         headerIcon="location_on"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.attendanceGeofence.title' | translate">
+    <div class="course-hero-art geofence-hero-art" admin-page-header-art aria-hidden="true">
+              <div class="hero-radar"></div>
+              <span class="material-symbols-outlined hero-pin">location_on</span>
+              <span class="material-symbols-outlined hero-building">account_balance</span>
+              <i class="hero-tree tree-one"></i>
+              <i class="hero-tree tree-two"></i>
+            </div>
+  </app-admin-page-header>
 
   @if (successMessage()) {
     <div class="alert-box alert-success"><span
@@ -24,7 +24,7 @@
   }
 
   <div class="layout-grid">
-    <aside class="campus-sidebar">
+    <nav class="campus-sidebar" [attr.aria-label]="'admin.attendanceGeofence.campusList' | translate">
       <div class="sidebar-heading"><h2><span
         class="material-symbols-outlined">domain</span>{{ 'admin.attendanceGeofence.campusList' | translate }}</h2><span
         class="campus-count">{{ campuses().length }}</span></div>
@@ -38,6 +38,8 @@
         <div class="campus-list">
           @for (campus of campuses(); track campus.id) {
             <button type="button" class="campus-item" [class.active]="selectedCampus()?.id === campus.id"
+                    [attr.aria-pressed]="selectedCampus()?.id === campus.id"
+                    aria-controls="geofence-campus-panel"
                     (click)="selectCampus(campus)">
               <span class="campus-thumb">
                 @if (campus.imageUrl) {
@@ -55,9 +57,9 @@
           }
         </div>
       }
-    </aside>
+    </nav>
 
-    <main class="config-content">
+    <main class="config-content" id="geofence-campus-panel">
       @if (selectedCampus(); as campus) {
         <section class="config-card">
           <header class="campus-header">

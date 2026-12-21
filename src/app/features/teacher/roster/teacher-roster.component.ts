@@ -21,11 +21,16 @@ import {TranslationService} from '../../../core/services/translation.service';
 import {UserStateService} from '../../../core/services/user-state.service';
 import {ClassHomeworkModalComponent} from '../../admin/classes/modals/class-homework-modal.component';
 import {ClassCurriculumModalComponent} from '../../admin/classes/modals/class-curriculum-modal.component';
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../shared/components/admin-page-template/admin-page-template.component';
+import {AdminPaginationComponent} from '../../../shared/components/admin-pagination/admin-pagination.component';
+import {AdminStatItem, AdminStatsSectionComponent} from '../../../shared/components/admin-stats-section/admin-stats-section.component';
 
 @Component({
   selector: 'app-teacher-roster',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ClassHomeworkModalComponent, ClassCurriculumModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, ClassHomeworkModalComponent, ClassCurriculumModalComponent,
+    AdminPageHeaderComponent, AdminPageTemplateComponent, AdminPaginationComponent, AdminStatsSectionComponent],
   templateUrl: './teacher-roster.component.html',
   styleUrl: './teacher-roster.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -75,7 +80,6 @@ export class TeacherRosterComponent implements OnInit {
   readonly isHomeworkModalOpen = signal(false);
   readonly isCurriculumModalOpen = signal(false);
   readonly attendanceModalTab = signal<'session' | 'overview' | 'history'>('session');
-  readonly editingAttendanceStudent = signal<number | null>(null);
   readonly attendanceAuditHistory = signal<AttendanceAuditEntry[]>([]);
   readonly markedSessionNumbers = signal<Set<number>>(new Set());
   readonly attendanceOverview = signal<AttendanceOverview | null>(null);
@@ -85,12 +89,45 @@ export class TeacherRosterComponent implements OnInit {
   readonly isAuditHistoryLoading = signal(false);
   readonly auditHistoryError = signal(false);
   readonly adminPage = signal(1);
+  readonly selectedAttendanceStudents = signal<Set<number>>(new Set<number>());
+  readonly allPagedStudentsSelected = computed(() => this.adminPagedStudents().length > 0 &&
+    this.adminPagedStudents().every(item => this.selectedAttendanceStudents().has(item.studentId)));
+  readonly somePagedStudentsSelected = computed(() => !this.allPagedStudentsSelected() &&
+    this.adminPagedStudents().some(item => this.selectedAttendanceStudents().has(item.studentId)));
+
+  toggleAttendanceStudent(studentId: number, checked: boolean): void {
+    const selected = new Set(this.selectedAttendanceStudents());
+    if (checked) selected.add(studentId);
+    else selected.delete(studentId);
+    this.selectedAttendanceStudents.set(selected);
+  }
+
+  toggleAllPagedStudents(checked: boolean): void {
+    const selected = new Set(this.selectedAttendanceStudents());
+    for (const item of this.adminPagedStudents()) {
+      if (checked) selected.add(item.studentId);
+      else selected.delete(item.studentId);
+    }
+    this.selectedAttendanceStudents.set(selected);
+  }
   readonly adminPageSize = 6;
   readonly adminPagedStudents = computed(() => {
     const start = (this.adminPage() - 1) * this.adminPageSize;
     return this.filteredAttendances().slice(start, start + this.adminPageSize);
   });
   readonly adminPageCount = computed(() => Math.max(1, Math.ceil(this.filteredAttendances().length / this.adminPageSize)));
+  readonly availableSeats = computed(() => {
+    const capacity = this.currentClass()?.maxStudents;
+    if (capacity == null) return null;
+    const enrolled = this.currentClass()?.currentStudents ?? this.sessionData()?.totalStudents ?? 0;
+    return Math.max(0, capacity - enrolled);
+  });
+  readonly rosterSummaryItems = computed<AdminStatItem[]>(() => [
+    { labelKey: 'teacher.roster.totalStudents', value: `${this.currentClass()?.currentStudents ?? this.sessionData()?.totalStudents ?? 0} / ${this.currentClass()?.maxStudents ?? '-'}`, icon: 'learners', tone: 'primary', compact: true },
+    { labelKey: 'teacher.roster.adminClassStatus', value: this.translationService.translate('teacher.roster.adminInProgress'), icon: 'check', tone: 'success', compact: true },
+    { labelKey: 'teacher.roster.adminSessions', value: `${this.currentClass()?.completedSessions ?? 0} / ${this.currentClass()?.totalSessions || 24}`, icon: 'book', tone: 'info', compact: true },
+    { labelKey: 'teacher.roster.adminAvailableSeats', value: this.availableSeats() ?? '-', icon: 'room', tone: 'warning' }
+  ]);
   readonly attendanceChartBars = computed(() => {
     const sessions = this.attendanceOverview()?.sessions ?? [];
     const width = 800;
@@ -162,6 +199,13 @@ export class TeacherRosterComponent implements OnInit {
     if (idParam) {
       const id = parseInt(idParam, 10);
       this.classId.set(id);
+      const attendanceSession = Number(this.route.snapshot.queryParamMap.get('attendanceSession'));
+      if (Number.isInteger(attendanceSession) && attendanceSession > 0 && attendanceSession <= this.availableSessions.length) {
+        this.selectedSession.set(attendanceSession);
+        this.hasInitializedSession = true;
+        this.openAttendanceModal();
+        this.loadSessionAttendance(id, attendanceSession);
+      }
       this.loadClassInfo(id);
       this.loadClassSessions(id);
       this.loadAtRiskStudents(id);
@@ -271,6 +315,7 @@ export class TeacherRosterComponent implements OnInit {
         this.sessionData.set(res.data);
         const cloned = (res.data?.attendances || []).map((item) => ({...item}));
         this.attendanceList.set(cloned);
+        this.selectedAttendanceStudents.set(new Set<number>());
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -374,10 +419,6 @@ export class TeacherRosterComponent implements OnInit {
     this.attendanceActionMessage.set(null);
   }
 
-  editAttendanceStatus(studentId: number): void {
-    this.editingAttendanceStudent.set(studentId);
-  }
-
   changeAdminPage(page: number): void {
     this.adminPage.set(Math.min(Math.max(1, page), this.adminPageCount()));
   }
@@ -473,11 +514,13 @@ export class TeacherRosterComponent implements OnInit {
       this.attendanceActionMessage.set('teacher.roster.markAllPresentEmpty');
       return;
     }
-    const updated = this.attendanceList().map((item) => ({
-      ...item,
-      status: 'PRESENT' as AttendanceStatus
-    }));
+    const selected = this.selectedAttendanceStudents();
+    const updated = this.attendanceList().map((item) =>
+      selected.size === 0 || selected.has(item.studentId)
+        ? {...item, status: 'PRESENT' as AttendanceStatus}
+        : item);
     this.attendanceList.set(updated);
+    this.selectedAttendanceStudents.set(new Set<number>());
     this.attendanceActionMessage.set('teacher.roster.markAllPresentSuccess');
   }
 

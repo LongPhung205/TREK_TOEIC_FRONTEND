@@ -1,0 +1,22 @@
+<footer class="pagination">
+  <span class="page-summary"><ng-content></ng-content></span>
+  <div class="page-controls">
+    <ng-content select="[admin-pagination-size]"></ng-content>
+    <span aria-live="polite">{{ currentPage + 1 }} / {{ safeTotalPages }}</span>
+    <button type="button" class="page-arrow"
+            [disabled]="disabled || currentPage <= 0"
+            [title]="previousLabel"
+            [attr.aria-label]="previousLabel"
+            (click)="goToPage(currentPage - 1)">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+    </button>
+    <ng-content select="[admin-pagination-pages]"></ng-content>
+    <button type="button" class="page-arrow"
+            [disabled]="disabled || currentPage >= safeTotalPages - 1"
+            [title]="nextLabel"
+            [attr.aria-label]="nextLabel"
+            (click)="goToPage(currentPage + 1)">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+    </button>
+  </div>
+</footer>

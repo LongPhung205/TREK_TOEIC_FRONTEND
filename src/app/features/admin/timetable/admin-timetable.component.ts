@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, computed, inject, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -13,11 +13,14 @@ import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 import {SessionCoordinationModalComponent} from '../classes/modals/session-coordination-modal.component';
 import {ScheduledSession} from '../../../core/models/class-management.model';
 import {hasSessionStarted} from '../../../core/utils/session-time';
+import {AdminPageTemplateComponent} from '../../../shared/components/admin-page-template/admin-page-template.component';
+import {AdminStatItem, AdminStatsSectionComponent} from '../../../shared/components/admin-stats-section/admin-stats-section.component';
 
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
 @Component({
   selector: 'app-admin-timetable',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, SessionCoordinationModalComponent],
+  imports: [AdminPageHeaderComponent, CommonModule, FormsModule, RouterLink, TranslatePipe, SessionCoordinationModalComponent, AdminPageTemplateComponent, AdminStatsSectionComponent],
   templateUrl: './admin-timetable.component.html',
   styleUrl: './admin-timetable.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -33,6 +36,15 @@ export class AdminTimetableComponent implements OnInit {
   readonly currentDate = signal<string>(new Date().toISOString().substring(0, 10));
   readonly filterKeyword = signal<string>('');
   readonly gridData = signal<TimetableGridResponse | null>(null);
+  readonly summaryItems = computed<AdminStatItem[]>(() => {
+    const grid = this.gridData();
+    return [
+      { labelKey: 'admin.timetable.totalSessions', value: grid?.totalSessionsInWeek || 0, icon: 'calendar', tone: 'primary', unitKey: 'teacher.scheduleSessionUnit' },
+      { labelKey: 'admin.timetable.roomsInService', value: grid?.totalRooms || 0, icon: 'room', tone: 'success', unitKey: 'admin.classroomManagement.roomUnit' },
+      { labelKey: 'admin.timetable.averageUtilization', value: grid?.averageUtilizationRate || 0, icon: 'utilization', tone: 'warning', suffix: '%' },
+      { labelKey: 'admin.timetable.dateRange', value: `${this.formatShortDate(grid?.weekStartDate || '')} - ${this.formatShortDate(grid?.weekEndDate || '')}`, icon: 'clock', tone: 'info', compact: true }
+    ];
+  });
   readonly isLoading = signal<boolean>(true);
   readonly isExporting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);

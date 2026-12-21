@@ -57,7 +57,7 @@ export class StudentClassesComponent implements OnDestroy {
           next: details => {
             const classes = details.map(result => result.data).filter((item): item is StudentClassDetails => !!item);
             this.classes.set(classes);
-            this.selectedClassId.set(classes[0]?.classId ?? null);
+            this.selectedClassId.set(classes.find(item => item.classId === this.selectedClassId())?.classId ?? classes[0]?.classId ?? null);
             this.loading.set(false);
           },
           error: () => { this.loading.set(false); this.error.set(true); }
@@ -113,6 +113,7 @@ export class StudentClassesComponent implements OnDestroy {
   }
 
   statusKey(entry: StudentClassSession): string {
+    if (this.joinable(entry)) return 'student.roomOpen';
     if (this.isAttended(entry)) return 'student.classStatus.attended';
     if (this.isAbsent(entry)) return 'student.classStatus.absent';
     if (this.isFinished(entry)) return 'student.classStatus.missed';
@@ -120,6 +121,7 @@ export class StudentClassesComponent implements OnDestroy {
   }
 
   statusClass(entry: StudentClassSession): string {
+    if (this.joinable(entry)) return 'open';
     if (this.isAttended(entry)) return 'attended';
     if (this.isAbsent(entry)) return 'absent';
     if (this.isFinished(entry)) return 'missed';
@@ -139,6 +141,10 @@ export class StudentClassesComponent implements OnDestroy {
 
   joinable(entry: StudentClassSession): boolean {
     return entry.roomOpen && entry.session.status !== 'CANCELLED' && entry.session.status !== 'COMPLETED';
+  }
+
+  canEnterLobby(entry: StudentClassSession): boolean {
+    return entry.session.status === 'SCHEDULED';
   }
 
   attendanceLabel(status?: string | null): string { return status ? `student.attendance.${status}` : 'student.attendancePending'; }

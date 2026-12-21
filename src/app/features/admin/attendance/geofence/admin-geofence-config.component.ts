@@ -10,10 +10,12 @@ import {
   UpdateCampusGeofencePayload
 } from '../services/admin-attendance-api.service';
 
+import { AdminPageHeaderComponent } from '../../../../shared/components/admin-page-header/admin-page-header.component';
+
 @Component({
   selector: 'app-admin-geofence-config',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [AdminPageHeaderComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './admin-geofence-config.component.html',
   styleUrls: ['./admin-geofence-config.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

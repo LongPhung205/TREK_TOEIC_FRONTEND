@@ -1,23 +1,14 @@
 <div class="passkey-page">
-  <nav class="passkey-breadcrumb" [attr.aria-label]="'teacher.passkey.breadcrumbTitle' | translate">
-    <a routerLink="/teacher/attendance">{{ 'teacher.passkey.breadcrumbAttendance' | translate }}</a>
-    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-    <span>{{ 'teacher.passkey.breadcrumbTitle' | translate }}</span>
-  </nav>
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+      [headerTitle]="'teacher.passkey.title' | translate"
+      [headerSubtitle]="'teacher.passkey.subtitle' | translate"
+      headerIcon="fingerprint"
+      breadcrumbLink="/teacher/attendance"
+      [breadcrumbLinkLabel]="'teacher.passkey.breadcrumbAttendance' | translate"
+      [breadcrumbLabel]="'teacher.passkey.breadcrumbTitle' | translate"/>
 
-  <header class="passkey-hero">
-    <div class="hero-shield material-symbols-outlined" aria-hidden="true">fingerprint</div>
-    <div class="hero-copy">
-      <p class="hero-eyebrow">FIDO2 / WEBAUTHN</p>
-      <h1>{{ 'teacher.passkey.title' | translate }}</h1>
-      <p>{{ 'teacher.passkey.subtitle' | translate }}</p>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <span class="material-symbols-outlined security-key">usb</span>
-      <div class="device-screen"><span class="material-symbols-outlined">fingerprint</span></div>
-      <span class="material-symbols-outlined shield-check">verified_user</span>
-    </div>
-  </header>
+  <div class="passkey-workspace" admin-page-content>
 
   @if (successMessage()) {
     <div class="alert alert-success" role="status"><span
@@ -152,4 +143,6 @@
       </a>
     </aside>
   </div>
+  </div>
+  </app-admin-page-template>
 </div>

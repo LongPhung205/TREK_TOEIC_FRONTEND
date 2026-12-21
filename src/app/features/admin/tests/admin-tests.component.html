@@ -1,30 +1,21 @@
 <div class="admin-page">
   <!-- HEADER & BREADCRUMB -->
-  <header class="admin-header">
-    <div class="header-inner">
-      <div>
-        <nav class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">Admin</a>
-          <span class="crumb-sep">/</span>
-          <span class="current">Quản Lý Bộ Đề</span>
-        </nav>
-        <h1>{{ 'admin.menuTests' | translate }} TOEIC</h1>
-        <p class="subtitle">
-          Quản lý các bộ đề thi (ETS, Hacker), thêm và phân bổ các bài test (Test 1 - 10) trong từng bộ đề.
-        </p>
-      </div>
-
-      <div class="header-controls">
-        <button type="button" class="btn-top-action primary" (click)="openCreateSetModal()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>Tạo Bộ Đề Mới</span>
-        </button>
-      </div>
-    </div>
-  </header>
+  <app-admin-page-header [headerTitle]="('admin.menuTests' | translate) + ' TOEIC'"
+                         headerSubtitle="Quản lý các bộ đề thi (ETS, Hacker), thêm và phân bổ các bài test (Test 1 - 10) trong từng bộ đề."
+                         headerIcon="library_books"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.menuTests' | translate">
+    <div class="header-controls" admin-page-header-actions>
+            <button type="button" class="btn-top-action primary" (click)="openCreateSetModal()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Tạo Bộ Đề Mới</span>
+            </button>
+          </div>
+  </app-admin-page-header>
 
   <div class="content-body">
     <!-- TOAST NOTIFICATIONS -->
@@ -48,61 +39,7 @@
     }
 
     <!-- KPI CARDS -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-icon total">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </div>
-        <div class="kpi-meta">
-          <span class="kpi-num">{{ totalSetsCount() }}</span>
-          <span class="kpi-label">Tổng số bộ đề (Series)</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon total">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-        </div>
-        <div class="kpi-meta">
-          <span class="kpi-num">{{ totalTestsCount() }}</span>
-          <span class="kpi-label">Tổng số bài test</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon published">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-          </svg>
-        </div>
-        <div class="kpi-meta">
-          <span class="kpi-num">{{ publishedCount() }}</span>
-          <span class="kpi-label">Bài test đang phát hành</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon pending">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-        </div>
-        <div class="kpi-meta">
-          <span class="kpi-num">{{ pendingReviewCount() }}</span>
-          <span class="kpi-label">Bài test chờ phê duyệt</span>
-        </div>
-      </div>
-    </div>
+    <app-admin-stats-section [items]="summaryItems()"/>
 
     <!-- VIEW CONTROLS & MODE TOGGLE -->
     <div class="view-controls-bar">

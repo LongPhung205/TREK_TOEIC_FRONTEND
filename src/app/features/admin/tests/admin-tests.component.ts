@@ -14,6 +14,7 @@ import {
 } from '../../../core/models/exam.model';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { AdminStatItem, AdminStatsSectionComponent } from '../../../shared/components/admin-stats-section/admin-stats-section.component';
 
 export interface SeriesGroup {
   id: string; // e.g. 'ets-2024'
@@ -41,10 +42,11 @@ export interface CategoryGroup {
   seriesList: SeriesGroup[];
 }
 
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
 @Component({
   selector: 'app-admin-tests',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminStatsSectionComponent, CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-tests.component.html',
   styleUrl: './admin-tests.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -83,6 +85,12 @@ export class AdminTestsComponent implements OnInit {
   readonly publishedCount = signal<number>(0);
   readonly pendingReviewCount = signal<number>(0);
   readonly draftCount = signal<number>(0);
+  readonly summaryItems = computed<AdminStatItem[]>(() => [
+    { labelKey: 'admin.testStats.totalSeries', value: this.totalSetsCount(), icon: 'book', tone: 'primary' },
+    { labelKey: 'admin.testStats.totalTests', value: this.totalTestsCount(), icon: 'test', tone: 'success' },
+    { labelKey: 'admin.testStats.published', value: this.publishedCount(), icon: 'check', tone: 'info' },
+    { labelKey: 'admin.testStats.pendingReview', value: this.pendingReviewCount(), icon: 'clock', tone: 'warning' }
+  ]);
 
   // Pagination (For Table view)
   readonly currentPage = signal<number>(0);

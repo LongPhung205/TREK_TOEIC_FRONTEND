@@ -1,20 +1,19 @@
-<main class="rag-page">
-  <header class="page-header">
-    <div class="header-copy">
-      <span class="title-icon material-symbols-outlined" aria-hidden="true">library_books</span>
-      <div>
-        <p class="eyebrow">{{ 'ragDocuments.workspace' | translate }}</p>
-        <h1>{{ 'ragDocuments.title' | translate }}</h1>
-        <p class="page-description">{{ 'ragDocuments.description' | translate }}</p>
-      </div>
-    </div>
-    <div class="header-total" aria-live="polite">
+<div class="rag-page">
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+                           [headerTitle]="'ragDocuments.title' | translate"
+                           [headerSubtitle]="'ragDocuments.description' | translate"
+                           headerIcon="description"
+                           [breadcrumbLink]="'/admin'"
+                           [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                           [breadcrumbLabel]="'ragDocuments.workspace' | translate">
+    <div class="header-total" admin-page-header-actions aria-live="polite">
       <span class="material-symbols-outlined" aria-hidden="true">description</span>
       <div><strong>{{ total() }}</strong><span>{{ 'ragDocuments.list' | translate }}</span></div>
     </div>
-  </header>
+    </app-admin-page-header>
 
-  <section class="stats-grid" [attr.aria-label]="'ragDocuments.statistics' | translate">
+  <section class="stats-grid" admin-page-stats [attr.aria-label]="'ragDocuments.statistics' | translate">
     <article class="stat-card total-card"><span class="stat-icon material-symbols-outlined" aria-hidden="true">description</span>
       <div><span class="stat-label">{{ 'ragDocuments.totalDocuments' | translate }}</span><strong>{{ total() }}</strong>
       </div>
@@ -37,15 +36,16 @@
   </section>
 
   @if (documentId(); as id) {
-    <p class="notice success" aria-live="polite"><span class="material-symbols-outlined"
+    <p class="notice success" admin-page-alerts aria-live="polite"><span class="material-symbols-outlined"
                                                        aria-hidden="true">check_circle</span>{{ 'ragDocuments.done' | translate:{id: id} }}
     </p>
   }
   @if (error(); as message) {
-    <p class="notice error" role="alert"><span class="material-symbols-outlined"
+    <p class="notice error" admin-page-alerts role="alert"><span class="material-symbols-outlined"
                                                aria-hidden="true">error</span>{{ message | translate }}</p>
   }
 
+  <div class="rag-workspace admin-workspace" admin-page-content>
   <section class="upload-panel" aria-labelledby="upload-heading">
     <div class="section-intro">
       <span class="section-icon material-symbols-outlined" aria-hidden="true">upload_file</span>
@@ -173,21 +173,16 @@
         </table>
       </div>
     }
-    <footer class="pagination">
-      <span class="page-summary">{{
-          'ragDocuments.showing' | translate:{
-            count: documents().length,
-            total: total()
-          }
-        }}</span>
-      <div class="page-controls"><span>{{ page() + 1 }} / {{ pageCount() }}</span>
-        <button type="button" class="page-arrow" [attr.aria-label]="'ragDocuments.previous' | translate"
-                [disabled]="page() === 0 || loading()" (click)="load(page() - 1)"><span
-          class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-        <button type="button" class="page-arrow" [attr.aria-label]="'ragDocuments.next' | translate"
-                [disabled]="(page() + 1) * pageSize >= total() || loading()" (click)="load(page() + 1)"><span
-          class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
-      </div>
-    </footer>
   </section>
-</main>
+  </div>
+  <app-admin-pagination admin-page-footer
+                        [currentPage]="page()"
+                        [totalPages]="pageCount()"
+                        [disabled]="loading()"
+                        [previousLabel]="'ragDocuments.previous' | translate"
+                        [nextLabel]="'ragDocuments.next' | translate"
+                        (pageChange)="load($event)">
+    {{ 'ragDocuments.showing' | translate:{count: documents().length, total: total()} }}
+  </app-admin-pagination>
+  </app-admin-page-template>
+</div>

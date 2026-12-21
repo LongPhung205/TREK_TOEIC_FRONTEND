@@ -1,0 +1,13 @@
+<div class="admin-page-template">
+  <ng-content select="[admin-page-header]"></ng-content>
+
+  <main class="admin-page-template__body">
+    <ng-content select="[admin-page-alerts]"></ng-content>
+    <ng-content select="[admin-page-stats]"></ng-content>
+
+    <section class="admin-page-template__surface">
+      <ng-content select="[admin-page-content]"></ng-content>
+      <ng-content select="[admin-page-footer]"></ng-content>
+    </section>
+  </main>
+</div>

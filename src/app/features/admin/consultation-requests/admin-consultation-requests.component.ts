@@ -5,10 +5,13 @@ import {ConsultationRequest, ConsultationStatus} from '../../../core/models/cons
 import {ConsultationRequestService} from '../../../core/services/consultation-request.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
+import { AdminPageHeaderComponent } from '../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../shared/components/admin-page-template/admin-page-template.component';
+
 @Component({
   selector: 'app-admin-consultation-requests',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './admin-consultation-requests.component.html',
   styleUrl: './admin-consultation-requests.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

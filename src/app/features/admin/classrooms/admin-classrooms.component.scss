@@ -1803,7 +1803,7 @@
   }
   strong { margin-left: auto; color: #172554; }
   i { width: 9px; height: 9px; border-radius: 50%; }
-  .available-dot { background: #22c55e; }
+  .available-dot { background: #2563eb; }
   .total-dot { background: #94a3b8; }
 }
 
@@ -1820,11 +1820,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 0 0 .45rem;
+  gap: .65rem;
+  margin: 0 0 .1rem;
   grid-column: 1 / -1;
+  font-family: var(--dashboard-font-family);
 
-  h2 { color: #10245e; font-size: .9rem; margin: 0; }
-  > span { background: #e5edff; color: #1d4ed8; border-radius: 6px; padding: .1rem .4rem; font-size: .72rem; font-weight: 700; }
+  h2 { color: #10245e; font-size: .9rem; line-height: 1.35; margin: 0; }
+  > span { background: #e5edff; color: #1d4ed8; border-radius: 6px; padding: .15rem .45rem; font-size: .72rem; line-height: 1.2; font-weight: 700; }
 }
 
 .campus-directory-item {
@@ -1832,16 +1834,46 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: .55rem;
-  padding: .45rem;
+  gap: .65rem;
+  min-height: 56px;
+  padding: .5rem;
   border: 1px solid transparent;
   border-radius: 9px;
   background: white;
   color: inherit;
+  font-family: var(--dashboard-font-family);
   text-align: left;
   cursor: pointer;
 
   &:hover, &.selected { border-color: #93c5fd; background: #f4f8ff; }
+}
+
+.campus-directory-row {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+
+  .campus-directory-item { flex: 1; }
+}
+
+.campus-directory-edit {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dbe5f5;
+  border-radius: 8px;
+  background: #fff;
+  color: #2563eb;
+  font-family: var(--dashboard-font-family);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+
+  .material-symbols-outlined { font-size: 18px; }
+  &:hover { background: #eff6ff; border-color: #93c5fd; }
+  &:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 }
 
 .campus-directory-thumb {
@@ -1863,9 +1895,10 @@
 .campus-directory-copy {
   min-width: 0;
   display: grid;
-  gap: .12rem;
-  strong { overflow: hidden; color: #172554; font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; }
-  small { color: #64748b; font-size: .66rem; }
+  gap: .2rem;
+  line-height: 1.3;
+  strong { overflow: hidden; color: #172554; font-size: .78rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+  small { color: #64748b; font-size: .68rem; line-height: 1.35; }
 }
 
 .campus-directory-arrow { margin-left: auto; color: #64748b; font-size: 20px; }
@@ -2000,8 +2033,12 @@
 .campus-overview-legend .total-dot { background: #22c55e; }
 
 .campus-directory-card {
-  display: block;
-  padding: .7rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .4rem;
+  padding: .8rem;
+  font-family: var(--dashboard-font-family);
 }
 
 .campus-directory-heading button {
@@ -2012,9 +2049,10 @@
   border: 0;
   background: transparent;
   color: #10245e;
-  font: inherit;
+  font-family: var(--dashboard-font-family);
   font-size: .9rem;
   font-weight: 700;
+  line-height: 1.35;
   cursor: pointer;
 
   .material-symbols-outlined { font-size: 16px; }
@@ -2163,4 +2201,289 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* Shared admin page frame and KPI section. */
+.admin-classrooms-page {
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+  color: #101b4b;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.admin-header {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid #cfe0fb;
+  background:
+    radial-gradient(ellipse at 78% 112%, rgb(116 185 255 / 30%) 0 18%, transparent 18.5%),
+    linear-gradient(100deg, #e8f2ff 0%, #f5f9ff 55%, #deedff 100%);
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 1440px);
+    min-height: 64px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  .hero-icon {
+    z-index: 1;
+    display: grid;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border-radius: 14px;
+    color: #0877f9;
+    background: rgb(255 255 255 / 74%);
+    box-shadow: inset 0 0 0 1px rgb(37 99 235 / 12%);
+
+    svg { width: 44px; height: 44px; }
+  }
+
+  .header-title-box { z-index: 1; flex: 1 1 auto; min-width: 0; }
+
+  h1 {
+    margin: 0;
+    color: #101b4b;
+    font-size: clamp(19px, 2vw, 25px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.6px;
+  }
+
+  .subtitle { margin: 4px 0 0; color: #31466f; font-size: 11.5px; line-height: 1.45; }
+
+  .header-actions {
+    z-index: 2;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+}
+
+.btn-top-action {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, box-shadow .15s ease;
+
+  svg { width: 17px; height: 17px; flex: 0 0 auto; }
+
+  &.primary {
+    color: #fff;
+    background: #0877f9;
+    box-shadow: 0 4px 12px rgb(0 104 237 / 18%);
+    &:hover { background: #075fd0; }
+  }
+
+  &.secondary {
+    border-color: #bcd4f8;
+    color: #075fd0;
+    background: rgb(255 255 255 / 82%);
+    &:hover { background: #edf5ff; }
+  }
+}
+
+
+
+.stats-grid .stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgb(46 86 145 / 7%);
+
+  .stat-icon-wrapper {
+    display: grid;
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    place-items: center;
+    border-radius: 9px;
+    svg { width: 25px; height: 25px; }
+  }
+
+  .stat-content { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+  .stat-label { color: #293b62; font-size: 10px; line-height: 1.3; }
+  .stat-value { color: #13234b; font-size: 20px; font-weight: 800; line-height: 1.15; }
+  .stat-value small { color: #293b62; font-size: 10px; font-weight: 600; }
+
+  &:nth-child(2) {
+    background: linear-gradient(110deg, #f1fff6, #e7faee);
+    .stat-icon-wrapper { color: #20b64f; background: #d9f8e4; }
+  }
+
+  &:nth-child(3) {
+    background: linear-gradient(110deg, #f8f2ff, #f0eaff);
+    .stat-icon-wrapper { color: #913dff; background: #eee0ff; }
+  }
+
+  &:nth-child(4) {
+    background: linear-gradient(110deg, #fff9ee, #fff2df);
+    .stat-icon-wrapper { color: #f39a18; background: #fff0d5; }
+  }
+
+  &:not(:first-child) .stat-value { color: #13234b; }
+
+  &:first-child {
+    border-color: #1679f9;
+    background: linear-gradient(115deg, #1685ff 0%, #0068ed 100%);
+    box-shadow: 0 5px 14px rgb(0 104 237 / 22%);
+    .stat-icon-wrapper { color: #fff; background: rgb(255 255 255 / 18%); }
+    .stat-label, .stat-value, .stat-value small { color: #fff; }
+  }
+}
+
+.admin-workspace {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+@media (max-width: 1050px) {
+  .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .admin-header .header-inner { align-items: flex-start; flex-wrap: wrap; padding: 8px 12px; }
+  .admin-header .header-actions { width: calc(100% - 64px); margin-left: 64px; }
+  .admin-header .header-actions .btn-top-action { flex: 1 1 auto; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stats-grid .stat-card { min-height: 53px; gap: 7px; padding: 7px; }
+  .stats-grid .stat-card .stat-icon-wrapper { flex-basis: 32px; width: 32px; height: 32px; }
+  .stats-grid .stat-card .stat-icon-wrapper svg { width: 20px; height: 20px; }
+}
+
+/* Room catalog layout from the campus-tab reference. */
+.admin-classrooms-page .header-actions .btn-top-action.secondary {
+  border-color: #0877f9;
+  background: #0877f9;
+  color: #fff;
+}
+
+.admin-classrooms-page .header-actions .btn-top-action.secondary:hover {
+  background: #075fd0;
+}
+
+.room-campus-tabs {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 12px;
+  border-bottom: 2px solid #d8e6fb;
+}
+
+.room-campus-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 205px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 15px;
+  border: 1px solid #d7e4fa;
+  border-radius: 10px;
+  background: #f7f9ff;
+  color: #182b71;
+  font: 700 11.5px "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.room-campus-tab:hover { background: #edf5ff; }
+.room-campus-tab:focus-visible { outline: 2px solid #075fe0; outline-offset: 2px; }
+.room-campus-tab.active { border-color: #0877f9; background: #0877f9; color: #fff; box-shadow: 0 4px 10px rgb(8 119 249 / 16%); }
+.room-campus-tab .material-symbols-outlined { font-size: 20px; }
+
+.classroom-explorer { grid-template-columns: minmax(0, 1fr); }
+.campus-explorer-sidebar { display: none; }
+.campus-sections-wrapper { padding: 0; border: 0; box-shadow: none; }
+.campus-sections-wrapper:has(.room-cards-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.campus-sections-wrapper .room-list-heading { min-height: 38px; margin: 0; padding: 0 4px; }
+.admin-classrooms-page .admin-workspace .room-list-heading h2 { font-weight: 800; }
+.campus-sections-wrapper .toolbar-card { margin: 0 0 2px; padding: 8px; border-radius: 11px; }
+.campus-sections-wrapper .toolbar-card .search-box { flex: 1 1 32%; min-width: 220px; }
+.campus-sections-wrapper .toolbar-card .filter-actions { flex: 2 1 auto; justify-content: flex-end; }
+.campus-sections-wrapper .toolbar-card .filter-actions .select-wrapper { flex: 1 1 180px; }
+.campus-sections-wrapper .toolbar-card .filter-actions .form-select { width: 100%; }
+
+.campus-sections-wrapper .room-card {
+  min-height: 190px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 4px 12px;
+  padding: 12px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(31 68 126 / 8%);
+}
+
+.campus-sections-wrapper .room-card .room-thumb {
+  width: 112px;
+  height: 100px;
+  grid-row: 1 / span 2;
+  border-radius: 10px;
+}
+
+.campus-sections-wrapper .room-card .room-card-header { padding-right: 84px; }
+.campus-sections-wrapper .room-card .room-code-wrap { display: block; }
+.admin-classrooms-page .admin-workspace .room-card .room-code { font-weight: 800; }
+.campus-sections-wrapper .room-card .room-type-badge { display: inline-block; margin-top: 4px; }
+.campus-sections-wrapper .room-card .room-campus-name { margin-top: 5px; }
+.campus-sections-wrapper .room-card .room-card-body { gap: 5px; }
+.campus-sections-wrapper .room-card .capacity-text-row { justify-content: space-between; gap: 8px; }
+.campus-sections-wrapper .room-card .capacity-bar-track { display: none; }
+.campus-sections-wrapper .room-card .room-card-footer { align-items: center; }
+.campus-sections-wrapper .room-card .quick-status-wrap { margin-right: auto; }
+.campus-sections-wrapper .room-card .btn-room-action { width: 28px; height: 28px; }
+
+@media (max-width: 1100px) {
+  .campus-sections-wrapper:has(.room-cards-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .campus-sections-wrapper:has(.room-cards-grid) { grid-template-columns: 1fr; }
+  .room-campus-tab { min-width: 170px; }
+  .campus-sections-wrapper .room-card { grid-template-columns: 88px minmax(0, 1fr); }
+  .campus-sections-wrapper .room-card .room-thumb { width: 88px; height: 88px; }
+}
+
+/* Keep the shared header typography; use 11.5px in the page content and dialogs. */
+.admin-classrooms-page :is(.admin-workspace, .modal-backdrop, .alert) {
+  font-size: 11.5px;
+}
+
+:host ::ng-deep .admin-classrooms-page :is(app-admin-stats-section, .admin-workspace, .modal-backdrop, .alert) *:not(.material-symbols-outlined) {
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif !important;
+  font-size: 11.5px !important;
+}
+
+:host ::ng-deep .admin-classrooms-page app-admin-stats-section .stat-value {
+  font-size: 20px !important;
 }

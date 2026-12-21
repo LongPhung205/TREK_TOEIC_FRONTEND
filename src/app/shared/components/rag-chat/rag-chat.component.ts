@@ -81,6 +81,7 @@ export class RagChatComponent {
   readonly isOpen = signal(false);
   readonly isOnLiveClassroom = signal(this.isLiveClassroomPath(this.router.url));
   readonly isOnAdminPage = signal(this.isAdminPagePath(this.router.url));
+  readonly isOnTeacherPage = signal(this.isTeacherPagePath(this.router.url));
   readonly isOnExamPage = signal(this.isExamPagePath(this.router.url));
   readonly isOnExamResultOrReview = signal(this.isExamResultOrReviewPath(this.router.url));
   readonly question = signal('');
@@ -90,7 +91,7 @@ export class RagChatComponent {
   readonly canUseChat = computed(() => {
     const role = this.userState.userRole();
     const hiddenDuringExam = this.isOnExamPage() && !this.isOnExamResultOrReview();
-    return !this.isOnLiveClassroom() && !this.isOnAdminPage() && !hiddenDuringExam
+    return !this.isOnLiveClassroom() && !this.isOnAdminPage() && !this.isOnTeacherPage() && !hiddenDuringExam
       && this.userState.isAuthenticated() && (role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN');
   });
 
@@ -100,13 +101,15 @@ export class RagChatComponent {
       .subscribe(event => {
         const liveClassroom = this.isLiveClassroomPath(event.urlAfterRedirects);
         const adminPage = this.isAdminPagePath(event.urlAfterRedirects);
+        const teacherPage = this.isTeacherPagePath(event.urlAfterRedirects);
         const examPage = this.isExamPagePath(event.urlAfterRedirects);
         const examResultOrReview = this.isExamResultOrReviewPath(event.urlAfterRedirects);
         this.isOnLiveClassroom.set(liveClassroom);
         this.isOnAdminPage.set(adminPage);
+        this.isOnTeacherPage.set(teacherPage);
         this.isOnExamPage.set(examPage);
         this.isOnExamResultOrReview.set(examResultOrReview);
-        const suppressed = liveClassroom || adminPage || (examPage && !examResultOrReview);
+        const suppressed = liveClassroom || adminPage || teacherPage || (examPage && !examResultOrReview);
         if (suppressed) this.isOpen.set(false);
       });
     this.launcher.prompts$
@@ -184,6 +187,11 @@ export class RagChatComponent {
   private isAdminPagePath(url: string): boolean {
     const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
     return pathname === '/admin' || pathname.startsWith('/admin/');
+  }
+
+  private isTeacherPagePath(url: string): boolean {
+    const pathname = url.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+    return pathname === '/teacher' || pathname.startsWith('/teacher/');
   }
 
   private isExamPagePath(url: string): boolean {

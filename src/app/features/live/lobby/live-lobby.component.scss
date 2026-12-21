@@ -61,6 +61,23 @@
   .alert-icon { width: 20px; height: 20px; flex: 0 0 auto; }
 }
 
+.lobby-waiting-notice {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+  padding: .9rem 1rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  color: #1e40af;
+  background: #eff6ff;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+.lobby-waiting-notice > .material-symbols-outlined { flex: 0 0 auto; font-size: 22px; }
+.lobby-waiting-notice .retry-token-button { border-color: #93c5fd; color: #1d4ed8; }
+@media (max-width: 600px) { .lobby-waiting-notice { flex-wrap: wrap; } .lobby-waiting-notice .retry-token-button { margin-left: 0; } }
+
 .retry-token-button {
   flex: 0 0 auto;
   margin-left: auto;

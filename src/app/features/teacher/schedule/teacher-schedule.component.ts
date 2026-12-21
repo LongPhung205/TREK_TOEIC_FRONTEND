@@ -7,6 +7,8 @@ import {ScheduledSession} from '../../../core/models/class-management.model';
 import {TranslationService} from '../../../core/services/translation.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 import {hasSessionStarted} from '../../../core/utils/session-time';
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../shared/components/admin-page-template/admin-page-template.component';
 
 export type TimetableMode = 'BY_SHIFT' | 'BY_CLASS';
 
@@ -26,7 +28,7 @@ export interface ScheduleMatrixRow {
 @Component({
   selector: 'app-teacher-schedule',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, AdminPageHeaderComponent, AdminPageTemplateComponent],
   templateUrl: './teacher-schedule.component.html',
   styleUrl: './teacher-schedule.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

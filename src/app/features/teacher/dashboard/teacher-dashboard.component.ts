@@ -11,11 +11,14 @@ import {UserStateService} from '../../../core/services/user-state.service';
 import {TranslationService} from '../../../core/services/translation.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 import {ScheduledSession} from '../../../core/models/class-management.model';
+import {AdminStatItem, AdminStatsSectionComponent} from '../../../shared/components/admin-stats-section/admin-stats-section.component';
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../shared/components/admin-page-template/admin-page-template.component';
 
 @Component({
   selector: 'app-teacher-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe, AdminStatsSectionComponent, AdminPageHeaderComponent, AdminPageTemplateComponent],
   templateUrl: './teacher-dashboard.component.html',
   styleUrl: './teacher-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -27,6 +30,17 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
   readonly translationService = inject(TranslationService);
 
   readonly overview = signal<TeacherDashboardOverview | null>(null);
+  readonly dashboardSummaryItems = computed<AdminStatItem[]>(() => {
+    const data = this.overview();
+    if (!data) return [];
+    const items: AdminStatItem[] = [
+      {labelKey: 'teacher.kpiActiveClasses', value: data.kpi.activeClassesCount, icon: 'classes', tone: 'primary'},
+      {labelKey: 'teacher.kpiTotalStudents', value: data.kpi.totalStudentsCount, icon: 'learners', tone: 'success'},
+      {labelKey: 'teacher.kpiCompletionRate', value: data.kpi.completedSessionsCount, icon: 'book', tone: 'info'},
+      {labelKey: 'teacher.kpiWeeklySessions', value: data.kpi.weeklySessionsCount, icon: 'calendar', tone: 'warning'}
+    ];
+    return items;
+  });
   readonly atRiskStudents = signal<AtRiskStudent[]>([]);
   readonly showAtRiskStudents = signal(false);
   readonly isLoading = signal<boolean>(true);

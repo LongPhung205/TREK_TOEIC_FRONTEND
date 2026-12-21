@@ -3,8 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PaymentService } from '../../../core/services/payment.service';
 import { TranslationService } from '../../../core/services/translation.service';
-import { PaymentStats, PaymentTransactionResponse } from '../../../core/models/payment.model';
+import { PaymentStats, PaymentTransactionResponse, ReconciliationType } from '../../../core/models/payment.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { AdminPageHeaderComponent } from '../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../shared/components/admin-page-template/admin-page-template.component';
+import { AdminPaginationComponent } from '../../../shared/components/admin-pagination/admin-pagination.component';
+import { AdminStatItem, AdminStatsSectionComponent } from '../../../shared/components/admin-stats-section/admin-stats-section.component';
 
 export type AdminPaymentTab = 'ALL' | 'AUTO_RECONCILED' | 'PENDING_CASH' | 'MANUAL_CONFIRMED' | 'REVIEW';
 type RevenuePeriodMode = 'MONTH' | 'QUARTER';
@@ -18,7 +22,7 @@ interface RevenuePeriodSummary {
 @Component({
   selector: 'app-admin-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, AdminPaginationComponent, AdminStatsSectionComponent, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './admin-payments.component.html',
   styleUrl: './admin-payments.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -63,11 +67,11 @@ export class AdminPaymentsComponent implements OnInit {
   readonly periodRevenueMax = computed(() => Math.max(0, ...this.periodSummaries().map(period => period.revenue)));
   readonly currentPeriodSummary = computed(() => {
     const periods = this.periodSummaries();
-    return periods[periods.length - 1] ?? null;
+    return periods.length > 0 ? periods[periods.length - 1] : null;
   });
   readonly previousPeriodSummary = computed(() => {
     const periods = this.periodSummaries();
-    return periods[periods.length - 2] ?? null;
+    return periods.length > 1 ? periods[periods.length - 2] : null;
   });
   readonly periodChangePercent = computed(() => {
     const current = this.currentPeriodSummary()?.revenue ?? 0;
@@ -78,10 +82,17 @@ export class AdminPaymentsComponent implements OnInit {
   readonly reconciledCount = computed(() =>
     (this.stats()?.autoReconciledCount ?? 0) + (this.stats()?.manualReconciledCount ?? 0)
   );
+  readonly summaryItems = computed<AdminStatItem[]>(() => [
+    { labelKey: 'admin.paymentReconciliation.statPaid', value: this.stats()?.successCount ?? 0, icon: 'check', tone: 'primary' },
+    { labelKey: 'admin.paymentReconciliation.statReconciled', value: this.reconciledCount(), icon: 'shield', tone: 'success' },
+    { labelKey: 'admin.paymentReconciliation.statPending', value: this.stats()?.pendingCount ?? 0, icon: 'clock', tone: 'info' },
+    { labelKey: 'admin.paymentReconciliation.statReview', value: this.stats()?.reviewCount ?? 0, icon: 'warning', tone: 'warning' },
+    { labelKey: 'admin.paymentReconciliation.statRevenue', value: this.formatCurrency(this.stats()?.totalRevenue), icon: 'campus', tone: 'info', compact: true }
+  ]);
   readonly trackedStatusCount = computed(() => {
     const stats = this.stats();
-    return (stats?.successCount ?? 0) + (stats?.pendingCount ?? 0)
-      + (stats?.reviewCount ?? 0) + (stats?.failedCount ?? 0);
+    return this.allTransactionsCount() || ((stats?.successCount ?? 0) + (stats?.pendingCount ?? 0)
+      + (stats?.reviewCount ?? 0) + (stats?.failedCount ?? 0));
   });
   readonly statusDonutBackground = computed(() => {
     const stats = this.stats();
@@ -134,6 +145,11 @@ export class AdminPaymentsComponent implements OnInit {
   readonly isSubmittingReviewCancellation = signal<boolean>(false);
   readonly reviewCancellationError = signal<string | null>(null);
   readonly processingReviewCancellationId = signal<number | null>(null);
+  readonly selectedTxForReconciliationAdjustment = signal<PaymentTransactionResponse | null>(null);
+  readonly reconciliationAdjustmentTarget = signal<ReconciliationType>('NONE');
+  readonly reconciliationAdjustmentNote = signal('');
+  readonly isSubmittingReconciliationAdjustment = signal(false);
+  readonly reconciliationAdjustmentError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadStats();
@@ -301,6 +317,60 @@ export class AdminPaymentsComponent implements OnInit {
         this.processingReviewCancellationId.set(null);
         this.reviewCancellationError.set(
           err.error?.message || this.translationService.translate('admin.paymentCancelReview.error')
+        );
+      }
+    });
+  }
+
+  openReconciliationAdjustment(transaction: PaymentTransactionResponse): void {
+    this.selectedTxForReconciliationAdjustment.set(transaction);
+    const currentType = transaction.reconciliationType ?? 'NONE';
+    this.reconciliationAdjustmentTarget.set(currentType === 'AUTO' ? 'NONE' : currentType);
+    this.reconciliationAdjustmentNote.set('');
+    this.reconciliationAdjustmentError.set(null);
+  }
+
+  closeReconciliationAdjustment(): void {
+    if (this.isSubmittingReconciliationAdjustment()) return;
+    this.selectedTxForReconciliationAdjustment.set(null);
+    this.reconciliationAdjustmentNote.set('');
+    this.reconciliationAdjustmentError.set(null);
+  }
+
+  reconciliationAdjustmentOptions(transaction: PaymentTransactionResponse): ReconciliationType[] {
+    const options: ReconciliationType[] = ['MANUAL', 'NEEDS_REVIEW', 'NONE'];
+    if (transaction.status === 'PENDING' && transaction.methodCode === 'CASH') {
+      options.unshift('PENDING_MANUAL');
+    }
+    return options;
+  }
+
+  submitReconciliationAdjustment(): void {
+    const transaction = this.selectedTxForReconciliationAdjustment();
+    const note = this.reconciliationAdjustmentNote().trim();
+    if (!transaction || !note || this.isSubmittingReconciliationAdjustment()) return;
+    if (this.reconciliationAdjustmentTarget() === 'AUTO') {
+      this.reconciliationAdjustmentError.set(this.translationService.translate('admin.paymentReconciliation.adjustAutoForbidden'));
+      return;
+    }
+
+    this.isSubmittingReconciliationAdjustment.set(true);
+    this.reconciliationAdjustmentError.set(null);
+    this.paymentService.adjustReconciliationStatus(
+      transaction.id,
+      this.reconciliationAdjustmentTarget(),
+      note
+    ).subscribe({
+      next: () => {
+        this.isSubmittingReconciliationAdjustment.set(false);
+        this.closeReconciliationAdjustment();
+        this.loadStats();
+        this.loadTransactions(this.currentPage());
+      },
+      error: err => {
+        this.isSubmittingReconciliationAdjustment.set(false);
+        this.reconciliationAdjustmentError.set(
+          err.error?.message || this.translationService.translate('admin.paymentReconciliation.adjustError')
         );
       }
     });

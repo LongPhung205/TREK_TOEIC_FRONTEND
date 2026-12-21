@@ -5,7 +5,6 @@ import {UserStateService} from '../../../core/services/user-state.service';
 import {AuthService} from '../../../core/services/auth.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 import {LanguageSwitcherComponent} from '../language-switcher/language-switcher.component';
-import {TranslationService} from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-header',
@@ -19,11 +18,19 @@ export class HeaderComponent {
   readonly userState = inject(UserStateService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly translationService = inject(TranslationService);
 
   readonly isDropdownOpen = signal<boolean>(false);
   readonly isMobileMenuOpen = signal<boolean>(false);
   readonly failedAvatarUrl = signal<string | null>(null);
+  readonly isLogoutConfirmOpen = signal<boolean>(false);
+  readonly isLogoutPending = signal<boolean>(false);
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isLogoutConfirmOpen() && !this.isLogoutPending()) {
+      this.cancelLogout();
+    }
+  }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -69,7 +76,18 @@ export class HeaderComponent {
   }
 
   onLogout(): void {
-    if (!window.confirm(this.translationService.translate('admin.logoutModalDesc'))) return;
+    this.isLogoutConfirmOpen.set(true);
+  }
+
+  cancelLogout(): void {
+    if (this.isLogoutPending()) return;
+    this.isLogoutConfirmOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    if (this.isLogoutPending()) return;
+
+    this.isLogoutPending.set(true);
     this.closeDropdown();
     this.closeMobileMenu();
     this.authService.logout().subscribe({

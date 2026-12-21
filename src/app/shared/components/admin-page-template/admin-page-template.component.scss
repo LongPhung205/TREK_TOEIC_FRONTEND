@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.admin-page-template {
+  min-height: 100vh;
+}
+
+.admin-page-template__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 1440px);
+  margin: 12px auto 0;
+  padding: 0 14px 24px;
+  color: #101b4b;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.admin-page-template__surface {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  color: inherit;
+  font-family: inherit;
+  border: 1px solid #dce7f8;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(46 86 145 / 7%);
+}
+
+:host ::ng-deep [admin-page-content].admin-workspace {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .admin-page-template__body {
+    margin-top: 10px;
+    padding-inline: 10px;
+  }
+
+  .admin-page-template__surface {
+    padding: 9px;
+  }
+}

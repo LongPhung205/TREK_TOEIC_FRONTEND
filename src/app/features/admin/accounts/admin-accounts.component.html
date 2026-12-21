@@ -1,57 +1,47 @@
 <div class="admin-page">
-  <!-- Header -->
-  <header class="admin-header">
-    <div class="header-inner">
-      <div>
-        <div class="breadcrumb">
-          <a routerLink="/admin" class="crumb-link">{{ 'admin.accountManagement.dashboardCrumb' | translate }}</a>
-          <span class="crumb-sep">&rsaquo;</span>
-          <span class="current">{{ 'admin.accountManagement.title' | translate }}</span>
-        </div>
-        <h1>{{ 'admin.accountManagement.adminHeading' | translate }} {{ 'admin.accountManagement.title' | translate }}</h1>
-        <p class="subtitle">{{ 'admin.accountManagement.subtitle' | translate }}</p>
-      </div>
+  <app-admin-page-template>
+  <app-admin-page-header admin-page-header [headerTitle]="('admin.accountManagement.adminHeading' | translate) + ' ' + ('admin.accountManagement.title' | translate)"
+                         [headerSubtitle]="'admin.accountManagement.subtitle' | translate"
+                         headerIcon="manage_accounts"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.accountManagement.title' | translate">
+    <div class="view-switcher" admin-page-header-actions>
+            <button
+              type="button"
+              class="switch-btn"
+              [class.active]="activeView() === 'accounts'"
+              (click)="setView('accounts')"
+            >
+              {{ 'admin.accountManagement.accountsTab' | translate }}
+            </button>
+            <button
+              type="button"
+              class="switch-btn"
+              [class.active]="activeView() === 'audit-logs'"
+              (click)="setView('audit-logs')"
+            >
+              {{ 'admin.accountManagement.auditTab' | translate }}
+            </button>
+          </div>
+  </app-admin-page-header>
 
-      <div class="view-switcher">
-        <button
-          type="button"
-          class="switch-btn"
-          [class.active]="activeView() === 'accounts'"
-          (click)="setView('accounts')"
-        >
-          {{ 'admin.accountManagement.accountsTab' | translate }}
-        </button>
-        <button
-          type="button"
-          class="switch-btn"
-          [class.active]="activeView() === 'audit-logs'"
-          (click)="setView('audit-logs')"
-        >
-          {{ 'admin.accountManagement.auditTab' | translate }}
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="admin-container">
-    <!-- Alerts -->
     @if (successMessage()) {
-      <div class="alert alert-success">
+      <div class="alert alert-success" admin-page-alerts>
         <span>{{ successMessage() }}</span>
         <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
       </div>
     }
 
     @if (errorMessage()) {
-      <div class="alert alert-error">
+      <div class="alert alert-error" admin-page-alerts>
         <span>{{ errorMessage() }}</span>
         <button type="button" class="close-alert" (click)="clearAlerts()">&times;</button>
       </div>
     }
 
     <!-- VIEW 1: DANH SÁCH TÀI KHOẢN -->
-    @if (activeView() === 'accounts') {
-      <section class="account-stat-grid" [attr.aria-label]="'admin.accountManagement.statsAria' | translate">
+    <section class="account-stat-grid" admin-page-stats [hidden]="activeView() !== 'accounts'" [attr.aria-label]="'admin.accountManagement.statsAria' | translate">
         <article class="account-stat-card total-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none"
                                                                                    stroke="currentColor"
                                                                                    stroke-width="2" aria-hidden="true"><path
@@ -99,6 +89,8 @@
         </article>
       </section>
 
+    <div class="admin-workspace" admin-page-content>
+    @if (activeView() === 'accounts') {
       <nav class="account-quick-filters" [attr.aria-label]="'admin.accountManagement.filtersAria' | translate">
         <button type="button" [class.active]="!selectedRole && !selectedStatus"
                 [attr.aria-pressed]="!selectedRole && !selectedStatus"
@@ -140,8 +132,7 @@
 
           <div class="filter-dropdowns">
             <select [(ngModel)]="selectedRole" (change)="onFilterChange()" class="form-select">
-              <option value="">-- {{ 'admin.accountManagement.all' | translate }} {{ 'admin.colRole' | translate }}--
-              </option>
+              <option value="">{{ 'admin.accountManagement.allRoles' | translate }}</option>
               <option value="USER">{{ 'admin.accountManagement.userRole' | translate }}</option>
               <option value="STUDENT">{{ 'admin.colStudent' | translate }} (STUDENT)</option>
               <option value="TEACHER">{{ 'admin.accountManagement.teachers' | translate }} (TEACHER)</option>
@@ -194,7 +185,7 @@
                       <div class="user-cell">
                         <div class="user-avatar-mini">
                           @if (acc.avatarUrl) {
-                            <img [src]="acc.avatarUrl" alt=""/>
+                            <img [src]="acc.avatarUrl" alt="" referrerpolicy="no-referrer"/>
                           } @else {
                             <span>{{ acc.fullName.charAt(0) || 'U' }}</span>
                           }
@@ -295,37 +286,6 @@
           </table>
         </div>
 
-        <!-- Pagination -->
-        @if (totalPages() > 1) {
-          <footer class="pagination">
-            <span class="page-summary">
-              {{ 'admin.accountManagement.showingAccounts' | translate:{count: accounts().length, total: totalElements()} }}
-            </span>
-            <div class="page-controls">
-              <span aria-live="polite">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
-              <button
-                type="button"
-                class="page-arrow"
-                [disabled]="currentPage() === 0"
-                [title]="'admin.accountManagement.prev' | translate"
-                [attr.aria-label]="'admin.accountManagement.prev' | translate"
-                (click)="loadAccounts(currentPage() - 1)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-              </button>
-              <button
-                type="button"
-                class="page-arrow"
-                [disabled]="currentPage() >= totalPages() - 1"
-                [title]="'admin.accountManagement.next' | translate"
-                [attr.aria-label]="'admin.accountManagement.next' | translate"
-                (click)="loadAccounts(currentPage() + 1)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-              </button>
-            </div>
-          </footer>
-        }
       </div>
     }
 
@@ -389,40 +349,30 @@
           </table>
         </div>
 
-        <!-- Pagination -->
-        @if (auditLogTotalPages() > 1) {
-          <footer class="pagination">
-            <span class="page-summary">
-              {{ 'admin.accountManagement.showingAuditRecords' | translate:{count: auditLogs().length, total: auditLogTotalElements()} }}
-            </span>
-            <div class="page-controls">
-              <span aria-live="polite">{{ auditLogPage() + 1 }} / {{ auditLogTotalPages() }}</span>
-              <button
-                type="button"
-                class="page-arrow"
-                [disabled]="auditLogPage() === 0"
-                [title]="'admin.accountManagement.prev' | translate"
-                [attr.aria-label]="'admin.accountManagement.prev' | translate"
-                (click)="loadGlobalAuditLogs(auditLogPage() - 1)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-              </button>
-              <button
-                type="button"
-                class="page-arrow"
-                [disabled]="auditLogPage() >= auditLogTotalPages() - 1"
-                [title]="'admin.accountManagement.next' | translate"
-                [attr.aria-label]="'admin.accountManagement.next' | translate"
-                (click)="loadGlobalAuditLogs(auditLogPage() + 1)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-              </button>
-            </div>
-          </footer>
-        }
       </div>
     }
-  </div>
+    </div>
+    @if (activeView() === 'accounts' && totalPages() > 1) {
+      <app-admin-pagination admin-page-footer
+                            [currentPage]="currentPage()"
+                            [totalPages]="totalPages()"
+                            [previousLabel]="'admin.accountManagement.prev' | translate"
+                            [nextLabel]="'admin.accountManagement.next' | translate"
+                            (pageChange)="loadAccounts($event)">
+        {{ 'admin.accountManagement.showingAccounts' | translate:{count: accounts().length, total: totalElements()} }}
+      </app-admin-pagination>
+    }
+    @if (activeView() === 'audit-logs' && auditLogTotalPages() > 1) {
+      <app-admin-pagination admin-page-footer
+                            [currentPage]="auditLogPage()"
+                            [totalPages]="auditLogTotalPages()"
+                            [previousLabel]="'admin.accountManagement.prev' | translate"
+                            [nextLabel]="'admin.accountManagement.next' | translate"
+                            (pageChange)="loadGlobalAuditLogs($event)">
+        {{ 'admin.accountManagement.showingAuditRecords' | translate:{count: auditLogs().length, total: auditLogTotalElements()} }}
+      </app-admin-pagination>
+    }
+  </app-admin-page-template>
 
   @if (isCreateModalOpen()) {
     <div class="modal-backdrop create-account-backdrop">

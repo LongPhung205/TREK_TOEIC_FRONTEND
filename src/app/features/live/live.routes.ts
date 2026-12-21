@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { attendanceReportRedirectGuard } from './summary/attendance-report-redirect.guard';
 
 export const LIVE_ROUTES: Routes = [
   {
@@ -11,6 +12,7 @@ export const LIVE_ROUTES: Routes = [
   },
   {
     path: 'sessions/:sessionId/summary',
+    canActivate: [attendanceReportRedirectGuard],
     loadComponent: () => import('./summary/live-summary.component').then(m => m.LiveSummaryComponent)
   },
   {

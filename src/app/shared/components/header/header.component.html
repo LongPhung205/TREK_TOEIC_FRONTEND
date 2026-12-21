@@ -91,7 +91,7 @@
             >
               <div class="user-avatar">
                 @if (userState.currentUser()?.avatarUrl && !isAvatarBroken(userState.currentUser()?.avatarUrl)) {
-                  <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-pic"
+                  <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-pic" referrerpolicy="no-referrer"
                        (error)="onAvatarError(userState.currentUser()?.avatarUrl)"/>
                 } @else {
                   {{ userState.userFullName().charAt(0) || 'U' }}
@@ -290,3 +290,36 @@
   </header>
 </div>
 <div class="header-spacer" aria-hidden="true"></div>
+
+@if (isLogoutConfirmOpen()) {
+  <div class="logout-dialog-backdrop" (click)="cancelLogout()">
+    <section
+      class="logout-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="logout-dialog-title"
+      aria-describedby="logout-dialog-description"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="logout-dialog-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">logout</span>
+      </div>
+      <h2 id="logout-dialog-title">{{ 'header.logoutDialog.title' | translate }}</h2>
+      <p id="logout-dialog-description">{{ 'header.logoutDialog.description' | translate }}</p>
+      <div class="logout-dialog-actions">
+        <button type="button" class="logout-cancel-button" [disabled]="isLogoutPending()" (click)="cancelLogout()">
+          {{ 'header.logoutDialog.cancel' | translate }}
+        </button>
+        <button type="button" class="logout-confirm-button" [disabled]="isLogoutPending()" (click)="confirmLogout()">
+          @if (isLogoutPending()) {
+            <span class="logout-spinner" aria-hidden="true"></span>
+            {{ 'header.logoutDialog.pending' | translate }}
+          } @else {
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+            {{ 'header.logoutDialog.confirm' | translate }}
+          }
+        </button>
+      </div>
+    </section>
+  </div>
+}

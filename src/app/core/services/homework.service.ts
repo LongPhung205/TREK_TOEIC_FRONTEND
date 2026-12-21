@@ -110,7 +110,7 @@ export class HomeworkService {
   }
 
   getStudentAnalytics(classId: number, studentId: number): Observable<ApiResponse<StudentAnalytics>> {
-    return this.http.get<ApiResponse<StudentAnalytics>>(`${environment.apiUrl}/teacher/classes/${classId}/analytics/students/${studentId}`);
+    return this.http.get<ApiResponse<StudentAnalytics>>(`${environment.apiUrl}/teacher/analytics/classes/${classId}/students/${studentId}`);
   }
 
   createStudentEvaluation(classId: number, studentId: number, request: CreateEvaluationRequest): Observable<ApiResponse<StudentEvaluation>> {

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ExamAttemptService } from '../../../core/services/exam-attempt.service';
-import { AttemptDiagnosticResponse, AttemptResultResponse } from '../../../core/models/exam-attempt.model';
+import { AttemptDiagnosticResponse, AttemptResultResponse, PartStatDto } from '../../../core/models/exam-attempt.model';
 import { RemediationPlanService } from '../../../core/services/remediation-plan.service';
 import { StudentDashboardService } from '../../../core/services/student-dashboard.service';
 import { UserStateService } from '../../../core/services/user-state.service';
@@ -45,6 +45,7 @@ export class Tt04ExamResultComponent implements OnInit {
   readonly startingPractice = signal<boolean>(false);
   readonly copiedToast = signal<boolean>(false);
   readonly diagnostic = signal<AttemptDiagnosticResponse | null>(null);
+  readonly allAttemptPartStats = signal<PartStatDto[]>([]);
   readonly studentTargetScore = signal<number | null>(this.userState.currentUser()?.targetScore ?? null);
   readonly benchmarkPercent = computed(() => {
     const target = this.studentTargetScore();
@@ -181,28 +182,22 @@ export class Tt04ExamResultComponent implements OnInit {
 
   // Radar chart polygon points calculation
   readonly radarPolygonPoints = computed(() => {
-    const parts = this.sortedParts();
-    const getAcc = (pNum: number) => {
-      const p = parts.find(item => item.partNumber === pNum);
-      return p ? p.accuracyPercentage : 75;
+    const parts = this.allAttemptPartStats();
+    const accuracyForParts = (partNumbers: number[]) => {
+      const selected = parts.filter(part => partNumbers.includes(part.partNumber));
+      const total = selected.reduce((sum, part) => sum + (part.totalQuestions || 0), 0);
+      const correct = selected.reduce((sum, part) => sum + (part.correctCount || 0), 0);
+      return total > 0 ? (correct * 100) / total : 0;
     };
 
-    const p1Acc = getAcc(1);
-    const p2Acc = getAcc(2);
-    const p3Acc = getAcc(3);
-    const p4Acc = getAcc(4);
-    const p5Acc = getAcc(5);
-    const p6Acc = getAcc(6);
-    const p7Acc = getAcc(7);
-
-    // 6 skill values (0 - 100)
+    // Weighted accuracy across every completed attempt, grouped by TOEIC part.
     const skills = [
-      p5Acc,                      // Top: Vocab (Part 5)
-      (p5Acc + p6Acc) / 2,        // Top-Right: Grammar (Part 5+6)
-      p7Acc,                      // Bottom-Right: Reading Speed (Part 7)
-      p4Acc,                      // Bottom: Short Talks (Part 4)
-      p3Acc,                      // Bottom-Left: Accent (Part 3)
-      (p1Acc + p2Acc) / 2         // Top-Left: Key Catching (Part 1+2)
+      accuracyForParts([5]),       // Vocabulary
+      accuracyForParts([5, 6]),    // Grammar
+      accuracyForParts([7]),       // Reading
+      accuracyForParts([4]),       // Short talks
+      accuracyForParts([3]),       // Conversations
+      accuracyForParts([1, 2])     // Photos and responses
     ];
 
     const cx = 150;
@@ -215,12 +210,19 @@ export class Tt04ExamResultComponent implements OnInit {
 
     return skills
       .map((val, idx) => {
-        const r = minR + (Math.min(100, Math.max(10, val)) / 100) * (maxR - minR);
+        const r = minR + (Math.min(100, Math.max(0, val)) / 100) * (maxR - minR);
         const x = Math.round(cx + r * Math.cos(angles[idx]));
         const y = Math.round(cy + r * Math.sin(angles[idx]));
         return `${x},${y}`;
       })
       .join(' ');
+  });
+
+  readonly radarAveragePercent = computed(() => {
+    const parts = this.allAttemptPartStats();
+    const total = parts.reduce((sum, part) => sum + (part.totalQuestions || 0), 0);
+    const correct = parts.reduce((sum, part) => sum + (part.correctCount || 0), 0);
+    return total > 0 ? Math.round((correct * 1000) / total) / 10 : null;
   });
 
   ngOnInit(): void {
@@ -231,7 +233,15 @@ export class Tt04ExamResultComponent implements OnInit {
 
     this.loadResult();
     this.loadDiagnostic();
+    this.loadAllAttemptPartStats();
     this.loadStudentTargetScore();
+  }
+
+  private loadAllAttemptPartStats(): void {
+    this.examAttemptService.getMyAllAttemptPartStats().subscribe({
+      next: response => this.allAttemptPartStats.set(response.data ?? []),
+      error: () => this.allAttemptPartStats.set([])
+    });
   }
 
   private loadStudentTargetScore(): void {

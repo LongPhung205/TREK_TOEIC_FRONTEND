@@ -1,16 +1,17 @@
 import {ChangeDetectionStrategy, Component, OnInit, inject, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
 import {TeacherAttendanceApiService, WebAuthnCredentialItem} from '../services/teacher-attendance-api.service';
 import {WebAuthnBrowserService} from '../services/webauthn-browser.service';
 import {TranslatePipe} from '../../../../core/pipes/translate.pipe';
 import {TranslationService} from '../../../../core/services/translation.service';
+import {AdminPageHeaderComponent} from '../../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../../shared/components/admin-page-template/admin-page-template.component';
 
 @Component({
   selector: 'app-teacher-passkey',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, AdminPageHeaderComponent, AdminPageTemplateComponent],
   templateUrl: './teacher-passkey.component.html',
   styleUrls: ['./teacher-passkey.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,0 +1,65 @@
+:host { display: block; min-width: 0; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--stat-columns, 4), minmax(0, 1fr));
+  gap: 10px;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgb(46 86 145 / 7%);
+}
+
+.stat-card.success { background: linear-gradient(110deg, #f1fff6, #e7faee); }
+.stat-card.info { background: linear-gradient(110deg, #f8f2ff, #f0eaff); }
+.stat-card.warning { background: linear-gradient(110deg, #fff9ee, #fff2df); }
+.stat-card.primary {
+  border-color: #1679f9;
+  background: linear-gradient(115deg, #1685ff 0%, #0068ed 100%);
+  box-shadow: 0 5px 14px rgb(0 104 237 / 22%);
+}
+
+.stat-icon-wrapper {
+  display: grid;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 9px;
+}
+.stat-icon-wrapper svg { width: 25px; height: 25px; }
+.stat-icon-wrapper.primary { color: #fff; background: rgb(255 255 255 / 18%); }
+.stat-icon-wrapper.success { color: #20b64f; background: #d9f8e4; }
+.stat-icon-wrapper.info { color: #913dff; background: #eee0ff; }
+.stat-icon-wrapper.warning { color: #f39a18; background: #fff0d5; }
+
+.stat-content { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.stat-label { color: #293b62; font-size: 10px; font-weight: 600; line-height: 1.3; }
+.stat-value { color: #13234b; font-size: 20px; font-weight: 800; line-height: 1.15; }
+.stat-value.compact { font-size: 14px; }
+.stat-value small { margin-left: 4px; color: #293b62; font-size: 10px; font-weight: 500; }
+.stat-hint { overflow: hidden; color: #64748b; font-size: 9px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.stat-card.primary .stat-label, .stat-card.primary .stat-value, .stat-card.primary .stat-value small { color: #fff; }
+
+@media (max-width: 1050px) {
+  .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-card { min-height: 53px; gap: 7px; padding: 7px; }
+  .stat-icon-wrapper { flex-basis: 32px; width: 32px; height: 32px; }
+  .stat-icon-wrapper svg { width: 20px; height: 20px; }
+  .stat-label, .stat-value small { font-size: 8px; }
+  .stat-value { font-size: 17px; }
+  .stat-value.compact { font-size: 11px; }
+}

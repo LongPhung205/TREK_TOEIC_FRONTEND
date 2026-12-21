@@ -112,7 +112,7 @@
           <div class="avatar-display">
             <div class="avatar-circle">
               @if (profile()?.avatarUrl) {
-                <img [src]="profile()?.avatarUrl" alt="Avatar" class="avatar-img" />
+                <img [src]="profile()?.avatarUrl" alt="Avatar" class="avatar-img" referrerpolicy="no-referrer" />
               } @else {
                 <div class="avatar-placeholder">
                   {{ profile()?.fullName?.charAt(0) || 'U' }}

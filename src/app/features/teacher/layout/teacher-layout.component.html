@@ -7,7 +7,7 @@
     </div>
     <div class="sidebar-user">
       @if (userState.currentUser()?.avatarUrl) {
-        <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-img"/>
+        <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-img" referrerpolicy="no-referrer"/>
       } @else {
         <span class="user-avatar">{{ userState.userFullName().charAt(0) || 'G' }}</span>
       }
@@ -54,36 +54,6 @@
 
   <!-- MAIN VIEWPORT -->
   <div class="teacher-main">
-    <!-- TOP HEADER -->
-    <header class="teacher-header">
-      <div class="header-left">
-        <div class="badge-role">
-          <span class="role-dot"></span>
-          <span class="role-text">{{ 'teacher.portalTitle' | translate }}</span>
-        </div>
-      </div>
-
-      <div class="header-right">
-        <!-- Language Switcher -->
-        <button
-          type="button"
-          class="header-action-btn lang-btn"
-          (click)="toggleLang()"
-          [title]="'admin.langSwitch' | translate"
-        >
-          <span class="flag-text">{{ translationService.currentLang().toUpperCase() }}</span>
-        </button>
-
-        <!-- User Quick Profile -->
-        <div class="header-user-badge">
-          <div class="badge-avatar">
-            {{ userState.userFullName().charAt(0) || 'G' }}
-          </div>
-          <span class="badge-name">{{ userState.userFullName() }}</span>
-        </div>
-      </div>
-    </header>
-
     <!-- CONTENT BODY -->
     <main class="teacher-content">
       <router-outlet/>

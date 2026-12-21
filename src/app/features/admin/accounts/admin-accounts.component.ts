@@ -18,10 +18,13 @@ import {AccountService} from '../../../core/services/account.service';
 import {TranslationService} from '../../../core/services/translation.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
+import {AdminPageHeaderComponent} from '../../../shared/components/admin-page-header/admin-page-header.component';
+import {AdminPageTemplateComponent} from '../../../shared/components/admin-page-template/admin-page-template.component';
+import {AdminPaginationComponent} from '../../../shared/components/admin-pagination/admin-pagination.component';
 @Component({
   selector: 'app-admin-accounts',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, AdminPaginationComponent, CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './admin-accounts.component.html',
   styleUrls: ['./admin-accounts.component.scss']
 })

@@ -1,16 +1,14 @@
 <div class="teacher-schedule-page">
-  <header class="schedule-hero">
-    <div class="hero-copy">
-      <span class="material-symbols-outlined hero-icon" aria-hidden="true">calendar_month</span>
-      <div><h1>{{ 'teacher.weekScheduleTitle' | translate }}</h1>
-        <p>{{ 'teacher.weekScheduleSubtitle' | translate }}</p></div>
-    </div>
-    <div class="hero-art" aria-hidden="true"><span class="material-symbols-outlined">event_available</span><span
-      class="material-symbols-outlined">menu_book</span><span class="material-symbols-outlined">workspace_premium</span>
-    </div>
-  </header>
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+      [headerTitle]="'teacher.weekScheduleTitle' | translate"
+      [headerSubtitle]="'teacher.weekScheduleSubtitle' | translate"
+      headerIcon="event_available"
+      breadcrumbLink="/teacher"
+      [breadcrumbLinkLabel]="'teacher.dashboard' | translate"
+      [breadcrumbLabel]="'teacher.weekScheduleTitle' | translate"/>
 
-  <div class="schedule-container">
+  <div class="schedule-container" admin-page-content>
     <!-- Alerts -->
     @if (errorMessage()) {
       <div class="alert alert-error">
@@ -161,7 +159,11 @@
                                       ]</span>
                                   }
                                 </div>
-                                <div class="session-class-code">{{ session.classCode }}</div>
+                                <a class="session-class-code" [routerLink]="['/teacher/classes', session.classId, 'roster']"
+                                   (click)="$event.stopPropagation()">
+                                  <span>{{ session.classCode }}</span>
+                                  <span class="session-class-name">{{ session.className }}</span>
+                                </a>
                                 <div class="session-meta-row">
                                   <span
                                     class="session-number-tag">{{ 'teacher.session' | translate }} {{ session.sessionNumber }}</span>
@@ -182,6 +184,15 @@
                                   } @else {
                                     <span
                                       class="status-indicator scheduled">{{ 'teacher.scheduleStatusUpcoming' | translate }}</span>
+                                  }
+                                  @if (session.learningFormat === 'ONLINE' && session.status !== 'COMPLETED' && session.status !== 'CANCELLED') {
+                                    <a class="session-live-action"
+                                       [routerLink]="['/live/sessions', session.id, 'lobby']"
+                                       [attr.aria-label]="'teacher.roster.openLiveRoom' | translate"
+                                       [title]="'teacher.roster.openLiveRoom' | translate"
+                                       (click)="$event.stopPropagation()">
+                                      <span class="material-symbols-outlined" aria-hidden="true">videocam</span>
+                                    </a>
                                   }
                                 </div>
                               </div>
@@ -367,16 +378,17 @@
               </svg>
               <span>{{ 'teacher.scheduleAttendanceReport' | translate }}</span>
             </a>
-          } @else {
+          } @else if (s.learningFormat === 'ONLINE') {
             <a [routerLink]="['/live/sessions', s.id, 'lobby']" class="btn btn-enter" (click)="closeSessionDetail()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="5 3 19 12 5 21 5 3"></polygon>
               </svg>
-              <span>{{ 'teacher.enterRoom' | translate }}</span>
+              <span>{{ 'teacher.roster.openLiveRoom' | translate }}</span>
             </a>
           }
         </div>
       </div>
     </div>
   }
+  </app-admin-page-template>
 </div>

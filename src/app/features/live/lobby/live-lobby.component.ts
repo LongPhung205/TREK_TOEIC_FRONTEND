@@ -9,7 +9,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LiveRoomService } from '../../../core/services/live-room.service';
 import { LiveTokenResponse } from '../../../core/models/live-room.model';
@@ -19,7 +19,7 @@ import { TranslationService } from '../../../core/services/translation.service';
 @Component({
   selector: 'app-live-lobby',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './live-lobby.component.html',
   styleUrls: ['./live-lobby.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -37,6 +37,7 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
   readonly isLoading = signal<boolean>(true);
   readonly isJoining = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly waitingForTeacher = signal<boolean>(false);
 
   readonly isCameraOn = signal<boolean>(true);
   readonly isMicOn = signal<boolean>(true);
@@ -52,6 +53,8 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
   private audioContext: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
   private animFrameId: number | null = null;
+  private roomCheckTimer: ReturnType<typeof setInterval> | null = null;
+  private tokenRequestInFlight = false;
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('sessionId');
@@ -65,34 +68,51 @@ export class LiveLobbyComponent implements OnInit, OnDestroy {
     this.sessionId.set(id);
 
     this.loadToken(id);
+    this.roomCheckTimer = setInterval(() => {
+      if (this.waitingForTeacher()) this.loadToken(id, true);
+    }, 10_000);
     this.initMediaPreview();
   }
 
   ngOnDestroy(): void {
+    if (this.roomCheckTimer) clearInterval(this.roomCheckTimer);
     this.stopMediaPreview();
   }
 
-  loadToken(sessionId: number): void {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
+  loadToken(sessionId: number, silent = false): void {
+    if (this.tokenRequestInFlight) return;
+    this.tokenRequestInFlight = true;
+    if (!silent) {
+      this.isLoading.set(true);
+      this.errorMessage.set(null);
+    }
 
     this.liveRoomService.getToken(sessionId).subscribe({
       next: (res) => {
+        this.tokenRequestInFlight = false;
         if (res.data) {
           this.tokenResponse.set(res.data);
+          this.waitingForTeacher.set(false);
+          this.errorMessage.set(null);
         }
         this.isLoading.set(false);
       },
       error: (err) => {
-        const msg = err.error?.message || this.translationService.translate('live.lobby.authError');
-        this.errorMessage.set(msg);
+        this.tokenRequestInFlight = false;
+        if (Number(err.error?.code) === 1094) {
+          this.waitingForTeacher.set(true);
+          this.errorMessage.set(null);
+        } else {
+          this.waitingForTeacher.set(false);
+          this.errorMessage.set(err.error?.message || this.translationService.translate('live.lobby.authError'));
+        }
         this.isLoading.set(false);
       }
     });
   }
 
   retryLoadToken(): void {
-    if (this.sessionId() > 0) this.loadToken(this.sessionId());
+    if (this.sessionId() > 0) this.loadToken(this.sessionId(), this.waitingForTeacher());
   }
 
   async initMediaPreview(): Promise<void> {

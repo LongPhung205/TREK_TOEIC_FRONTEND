@@ -1,0 +1,268 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+:host ::ng-deep [admin-page-header-content] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 1440px !important;
+  margin-inline: auto !important;
+  min-height: 96px !important;
+  padding: 10px 0 !important;
+  border-bottom: 1px solid #cfe0fb !important;
+  background:
+    radial-gradient(ellipse at 78% 112%, rgb(116 185 255 / 30%) 0 18%, transparent 18.5%),
+    linear-gradient(100deg, #e8f2ff 0%, #f5f9ff 55%, #deedff 100%) !important;
+}
+
+:host ::ng-deep [admin-page-header-content]:not(.admin-header) {
+  padding-inline: 16px !important;
+}
+
+:host ::ng-deep [admin-page-header-inner],
+:host ::ng-deep [admin-page-header-content] .header-inner {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 1440px !important;
+  min-height: 76px !important;
+  margin-inline: auto !important;
+  padding-inline: 16px !important;
+}
+
+:host ::ng-deep [admin-page-header-content] .header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:host ::ng-deep [admin-page-header-content] .course-hero-icon {
+  z-index: 1;
+  display: grid;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgb(37 99 235 / 16%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 90%);
+  color: #0877f9;
+}
+
+:host ::ng-deep [admin-page-header-content] .course-hero-icon svg {
+  width: 42px;
+  height: 42px;
+}
+
+:host ::ng-deep [admin-page-header-content] .course-hero-icon .material-symbols-outlined {
+  font-size: 31px;
+}
+
+:host ::ng-deep [admin-page-header-content] .header-title-box {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:host ::ng-deep [admin-page-header-content] .breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 3px;
+  color: #31466d;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+:host ::ng-deep [admin-page-header-content] .breadcrumb .crumb-link {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+:host ::ng-deep [admin-page-header-content] .breadcrumb .crumb-link:hover {
+  text-decoration: underline;
+}
+
+:host ::ng-deep [admin-page-header-content] .breadcrumb .crumb-sep {
+  color: #7c91b1;
+}
+
+:host ::ng-deep [admin-page-header-content] .breadcrumb .current {
+  color: #31466d;
+}
+
+:host ::ng-deep [admin-page-header-content] .header-title-box h1 {
+  margin: 0;
+  color: #101b4b;
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+:host ::ng-deep [admin-page-header-content] .header-title-box .subtitle {
+  margin: 4px 0 0;
+  color: #31466d;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+:host ::ng-deep [admin-page-header-actions] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+
+:host ::ng-deep [admin-page-header-actions] .quick-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+:host ::ng-deep [admin-page-header-actions] .btn-top-action {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #0877f9;
+  box-shadow: 0 4px 12px rgb(0 104 237 / 18%);
+  color: #fff;
+  font: 600 11.5px/1.4 "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+:host ::ng-deep [admin-page-header-actions] .btn-top-action:hover {
+  background: #075fd0;
+}
+
+:host ::ng-deep [admin-page-header-actions] .btn-top-action svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+:host ::ng-deep [admin-page-header-actions] .btn-top-action:focus-visible {
+  outline: 2px solid #075fe0;
+  outline-offset: 2px;
+}
+
+:host ::ng-deep [admin-page-header-art] {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:host ::ng-deep .course-hero-art {
+  right: 170px;
+  bottom: -11px;
+  width: 215px;
+  height: 72px;
+}
+
+:host ::ng-deep .course-hero-art::before {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  width: 190px;
+  height: 33px;
+  border-radius: 50%;
+  background: rgb(75 159 248 / 18%);
+  content: "";
+  transform: rotate(-10deg);
+}
+
+:host ::ng-deep .course-hero-art .course-book {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  width: 82px;
+  height: 17px;
+  align-items: center;
+  border: 2px solid #fff;
+  border-radius: 5px 8px 8px 5px;
+  background: linear-gradient(90deg, #ffbd42 0 12px, #0877f9 12px 100%);
+  box-shadow: 0 4px 8px rgb(37 99 235 / 17%);
+  transform: skewX(-14deg) rotate(-7deg);
+}
+
+:host ::ng-deep .course-hero-art .course-book b {
+  padding-left: 17px;
+  color: #fff;
+  font-size: 9px;
+  font-style: italic;
+}
+
+:host ::ng-deep .course-hero-art .book-a { left: 12px; bottom: 17px; }
+:host ::ng-deep .course-hero-art .book-b { left: 34px; bottom: 34px; background: linear-gradient(90deg, #ffd366 0 12px, #7555ef 12px 100%); }
+:host ::ng-deep .course-hero-art .book-c { left: 22px; bottom: 3px; width: 103px; background: linear-gradient(90deg, #ff9f23 0 12px, #20a6e7 12px 100%); }
+
+:host ::ng-deep .course-hero-art .course-checklist {
+  position: absolute;
+  z-index: 2;
+  top: -3px;
+  right: 9px;
+  width: 61px;
+  height: 69px;
+  filter: drop-shadow(0 4px 3px rgb(30 76 148 / 15%));
+}
+
+:host ::ng-deep .course-hero-art .art-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffbd42;
+  transform: rotate(45deg);
+}
+
+:host ::ng-deep .course-hero-art .spark-a { top: 12px; right: 0; }
+:host ::ng-deep .course-hero-art .spark-b { top: 2px; left: 7px; width: 5px; height: 5px; background: #19a6ec; }
+
+@media (max-width: 760px) {
+  :host ::ng-deep [admin-page-header-content] {
+    min-height: 96px !important;
+  }
+
+  :host ::ng-deep [admin-page-header-inner],
+  :host ::ng-deep [admin-page-header-content] .header-inner {
+    min-height: 76px !important;
+    flex-wrap: wrap;
+    padding-inline: 12px !important;
+  }
+
+  :host ::ng-deep [admin-page-header-content] .course-hero-icon {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  :host ::ng-deep .course-hero-art {
+    display: none;
+  }
+
+  :host ::ng-deep [admin-page-header-actions] {
+    flex-basis: calc(100% - 54px);
+    margin-left: 54px;
+  }
+}
+
+@media (max-width: 1050px) {
+  :host ::ng-deep .course-hero-art {
+    right: 145px;
+    opacity: .65;
+  }
+}

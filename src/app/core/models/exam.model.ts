@@ -195,6 +195,7 @@ export interface CreateGroupedQuestionRequest {
 }
 
 export interface UpdateQuestionRequest {
+  passageId?: number | null;
   partNumber?: number;
   questionText?: string;
   imageUrl?: string;

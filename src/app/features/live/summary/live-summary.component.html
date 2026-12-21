@@ -23,7 +23,7 @@
     <div class="sidebar-user">
       <div class="user-avatar">
         @if (userState.currentUser()?.avatarUrl) {
-          <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-img"/>
+          <img [src]="userState.currentUser()?.avatarUrl" alt="" class="avatar-img" referrerpolicy="no-referrer"/>
         } @else {
           {{ userState.userFullName().charAt(0) || (userState.userRole() === 'ADMIN' ? 'A' : 'G') }}
         }

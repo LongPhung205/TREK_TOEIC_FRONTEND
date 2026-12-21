@@ -12,10 +12,15 @@ import {
 import {TranslationService} from '../../../core/services/translation.service';
 import {TranslatePipe} from '../../../core/pipes/translate.pipe';
 
+import { AdminPageHeaderComponent } from '../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../shared/components/admin-page-template/admin-page-template.component';
+import { AdminPaginationComponent } from '../../../shared/components/admin-pagination/admin-pagination.component';
+import { AdminStatItem, AdminStatsSectionComponent } from '../../../shared/components/admin-stats-section/admin-stats-section.component';
+
 @Component({
   selector: 'app-admin-vouchers',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, AdminPaginationComponent, AdminStatsSectionComponent, CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-vouchers.component.html',
   styleUrl: './admin-vouchers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -76,6 +81,12 @@ export class AdminVouchersComponent implements OnInit {
       expired: list.filter(v => v.status === 'EXPIRED' || (!v.active && v.status !== 'DISABLED')).length
     };
   });
+  readonly summaryItems = computed<AdminStatItem[]>(() => [
+    { labelKey: 'voucher.kpiTotal', value: this.kpiMetrics().total, icon: 'warning', tone: 'primary' },
+    { labelKey: 'voucher.kpiActive', value: this.kpiMetrics().active, icon: 'check', tone: 'success' },
+    { labelKey: 'voucher.kpiDisabled', value: this.kpiMetrics().disabled, icon: 'clock', tone: 'info' },
+    { labelKey: 'voucher.kpiExpired', value: this.kpiMetrics().expired, icon: 'warning', tone: 'warning' }
+  ]);
 
   // Filtered List
   readonly filteredVouchers = computed(() => {

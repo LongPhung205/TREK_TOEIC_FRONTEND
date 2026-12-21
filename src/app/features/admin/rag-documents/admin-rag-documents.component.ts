@@ -6,6 +6,9 @@ import { finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { TranslationService } from '../../../core/services/translation.service';
+import { AdminPageHeaderComponent } from '../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../shared/components/admin-page-template/admin-page-template.component';
+import { AdminPaginationComponent } from '../../../shared/components/admin-pagination/admin-pagination.component';
 
 interface RagDocument {
   id: number;
@@ -24,7 +27,7 @@ interface DocumentPage {
 @Component({
   selector: 'app-admin-rag-documents',
   standalone: true,
-  imports: [TuiButton, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, AdminPaginationComponent, TuiButton, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-rag-documents.component.html',
   styleUrl: './admin-rag-documents.component.scss'

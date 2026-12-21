@@ -6,10 +6,14 @@ import {AdminAttendanceApiService} from '../services/admin-attendance-api.servic
 import {WebAuthnCredentialItem} from '../../../teacher/attendance/services/teacher-attendance-api.service';
 import {TranslationService} from '../../../../core/services/translation.service';
 
+import { AdminPageHeaderComponent } from '../../../../shared/components/admin-page-header/admin-page-header.component';
+import { AdminPageTemplateComponent } from '../../../../shared/components/admin-page-template/admin-page-template.component';
+import { AdminStatItem, AdminStatsSectionComponent } from '../../../../shared/components/admin-stats-section/admin-stats-section.component';
+
 @Component({
   selector: 'app-admin-passkey-mgmt',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [AdminPageHeaderComponent, AdminPageTemplateComponent, AdminStatsSectionComponent, CommonModule, FormsModule, TranslatePipe],
   templateUrl: './admin-passkey-mgmt.component.html',
   styleUrls: ['./admin-passkey-mgmt.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -85,6 +89,12 @@ export class AdminPasskeyMgmtComponent implements OnInit {
   readonly activeCredentials = computed(() => this.credentials().filter(c => c.isActive && !!c.lastUsedAt).length);
   readonly unusedCredentials = computed(() => this.credentials().filter(c => c.isActive && !c.lastUsedAt).length);
   readonly disabledCredentials = computed(() => this.credentials().filter(c => !c.isActive).length);
+  readonly summaryItems = computed<AdminStatItem[]>(() => [
+    {labelKey: 'admin.passkeyManagement.total', value: this.totalCredentials(), icon: 'shield', tone: 'primary'},
+    {labelKey: 'admin.passkeyManagement.active', value: this.activeCredentials(), icon: 'check', tone: 'success'},
+    {labelKey: 'admin.passkeyManagement.unused', value: this.unusedCredentials(), icon: 'clock', tone: 'info'},
+    {labelKey: 'admin.passkeyManagement.disabled', value: this.disabledCredentials(), icon: 'warning', tone: 'warning'}
+  ]);
   readonly activeRate = computed(() => this.totalCredentials() === 0
     ? 0
     : Math.round(this.activeCredentials() / this.totalCredentials() * 100));

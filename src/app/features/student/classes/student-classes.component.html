@@ -26,19 +26,24 @@
           <div class="panel-title"><span class="heading-icon material-symbols-outlined" aria-hidden="true">calendar_month</span><h2>{{ 'student.timetableTitle' | translate }}</h2></div>
           <label class="class-select"><span class="sr-only">{{ 'student.selectClass' | translate }}</span><select [value]="activeClass.classId" (change)="selectClass($any($event.target).value)"><option *ngFor="let item of classes(); trackBy: trackClass" [value]="item.classId">{{ item.courseName }} – {{ item.classCode }}</option></select><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></label>
         </header>
-        <div class="week-controls"><button type="button" class="icon-button" (click)="moveWeek(-1)" [attr.aria-label]="'student.previousWeek' | translate"><span class="material-symbols-outlined">chevron_left</span></button><strong>{{ weekRange() }}</strong><button type="button" class="icon-button" (click)="moveWeek(1)" [attr.aria-label]="'student.nextWeek' | translate"><span class="material-symbols-outlined">chevron_right</span></button><button type="button" class="today-button" (click)="resetWeek()"><span class="material-symbols-outlined" aria-hidden="true">today</span>{{ 'student.todayButton' | translate }}</button></div>
+        <div class="week-controls"><button type="button" class="icon-button" (click)="moveWeek(-1)" [attr.aria-label]="'student.previousWeek' | translate"><span class="material-symbols-outlined">chevron_left</span></button><strong>{{ weekRange() }}</strong><button type="button" class="icon-button" (click)="moveWeek(1)" [attr.aria-label]="'student.nextWeek' | translate"><span class="material-symbols-outlined">chevron_right</span></button><button type="button" class="today-button" (click)="resetWeek()"><span class="material-symbols-outlined" aria-hidden="true">today</span>{{ 'student.todayButton' | translate }}</button><button type="button" class="today-button refresh-button" (click)="load()" [attr.aria-label]="'student.refreshSchedule' | translate"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>{{ 'student.refreshSchedule' | translate }}</button></div>
         <div class="timetable-scroll">
           <table class="timetable">
-            <thead><tr><th class="slot-column">{{ 'student.sessionLabel' | translate }}</th><th *ngFor="let day of weekDays()" [class.today-column]="day.isToday"><span>{{ day.weekday }}</span><small>{{ day.dateLabel }}</small></th></tr></thead>
+            <thead><tr><th class="slot-column">{{ 'student.sessionLabel' | translate }}</th><th *ngFor="let day of weekDays()" [class.today-column]="day.isToday"><span>{{ day.weekday }}</span><small>{{ day.dateLabel }}</small><em *ngIf="day.isToday">{{ 'student.todayButton' | translate }}</em></th></tr></thead>
             <tbody>
               <tr *ngFor="let slot of slots"><th class="slot-label"><strong>{{ ('student.slot.' + slot) | translate }}</strong></th>
                 <td *ngFor="let day of weekDays()" [class.today-column]="day.isToday">
-                  <ng-container *ngIf="sessionsForCell(day.key, slot).length; else emptyCell">
-                    <a *ngFor="let entry of sessionsForCell(day.key, slot); trackBy: trackSession" class="session-chip" [ngClass]="statusClass(entry)" [routerLink]="joinable(entry) ? ['/live/sessions', entry.session.id, 'lobby'] : null" [class.clickable]="joinable(entry)" [attr.aria-label]="entry.session.className + ', ' + entry.session.startTime + ' - ' + entry.session.endTime + ', ' + (statusKey(entry) | translate)">
-                      <strong>{{ entry.session.sessionNumber }}. {{ entry.session.className || activeClass.className }}</strong><small>{{ entry.session.startTime | slice:0:5 }} – {{ entry.session.endTime | slice:0:5 }}</small><span><span class="material-symbols-outlined" aria-hidden="true">{{ isAttended(entry) ? 'check_circle' : isAbsent(entry) ? 'warning' : isFinished(entry) ? 'cancel' : 'schedule' }}</span>{{ statusKey(entry) | translate }}</span>
-                    </a>
-                  </ng-container>
-                  <ng-template #emptyCell><span class="empty-cell">—</span></ng-template>
+                  <div class="sessions-stack" *ngIf="sessionsForCell(day.key, slot).length; else emptyCell">
+                    <article *ngFor="let entry of sessionsForCell(day.key, slot); trackBy: trackSession" class="session-chip" [ngClass]="statusClass(entry)">
+                      <div class="session-chip-time">{{ entry.session.startTime | slice:0:5 }} – {{ entry.session.endTime | slice:0:5 }}</div>
+                      <strong>{{ entry.session.sessionNumber }}. {{ entry.session.className || activeClass.className }}</strong>
+                      <small class="session-chip-code">{{ activeClass.classCode }}</small>
+                      <small class="session-chip-teacher"><span class="material-symbols-outlined" aria-hidden="true">person</span>{{ entry.session.teacherName || ('student.unassignedTeacher' | translate) }}</small>
+                      <span class="session-chip-status"><span class="material-symbols-outlined" aria-hidden="true">{{ joinable(entry) ? 'videocam' : isAttended(entry) ? 'check_circle' : isAbsent(entry) ? 'warning' : isFinished(entry) ? 'cancel' : 'schedule' }}</span>{{ statusKey(entry) | translate }}</span>
+                      <a *ngIf="canEnterLobby(entry)" class="session-join" [routerLink]="['/live/sessions', entry.session.id, 'lobby']" [attr.aria-label]="((joinable(entry) ? 'student.joinClass' : 'student.enterLobby') | translate) + ': ' + (entry.session.className || activeClass.className)">{{ (joinable(entry) ? 'student.joinClass' : 'student.enterLobby') | translate }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+                    </article>
+                  </div>
+                  <ng-template #emptyCell><span class="empty-cell">{{ 'teacher.scheduleEmptySlot' | translate }}</span></ng-template>
                 </td>
               </tr>
             </tbody>

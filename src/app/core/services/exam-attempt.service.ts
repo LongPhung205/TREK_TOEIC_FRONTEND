@@ -9,6 +9,7 @@ import {
   AttemptProgressResponse,
   AttemptDiagnosticResponse,
   AttemptResultResponse,
+  PartStatDto,
   AttemptReviewResponse,
   AttemptStartResponse,
   MyAttemptItem,
@@ -135,5 +136,9 @@ export class ExamAttemptService {
 
   getMyResultsSummary(): Observable<ApiResponse<StudentResultsSummary>> {
     return this.http.get<ApiResponse<StudentResultsSummary>>(`${this.baseUrl}/my-attempts/summary`);
+  }
+
+  getMyAllAttemptPartStats(): Observable<ApiResponse<PartStatDto[]>> {
+    return this.http.get<ApiResponse<PartStatDto[]>>(`${this.baseUrl}/my-attempts/part-stats-average`);
   }
 }

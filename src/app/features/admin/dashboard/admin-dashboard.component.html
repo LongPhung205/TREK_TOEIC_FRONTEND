@@ -1,23 +1,35 @@
-<div class="dashboard-viewport">
-  <header class="overview-header">
-    <div class="overview-heading">
-      <h1>{{ 'admin.dashboardPage.title' | translate }}</h1>
-      <p>{{ 'admin.dashboardPage.greeting' | translate:{name: userState.currentUser()?.fullName || ('admin.defaultAdminName' | translate)} }}</p>
+﻿<div class="dashboard-viewport">
+  <app-admin-page-header>
+  <header class="overview-header" admin-page-header-content>
+    <div class="overview-title-group">
+      <div class="overview-header-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="7" width="16" height="15" rx="3" fill="#2563EB"/>
+          <rect x="26" y="7" width="16" height="10" rx="3" fill="#F97316"/>
+          <rect x="26" y="21" width="16" height="20" rx="3" fill="#10B981"/>
+          <rect x="6" y="26" width="16" height="15" rx="3" fill="#60A5FA"/>
+        </svg>
+      </div>
+      <div class="overview-heading">
+        <h1>{{ 'admin.dashboardPage.title' | translate }}</h1>
+        <p>{{ 'admin.dashboardPage.greeting' | translate:{name: userState.currentUser()?.fullName || ('admin.defaultAdminName' | translate)} }}</p>
+      </div>
     </div>
     <div class="overview-header-actions">
       <span class="month-indicator"><span
         class="material-symbols-outlined">calendar_month</span> {{ 'admin.dashboardPage.month' | translate:{month: (currentMonth | date:'MM/yyyy')} }}</span>
-      <button type="button" class="icon-refresh" (click)="loadDashboardData()"
+      <button type="button" class="icon-refresh dashboard-icon-btn" (click)="loadDashboardData()"
               [title]="'admin.dashboardPage.refresh' | translate"
               [attr.aria-label]="'admin.dashboardPage.refresh' | translate">
         <span class="material-symbols-outlined">refresh</span>
       </button>
-      <a routerLink="/" class="header-avatar" [title]="'admin.dashboardPage.home' | translate"
+      <a routerLink="/" class="header-avatar dashboard-icon-btn" [title]="'admin.dashboardPage.home' | translate"
          [attr.aria-label]="'admin.dashboardPage.home' | translate">
         <span class="material-symbols-outlined">home</span>
       </a>
     </div>
   </header>
+  </app-admin-page-header>
 
   <div class="dashboard-body">
     @if (isLoading()) {
@@ -101,11 +113,11 @@
                           [attr.data-tone]="segment.index % 5" cx="60" cy="60" r="45" pathLength="100"
                           [attr.stroke-dasharray]="segment.length + ' ' + (100 - segment.length)"
                           [attr.stroke-dashoffset]="-segment.offset"
-                          [attr.aria-label]="segment.label + ': ' + segment.studentCount + ' học viên, ' + segment.percentage + '%'"
+                          [attr.aria-label]="segment.label + ': ' + segment.studentCount + ' ' + ('admin.dashboardPage.students' | translate) + ', ' + segment.percentage + '%'"
                           tabindex="0" role="button" (click)="selectedTargetScore.set(segment.targetScore)"
                           (keydown.enter)="selectedTargetScore.set(segment.targetScore)"
                           (keydown.space)="$event.preventDefault(); selectedTargetScore.set(segment.targetScore)">
-                    <title>{{ segment.label }}: {{ segment.studentCount }} học viên ({{ segment.percentage }}%)</title>
+                    <title>{{ segment.label }}: {{ segment.studentCount }} {{ 'admin.dashboardPage.students' | translate }} ({{ segment.percentage }}%)</title>
                   </circle>
                 }
               </svg>
@@ -117,7 +129,7 @@
               @for (item of stats()!.targetScoreStats; track item.targetScore; let i = $index) {
                 <button type="button" [class.selected]="selectedTargetScore() === item.targetScore"
                         (click)="selectedTargetScore.set(item.targetScore)"
-                        [attr.aria-label]="'Xem ' + item.label + ': ' + item.studentCount + ' học viên'">
+                        [attr.aria-label]="item.label + ': ' + item.studentCount + ' ' + ('admin.dashboardPage.students' | translate)">
                   <span class="legend-dot" [class.dot-1]="i % 5 === 0" [class.dot-2]="i % 5 === 1"
                         [class.dot-3]="i % 5 === 2" [class.dot-4]="i % 5 === 3" [class.dot-5]="i % 5 === 4"></span>
                   <span class="legend-label">{{ item.targetScore }}
@@ -127,10 +139,11 @@
             </div>
           </div>
           @if (selectedTarget(); as target) {
-            <div class="target-detail"><strong>{{ target.label }}</strong><span>{{ target.studentCount | number }} học viên · {{ target.percentage | number:'1.0-1' }}
+            <div class="target-detail"><strong>{{ target.label }}</strong><span>{{ target.studentCount | number }} {{ 'admin.dashboardPage.students' | translate }} · {{ target.percentage | number:'1.0-1' }}
               %</span>
-              <button type="button" (click)="selectedTargetScore.set(null)"
-                      [attr.aria-label]="'admin.dashboardPage.closeDetails' | translate">×
+              <button type="button" class="dashboard-icon-btn" (click)="selectedTargetScore.set(null)"
+                      [attr.aria-label]="'admin.dashboardPage.closeDetails' | translate">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
             </div>
           } @else {
@@ -141,21 +154,14 @@
         }
       </article>
 
-      <article class="overview-panel quick-panel">
+      <article class="overview-panel compact-alerts">
         <div class="panel-heading"><h2><span
-          class="material-symbols-outlined">bolt</span> {{ 'admin.dashboardPage.quickActions' | translate }}</h2></div>
-        <div class="quick-actions">
-          <button type="button" (click)="openCreateCourseClassModal('course')"><span class="quick-icon blue"><span
-            class="material-symbols-outlined">add</span></span>{{ 'admin.dashboardPage.createCourse' | translate }}
-          </button>
-          <button type="button" (click)="openCreateCourseClassModal('class')"><span class="quick-icon purple"><span
-            class="material-symbols-outlined">groups</span></span>{{ 'admin.dashboardPage.createClass' | translate }}
-          </button>
-          <a routerLink="/admin/tests"><span class="quick-icon green"><span class="material-symbols-outlined">description</span></span>{{ 'admin.dashboardPage.manageTests' | translate }}</a>
-          <button type="button" (click)="openVoucherModal()"><span class="quick-icon orange"><span
-            class="material-symbols-outlined">sell</span></span>{{ 'admin.dashboardPage.createVoucher' | translate }}
-          </button>
+          class="material-symbols-outlined">warning</span> {{ 'admin.dashboardPage.alertsToResolve' | translate }}</h2>
+          <span class="alert-count">{{ (stats()?.pendingEnrollments ?? 0) + (stats()?.nearlyFullClassesCount ?? 0) }}</span>
         </div>
+        <div class="alert-row"><span class="material-symbols-outlined">pending_actions</span><span>{{ 'admin.dashboardPage.pendingHoldCount' | translate: {count: (stats()?.pendingEnrollments ?? 0)} }}</span></div>
+        <a routerLink="/admin/classes" class="alert-row"><span class="material-symbols-outlined">group_add</span><span>{{ 'admin.dashboardPage.almostFullCount' | translate: {count: (stats()?.nearlyFullClassesCount ?? 0)} }}</span><span>›</span></a>
+        <button type="button" class="alert-row" (click)="openVoucherModal()"><span class="material-symbols-outlined">sell</span><span>{{ stats()?.totalVouchersUsed ?? 0 }} lượt voucher đã dùng</span><span>›</span></button>
       </article>
     </section>
 
@@ -186,7 +192,7 @@
           </p>
         } @else if (revenuePoints().length) {
           <div class="revenue-chart" role="img"
-               [attr.aria-label]="'Biểu đồ doanh thu ' + (revenueRange() === '1y' ? '12 tháng' : revenueRange() === '7d' ? '7 ngày' : '30 ngày')">
+               [attr.aria-label]="'Biá»ƒu Ä‘á»“ doanh thu ' + (revenueRange() === '1y' ? '12 thÃ¡ng' : revenueRange() === '7d' ? '7 ngÃ y' : '30 ngÃ y')">
             @for (point of revenuePoints(); track point.key; let i = $index) {
               <div class="revenue-column" [title]="revenueLabel(point.key) + ': ' + formatCurrency(point.revenue)">
                 <div class="bar-area"><span class="revenue-bar" [style.height.%]="revenueBarHeight(point.revenue)"
@@ -199,8 +205,8 @@
           <p class="revenue-state">{{ 'admin.dashboardPage.noRevenueForPeriod' | translate }}</p>
         }
         <div class="revenue-details"><span><span
-          class="material-symbols-outlined">receipt_long</span> Đơn PAID: {{ formatCurrency(stats()?.paidEnrollmentValue) }}</span>
-          <button type="button" (click)="openVoucherModal()">Voucher →</button>
+          class="material-symbols-outlined">receipt_long</span> ÄÆ¡n PAID: {{ formatCurrency(stats()?.paidEnrollmentValue) }}</span>
+          <button type="button" (click)="openVoucherModal()">Voucher â†’</button>
         </div>
       </article>
       <article class="overview-panel capacity-panel">
@@ -219,7 +225,7 @@
           <a routerLink="/admin/classes">Xem tất cả →</a></div>
         @for (cls of classCapacities().slice(0, 3); track cls.id) {
           <div class="capacity-row"><span class="material-symbols-outlined">cast_for_education</span>
-            <div><strong>{{ cls.className }}</strong><small>{{ cls.teacherName || 'Chưa phân công giảng viên' }}</small>
+            <div><strong>{{ cls.className }}</strong><small>{{ cls.teacherName || 'ChÆ°a phÃ¢n cÃ´ng giáº£ng viÃªn' }}</small>
             </div>
             <span>{{ cls.currentStudents }}/{{ cls.maxStudents }}</span></div>
         } @empty {
@@ -235,7 +241,7 @@
         </h2><a routerLink="/admin/classes">Xem tất cả →</a></div>
         @for (cls of classCapacities().slice(0, 4); track cls.id) {
           <div class="bottom-row"><span
-            class="material-symbols-outlined">videocam</span><strong>{{ cls.classCode }}</strong><span>{{ cls.teacherName || 'Chưa phân công' }}</span><small>{{ cls.currentStudents }}
+            class="material-symbols-outlined">videocam</span><strong>{{ cls.classCode }}</strong><span>{{ cls.teacherName || 'ChÆ°a phÃ¢n cÃ´ng' }}</span><small>{{ cls.currentStudents }}
             /{{ cls.maxStudents }}</small></div>
         } @empty {
           <p class="panel-empty">{{ 'admin.dashboardPage.noOpenClasses' | translate }}</p>
@@ -253,19 +259,14 @@
           <p class="panel-empty">{{ 'admin.dashboardPage.noRecentActivity' | translate }}</p>
         }
       </article>
-      <article class="overview-panel compact-alerts">
-        <div class="panel-heading"><h2><span
-          class="material-symbols-outlined">warning</span> {{ 'admin.dashboardPage.alertsToResolve' | translate }}</h2>
-          <span
-            class="alert-count">{{ (stats()?.pendingEnrollments ?? 0) + (stats()?.nearlyFullClassesCount ?? 0) }}</span>
+      <article class="overview-panel quick-panel">
+        <div class="panel-heading"><h2><span class="material-symbols-outlined">bolt</span> {{ 'admin.dashboardPage.quickActions' | translate }}</h2></div>
+        <div class="quick-actions">
+          <button type="button" (click)="openCreateCourseClassModal('course')"><span class="quick-icon blue"><span class="material-symbols-outlined">add</span></span>{{ 'admin.dashboardPage.createCourse' | translate }}</button>
+          <button type="button" (click)="openCreateCourseClassModal('class')"><span class="quick-icon purple"><span class="material-symbols-outlined">groups</span></span>{{ 'admin.dashboardPage.createClass' | translate }}</button>
+          <a routerLink="/admin/tests"><span class="quick-icon green"><span class="material-symbols-outlined">description</span></span>{{ 'admin.dashboardPage.manageTests' | translate }}</a>
+          <button type="button" (click)="openVoucherModal()"><span class="quick-icon orange"><span class="material-symbols-outlined">sell</span></span>{{ 'admin.dashboardPage.createVoucher' | translate }}</button>
         </div>
-        <div class="alert-row"><span
-          class="material-symbols-outlined">pending_actions</span><span>{{ 'admin.dashboardPage.pendingHoldCount' | translate: {count: (stats()?.pendingEnrollments ?? 0)} }}</span>
-        </div>
-        <a routerLink="/admin/classes" class="alert-row"><span
-          class="material-symbols-outlined">group_add</span><span>{{ 'admin.dashboardPage.almostFullCount' | translate: {count: (stats()?.nearlyFullClassesCount ?? 0)} }}</span><span>›</span></a>
-        <button type="button" class="alert-row" (click)="openVoucherModal()"><span class="material-symbols-outlined">sell</span><span>{{ stats()?.totalVouchersUsed ?? 0 }}
-          lượt voucher đã dùng</span><span>›</span></button>
       </article>
     </section>
   </div>
@@ -290,7 +291,8 @@
                 : {{ selectedEnrollment()!.enrollmentCode }}</span>
             </div>
           </div>
-          <button type="button" class="btn-close-modal" (click)="closeEnrollmentModal()">&times;</button>
+          <button type="button" class="btn-close-modal dashboard-icon-btn" (click)="closeEnrollmentModal()"
+                  [attr.aria-label]="'admin.btnClose' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
 
         <div class="modal-body">
@@ -390,7 +392,7 @@
     </div>
   }
 
-  <!-- MODAL: TẠO KHÓA HỌC / MỞ LỚP HỌC MỚI -->
+  <!-- MODAL: Táº O KHÃ“A Há»ŒC / Má»ž Lá»šP Há»ŒC Má»šI -->
   @if (isCreateCourseClassModalOpen()) {
     <div class="modal-backdrop" (click)="closeCreateCourseClassModal()">
       <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
@@ -423,7 +425,8 @@
               {{ 'admin.dashboardPage.createCourseStep' | translate }}
             </button>
           </div>
-          <button type="button" class="btn-close-modal" (click)="closeCreateCourseClassModal()">&times;</button>
+          <button type="button" class="btn-close-modal dashboard-icon-btn" (click)="closeCreateCourseClassModal()"
+                  [attr.aria-label]="'admin.btnClose' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         </div>
 
         <div class="modal-body">
@@ -452,18 +455,18 @@
                     (click)="closeCreateCourseClassModal()"
                     class="btn-dashboard-timetable-jump"
                   >
-                    Xem trên Thời Khóa Biểu &rarr;
+                    Xem trÃªn Thá»i KhÃ³a Biá»ƒu &rarr;
                   </a>
                 }
               </div>
             </div>
           }
 
-          <!-- TAB 1: FORM MỞ LỚP HỌC MỚI -->
+          <!-- TAB 1: FORM Má»ž Lá»šP Há»ŒC Má»šI -->
           @if (createModalTab() === 'class') {
             <form (ngSubmit)="submitCreateClass()" class="form-grid-layout">
               <div class="form-group col-full">
-                <label class="form-label" for="selectCourse">{{ 'admin.colCourse' | translate }} đào tạo *</label>
+                <label class="form-label" for="selectCourse">{{ 'admin.colCourse' | translate }} Ä‘Ã o táº¡o *</label>
                 <select id="selectCourse" class="form-select" [(ngModel)]="newClassCourseId" name="classCourseId">
                   @for (c of availableCourses(); track c.id) {
                     <option [value]="c.id">{{ c.courseCode }} - {{ c.courseName }} (Target: {{ c.targetScore }}+)
@@ -486,7 +489,7 @@
               </div>
 
               <div class="form-group col-half">
-                <label class="form-label" for="classFormat">{{ 'admin.colFormat' | translate }} đào tạo *</label>
+                <label class="form-label" for="classFormat">{{ 'admin.colFormat' | translate }} Ä‘Ã o táº¡o *</label>
                 <select id="classFormat" class="form-select" [(ngModel)]="newClassFormat" name="classFormat">
                   <option value="ONLINE">{{ 'admin.dashboardPage.onlineClass' | translate }}</option>
                   <option value="OFFLINE">{{ 'course.offlineCenter' | translate }}</option>
@@ -539,7 +542,7 @@
 
               <div class="form-actions col-full">
                 <button type="button" class="btn-modal-cancel"
-                        (click)="closeCreateCourseClassModal()">{{ 'admin.btnCancel' | translate }} bỏ
+                        (click)="closeCreateCourseClassModal()">{{ 'admin.btnCancel' | translate }} bá»
                 </button>
                 <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingCourseClass()">
                   @if (isSubmittingCourseClass()) {
@@ -552,7 +555,7 @@
             </form>
           }
 
-          <!-- TAB 2: FORM TẠO KHÓA HỌC MỚI -->
+          <!-- TAB 2: FORM Táº O KHÃ“A Há»ŒC Má»šI -->
           @if (createModalTab() === 'course') {
             <form (ngSubmit)="submitCreateCourse()" class="form-grid-layout">
               <div class="form-group col-half">
@@ -575,7 +578,7 @@
               <div class="form-group col-full">
                 <label class="form-label" for="courseName">{{ 'admin.courseNameLabel' | translate }}</label>
                 <input id="courseName" type="text" class="form-input"
-                       placeholder="VD: Khóa Luyện Thi TOEIC 750+ Cấp Tốc" [(ngModel)]="newCourseName" name="courseName"
+                       placeholder="VD: KhÃ³a Luyá»‡n Thi TOEIC 750+ Cáº¥p Tá»‘c" [(ngModel)]="newCourseName" name="courseName"
                        required/>
               </div>
 
@@ -606,8 +609,8 @@
               </div>
 
               <div class="form-group col-half">
-                <label class="form-label" for="courseDiscountedFee">{{ 'admin.colFee' | translate }} ưu đãi (nếu
-                  có)</label>
+                <label class="form-label" for="courseDiscountedFee">{{ 'admin.colFee' | translate }} Æ°u Ä‘Ã£i (náº¿u
+                  cÃ³)</label>
                 <input id="courseDiscountedFee" type="number" class="form-input" placeholder="VD: 3900000"
                        [(ngModel)]="newCourseDiscountedFee" name="courseDiscountedFee"/>
               </div>
@@ -628,7 +631,7 @@
 
               <div class="form-actions col-full">
                 <button type="button" class="btn-modal-cancel"
-                        (click)="closeCreateCourseClassModal()">{{ 'admin.btnCancel' | translate }} bỏ
+                        (click)="closeCreateCourseClassModal()">{{ 'admin.btnCancel' | translate }} bá»
                 </button>
                 <button type="submit" class="btn-modal-primary" [disabled]="isSubmittingCourseClass()">
                   @if (isSubmittingCourseClass()) {
@@ -645,7 +648,7 @@
     </div>
   }
 
-  <!-- MODAL: QUẢN LÝ VOUCHER & TẠO MÃ GIẢM GIÁ -->
+  <!-- MODAL: QUáº¢N LÃ VOUCHER & Táº O MÃƒ GIáº¢M GIÃ -->
   @if (isVoucherModalOpen()) {
     <div class="modal-backdrop" (click)="closeVoucherModal()">
       <div class="modal-container modal-wide" (click)="$event.stopPropagation()">
@@ -671,7 +674,8 @@
                 {{ 'admin.dashboardPage.createVoucherAction' | translate }}
               }
             </button>
-            <button type="button" class="btn-close-modal" (click)="closeVoucherModal()">&times;</button>
+            <button type="button" class="btn-close-modal dashboard-icon-btn" (click)="closeVoucherModal()"
+                    [attr.aria-label]="'admin.btnClose' | translate"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
           </div>
         </div>
 
@@ -696,7 +700,7 @@
             </div>
           }
 
-          <!-- COLLAPSIBLE FORM TẠO VOUCHER MỚI -->
+          <!-- COLLAPSIBLE FORM Táº O VOUCHER Má»šI -->
           @if (isCreatingVoucher()) {
             <div class="voucher-create-card">
               <h4 class="form-title">{{ 'admin.dashboardPage.newDiscountCampaign' | translate }}</h4>
@@ -774,7 +778,7 @@
             </div>
           }
 
-          <!-- DANH SÁCH VOUCHERS HIỆN CÓ -->
+          <!-- DANH SÃCH VOUCHERS HIá»†N CÃ“ -->
           <div class="voucher-table-wrapper">
             @if (isLoadingVouchers()) {
               <div class="loading-state-inline">

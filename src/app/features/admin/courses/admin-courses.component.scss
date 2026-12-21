@@ -143,12 +143,6 @@
   }
 }
 
-.admin-container {
-  max-width: 1440px;
-  margin: 20px auto 0;
-  padding: 0 20px;
-}
-
 .alert {
   display: flex;
   align-items: center;
@@ -189,14 +183,6 @@
     color: #991b1b;
     border: 1px solid #fecaca;
   }
-}
-
-.card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 16px 20px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .filter-row {
@@ -1382,6 +1368,12 @@
   font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
 }
 
+.course-sticky-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+}
+
 .admin-header {
   position: relative;
   overflow: hidden;
@@ -1524,19 +1516,13 @@
   }
 }
 
-.admin-container {
-  max-width: 1440px;
-  margin: 12px auto 0;
-  padding: 0 14px;
-}
-
-.alert { margin-bottom: 10px; }
+.alert { margin-bottom: 0; }
 
 .course-stats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 11px;
+  margin-bottom: 0;
 }
 
 .course-stat-card {
@@ -1570,7 +1556,7 @@
     flex-direction: column;
     gap: 1px;
 
-    small { color: #293b62; font-size: 10px; line-height: 1.3; }
+    small { color: #293b62; font-size: 10px; font-weight: 600; line-height: 1.3; }
     strong { color: #101b4b; font-size: 20px; font-weight: 800; line-height: 1.15; }
   }
 
@@ -1588,13 +1574,6 @@
   &.score-650-stat .course-stat-icon { color: #913dff; background: #eee0ff; }
   &.score-800-stat .course-stat-icon { color: #f39a18; background: #fff0d5; }
   &.open-classes-stat .course-stat-icon { color: #0877f9; background: #dcedff; }
-}
-
-.card {
-  padding: 10px 12px 12px;
-  border-color: #dce7f8;
-  border-radius: 11px;
-  box-shadow: 0 4px 12px rgba(46, 86, 145, .07);
 }
 
 .target-filter-row {
@@ -1826,7 +1805,6 @@
     .header-controls { width: 100%; margin-left: 54px; }
   }
 
-  .admin-container { padding: 0 10px; }
   .course-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .course-stat-card { min-height: 53px; padding: 7px; gap: 7px; }
   .course-stat-card .course-stat-icon { flex-basis: 32px; width: 32px; height: 32px; }
@@ -1838,52 +1816,6 @@
   .filter-row .search-box { max-width: none; }
   .filter-row .filter-actions { justify-content: flex-end; }
   .data-table { min-width: 980px; }
-}
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 38px;
-  margin-top: 6px;
-  padding: 8px 2px 0;
-  border-top: 1px solid #e5edf8;
-  color: #5d6e88;
-  font-size: 10px;
-}
-
-.page-summary { min-width: 0; }
-
-.page-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-
-  > span { margin-right: 3px; color: #60718d; font-size: 10px; }
-}
-
-.page-arrow {
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  padding: 0;
-  border: 1px solid #d6e2f2;
-  border-radius: 7px;
-  background: #fff;
-  color: #1e62bc;
-  cursor: pointer;
-
-  &:hover:not(:disabled) { border-color: #8db9fa; background: #f1f7ff; }
-  &:disabled { color: #a8b3c2; background: #f7f9fc; cursor: not-allowed; }
-  .material-symbols-outlined { font-size: 18px; }
-}
-
-@media (max-width: 760px) {
-  .pagination { align-items: flex-start; flex-direction: column; }
-  .page-controls { align-self: flex-end; }
 }
 
 .data-table th:nth-child(2) { width: 27%; }
@@ -1902,6 +1834,74 @@
     font-size: 0;
 
     svg { width: 15px; height: 15px; }
+  }
+}
+
+/* Keep course-page copy readable and consistent with the class workspace. */
+.admin-header .course-hero-art .course-book b { font-size: 11.5px; }
+.course-stats .course-stat-copy small,
+.course-content .target-filter-label,
+.course-content .target-filter-chip,
+.course-content .filter-row .search-box input,
+.course-content .filter-row .btn-create-item,
+.course-content .data-table,
+.course-content .data-table th,
+.course-content .data-table td,
+.course-content .item-title,
+.course-content .course-meta .course-code-pill,
+.course-content .course-meta .target-chip,
+.course-content .course-meta .item-sub,
+.course-content .duration-text,
+.course-content .duration-text strong,
+.course-content .duration-text small,
+.course-content .fee-base,
+.course-content .fee-sale,
+.course-content .discount-price small,
+.course-content .classes-badge,
+.course-content .status-pill { font-size: 11.5px; }
+
+:host ::ng-deep app-admin-pagination .pagination,
+:host ::ng-deep app-admin-pagination .page-controls > span { font-size: 11.5px; }
+
+/* Match the account table's icon actions without changing course actions. */
+.actions-group {
+  gap: 4px;
+
+  .btn-action-sm {
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 30px;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #cfe0fb;
+    border-radius: 8px;
+    background: #fff;
+    color: #1769e8;
+    text-decoration: none;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+
+    .action-icon { display: block; width: 15px; height: 15px; }
+
+    &:hover {
+      z-index: 2;
+      transform: translateY(-1px);
+      border-color: #8db9f6;
+      background: #eff6ff;
+      color: #1769e8;
+      box-shadow: 0 3px 8px rgb(28 103 205 / 12%);
+    }
+
+    &:focus-visible { z-index: 2; outline: 3px solid rgb(37 131 245 / 35%); outline-offset: 2px; }
+    &.classes { border-color: #cfe0fb; background: #fff; color: #1769e8; }
+    &.classes:hover { border-color: #8db9f6; background: #eff6ff; color: #1769e8; }
+    &.edit { border-color: #c4dcff; background: #edf5ff; color: #1769e8; }
+    &.edit:hover { border-color: #8db9f6; background: #e5f1ff; color: #1769e8; }
+    &.danger { border-color: #ffd0d5; background: #fff; color: #cf3447; }
+    &.danger:hover { border-color: #f39aa4; background: #fff1f2; color: #cf3447; }
   }
 }
 

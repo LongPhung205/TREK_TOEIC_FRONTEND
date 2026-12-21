@@ -1,76 +1,70 @@
-<main class="teacher-dashboard">
-  @if (isLoading()) {
-    <div class="loading-state" role="status">
-      <span class="spinner"></span>
-      <p>{{ 'common.loading' | translate }}</p>
-    </div>
-  } @else if (loadError()) {
-    <div class="error-banner" role="alert">
-      <div class="error-content">
-        <span class="material-symbols-outlined" aria-hidden="true">error</span>
-        <span>{{ loadError() }}</span>
+<div class="teacher-dashboard">
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+      [headerTitle]="'teacher.dashboardGreeting' | translate:{name: overview()?.profile?.fullName || userState.userFullName()}"
+      [headerSubtitle]="'teacher.dashboardIntro' | translate"
+      headerIcon="groups"
+      [showIcon]="false">
+      <div admin-page-header-icon class="teacher-dashboard-header-avatar" aria-hidden="true">
+        @if (overview()?.profile?.avatarUrl || userState.currentUser()?.avatarUrl) {
+          <img [src]="overview()?.profile?.avatarUrl || userState.currentUser()?.avatarUrl || ''" alt="" class="avatar-img"/>
+        } @else {
+          {{ userState.userFullName().charAt(0) || 'G' }}
+        }
       </div>
-      <button type="button" class="btn-retry" (click)="loadOverview()">{{ 'teacher.retry' | translate }}</button>
-    </div>
-  } @else {
-    @if (overview(); as data) {
-      <section class="profile-hero welcome-banner">
-        <div class="hero-avatar">
-          @if (data.profile.avatarUrl) {
-            <img [src]="data.profile.avatarUrl" [alt]="data.profile.fullName" class="avatar-img"/>
-          } @else {
-            {{ data.profile.fullName.charAt(0) || 'G' }}
-          }
-        </div>
-        <div class="hero-info">
-          <div class="hero-top">
-            <h1 class="teacher-name">{{ 'teacher.dashboardGreeting' | translate:{name: data.profile.fullName} }}</h1>
-            <span class="role-pill">{{ 'teacher.roleBadge' | translate }}</span>
-          </div>
-          <p class="teacher-spec">{{ 'teacher.dashboardIntro' | translate }}</p>
-          <div class="hero-credentials">
-            @if (data.profile.teacherCode) {
-              <span class="cred-item"><span class="material-symbols-outlined"
-                                            aria-hidden="true">badge</span>{{ data.profile.teacherCode }}</span>
-            }
-            @if (data.profile.specialization) {
-              <span class="cred-item"><span class="material-symbols-outlined"
-                                            aria-hidden="true">school</span>{{ data.profile.specialization }}</span>
-            }
-            @if (data.profile.toeicScore) {
-              <span class="cred-item score-pill"><span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>{{ 'teacher.scoreBadge' | translate }} {{ data.profile.toeicScore }}
-                /990</span>
-            }
-            @if (data.profile.experienceYears) {
-              <span class="cred-item"><span class="material-symbols-outlined"
-                                            aria-hidden="true">work_history</span>{{ data.profile.experienceYears }} {{ 'teacher.experienceYears' | translate }}</span>
-            }
-          </div>
-        </div>
-        <div class="hero-actions">
-          <a routerLink="/teacher/schedule" class="hero-schedule-link">
-            <span>{{ 'teacher.schedule' | translate }}</span>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-          </a>
-          <button type="button" class="hero-class-alert"
-                  [class.has-active-classes]="activeTeachingSessions().length > 0" (click)="toggleClassAlerts()"
-                  [attr.aria-expanded]="showClassAlerts()" aria-controls="teacher-active-class-alerts">
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">{{ activeTeachingSessions().length ? 'notifications_active' : 'notifications' }}</span>
-            <span>{{ 'student.classAlertsButton' | translate }}</span>
-            @if (activeTeachingSessions().length) {
-              <span class="hero-alert-count">{{ activeTeachingSessions().length }}</span>
-            }
+      <div admin-page-header-actions class="teacher-dashboard-header-actions">
+        <a routerLink="/" class="btn-top-action dashboard-home-button">
+          <span class="material-symbols-outlined" aria-hidden="true">home</span>
+          <span>{{ 'header.home' | translate }}</span>
+        </a>
+        @if (atRiskStudents().length > 0) {
+          <button type="button" class="at-risk-icon-toggle"
+                  [attr.aria-label]="'teacher.atRiskAlertTitle' | translate"
+                  [title]="'teacher.atRiskAlertTitle' | translate"
+                  [attr.aria-expanded]="showAtRiskStudents()"
+                  aria-controls="at-risk-student-list"
+                  (click)="toggleAtRiskStudents()">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
           </button>
-        </div>
-        <div class="hero-decoration" aria-hidden="true">
-          <span class="deco-book material-symbols-outlined">menu_book</span>
-          <span class="deco-laptop material-symbols-outlined">laptop_chromebook</span>
-          <span class="deco-star material-symbols-outlined">auto_awesome</span>
-        </div>
-      </section>
+        }
+        <a routerLink="/teacher/schedule" class="btn-top-action">
+          <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+          <span>{{ 'teacher.schedule' | translate }}</span>
+        </a>
+        <button type="button" class="btn-top-action class-alert-action"
+                [class.has-active-classes]="activeTeachingSessions().length > 0" (click)="toggleClassAlerts()"
+                [attr.aria-expanded]="showClassAlerts()" aria-controls="teacher-active-class-alerts">
+          <span class="material-symbols-outlined"
+                aria-hidden="true">{{ activeTeachingSessions().length ? 'notifications_active' : 'notifications' }}</span>
+          <span>{{ 'student.classAlertsButton' | translate }}</span>
+          @if (activeTeachingSessions().length) {
+            <span class="hero-alert-count">{{ activeTeachingSessions().length }}</span>
+          }
+        </button>
+      </div>
+    </app-admin-page-header>
 
-      @if (showClassAlerts()) {
+    <app-admin-stats-section admin-page-stats
+      [items]="dashboardSummaryItems()"
+      [ariaLabel]="'teacher.dashboardMetrics' | translate"/>
+
+    <div class="teacher-dashboard-content" admin-page-content>
+      @if (isLoading()) {
+        <div class="loading-state" role="status">
+          <span class="spinner"></span>
+          <p>{{ 'common.loading' | translate }}</p>
+        </div>
+      } @else if (loadError()) {
+        <div class="error-banner" role="alert">
+          <div class="error-content">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span>{{ loadError() }}</span>
+          </div>
+          <button type="button" class="btn-retry" (click)="loadOverview()">{{ 'teacher.retry' | translate }}</button>
+        </div>
+      } @else {
+        @if (overview(); as data) {
+          @if (showClassAlerts()) {
         <section class="teacher-active-class-alerts" id="teacher-active-class-alerts" aria-live="polite">
           <div class="alerts-heading"><span class="material-symbols-outlined"
                                             aria-hidden="true">campaign</span><strong>{{ activeTeachingSessions().length ? ('student.classInProgress' | translate) : ('student.noClassInProgress' | translate) }}</strong>
@@ -88,54 +82,30 @@
         </section>
       }
 
-      <section class="kpi-grid" [attr.aria-label]="'teacher.dashboardMetrics' | translate">
-        <article class="kpi-card kpi-classes">
-          <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">groups</span></span>
-          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiActiveClasses' | translate }}</span><strong
-            class="kpi-value">{{ data.kpi.activeClassesCount }}</strong><span
-            class="kpi-sub">{{ 'teacher.kpiActiveClassesHint' | translate }}</span></div>
-          <span class="kpi-spark spark-classes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </article>
-        <article class="kpi-card kpi-students">
-          <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
-          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiTotalStudents' | translate }}</span><strong
-            class="kpi-value">{{ data.kpi.totalStudentsCount }}</strong><span
-            class="kpi-sub">{{ 'teacher.kpiTotalStudentsHint' | translate }}</span></div>
-          <span class="kpi-spark spark-students" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </article>
-        <article class="kpi-card kpi-lessons">
-          <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span></span>
-          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiCompletionRate' | translate }}</span><strong
-            class="kpi-value">{{ data.kpi.completedSessionsCount }}</strong><span
-            class="kpi-sub">{{ 'teacher.kpiCompletedSessions' | translate }} · {{ data.kpi.completionRatePercent }}
-            %</span></div>
-          <span class="kpi-spark spark-lessons" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </article>
-        <article class="kpi-card kpi-week">
-          <span class="kpi-icon"><span class="material-symbols-outlined"
-                                       aria-hidden="true">event_available</span></span>
-          <div class="kpi-data"><span class="kpi-label">{{ 'teacher.kpiWeeklySessions' | translate }}</span><strong
-            class="kpi-value">{{ data.kpi.weeklySessionsCount }}</strong><span
-            class="kpi-sub">{{ data.kpi.todaySessionsCount }} {{ 'teacher.kpiTodaySessions' | translate }}</span></div>
-          <span class="kpi-spark spark-week" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </article>
-      </section>
+      <div class="teacher-profile-card">
+        <div class="hero-credentials">
+          @if (data.profile.teacherCode) {
+            <span class="cred-item"><span class="material-symbols-outlined" aria-hidden="true">badge</span>{{ data.profile.teacherCode }}</span>
+          }
+          @if (data.profile.specialization) {
+            <span class="cred-item"><span class="material-symbols-outlined" aria-hidden="true">school</span>{{ data.profile.specialization }}</span>
+          }
+          @if (data.profile.toeicScore) {
+            <span class="cred-item score-pill"><span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>{{ 'teacher.scoreBadge' | translate }} {{ data.profile.toeicScore }}/990</span>
+          }
+          @if (data.profile.experienceYears) {
+            <span class="cred-item"><span class="material-symbols-outlined" aria-hidden="true">work_history</span>{{ data.profile.experienceYears }} {{ 'teacher.experienceYears' | translate }}</span>
+          }
+        </div>
+      </div>
 
       @if (atRiskStudents().length > 0) {
-        <section class="at-risk-warning-banner">
-          <button type="button" class="at-risk-summary" (click)="toggleAtRiskStudents()"
-                  [attr.aria-expanded]="showAtRiskStudents()" aria-controls="at-risk-student-list">
-            <span class="warning-icon-badge material-symbols-outlined" aria-hidden="true">notifications_active</span>
-            <span class="warning-summary-copy"><strong
-              class="warning-title">{{ 'teacher.atRiskAlertTitle' | translate }}</strong><span
-              class="warning-count">{{ atRiskStudents().length }} {{ 'teacher.atRiskStudentsCount' | translate }}</span></span>
-            <span
-              class="at-risk-toggle-label">{{ (showAtRiskStudents() ? 'teacher.collapseAtRiskList' : 'teacher.expandAtRiskList') | translate }}</span>
-            <span class="material-symbols-outlined at-risk-chevron"
-                  aria-hidden="true">{{ showAtRiskStudents() ? 'expand_less' : 'expand_more' }}</span>
-          </button>
-          @if (showAtRiskStudents()) {
+        <section class="at-risk-warning-banner" [hidden]="!showAtRiskStudents()">
             <div class="warning-info" id="at-risk-student-list">
+              <div class="warning-details-heading">
+                <strong class="warning-title">{{ 'teacher.atRiskAlertTitle' | translate }}</strong>
+                <span class="warning-count">{{ atRiskStudents().length }} {{ 'teacher.atRiskStudentsCount' | translate }}</span>
+              </div>
               <p class="warning-desc">{{ 'teacher.atRiskAlertSubtitle' | translate }}</p>
               <div class="at-risk-chips">
                 @for (student of atRiskStudents(); track student.studentId + '-' + student.courseClassId) {
@@ -147,7 +117,6 @@
                 }
               </div>
             </div>
-          }
         </section>
       }
 
@@ -302,6 +271,8 @@
           </section>
         </aside>
       </section>
-    }
-  }
-</main>
+        }
+      }
+    </div>
+  </app-admin-page-template>
+</div>

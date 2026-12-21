@@ -2,7 +2,9 @@
   <aside class="student-sidebar">
     <div class="sidebar-brand"><a class="brand" routerLink="/" aria-label="TREK TOEIC"><img src="logo.png" alt="TREK TOEIC"></a></div>
     <div class="student-profile">
-      <img *ngIf="userState.currentUser()?.avatarUrl; else initial" [src]="userState.currentUser()?.avatarUrl" alt="">
+      <img *ngIf="userState.currentUser()?.avatarUrl && !isAvatarBroken(userState.currentUser()?.avatarUrl); else initial"
+           [src]="userState.currentUser()?.avatarUrl" referrerpolicy="no-referrer" alt=""
+           (error)="onAvatarError(userState.currentUser()?.avatarUrl)">
       <ng-template #initial><span class="avatar">{{ userState.userFullName().charAt(0) || 'S' }}</span></ng-template>
       <div class="profile-identity"><strong>{{ userState.userFullName() }}</strong><small>{{ 'student.role' | translate }}</small></div>
       <button class="language-button" type="button" (click)="toggleLanguage()" [attr.aria-label]="'student.language' | translate" [title]="'student.language' | translate">

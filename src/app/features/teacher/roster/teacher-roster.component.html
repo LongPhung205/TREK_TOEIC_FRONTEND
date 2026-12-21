@@ -1,42 +1,63 @@
-<main class="admin-roster-page">
-  @if (toastMessage()) {
-    <div class="toast-alert"><span>{{ toastMessage() }}</span></div>
-  }
-
-  <section class="admin-roster-hero">
-    <div class="admin-class-identity">
-      <span class="material-symbols-outlined class-identity-icon" aria-hidden="true">groups</span>
-      <div>
-        <div class="admin-class-title-row">
-          <h1>{{ currentClass()?.className || ('teacher.class' | translate) }}</h1>
-          <span class="admin-class-status"><span></span>{{ 'teacher.roster.adminInProgress' | translate }}</span>
+<div class="admin-roster-page" [class.admin-view]="isAdmin()">
+  <app-admin-page-template>
+    <app-admin-page-header admin-page-header
+      [headerTitle]="currentClass()?.className || ('teacher.class' | translate)"
+      [headerSubtitle]="(currentClass()?.courseTitle || 'TOEIC') + ' · ' + (currentClass()?.classCode || '')"
+      headerIcon="groups"
+      [showIcon]="!isAdmin()"
+      breadcrumbLink="/admin/classes"
+      [breadcrumbLinkLabel]="'admin.menuClasses' | translate"
+      [breadcrumbLabel]="currentClass()?.className || ('teacher.class' | translate)">
+      @if (isAdmin()) {
+        <div admin-page-header-icon class="course-hero-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7" y="9" width="25" height="31" rx="4" fill="#2563EB"></rect>
+            <path d="M11 9h22a5 5 0 0 1 5 5v25H15a4 4 0 0 1-4-4V9Z" fill="#60A5FA"></path>
+            <path d="M15 34h23v5H15a3 3 0 0 1 0-5Z" fill="#FFF7ED"></path>
+            <path d="M19 16h13M19 21h10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></path>
+            <path d="M28 9v16l4-3 4 3V9" fill="#F97316"></path>
+            <circle cx="11" cy="12" r="3" fill="#10B981"></circle>
+          </svg>
         </div>
-        <p>{{ currentClass()?.courseTitle || 'TOEIC' }} &middot; {{ currentClass()?.classCode }}</p>
-      </div>
-    </div>
-    <div class="admin-class-meta">
-      <div><span
-        class="material-symbols-outlined">calendar_month</span><small>{{ 'teacher.roster.adminSchedule' | translate }}</small><strong>{{ currentClass()?.scheduleText || 'â€”' }}</strong>
-      </div>
-      <div><span
-        class="material-symbols-outlined">schedule</span><small>{{ 'teacher.roster.adminSessions' | translate }}</small><strong>{{ currentClass()?.completedSessions || 0 }}
-        / {{ currentClass()?.totalSessions || 24 }}</strong></div>
-      <div><span
-        class="material-symbols-outlined">location_on</span><small>{{ 'teacher.roster.adminFormat' | translate }}</small><strong>{{ currentClass()?.learningFormat === 'ONLINE' ? ('teacher.roster.adminOnline' | translate) : ('teacher.roster.adminOffline' | translate) }}</strong>
-      </div>
-      <div><span
-        class="material-symbols-outlined">event</span><small>{{ 'teacher.roster.adminStartDate' | translate }}</small><strong>{{ currentClass()?.startDate | date:'dd/MM/yyyy' }}</strong>
-      </div>
-      <div><span
-        class="material-symbols-outlined">event_available</span><small>{{ 'teacher.roster.adminEndDate' | translate }}</small><strong>{{ currentClass()?.endDate | date:'dd/MM/yyyy' }}</strong>
-      </div>
-      <div><span
-        class="material-symbols-outlined">person</span><small>{{ 'teacher.roster.totalStudents' | translate }}</small><strong
-        class="student-capacity">{{ currentClass()?.currentStudents || sessionData()?.totalStudents || 0 }}
-        <i>/ {{ currentClass()?.maxStudents || 'â€”' }}</i></strong></div>
-    </div>
-  </section>
+      }
+      @if (isAdmin()) {
+        <div admin-page-header-art class="course-hero-art" aria-hidden="true">
+          <span class="course-book book-a"><b>TOEIC</b></span>
+          <span class="course-book book-b"></span>
+          <span class="course-book book-c"></span>
+          <svg class="course-checklist" viewBox="0 0 64 72" fill="none">
+            <rect x="8" y="8" width="48" height="60" rx="7" fill="#fff" stroke="#72b8ff" stroke-width="3"></rect>
+            <rect x="22" y="3" width="20" height="10" rx="4" fill="#1481f7"></rect>
+            <path d="m17 28 4 4 7-8M17 43l4 4 7-8M17 58l4 4 7-8" stroke="#20b969" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M34 28h14M34 43h14M34 58h14" stroke="#9dc9f7" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+          <span class="art-spark spark-a"></span>
+          <span class="art-spark spark-b"></span>
+        </div>
+      }
+      @if (isAdmin()) {
+        <div class="header-controls" admin-page-header-actions>
+          <button type="button" class="btn-top-action primary" (click)="openAttendanceModal()">
+            <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+            <span>{{ 'teacher.roster.adminMarkAttendance' | translate }}</span>
+          </button>
+        </div>
+      }
+    </app-admin-page-header>
 
+    @if (toastMessage()) {
+      <div class="toast-alert" role="status" admin-page-alerts><span>{{ toastMessage() }}</span></div>
+    }
+
+    <app-admin-stats-section admin-page-stats [items]="rosterSummaryItems()" [ariaLabel]="'teacher.roster.adminOverview' | translate"/>
+
+    <div class="roster-dashboard-content" admin-page-content>
+      <section class="roster-class-details" [attr.aria-label]="'teacher.roster.adminOverview' | translate">
+        <div class="roster-meta-item"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><small>{{ 'teacher.roster.adminSchedule' | translate }}</small><strong>{{ currentClass()?.scheduleText || '-' }}</strong></div>
+        <div class="roster-meta-item"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><small>{{ 'teacher.roster.adminFormat' | translate }}</small><strong>{{ currentClass()?.learningFormat === 'ONLINE' ? ('teacher.roster.adminOnline' | translate) : ('teacher.roster.adminOffline' | translate) }}</strong></div>
+        <div class="roster-meta-item"><span class="material-symbols-outlined" aria-hidden="true">event</span><small>{{ 'teacher.roster.adminStartDate' | translate }}</small><strong>{{ currentClass()?.startDate | date:'dd/MM/yyyy' }}</strong></div>
+        <div class="roster-meta-item"><span class="material-symbols-outlined" aria-hidden="true">event_available</span><small>{{ 'teacher.roster.adminEndDate' | translate }}</small><strong>{{ currentClass()?.endDate | date:'dd/MM/yyyy' }}</strong></div>
+      </section>
   <nav class="admin-roster-tabs" [attr.aria-label]="'teacher.classWorkspace' | translate">
     <a class="active"
        [routerLink]="isAdmin() ? ['/admin/classes', classId(), 'roster'] : ['/teacher/classes', classId(), 'roster']"><span
@@ -73,9 +94,6 @@
         }
         <button type="button" class="admin-roster-action" (click)="exportExcel()"><span
           class="material-symbols-outlined">download</span>{{ 'teacher.roster.exportCsv' | translate }}
-        </button>
-        <button type="button" class="admin-roster-action primary" (click)="openAttendanceModal()"><span
-          class="material-symbols-outlined">fact_check</span>{{ 'teacher.roster.adminMarkAttendance' | translate }}
         </button>
       </div>
 
@@ -118,11 +136,11 @@
                   <td>
                     <div class="admin-row-actions">
                       @let risk = atRiskMap().get(item.studentId);
-                      @if (!isAdmin() && risk && risk.riskLevel !== 'SAFE') {
-                        <button type="button" (click)="openWarningModal(risk)"
-                                [title]="'teacher.roster.sendWarning' | translate"><span
-                          class="material-symbols-outlined">warning</span></button>
-                      }
+                      <button type="button" (click)="risk && openWarningModal(risk)"
+                              [disabled]="isAdmin() || !risk || risk.riskLevel === 'SAFE'"
+                              [title]="'teacher.roster.sendWarning' | translate"
+                              [attr.aria-label]="'teacher.roster.sendWarning' | translate"><span
+                        class="material-symbols-outlined">warning</span></button>
                       <button type="button" (click)="openAttendanceModal()"
                               [title]="'teacher.roster.adminAttendance' | translate"><span
                         class="material-symbols-outlined">visibility</span></button>
@@ -138,24 +156,7 @@
             </tbody>
           </table>
         </div>
-        <footer class="admin-roster-pagination">
-          <span>{{
-              'teacher.roster.adminShowing' | translate:{
-                from: (adminPage() - 1) * adminPageSize + 1,
-                to: adminPageEnd(),
-                total: filteredAttendances().length
-              }
-            }}</span>
-          <div>
-            <button type="button" (click)="changeAdminPage(adminPage() - 1)" [disabled]="adminPage() === 1"
-                    aria-label="Previous page">&lsaquo;
-            </button>
-            <strong>{{ adminPage() }}</strong><span>/ {{ adminPageCount() }}</span>
-            <button type="button" (click)="changeAdminPage(adminPage() + 1)"
-                    [disabled]="adminPage() >= adminPageCount()" aria-label="Next page">&rsaquo;
-            </button>
-          </div>
-        </footer>
+
       }
     </section>
 
@@ -165,7 +166,7 @@
         </h2>
         <div><span class="material-symbols-outlined">groups</span>{{ 'teacher.roster.totalStudents' | translate }}
           <strong>{{ sessionData()?.totalStudents || currentClass()?.currentStudents || 0 }}
-            / {{ currentClass()?.maxStudents || 'â€”' }}</strong></div>
+            / {{ currentClass()?.maxStudents || '-' }}</strong></div>
         <div><span
           class="material-symbols-outlined present">check_circle</span>{{ 'teacher.roster.statusPresent' | translate }}
           <strong>{{ summaryStats().present + summaryStats().late }}</strong></div>
@@ -177,18 +178,32 @@
       </section>
       <section class="admin-aside-card quick-actions">
         <h2><span class="material-symbols-outlined">bolt</span>{{ 'teacher.roster.adminQuickActions' | translate }}</h2>
-        <button type="button" (click)="openAttendanceModal()"><span
+        <button class="quick-action-attendance" type="button" (click)="openAttendanceModal()"><span
           class="material-symbols-outlined">fact_check</span>{{ 'teacher.roster.adminMarkAttendance' | translate }}
         </button>
-        <button type="button" (click)="exportExcel()"><span
+        <button class="quick-action-export" type="button" (click)="exportExcel()"><span
           class="material-symbols-outlined">table_view</span>{{ 'teacher.roster.exportCsv' | translate }}
         </button>
-        <button type="button" (click)="openCurriculumModal()"><span
+        <button class="quick-action-curriculum" type="button" (click)="openCurriculumModal()"><span
           class="material-symbols-outlined">menu_book</span>{{ 'teacher.curriculum.title' | translate: {count: currentClass()?.totalSessions || 24} }}
         </button>
       </section>
     </aside>
   </div>
+
+  </div>
+  @if (!isLoading() && !errorMessage() && filteredAttendances().length > 0) {
+    <app-admin-pagination admin-page-footer
+      [currentPage]="adminPage() - 1"
+      [totalPages]="adminPageCount()"
+      [disabled]="isLoading()"
+      [previousLabel]="'admin.attendanceMonitor.previous' | translate"
+      [nextLabel]="'admin.attendanceMonitor.next' | translate"
+      (pageChange)="changeAdminPage($event + 1)">
+      {{ 'teacher.roster.adminShowing' | translate:{from: (adminPage() - 1) * adminPageSize + 1, to: adminPageEnd(), total: filteredAttendances().length} }}
+    </app-admin-pagination>
+  }
+  </app-admin-page-template>
 
   @if (isAttendanceModalOpen()) {
     <div class="admin-attendance-backdrop" (click)="closeAttendanceModal()">
@@ -291,20 +306,19 @@
                 <table class="attendance-modal-table">
                   <thead>
                   <tr>
-                    <th><input type="checkbox" aria-label="Select all"/></th>
+                    <th><input type="checkbox" [checked]="allPagedStudentsSelected()" [indeterminate]="somePagedStudentsSelected()" (change)="toggleAllPagedStudents($any($event.target).checked)" aria-label="Chọn tất cả học viên trên trang"/></th>
                     <th>#</th>
                     <th>{{ 'teacher.roster.adminStudentId' | translate }}</th>
                     <th>{{ 'teacher.roster.colStudent' | translate }}</th>
                     <th>{{ 'teacher.roster.colStatus' | translate }}</th>
                     <th>{{ 'teacher.roster.adminMarkedAt' | translate }}</th>
-                    <th>{{ 'teacher.roster.colNote' | translate }}</th>
-                    <th></th>
+                    <th>{{ 'teacher.roster.adminChangeStatus' | translate }}</th>
                   </tr>
                   </thead>
                   <tbody>
                     @for (item of adminPagedStudents(); track item.studentId; let idx = $index) {
                       <tr>
-                        <td><input type="checkbox" [attr.aria-label]="item.studentName"/></td>
+                        <td><input type="checkbox" [checked]="selectedAttendanceStudents().has(item.studentId)" (change)="toggleAttendanceStudent(item.studentId, $any($event.target).checked)" [attr.aria-label]="item.studentName"/></td>
                         <td>{{ (adminPage() - 1) * adminPageSize + idx + 1 }}</td>
                         <td><span class="admin-student-id">#{{ item.studentId }}</span></td>
                         <td><span
@@ -320,25 +334,13 @@
                             <span aria-label="Not marked">—</span>
                           }
                         </td>
-                        <td><input class="attendance-note-input" type="text"
-                                   [placeholder]="'teacher.roster.notePlaceholder' | translate"
-                                   [value]="item.note || ''"
-                                   (input)="updateStudentNote(item.studentId, $any($event.target).value)"/></td>
-                        <td>@if (editingAttendanceStudent() === item.studentId) {
-                          <select class="attendance-status-select" [value]="item.status"
-                                  (change)="setStudentStatus(item.studentId, $any($event.target).value); editingAttendanceStudent.set(null)"
-                                  [attr.aria-label]="'teacher.roster.adminChangeStatus' | translate">
-                            <option value="PRESENT">{{ 'teacher.roster.statusPresent' | translate }}</option>
-                            <option value="LATE">{{ 'teacher.roster.statusLate' | translate }}</option>
-                            <option value="ABSENT">{{ 'teacher.roster.statusAbsent' | translate }}</option>
-                            <option value="EXCUSED">{{ 'teacher.roster.statusExcused' | translate }}</option>
-                          </select>
-                        } @else {
-                          <button class="attendance-edit-btn" type="button"
-                                  (click)="editAttendanceStatus(item.studentId)"
-                                  [attr.aria-label]="'teacher.roster.adminChangeStatus' | translate"><span
-                            class="material-symbols-outlined">edit</span></button>
-                        }</td>
+                        <td>
+                          <div class="attendance-status-options" role="radiogroup" [attr.aria-label]="item.studentName + ' - ' + ('teacher.roster.adminChangeStatus' | translate)">
+                            <label><input type="radio" [name]="'attendance-' + item.studentId" value="PRESENT" [checked]="item.status === 'PRESENT'" (change)="setStudentStatus(item.studentId, 'PRESENT')"/>{{ 'teacher.roster.statusPresent' | translate }}</label>
+                            <label><input type="radio" [name]="'attendance-' + item.studentId" value="ABSENT" [checked]="item.status === 'ABSENT'" (change)="setStudentStatus(item.studentId, 'ABSENT')"/>{{ 'teacher.roster.statusAbsent' | translate }}</label>
+                            <label><input type="radio" [name]="'attendance-' + item.studentId" value="EXCUSED" [checked]="item.status === 'EXCUSED'" (change)="setStudentStatus(item.studentId, 'EXCUSED')"/>{{ 'teacher.roster.statusExcused' | translate }}</label>
+                          </div>
+                        </td>
                       </tr>
                     }
                   </tbody>
@@ -474,10 +476,10 @@
                       <span>{{ entry.action === 'CREATED' ? ('teacher.roster.adminAuditCreated' | translate) : ('teacher.roster.adminAuditUpdated' | translate) }}
                         &middot; {{ entry.actorName || entry.actorEmail || ('teacher.roster.adminUnknownActor' | translate) }}</span>
                       <small>{{ entry.previousStatus ? (attendanceStatusTranslationKey(entry.previousStatus) | translate) : ('teacher.roster.adminNoPreviousValue' | translate) }}
-                        â†’ {{ attendanceStatusTranslationKey(entry.newStatus) | translate }}</small>
+                        &rarr; {{ attendanceStatusTranslationKey(entry.newStatus) | translate }}</small>
                       @if (entry.previousNote !== entry.newNote) {
                         <small class="audit-note">{{ 'teacher.roster.adminNoteLabel' | translate }}
-                          : {{ entry.previousNote || 'â€”' }} â†’ {{ entry.newNote || 'â€”' }}</small>
+                          : {{ entry.previousNote || '—' }} &rarr; {{ entry.newNote || '—' }}</small>
                       }
                     </div>
                     <time>{{ entry.changedAt | date:'dd/MM/yyyy HH:mm:ss' }}</time>
@@ -514,7 +516,7 @@
       (closed)="closeCurriculumModal()"
     />
   }
-</main>
+</div>
 
 <!-- 7. WARNING MODAL KH-M04 -->
 @if (isWarningModalOpen() && targetStudent(); as st) {

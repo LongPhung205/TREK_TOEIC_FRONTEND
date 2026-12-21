@@ -96,11 +96,12 @@ export interface PartAccuracy {
 }
 
 export interface ScoreHistoryItem {
-  date: string;
-  assessmentName: string;
+  testDate: string;
+  testName: string;
   listeningScore: number;
   readingScore: number;
   totalScore: number;
+  targetScore?: number;
 }
 
 export interface StudentEvaluation {

@@ -656,9 +656,39 @@
 
 /* Teacher attendance page refresh: compact security overview and clear shift actions. */
 .checkin-page {
-  max-width: 1480px;
-  padding: 12px 14px 32px;
+  max-width: none;
+  margin: -1.5rem;
+  padding: 0 0 32px;
   color: #10234c;
+}
+
+.checkin-content {
+  display: grid;
+  gap: 10px;
+}
+
+:host ::ng-deep app-admin-page-header [admin-page-header-content] {
+  max-width: none !important;
+}
+
+:host ::ng-deep [admin-page-header-actions].checkin-header-actions {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+:host ::ng-deep [admin-page-header-actions].checkin-header-actions .checkin-header-action {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-color: #8eb9f1;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: none;
+  color: #145eb9;
+  font-size: .67rem;
+}
+
+:host ::ng-deep [admin-page-header-actions].checkin-header-actions .checkin-header-action:hover {
+  background: #eff6ff;
 }
 
 .checkin-page .page-header {
@@ -1064,7 +1094,8 @@
 
 @media (max-width: 620px) {
   .checkin-page {
-    padding: 8px 9px 22px;
+    margin: -1rem -0.75rem;
+    padding-bottom: 22px;
   }
   .checkin-page .page-header {
     min-height: 86px;

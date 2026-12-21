@@ -7,3 +7,57 @@
 @media(max-width:760px){.classes-page{padding:17px 13px 24px}.page-heading{align-items:flex-start}.page-heading h1{font-size:22px}.page-heading p:last-child{max-width:480px;line-height:1.5}.outline-action{font-size:0;padding:9px}.outline-action .material-symbols-outlined{font-size:19px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.legend-card{grid-column:span 2;grid-template-columns:1fr 1fr}.legend-card>strong{grid-column:1/-1}.workspace-grid,.bottom-grid{grid-template-columns:1fr}.side-column{grid-template-columns:1fr 1fr}.class-info,.upcoming-panel{min-width:0}.class-select select{max-width:190px}.week-controls{gap:5px}.week-controls>strong{min-width:130px;font-size:9px}}
 @media(max-width:520px){.page-heading{flex-direction:column}.outline-action{align-self:flex-end;margin-top:-46px}.summary-card{padding:9px}.summary-icon{width:32px;height:32px;font-size:17px}.summary-card strong{font-size:16px}.legend-card{grid-template-columns:1fr 1fr}.side-column{grid-template-columns:1fr}.panel{padding:11px}.panel-heading{align-items:flex-start}.class-select select{max-width:155px;font-size:9px}.week-controls{justify-content:space-between}.week-controls>strong{min-width:0;flex:1;font-size:8px}.today-button{margin-left:0;padding:0 6px;font-size:8px}.attendance-content{gap:12px}.attendance-ring{width:78px;height:78px}.attendance-breakdown{min-width:120px}.recent-row{flex-wrap:wrap}.recording-link{margin-left:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Give the student timetable the same readable, full-width weekly matrix as admin. */
+.workspace-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.timetable-panel { padding: 18px; }
+.timetable-panel .panel-title h2 { font-size: 17px; }
+.class-select select { max-width: min(420px, 42vw); font-size: 12px; }
+.week-controls { justify-content: flex-end; padding: 10px 12px; gap: 10px; margin: 15px 0; }
+.week-controls > strong { font-size: 13px; min-width: 215px; }
+.icon-button, .today-button { min-height: 34px; }
+.today-button { font-size: 11px; }
+.refresh-button { margin-left: 0; }
+.timetable-scroll { border-color: #e2e8f0; border-radius: 10px; }
+.timetable { min-width: 1050px; border-collapse: collapse; }
+.timetable .slot-column, .timetable tbody th { width: 108px; }
+.timetable thead th { height: 64px; padding: 8px 5px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; font-size: 12px; }
+.timetable thead th span { font-size: 12px; }
+.timetable thead th small { font-size: 11px; }
+.timetable thead th em { display: inline-block; margin-top: 3px; padding: 2px 6px; border-radius: 4px; background: #2563eb; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; }
+.timetable thead th.today-column { background: #eff6ff; border-bottom-color: #2563eb; }
+.timetable tbody th { padding: 12px 8px; background: #f8fafc; text-align: left; vertical-align: top; }
+.slot-label strong { font-size: 12px; }
+.timetable tbody td { height: 102px; padding: 7px; text-align: left; vertical-align: top; }
+.timetable tbody td.today-column { background: #f8fbff; }
+.sessions-stack { display: flex; flex-direction: column; gap: 6px; }
+.empty-cell { display: flex; align-items: center; justify-content: center; min-height: 86px; border: 1px dashed #e2e8f0; border-radius: 5px; color: #94a3b8; font-size: 11px; font-style: italic; }
+.session-chip { min-height: 0; display: flex; align-items: stretch; gap: 4px; padding: 8px; border: 1px solid #cbd5e1; border-left: 3px solid #2563eb; border-radius: 6px; background: #fff; text-align: left; box-shadow: 0 1px 2px #0f172a0a; }
+.session-chip strong { font-size: 11px; line-height: 1.35; }
+.session-chip .session-chip-time { color: #2563eb; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.session-chip .session-chip-code { color: #475569; font-size: 10px; font-weight: 700; overflow-wrap: anywhere; }
+.session-chip .session-chip-teacher { display: flex; align-items: flex-start; gap: 3px; color: #64748b; font-size: 10px; line-height: 1.3; }
+.session-chip-teacher .material-symbols-outlined { font-size: 13px; }
+.session-chip .session-chip-status { justify-content: flex-start; margin-top: 2px; font-size: 10px; }
+.session-chip.attended { border-left-color: #10b981; background: #f4fdf8; }
+.session-chip.absent, .session-chip.missed { border-left-color: #ef4444; background: #fffafa; }
+.session-chip.scheduled { border-left-color: #2563eb; background: #fff; }
+.session-chip.scheduled > .session-chip-status { color: #2563eb; }
+.session-chip.open { border-left-color: #10b981; background: #f4fdf8; }
+.session-chip.open > .session-chip-status { color: #047857; }
+.session-chip .session-join { display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; margin-top: 5px; padding: 6px 8px; border-radius: 6px; background: #2563eb; color: #fff; font-size: 10px; font-weight: 800; text-decoration: none; }
+.session-chip .session-join:hover { background: #1d4ed8; }
+.session-chip .session-join .material-symbols-outlined { font-size: 14px; }
+.session-join:focus-visible, .icon-button:focus-visible, .today-button:focus-visible, .class-select select:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .side-column { grid-template-columns: minmax(0, 1fr); }
+  .week-controls { justify-content: center; flex-wrap: wrap; }
+  .week-controls > strong { min-width: 0; font-size: 11px; }
+  .class-select select { max-width: min(330px, 72vw); }
+}
+@media (max-width: 520px) {
+  .timetable-panel { padding: 12px; }
+  .week-controls { gap: 6px; }
+  .refresh-button { margin-left: 0; }
+}

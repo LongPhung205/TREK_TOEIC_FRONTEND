@@ -24,10 +24,11 @@ export interface PreviewQuestionGroup {
   items: TestQuestionItem[];
 }
 
+import {AdminPageHeaderComponent} from '../../../../shared/components/admin-page-header/admin-page-header.component';
 @Component({
   selector: 'app-admin-test-preview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [AdminPageHeaderComponent, CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-test-preview.component.html',
   styleUrl: './admin-test-preview.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

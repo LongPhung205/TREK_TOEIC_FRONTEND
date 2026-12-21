@@ -1003,6 +1003,7 @@
 .stat-card {
   min-height: 61px;
   padding: 7px 10px;
+  gap: 8px;
   border-color: #dce8f9;
   border-radius: 11px;
   box-shadow: 0 3px 10px rgb(21 79 148 / 7%);
@@ -1011,7 +1012,18 @@
 .stat-card .stat-icon {
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.stat-card .stat-icon .material-symbols-outlined {
+  display: block;
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: normal;
 }
 
 .stat-card .stat-label {
@@ -1217,13 +1229,20 @@
 .usage-legend .unused-dot { color: #f59e0b; }
 .usage-legend .disabled-dot { color: #8b5cf6; }
 
+.passkey-mgmt-container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
 @media (max-width: 900px) {
   .passkey-content-grid { grid-template-columns: minmax(0, 1fr); }
   .passkey-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
-  .passkey-mgmt-container { padding: 9px 9px 16px; }
+  .passkey-mgmt-container { padding: 0; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .passkey-hero-art { right: -85px; opacity: .42; }
   .page-header .page-subtitle { max-width: 72%; }

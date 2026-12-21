@@ -1,22 +1,22 @@
 <div class="passkey-mgmt-container">
+  <app-admin-page-template>
   <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-left">
-      <div class="title-icon"><span class="material-symbols-outlined" aria-hidden="true">fingerprint</span></div>
-      <div class="title-copy"><h1 class="page-title">{{ 'admin.passkeyManagement.dashboardTitle' | translate }}</h1>
-        <p class="page-subtitle">{{ 'admin.passkeyManagement.dashboardSubtitle' | translate }}</p>
-      </div>
-    </div>
-    <div class="passkey-hero-art" aria-hidden="true">
-      <span class="hero-check material-symbols-outlined">check_circle</span>
-      <div class="hero-phone"><span class="material-symbols-outlined">fingerprint</span></div>
-      <div class="hero-books"><span>TOEIC</span><i></i><b></b></div>
-    </div>
-  </div>
+  <app-admin-page-header admin-page-header [headerTitle]="'admin.passkeyManagement.dashboardTitle' | translate"
+                         [headerSubtitle]="'admin.passkeyManagement.dashboardSubtitle' | translate"
+                         headerIcon="fingerprint"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.passkeyManagement.dashboardTitle' | translate">
+    <div class="passkey-hero-art" admin-page-header-art aria-hidden="true">
+          <span class="hero-check material-symbols-outlined">check_circle</span>
+          <div class="hero-phone"><span class="material-symbols-outlined">fingerprint</span></div>
+          <div class="hero-books"><span>TOEIC</span><i></i><b></b></div>
+        </div>
+  </app-admin-page-header>
 
   <!-- Alerts -->
   @if (successMessage()) {
-    <div class="alert-box alert-success">
+    <div class="alert-box alert-success" admin-page-alerts>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
         <polyline points="22 4 12 14.01 9 11.01"></polyline>
@@ -26,7 +26,7 @@
   }
 
   @if (errorMessage()) {
-    <div class="alert-box alert-danger">
+    <div class="alert-box alert-danger" admin-page-alerts>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -36,31 +36,10 @@
     </div>
   }
 
-  <!-- Stats Grid -->
-  <div class="stats-grid" [attr.aria-label]="'admin.passkeyManagement.statsLabel' | translate">
-    <article class="stat-card total-card"><span class="stat-icon"><span class="material-symbols-outlined"
-                                                                        aria-hidden="true">groups</span></span>
-      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.total' | translate }}</span><strong
-        class="stat-value">{{ totalCredentials() }}</strong></div>
-    </article>
-    <article class="stat-card active-card"><span class="stat-icon"><span class="material-symbols-outlined"
-                                                                         aria-hidden="true">check_circle</span></span>
-      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.active' | translate }}</span><strong
-        class="stat-value">{{ activeCredentials() }}</strong></div>
-    </article>
-    <article class="stat-card unused-card"><span class="stat-icon"><span class="material-symbols-outlined"
-                                                                         aria-hidden="true">schedule</span></span>
-      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.unused' | translate }}</span><strong
-        class="stat-value">{{ unusedCredentials() }}</strong></div>
-    </article>
-    <article class="stat-card disabled-card"><span class="stat-icon"><span class="material-symbols-outlined"
-                                                                           aria-hidden="true">person_off</span></span>
-      <div class="stat-info"><span class="stat-label">{{ 'admin.passkeyManagement.disabled' | translate }}</span><strong
-        class="stat-value">{{ disabledCredentials() }}</strong></div>
-    </article>
-  </div>
+  <app-admin-stats-section admin-page-stats [items]="summaryItems()"
+                           [ariaLabel]="'admin.passkeyManagement.statsLabel' | translate" />
 
-  <div class="passkey-content-grid">
+  <div class="passkey-content-grid" admin-page-content>
     <section class="passkey-main-column">
       <!-- Search & Filter Bar -->
       <div class="filter-card">
@@ -277,6 +256,7 @@
     </aside>
   </div>
   <!-- Modal Chỉnh sửa Passkey -->
+  </app-admin-page-template>
   @if (isEditModalOpen() && selectedCredential(); as cred) {
     <div class="modal-backdrop" (click)="closeEditModal()">
       <div class="modal-container" (click)="$event.stopPropagation()">

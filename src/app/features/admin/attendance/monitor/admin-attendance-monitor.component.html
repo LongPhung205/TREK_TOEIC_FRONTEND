@@ -1,38 +1,36 @@
 <div class="monitor-container">
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-left">
-      <span class="hero-icon material-symbols-outlined" aria-hidden="true">event_available</span>
-      <div>
-        <h1 class="page-title">{{ 'admin.attendanceMonitor.title' | translate }}</h1>
-        <p class="page-subtitle">{{ 'admin.attendanceMonitor.subtitle' | translate }}</p>
-      </div>
-    </div>
-
-    <div class="header-actions">
-      <button
-        type="button"
-        class="btn btn-export"
-        (click)="exportExcel()"
-        [disabled]="isExporting()"
-      >
-        @if (isExporting()) {
-          <span class="spinner-sm"></span> {{ 'admin.attendanceMonitor.exporting' | translate }}
-        } @else {
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          {{ 'admin.attendanceMonitor.export' | translate }}
-        }
-      </button>
-    </div>
-  </div>
+  <app-admin-page-template>
+  <!-- Shared admin page header -->
+  <app-admin-page-header admin-page-header [headerTitle]="'admin.attendanceMonitor.title' | translate"
+                         [headerSubtitle]="'admin.attendanceMonitor.subtitle' | translate"
+                         headerIcon="event_available"
+                         breadcrumbLink="/admin"
+                         [breadcrumbLinkLabel]="'admin.accountManagement.dashboardCrumb' | translate"
+                         [breadcrumbLabel]="'admin.attendanceMonitor.title' | translate">
+    <div class="header-actions" admin-page-header-actions>
+            <button
+              type="button"
+              class="btn btn-export"
+              (click)="exportExcel()"
+              [disabled]="isExporting()"
+            >
+              @if (isExporting()) {
+                <span class="spinner-sm"></span> {{ 'admin.attendanceMonitor.exporting' | translate }}
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                {{ 'admin.attendanceMonitor.export' | translate }}
+              }
+            </button>
+          </div>
+  </app-admin-page-header>
 
   <!-- Alerts -->
   @if (successMessage()) {
-    <div class="alert-box alert-success">
+    <div class="alert-box alert-success" admin-page-alerts>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
         <polyline points="22 4 12 14.01 9 11.01"></polyline>
@@ -42,7 +40,7 @@
   }
 
   @if (errorMessage()) {
-    <div class="alert-box alert-danger">
+    <div class="alert-box alert-danger" admin-page-alerts>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -52,33 +50,12 @@
     </div>
   }
 
-  <section class="summary-grid" [attr.aria-label]="'admin.attendanceMonitor.summary' | translate">
-    <div class="summary-card blue">
-      <span class="summary-icon material-symbols-outlined" aria-hidden="true">groups</span>
-      <span><small>{{ 'admin.attendanceMonitor.recordCount' | translate }}</small><strong>{{ records().length }}</strong></span>
-    </div>
-    <div class="summary-card green">
-      <span class="summary-icon material-symbols-outlined" aria-hidden="true">task_alt</span>
-      <span><small>{{ 'admin.attendanceMonitor.completed' | translate }}</small><strong>{{ completedCount }}</strong></span>
-    </div>
-    <div class="summary-card orange">
-      <span class="summary-icon material-symbols-outlined" aria-hidden="true">schedule</span>
-      <span><small>{{ 'admin.attendanceMonitor.inProgress' | translate }}</small><strong>{{ inProgressCount }}</strong></span>
-    </div>
-    <div class="summary-card red">
-      <span class="summary-icon material-symbols-outlined" aria-hidden="true">error</span>
-      <span><small>{{ 'admin.attendanceMonitor.notMarked' | translate }}</small><strong>{{ unmarkedCount }}</strong></span>
-    </div>
-    <div class="summary-card teal">
-      <span class="summary-icon material-symbols-outlined" aria-hidden="true">verified_user</span>
-      <span><small>{{ 'admin.attendanceMonitor.fullyVerified' | translate }}</small><strong>{{ fullyVerifiedCount }}</strong></span>
-    </div>
-    <div class="summary-card amber">
-      <span class="summary-icon material-symbols-outlined" aria-hidden="true">notification_important</span>
-      <span><small>{{ 'admin.attendanceMonitor.alerts' | translate }}</small><strong>{{ alertCount }}</strong></span>
-    </div>
-  </section>
+  <app-admin-stats-section admin-page-stats
+                           [items]="summaryItems()"
+                           [columns]="6"
+                           [ariaLabel]="'admin.attendanceMonitor.summary' | translate"/>
 
+  <div class="admin-workspace" admin-page-content>
   <!-- Tab Buttons -->
   <div class="tabs-header">
     <button
@@ -137,17 +114,16 @@
           </select>
         </div>
 
-        <!-- From Date -->
+        <div class="calendar-mode-switch" role="group" aria-label="Chế độ xem lịch">
+          <button type="button" [class.active]="calendarMode() === 'day'" (click)="setCalendarMode('day')">Theo ngày</button>
+          <button type="button" [class.active]="calendarMode() === 'week'" (click)="setCalendarMode('week')">Theo tuần</button>
+        </div>
+        <!-- Reference date -->
         <div class="filter-group">
-          <input type="date" [(ngModel)]="fromDate" class="filter-control"
+          <input type="date" [(ngModel)]="fromDate" (change)="onFilterSubmit()" class="filter-control"
                  [attr.aria-label]="'admin.attendanceMonitor.fromDate' | translate"/>
         </div>
 
-        <!-- To Date -->
-        <div class="filter-group">
-          <input type="date" [(ngModel)]="toDate" class="filter-control"
-                 [attr.aria-label]="'admin.attendanceMonitor.toDate' | translate"/>
-        </div>
 
         <div class="filter-group search-filter">
           <div class="search-control">
@@ -181,17 +157,46 @@
           <span class="spinner"></span>
           <p>{{ 'admin.attendanceMonitor.loading' | translate }}</p>
         </div>
-      } @else if (visibleRecords.length === 0) {
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <p>{{ 'admin.attendanceMonitor.empty' | translate }}</p>
-        </div>
       } @else {
-        <div class="table-responsive">
+        <div class="table-responsive weekly-attendance-view">
+          <table class="data-table weekly-attendance-table" [class.month-mode]="calendarMode() === 'month'">
+            <colgroup><col class="teacher-column"/>@for (day of calendarDays; track day.toISOString()) { <col class="day-column"/> }<col class="total-column"/></colgroup>
+            <thead><tr><th>{{ 'admin.attendanceMonitor.teacher' | translate }}</th>
+              @for (day of calendarDays; track day.toISOString()) { <th [class.today-column]="isToday(day)" [attr.aria-current]="isToday(day) ? 'date' : null">{{ weekdayLabelKey(day) | translate }}<small>{{ day | date:'dd/MM' }}</small>@if (isToday(day)) { <span class="today-badge">{{ 'admin.timetable.today' | translate }}</span> }</th> }
+              <th>{{ 'admin.attendanceMonitor.weekTotal' | translate }}</th></tr></thead>
+            <tbody>@for (row of calendarTeacherRows; track row.teacherId) {
+              <tr>
+                <td>
+                  <div class="teacher-cell">
+                    <span class="teacher-avatar" aria-hidden="true">@if (teacherAvatarUrl(row.teacherId); as avatarUrl) { <img [src]="avatarUrl" alt="" referrerpolicy="no-referrer" (error)="onTeacherAvatarError(row.teacherId)"/> } @else { {{ row.teacherName.slice(0, 1) }} }</span>
+                    <div><span class="teacher-name">{{ row.teacherName }}</span></div>
+                  </div>
+                </td>
+                @for (day of calendarDays; track day.toISOString()) {
+                  <td [class.today-column]="isToday(day)">
+                    @for (shift of shiftsOnDay(row.shifts, day); track shift.id) {
+                      <div class="weekly-attendance-entry" [class.missing]="!shift.attendanceRecord && !isUpcomingShift(shift)" [class.upcoming]="!shift.attendanceRecord && isUpcomingShift(shift)" [class.late]="shiftTone(shift) === 'late'" [class.other]="shiftTone(shift) === 'other'">
+                        <span class="material-symbols-outlined" aria-hidden="true">{{ shiftStatusIcon(shift) }}</span>
+                        <strong>{{ shift.scheduledStartTime | date:'HH:mm' }}</strong>
+                        <small>{{ shift.attendanceRecord ? getAttendanceStatusLabel(shift.attendanceRecord.attendanceStatus) : (isFutureDay(day) ? ('admin.attendanceMonitor.notDueYet' | translate) : (isUpcomingShift(shift) ? ('admin.attendanceMonitor.notTimeYet' | translate) : ('admin.attendanceMonitor.notMarkedYet' | translate))) }}</small>
+                      </div>
+                    } @empty { <span class="weekly-empty">—</span> }
+                  </td>
+                }
+                <td>
+                  <div class="weekly-total">
+                    <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                    <span><strong>{{ row.shifts.length }} {{ 'admin.attendanceMonitor.shiftsShort' | translate }}</strong>
+                      <small>{{ teacherStatusCount(row.shifts, 'VALID') }} {{ 'admin.attendanceMonitor.valid' | translate }}, {{ teacherStatusCount(row.shifts, 'LATE') }} {{ 'admin.attendanceMonitor.late' | translate }}, <span class="weekly-absent">{{ teacherAbsentCount(row.shifts) }} {{ 'admin.attendanceMonitor.absent' | translate }}</span></small></span>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr class="weekly-empty-row"><td [attr.colspan]="calendarDays.length + 2">{{ 'admin.attendanceMonitor.empty' | translate }}</td></tr>
+            }</tbody>
+          </table>
+        </div>
+        <div class="table-responsive legacy-attendance-view">
           <table class="data-table attendance-records-table">
             <thead>
             <tr>
@@ -212,7 +217,7 @@
                   <td class="row-number" data-label="#">{{ currentPage() * pageSize() + i + 1 }}</td>
                   <td [attr.data-label]="'admin.attendanceMonitor.teacher' | translate">
                     <div class="teacher-cell">
-                      <span class="teacher-avatar">{{ r.teacherName.slice(0, 1) }}</span>
+                      <span class="teacher-avatar" aria-hidden="true">@if (teacherAvatarUrl(r.teacherId); as avatarUrl) { <img [src]="avatarUrl" alt="" referrerpolicy="no-referrer" (error)="onTeacherAvatarError(r.teacherId)"/> } @else { {{ r.teacherName.slice(0, 1) }} }</span>
                       <div><span class="teacher-name">{{ r.teacherName }}</span>
                         <span class="teacher-meta">#{{ r.teacherId }}</span></div>
                     </div>
@@ -305,38 +310,56 @@
           </table>
         </div>
 
-        <!-- Pagination -->
-        <div class="pagination-bar">
-          <span class="page-info">
-            {{
-              'admin.attendanceMonitor.paginationInfo' | translate: {
-                page: currentPage() + 1,
-                pages: totalPages() || 1,
-                total: totalElements()
-              }
-            }}
-          </span>
-          <div class="page-buttons">
-            <button
-              type="button"
-              class="btn-page"
-              [disabled]="currentPage() === 0"
-              (click)="changePage(-1)"
-            >
-              {{ 'admin.attendanceMonitor.previous' | translate }}
-            </button>
-            <button
-              type="button"
-              class="btn-page"
-              [disabled]="currentPage() >= totalPages() - 1"
-              (click)="changePage(1)"
-            >
-              {{ 'admin.attendanceMonitor.next' | translate }}
-            </button>
-          </div>
-        </div>
       }
     </div>
+
+    <section class="period-insights" [attr.aria-label]="'admin.attendanceMonitor.periodInsights' | translate">
+      <article class="insight-card distribution-card">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>{{ periodStatsTitleKey() | translate }}</h2>
+        <div class="distribution-body">
+          <div class="distribution-donut" [style.background]="periodDonut()">
+            <div><strong>{{ periodOverview().rate }}%</strong><small>{{ 'admin.attendanceMonitor.onTimeRate' | translate }}</small></div>
+          </div>
+          <ul class="distribution-legend">
+            <li><span class="legend-dot on-time"></span>{{ 'admin.attendanceMonitor.valid' | translate }}<strong>{{ periodOverview().onTime }}</strong></li>
+            <li><span class="legend-dot late"></span>{{ 'admin.attendanceMonitor.late' | translate }}<strong>{{ periodOverview().late }}</strong></li>
+            <li><span class="legend-dot missing"></span>{{ 'admin.attendanceMonitor.notMarkedYet' | translate }}<strong>{{ periodOverview().missing }}</strong></li>
+            <li><span class="legend-dot passkey"></span>{{ 'admin.attendanceMonitor.passkeyIssue' | translate }}<strong>{{ periodOverview().passkeyIssue }}</strong></li>
+            @if (periodOverview().other) { <li><span class="legend-dot other"></span>{{ 'admin.attendanceMonitor.otherStatus' | translate }}<strong>{{ periodOverview().other }}</strong></li> }
+          </ul>
+        </div>
+      </article>
+
+      <article class="insight-card verification-card">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>{{ 'admin.attendanceMonitor.recentPasskey' | translate }}</h2>
+        <div class="verification-list">
+          @for (shift of recentVerifications(); track shift.id) {
+            <button type="button" class="verification-row" (click)="openRecord(shift.attendanceRecord!)" [attr.aria-label]="('admin.attendanceMonitor.viewRecord' | translate) + ': ' + shift.teacherName">
+              <span class="material-symbols-outlined" [class.failed]="!shift.attendanceRecord?.checkInUserVerified" aria-hidden="true">{{ shift.attendanceRecord?.checkInUserVerified ? 'check_circle' : 'error' }}</span>
+              <strong>{{ shift.teacherName }}</strong>
+              <small>{{ shift.attendanceRecord?.checkInTime | date:'HH:mm dd/MM' }} · {{ shift.campusName }}</small>
+              <em [class.failed]="!shift.attendanceRecord?.checkInUserVerified">{{ (shift.attendanceRecord?.checkInUserVerified ? 'admin.attendanceMonitor.verified' : 'admin.attendanceMonitor.passkeyIssue') | translate }}</em>
+            </button>
+          } @empty { <p class="insight-empty">{{ 'admin.attendanceMonitor.noRecentVerification' | translate }}</p> }
+        </div>
+      </article>
+
+      <article class="insight-card alert-insight-card">
+        <h2><span class="material-symbols-outlined" aria-hidden="true">warning</span>{{ periodAlertsTitleKey() | translate }} <small>{{ periodAlerts().length }}</small></h2>
+        <div class="period-alert-list">
+          @for (shift of (showAllPeriodAlerts() ? periodAlerts() : periodAlerts().slice(0, 3)); track shift.id) {
+            <div class="period-alert-row" [class.passkey-alert]="isPasskeyAlert(shift)">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ isPasskeyAlert(shift) ? 'info' : 'error' }}</span>
+              <div><strong>{{ isPasskeyAlert(shift) ? ('admin.attendanceMonitor.passkeyIssue' | translate) : ('admin.attendanceMonitor.notMarkedYet' | translate) }}</strong>
+                <small>{{ shift.teacherName }} · {{ shift.scheduledStartTime | date:'HH:mm, dd/MM' }}</small></div>
+            </div>
+          } @empty { <p class="insight-empty">{{ 'admin.attendanceMonitor.noPeriodAlerts' | translate }}</p> }
+        </div>
+        @if (periodAlerts().length > 3) {
+          <button type="button" class="period-alert-toggle" (click)="showAllPeriodAlerts.set(!showAllPeriodAlerts())">{{ (showAllPeriodAlerts() ? 'admin.attendanceMonitor.showLess' : 'admin.attendanceMonitor.showAll') | translate }} <span aria-hidden="true">→</span></button>
+        }
+      </article>
+    </section>
   }
 
   @if (selectedRecord(); as record) {
@@ -502,4 +525,18 @@
       (resolved)="onAdjustmentResolved()"
     />
   }
+  </div>
+
+  <app-admin-pagination
+    admin-page-footer
+    [style.display]="activeTab() !== 'records' || isLoading() ? 'none' : 'block'"
+    [currentPage]="currentPage()"
+    [totalPages]="totalPages() || 1"
+    [previousLabel]="'admin.attendanceMonitor.previous' | translate"
+    [nextLabel]="'admin.attendanceMonitor.next' | translate"
+    (pageChange)="changePage($event - currentPage())"
+  >
+    {{ totalElements() }} {{ 'admin.attendanceMonitor.records' | translate }}
+  </app-admin-pagination>
+  </app-admin-page-template>
 </div>

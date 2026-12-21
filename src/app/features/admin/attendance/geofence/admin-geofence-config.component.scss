@@ -31,57 +31,83 @@
   font-weight: 700;
 }
 
-.geofence-hero {
+.admin-header {
+  position: relative;
+  overflow: hidden;
+}
+
+.header-inner {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 74px;
-  overflow: hidden;
-  padding: 12px 18px;
-  border: 1px solid #d7e7fb;
-  border-radius: 10px;
-  background: linear-gradient(105deg, #eaf4ff 0%, #d6e9ff 54%, #c4e1ff 100%);
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin-inline: auto;
+  padding: 0 16px;
 }
 
-.hero-icon {
+.course-hero-icon {
   z-index: 1;
   display: grid;
-  width: 48px;
-  height: 48px;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
   place-items: center;
-  margin-right: 12px;
-  color: #0877ef;
-  font-size: 42px;
+  border-radius: 14px;
+  color: #0877f9;
+  background: rgb(255 255 255 / 74%);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 12%);
+  font-size: 36px;
 }
 
-.hero-copy {
+.admin-header .header-title-box {
+  position: relative;
   z-index: 1;
-  max-width: 68%;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 280px);
 }
 
-.hero-copy h1 {
+.admin-header .header-title-box h1 {
   margin: 0;
   color: #101b4b;
-  font-size: clamp(16px, 2vw, 21px);
+  font-size: clamp(19px, 2vw, 25px);
   font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.6px;
 }
 
-.hero-copy p {
+.admin-header .header-title-box .subtitle {
   margin: 4px 0 0;
-  color: #27446f;
-  font-size: 11px;
+  color: #31466f;
+  font-size: 11.5px;
   line-height: 1.45;
 }
 
-.hero-art {
+.course-hero-art.geofence-hero-art {
   position: absolute;
-  right: 12px;
-  bottom: -8px;
-  width: 34%;
-  height: 75px;
-  overflow: hidden;
-  background: repeating-linear-gradient(165deg, transparent 0 16px, #ffffff60 17px 20px, transparent 21px 37px), linear-gradient(110deg, #b7e0f5aa, #a0d5f19c);
-  clip-path: polygon(8% 45%, 24% 28%, 42% 35%, 56% 14%, 78% 24%, 100% 0, 100% 100%, 0 100%);
+  z-index: 0;
+  right: 14px;
+  bottom: -11px;
+  width: 230px;
+  height: 72px;
+  overflow: visible;
+  pointer-events: none;
+  background: transparent;
+  clip-path: none;
+}
+
+.course-hero-art.geofence-hero-art::before {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  width: 205px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(75, 159, 248, .18);
+  content: '';
+  transform: rotate(-10deg);
 }
 
 .hero-radar {
@@ -1194,29 +1220,27 @@
     padding: 2px 6px 15px;
     gap: 8px;
   }
-  .geofence-hero {
-    min-height: 78px;
-    padding: 10px;
+  .header-inner {
+    gap: 8px;
+    padding-inline: 12px;
   }
-  .hero-icon {
-    width: 38px;
-    height: 38px;
-    margin-right: 8px;
-    font-size: 34px;
+  .course-hero-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    font-size: 30px;
   }
-  .hero-copy {
-    max-width: 78%;
+  .admin-header .header-title-box {
+    max-width: calc(100% - 52px);
   }
-  .hero-copy h1 {
-    font-size: 14px;
+  .admin-header .header-title-box h1 {
+    font-size: clamp(17px, 4vw, 20px);
   }
-  .hero-copy p {
-    font-size: 9px;
+  .admin-header .header-title-box .subtitle {
+    font-size: 10.5px;
   }
-  .hero-art {
-    right: 0;
-    width: 24%;
-    opacity: .55;
+  .course-hero-art.geofence-hero-art {
+    display: none;
   }
   .hero-building {
     right: 2%;
@@ -1312,6 +1336,99 @@
   }
 }
 
+/* Keep campus selection beside the configuration panel on wider screens. */
+.layout-grid {
+  grid-template-columns: minmax(270px, 290px) minmax(0, 1fr);
+  align-items: start;
+}
+
+.campus-sidebar {
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+}
+
+.campus-sidebar .sidebar-heading {
+  margin-bottom: 12px;
+}
+
+.campus-list {
+  flex-direction: column;
+  gap: 7px;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+}
+
+.campus-item,
+.campus-list .campus-item {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid #e8eef7;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.campus-item.active {
+  border-color: #2583fb;
+  background: #f3f8ff;
+  box-shadow: 0 0 0 2px #dbeaff;
+}
+
+.campus-item:focus-visible {
+  outline: 2px solid #1685fa;
+  outline-offset: -2px;
+}
+
+.campus-thumb {
+  flex-basis: 48px;
+  width: 48px;
+  height: 40px;
+}
+
+.campus-thumb .material-symbols-outlined {
+  font-size: 19px;
+}
+
+.campus-item-info small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+  .layout-grid {
+    grid-template-columns: minmax(240px, 27%) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campus-sidebar {
+    padding: 9px;
+  }
+
+  .campus-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .campus-item,
+  .campus-list .campus-item {
+    width: auto;
+    min-width: 190px;
+    max-width: 270px;
+    padding: 6px 9px;
+  }
+}
+
 .map-preview {
   display: flex;
   min-height: 0;
@@ -1364,5 +1481,39 @@
   }
   .map-tab-content .map-frame {
     height: 280px;
+  }
+}
+
+/* Let the shared header span the full available width without side gutters. */
+.geofence-container {
+  max-width: none;
+  margin: 0;
+  padding-inline: 0;
+}
+
+.layout-grid,
+.alert-box {
+  margin-inline: 10px;
+}
+
+:host ::ng-deep .geofence-container [admin-page-header-content] {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-inline: 0 !important;
+}
+
+:host ::ng-deep .geofence-container [admin-page-header-inner],
+:host ::ng-deep .geofence-container [admin-page-header-content] .header-inner {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-inline: 16px !important;
+}
+
+@media (max-width: 700px) {
+  :host ::ng-deep .geofence-container [admin-page-header-inner],
+  :host ::ng-deep .geofence-container [admin-page-header-content] .header-inner {
+    padding-inline: 12px !important;
   }
 }

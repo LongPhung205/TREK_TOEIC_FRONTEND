@@ -2101,6 +2101,12 @@
   h1 { margin: 0; font-size: 1.45rem; line-height: 1.2; font-weight: 800; color: #101c37; }
   p { margin: 5px 0 0; color: #485a79; font-size: .8rem; }
 }
+.overview-title-group { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.overview-header-icon {
+  display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center;
+  border: 1px solid rgb(37 99 235 / 16%); border-radius: 12px; background: #fff;
+  svg { width: 42px; height: 42px; }
+}
 .overview-header-actions { display: flex; align-items: center; gap: 9px; }
 .month-indicator, .icon-refresh, .header-avatar {
   min-height: 36px; border: 1px solid #cfe0f6; background: #fff; border-radius: 10px;
@@ -2115,7 +2121,7 @@
 .overview-error { padding: 10px 14px; background: #fff0f0; border: 1px solid #ffc5c5; border-radius: 9px; color: #a52032; font-size: .8rem; }
 .overview-loading { padding: 8px 12px; color: #086cf4; background: #e8f3ff; border: 1px solid #c9e2ff; border-radius: 8px; font-size: .72rem; font-weight: 700; }
 .overview-error button { border: 0; background: transparent; color: #075fea; font-weight: 700; cursor: pointer; }
-.overview-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: -25px; z-index: 2; }
+.overview-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 10px; position: relative; z-index: 2; }
 .overview-kpi, .overview-panel {
   min-width: 0; background: #fff; border: 1px solid #d7e6fc; border-radius: 11px;
   box-shadow: 0 2px 5px #1653ad0d;
@@ -2264,11 +2270,46 @@
 }
 @media (max-width: 650px) {
   .overview-header { padding: 15px; flex-direction: column; }
+  .overview-header-icon { width: 42px; height: 42px; flex-basis: 42px; }
+  .overview-header-icon svg { width: 34px; height: 34px; }
   .overview-heading h1 { font-size: 1.2rem; }
   .dashboard-body { padding: 0 10px 16px; }
   .overview-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .overview-grid-top, .overview-grid-middle, .overview-grid-bottom { grid-template-columns: 1fr; }
   .quick-panel, .class-list-panel, .compact-alerts { grid-column: auto; }
   .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Match the compact icon actions used by admin class management. */
+.dashboard-viewport .dashboard-icon-btn {
+  display: inline-grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #0877f9;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dashboard-viewport .dashboard-icon-btn:hover {
+  border-color: #c8dcff;
+  background: #e7f1ff;
+  color: #0757c8;
+}
+
+.dashboard-viewport .dashboard-icon-btn:focus-visible {
+  outline: 2px solid #0877f9;
+  outline-offset: 2px;
+}
+
+.dashboard-viewport .dashboard-icon-btn .material-symbols-outlined {
+  font-size: 19px;
+  line-height: 1;
 }
 

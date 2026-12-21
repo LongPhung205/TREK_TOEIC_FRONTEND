@@ -1,4 +1,4 @@
-.admin-page {
+﻿.admin-page {
   min-height: 100vh;
   background-color: #f8fafc;
   padding-bottom: 60px;
@@ -862,6 +862,36 @@
 .create-submit-button { display: inline-flex; align-items: center; gap: 7px; border-radius: 9px; box-shadow: 0 4px 11px rgb(8 123 234 / 18%); }
 .create-submit-button .material-symbols-outlined { font-size: 17px; }
 
+
+.form-input, .form-select {
+  min-height: 34px;
+  border-color: #d6e2f2;
+  border-radius: 7px;
+  color: #14214c;
+  font-size: 10.5px;
+}
+
+.data-table {
+  font-size: 11px;
+  th { padding: 9px 9px; background: #edf4ff; color: #243e65; font-size: 10px; }
+  td { padding: 8px 9px; color: #14214c; }
+}
+
+.role-pill, .status-pill { font-size: 9.5px; }
+
+@media (max-width: 1050px) {
+  .account-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .admin-header .header-inner { padding: 10px 12px; gap: 9px; }
+  .admin-header .account-hero-icon { width: 40px; height: 40px; }
+  .admin-header .header-title-box { flex-basis: calc(100% - 52px); }
+  .admin-header .view-switcher { width: 100%; margin-left: 0; }
+  .admin-header .view-switcher .switch-btn { flex: 1; }
+  .account-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .form-input, .form-select {
   min-height: 36px;
   padding: 8px 11px;
@@ -1103,5 +1133,123 @@
   .create-account-body .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .gender-field { gap: 12px; }
   .create-account-dialog .modal-footer > button { flex: 1; }
+}
+
+/* Final shared-dashboard sizing overrides for the account page. */
+.admin-page {
+  min-height: 100vh;
+  padding-bottom: 24px;
+  background: linear-gradient(135deg, #f4f8ff 0%, #f8fbff 55%, #f8fafc 100%);
+  color: #101b4b;
+  font-family: "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif;
+}
+
+.admin-page .admin-header { padding: 0; border: 0; background: transparent; }
+.admin-page .admin-header .header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.admin-page .account-hero-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #cfe1fb;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff, #e7f2ff);
+  color: #0877f9;
+  box-shadow: 0 3px 9px rgb(39 103 185 / 9%);
+}
+
+.admin-page .account-hero-icon .material-symbols-outlined { font-size: 29px; }
+.admin-page .header-title-box { min-width: 0; flex: 1; }
+
+.admin-page .admin-header .header-inner h1 {
+  margin: 0;
+  color: #101b4b;
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.2;
+}
+
+.admin-page .admin-header .subtitle { color: #526887; font-size: 11.5px; }
+.admin-page .view-switcher { flex: none; margin-left: auto; padding: 3px; border: 1px solid #d7e5f8; border-radius: 9px; background: rgb(255 255 255 / 68%); }
+.admin-page .view-switcher .switch-btn { min-height: 34px; padding: 7px 11px; border-radius: 7px; color: #536886; font: 700 10.5px "Be Vietnam Pro", "Plus Jakarta Sans", sans-serif; }
+.admin-page .view-switcher .switch-btn:hover { color: #075fe0; }
+.admin-page .view-switcher .switch-btn.active { color: #fff; background: #0877f9; box-shadow: 0 3px 8px rgb(8 119 249 / 20%); }
+.admin-page .account-stat-grid[hidden] { display: none; }
+.admin-page .account-stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.admin-page .account-stat-card {
+  min-height: 58px;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgb(46 86 145 / 7%);
+}
+.admin-page .account-stat-card .stat-label { color: #405879; font-size: 10px; }
+.admin-page .account-stat-card strong { color: #101b4b; font-size: 20px; }
+.admin-page .account-stat-card .stat-icon { width: 39px; height: 39px; border-radius: 9px; box-shadow: none; }
+.admin-page .account-stat-card .stat-icon svg { width: 25px; height: 25px; }
+.admin-page .account-stat-card.total-stat { border-color: #1681ff; background: linear-gradient(110deg, #1987ff, #0068ed); box-shadow: 0 4px 12px rgb(0 104 237 / 20%); }
+.admin-page .account-stat-card.student-stat { background: linear-gradient(110deg, #f1fff6, #e7faee); }
+.admin-page .account-stat-card.teacher-stat { background: linear-gradient(110deg, #f8f2ff, #f0eaff); }
+.admin-page .account-stat-card.admin-stat { background: linear-gradient(110deg, #fff9ee, #fff2df); }
+.admin-page .account-stat-card.banned-stat { background: linear-gradient(110deg, #eff7ff, #e8f2ff); }
+.admin-page .account-stat-card.total-stat .stat-icon { color: #fff; background: rgb(255 255 255 / 20%); }
+.admin-page .account-stat-card.total-stat .stat-label,
+.admin-page .account-stat-card.total-stat strong { color: #fff; }
+.admin-page .account-stat-card.student-stat .stat-icon { color: #20b64f; background: #d9f8e4; }
+.admin-page .account-stat-card.teacher-stat .stat-icon { color: #913dff; background: #eee0ff; }
+.admin-page .account-stat-card.admin-stat .stat-icon { color: #f39a18; background: #fff0d5; }
+.admin-page .account-stat-card.banned-stat .stat-icon { color: #0877f9; background: #dcedff; }
+.admin-page .account-quick-filters { margin: 0; padding-bottom: 2px; }
+.admin-page .admin-workspace { gap: 10px; }
+.admin-page .admin-workspace > .card { padding: 11px; border-color: #dce7f8; border-radius: 9px; box-shadow: none; }
+.admin-page .form-input, .admin-page .form-select { min-height: 34px; border-color: #d6e2f2; border-radius: 7px; font-size: 10.5px; }
+.admin-page .data-table { font-size: 11px; }
+.admin-page .data-table th { padding: 9px; background: #edf4ff; color: #243e65; font-size: 10px; }
+.admin-page .data-table td { padding: 8px 9px; color: #14214c; }
+
+@media (max-width: 1050px) {
+  .admin-page .account-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .admin-page .admin-header .header-inner { padding: 10px 12px; gap: 9px; }
+  .admin-page .admin-header .account-hero-icon { width: 40px; height: 40px; }
+  .admin-page .admin-header .header-title-box { flex-basis: calc(100% - 52px); }
+  .admin-page .admin-header .view-switcher { width: 100%; margin-left: 0; }
+  .admin-page .account-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Keep account-page copy comfortably readable while preserving heading and KPI hierarchy. */
+.admin-page .view-switcher .switch-btn,
+.admin-page .account-quick-filters button,
+.admin-page .account-quick-filters button span,
+.admin-page .account-stat-card .stat-label,
+.admin-page .filter-row input,
+.admin-page .filter-row select,
+.admin-page .filter-row button,
+.admin-page .add-account-button,
+.admin-page .data-table,
+.admin-page .data-table th,
+.admin-page .data-table td,
+.admin-page .data-table td .text-sub,
+.admin-page .user-name-cell strong,
+.admin-page .user-name-cell .created-date,
+.admin-page .role-pill,
+.admin-page .status-pill,
+.admin-page .action-tag {
+  font-size: 11.5px;
+}
+
+:host ::ng-deep app-admin-pagination .pagination,
+:host ::ng-deep app-admin-pagination .page-controls > span {
+  font-size: 11.5px;
 }
 

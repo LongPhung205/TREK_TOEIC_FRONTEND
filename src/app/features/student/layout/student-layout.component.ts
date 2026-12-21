@@ -18,6 +18,16 @@ export class StudentLayoutComponent {
   readonly userState = inject(UserStateService);
   readonly i18n = inject(TranslationService);
   readonly logoutConfirm = signal(false);
+  readonly failedAvatarUrl = signal<string | null>(null);
+
+  isAvatarBroken(url?: string | null): boolean {
+    return !!url && this.failedAvatarUrl() === url;
+  }
+
+  onAvatarError(url?: string | null): void {
+    if (url) this.failedAvatarUrl.set(url);
+  }
+
   toggleLanguage(): void { this.i18n.setLanguage(this.i18n.currentLang() === 'vi' ? 'en' : 'vi'); }
   logout(): void {
     this.logoutConfirm.set(false);
