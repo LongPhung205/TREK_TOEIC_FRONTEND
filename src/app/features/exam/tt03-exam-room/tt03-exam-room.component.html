@@ -177,9 +177,8 @@
       </div>
 
       <div class="question-group-list">
-        <article *ngFor="let groupQuestion of currentQuestionGroup(); let groupIndex = index" class="grouped-question-card">
+        <article *ngFor="let groupQuestion of currentQuestionGroup()" class="grouped-question-card">
           <div class="question-number-prompt">
-            <span class="q-idx-number">{{ currentQuestionGroupRange().start + groupIndex + 1 }}.</span>
             <span *ngIf="groupQuestion.questionText" class="q-prompt-text">{{ groupQuestion.questionText }}</span>
             <button
               type="button"

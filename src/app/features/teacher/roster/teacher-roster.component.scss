@@ -1301,7 +1301,7 @@
   background: #f7faff;
 }
 
-.admin-roster-table input[type=checkbox], .attendance-modal-table input[type=checkbox] {
+.admin-roster-table input[type=checkbox] {
   accent-color: #1479f8;
 }
 
@@ -1665,6 +1665,30 @@
 .attendance-modal-tabs button.active {
   background: #1479f8;
   color: #fff;
+}
+
+.attendance-save-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 14px 0;
+  padding: 9px 12px;
+  border: 1px solid #a7e6c0;
+  border-radius: 8px;
+  background: #effcf4;
+  color: #167342;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.attendance-save-feedback.error {
+  border-color: #f5b9b9;
+  background: #fff3f3;
+  color: #b42332;
+}
+
+.attendance-save-feedback .material-symbols-outlined {
+  font-size: 18px;
 }
 
 .attendance-modal-content {

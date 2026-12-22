@@ -235,6 +235,15 @@
             class="material-symbols-outlined">history</span>{{ 'teacher.roster.adminEditHistory' | translate }}
           </button>
         </nav>
+        @if (attendanceSaveFeedback(); as feedback) {
+          <div class="attendance-save-feedback" [class.error]="feedback.type === 'error'"
+               [attr.role]="feedback.type === 'error' ? 'alert' : 'status'">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ feedback.type === 'error' ? 'error' : 'check_circle' }}</span>
+            <span>{{ feedback.type === 'success'
+              ? ('teacher.roster.saveAttendanceSuccess' | translate:{session: feedback.sessionNumber})
+              : (feedback.message || ('teacher.roster.saveAttendanceError' | translate)) }}</span>
+          </div>
+        }
         @if (attendanceModalTab() === 'session') {
           <div class="attendance-modal-content">
             <aside class="attendance-session-list">
@@ -306,7 +315,6 @@
                 <table class="attendance-modal-table">
                   <thead>
                   <tr>
-                    <th><input type="checkbox" [checked]="allPagedStudentsSelected()" [indeterminate]="somePagedStudentsSelected()" (change)="toggleAllPagedStudents($any($event.target).checked)" aria-label="Chọn tất cả học viên trên trang"/></th>
                     <th>#</th>
                     <th>{{ 'teacher.roster.adminStudentId' | translate }}</th>
                     <th>{{ 'teacher.roster.colStudent' | translate }}</th>
@@ -318,7 +326,6 @@
                   <tbody>
                     @for (item of adminPagedStudents(); track item.studentId; let idx = $index) {
                       <tr>
-                        <td><input type="checkbox" [checked]="selectedAttendanceStudents().has(item.studentId)" (change)="toggleAttendanceStudent(item.studentId, $any($event.target).checked)" [attr.aria-label]="item.studentName"/></td>
                         <td>{{ (adminPage() - 1) * adminPageSize + idx + 1 }}</td>
                         <td><span class="admin-student-id">#{{ item.studentId }}</span></td>
                         <td><span

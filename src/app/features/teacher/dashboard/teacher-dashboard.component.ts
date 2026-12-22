@@ -46,15 +46,23 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
   readonly isLoading = signal<boolean>(true);
   readonly loadError = signal<string | null>(null);
   readonly showClassAlerts = signal(false);
+  private readonly readAlertIds = signal<ReadonlySet<string>>(new Set());
   private readonly clockTick = signal(Date.now());
   readonly activeTeachingSessions = computed(() => {
     this.clockTick();
     const now = new Date();
     return (this.overview()?.todaySessions ?? []).filter(session => this.isSessionInProgress(session, now));
   });
+  readonly unreadClassAlertCount = computed(() =>
+    this.activeTeachingSessions().filter(session => !this.isClassAlertRead(session)).length
+  );
+  readonly unreadAtRiskCount = computed(() =>
+    this.atRiskStudents().filter(student => !this.isAtRiskAlertRead(student)).length
+  );
   private classAlertTimer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
+    this.loadReadAlerts();
     this.loadOverview();
     this.classAlertTimer = setInterval(() => this.clockTick.set(Date.now()), 30_000);
   }
@@ -69,6 +77,58 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
 
   toggleAtRiskStudents(): void {
     this.showAtRiskStudents.update(open => !open);
+  }
+
+  isClassAlertRead(session: ScheduledSession): boolean {
+    return this.readAlertIds().has(`class:${session.id}`);
+  }
+
+  isAtRiskAlertRead(student: AtRiskStudent): boolean {
+    return this.readAlertIds().has(this.atRiskAlertId(student));
+  }
+
+  markClassAlertRead(session: ScheduledSession): void {
+    this.markAlertRead(`class:${session.id}`);
+  }
+
+  markAtRiskAlertRead(student: AtRiskStudent): void {
+    this.markAlertRead(this.atRiskAlertId(student));
+  }
+
+  private atRiskAlertId(student: AtRiskStudent): string {
+    return `risk:${student.courseClassId}:${student.studentId}:${student.riskLevel}:${student.consecutiveAbsences}`;
+  }
+
+  private alertStorageKey(): string | null {
+    const accountId = this.userState.currentUser()?.id;
+    return accountId == null ? null : `trek_teacher_read_alerts_${accountId}`;
+  }
+
+  private loadReadAlerts(): void {
+    const key = this.alertStorageKey();
+    if (!key) return;
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+      if (Array.isArray(saved)) {
+        this.readAlertIds.set(new Set(saved.filter((id): id is string => typeof id === 'string')));
+      }
+    } catch {
+      this.readAlertIds.set(new Set());
+    }
+  }
+
+  private markAlertRead(id: string): void {
+    if (this.readAlertIds().has(id)) return;
+    const updated = new Set(this.readAlertIds());
+    updated.add(id);
+    this.readAlertIds.set(updated);
+    const key = this.alertStorageKey();
+    if (!key) return;
+    try {
+      localStorage.setItem(key, JSON.stringify([...updated]));
+    } catch {
+      // The badge still updates when browser storage is unavailable.
+    }
   }
 
   classStatusKey(status: string): string {
@@ -101,6 +161,8 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         if (res.data?.assignedClasses && res.data.assignedClasses.length > 0) {
           this.loadAtRiskStudents(res.data.assignedClasses.map((c) => c.classId));
+        } else {
+          this.atRiskStudents.set([]);
         }
       },
       error: (err) => {

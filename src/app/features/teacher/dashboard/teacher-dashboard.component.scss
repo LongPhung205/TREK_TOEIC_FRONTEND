@@ -2588,7 +2588,7 @@
 .at-risk-chip small {
   color: #ad4945;
   font-size: .58rem;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .at-risk-chip.critical {
@@ -3051,6 +3051,7 @@
 }
 
 .teacher-dashboard-header-actions .at-risk-icon-toggle {
+  position: relative;
   display: inline-grid;
   width: 27px;
   height: 27px;
@@ -3063,6 +3064,88 @@
   color: #d94b45;
   cursor: pointer;
   transition: background-color .15s ease, transform .15s ease;
+}
+
+.at-risk-alert-count {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  place-items: center;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px !important;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.teacher-active-class-row,
+.at-risk-alert-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.teacher-active-class-row {
+  border-top: 1px solid #f6d8d2;
+}
+
+.teacher-active-class-row .teacher-active-class-item {
+  flex: 1;
+  min-width: 0;
+  border-top: 0;
+}
+
+.at-risk-alert-item {
+  max-width: 100%;
+}
+
+.at-risk-alert-item .at-risk-chip {
+  min-width: 0;
+}
+
+.alert-read-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border: 1px solid #b7d5bd;
+  border-radius: 7px;
+  background: #f1fbf2;
+  color: #247342;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.alert-read-action .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.alert-read-action:hover:not(:disabled) {
+  background: #e1f5e5;
+}
+
+.alert-read-action:focus-visible {
+  outline: 2px solid #247342;
+  outline-offset: 2px;
+}
+
+.alert-read-action:disabled {
+  border-color: #e0e5e8;
+  background: #f6f7f8;
+  color: #76818b;
+  cursor: default;
+}
+
+.alert-read > a {
+  opacity: .7;
 }
 
 .teacher-dashboard-header-actions .at-risk-icon-toggle:hover {

@@ -488,45 +488,32 @@
             </ng-container>
           </div>
 
-          <!-- Right: 6-Dimension Competency Radar -->
+          <!-- Right: average accuracy for each completed TOEIC part -->
           <div class="section-card radar-card">
             <div class="card-head-simple between">
               <div>
                 <h3 class="head-title">{{ 'exam.result.radarTitle' | translate }}</h3>
                 <p class="head-sub">{{ 'exam.result.radarSub' | translate }}</p>
               </div>
-              <span class="badge-benchmark">{{ 'exam.result.benchmark900' | translate }}</span>
             </div>
 
             <!-- Radar SVG Chart -->
             <div class="radar-svg-container">
               <svg class="radar-svg" viewBox="0 0 300 300">
-                <!-- Background Concentric Polygons -->
-                <polygon points="150,20 260,85 260,215 150,280 40,215 40,85" class="radar-bg-poly"></polygon>
-                <polygon points="150,55 235,105 235,195 150,245 65,195 65,105" class="radar-bg-poly"></polygon>
-                <polygon points="150,90 205,125 205,175 150,210 95,175 95,125" class="radar-bg-poly"></polygon>
-
-                <!-- Axis Lines -->
-                <line x1="150" y1="150" x2="150" y2="20" class="radar-axis-line"></line>
-                <line x1="150" y1="150" x2="260" y2="85" class="radar-axis-line"></line>
-                <line x1="150" y1="150" x2="260" y2="215" class="radar-axis-line"></line>
-                <line x1="150" y1="150" x2="150" y2="280" class="radar-axis-line"></line>
-                <line x1="150" y1="150" x2="40" y2="215" class="radar-axis-line"></line>
-                <line x1="150" y1="150" x2="40" y2="85" class="radar-axis-line"></line>
-
-                <!-- Benchmark 900+ (Dotted Blue) -->
-                <polygon points="150,30 250,90 245,205 150,265 55,205 55,90" class="radar-poly-benchmark"></polygon>
+                <polygon *ngFor="let level of [25, 50, 75, 100]" [attr.points]="radarGridPoints(level)" class="radar-bg-poly"></polygon>
+                <line *ngFor="let index of radarAxisIndices" x1="150" y1="150"
+                      [attr.x2]="radarPoint(index, 100).split(',')[0]"
+                      [attr.y2]="radarPoint(index, 100).split(',')[1]" class="radar-axis-line"></line>
 
                 <!-- Student Actual Performance Polygon -->
-                <polygon [attr.points]="radarPolygonPoints()" class="radar-poly-student"></polygon>
+                <polygon *ngIf="radarAveragePercent() !== null" [attr.points]="radarPolygonPoints()" class="radar-poly-student"></polygon>
 
-                <!-- Axis Labels -->
-                <text x="150" y="14" text-anchor="middle" class="radar-label">{{ 'exam.result.radarVocab' | translate }}</text>
-                <text x="268" y="85" text-anchor="start" class="radar-label">{{ 'exam.result.radarGrammar' | translate }}</text>
-                <text x="268" y="220" text-anchor="start" class="radar-label">{{ 'exam.result.radarReadingSpeed' | translate }}</text>
-                <text x="150" y="295" text-anchor="middle" class="radar-label">{{ 'exam.result.radarTalks' | translate }}</text>
-                <text x="32" y="220" text-anchor="end" class="radar-label">{{ 'exam.result.radarAccent' | translate }}</text>
-                <text x="32" y="85" text-anchor="end" class="radar-label">{{ 'exam.result.radarKeys' | translate }}</text>
+                <!-- A missing Part is shown as —, distinct from 0% correct. -->
+                <text *ngFor="let part of radarPartStats(); let index = index"
+                      [attr.x]="radarLabel(index).x" [attr.y]="radarLabel(index).y"
+                      [attr.text-anchor]="radarLabel(index).anchor" class="radar-label">
+                  Part {{ part.partNumber }}: {{ part.percent === null ? '—' : (part.percent | number:'1.0-1') + '%' }}
+                </text>
               </svg>
             </div>
 
@@ -535,10 +522,6 @@
               <div class="legend-item">
                 <span class="indicator-bar bg-orange"></span>
                 <span>{{ 'exam.result.yourResult' | translate: { score: radarAveragePercent() ?? 0 } }}</span>
-              </div>
-              <div class="legend-item">
-                <span class="indicator-bar dashed-blue"></span>
-                <span>{{ 'exam.result.benchmark900' | translate }}</span>
               </div>
             </div>
           </div>

@@ -180,47 +180,37 @@ export class Tt04ExamResultComponent implements OnInit {
       }));
   });
 
-  // Radar chart polygon points calculation
-  readonly radarPolygonPoints = computed(() => {
-    const parts = this.allAttemptPartStats();
-    const accuracyForParts = (partNumbers: number[]) => {
-      const selected = parts.filter(part => partNumbers.includes(part.partNumber));
-      const total = selected.reduce((sum, part) => sum + (part.totalQuestions || 0), 0);
-      const correct = selected.reduce((sum, part) => sum + (part.correctCount || 0), 0);
-      return total > 0 ? (correct * 100) / total : 0;
-    };
+  readonly radarAxisIndices = [0, 1, 2, 3, 4, 5, 6];
+  readonly radarPartStats = computed(() => this.radarAxisIndices.map(index => {
+    const partNumber = index + 1;
+    const part = this.allAttemptPartStats().find(item => item.partNumber === partNumber);
+    const answered = Math.max(0, (part?.totalQuestions ?? 0) - (part?.unattemptedCount ?? 0));
+    return { partNumber, percent: answered > 0 ? (part!.correctCount * 100) / answered : null };
+  }));
 
-    // Weighted accuracy across every completed attempt, grouped by TOEIC part.
-    const skills = [
-      accuracyForParts([5]),       // Vocabulary
-      accuracyForParts([5, 6]),    // Grammar
-      accuracyForParts([7]),       // Reading
-      accuracyForParts([4]),       // Short talks
-      accuracyForParts([3]),       // Conversations
-      accuracyForParts([1, 2])     // Photos and responses
-    ];
+  radarPoint(index: number, percent: number): string {
+    const angle = -Math.PI / 2 + index * 2 * Math.PI / 7;
+    const radius = 118 * Math.min(100, Math.max(0, percent)) / 100;
+    return `${Math.round(150 + radius * Math.cos(angle))},${Math.round(150 + radius * Math.sin(angle))}`;
+  }
 
-    const cx = 150;
-    const cy = 150;
-    const maxR = 115;
-    const minR = 25;
+  radarGridPoints(percent: number): string {
+    return this.radarAxisIndices.map(index => this.radarPoint(index, percent)).join(' ');
+  }
 
-    // Angles for hexagon (starting top -90 deg, clockwise every 60 deg)
-    const angles = [-Math.PI / 2, -Math.PI / 6, Math.PI / 6, Math.PI / 2, (5 * Math.PI) / 6, (7 * Math.PI) / 6];
+  radarLabel(index: number): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } {
+    const angle = -Math.PI / 2 + index * 2 * Math.PI / 7;
+    const x = 150 + 139 * Math.cos(angle);
+    const y = 150 + 139 * Math.sin(angle);
+    return { x: Math.round(x), y: Math.round(y), anchor: x < 130 ? 'end' : x > 170 ? 'start' : 'middle' };
+  }
 
-    return skills
-      .map((val, idx) => {
-        const r = minR + (Math.min(100, Math.max(0, val)) / 100) * (maxR - minR);
-        const x = Math.round(cx + r * Math.cos(angles[idx]));
-        const y = Math.round(cy + r * Math.sin(angles[idx]));
-        return `${x},${y}`;
-      })
-      .join(' ');
-  });
+  readonly radarPolygonPoints = computed(() => this.radarPartStats()
+    .map((part, index) => this.radarPoint(index, part.percent ?? 0)).join(' '));
 
   readonly radarAveragePercent = computed(() => {
     const parts = this.allAttemptPartStats();
-    const total = parts.reduce((sum, part) => sum + (part.totalQuestions || 0), 0);
+    const total = parts.reduce((sum, part) => sum + Math.max(0, (part.totalQuestions || 0) - (part.unattemptedCount || 0)), 0);
     const correct = parts.reduce((sum, part) => sum + (part.correctCount || 0), 0);
     return total > 0 ? Math.round((correct * 1000) / total) / 10 : null;
   });

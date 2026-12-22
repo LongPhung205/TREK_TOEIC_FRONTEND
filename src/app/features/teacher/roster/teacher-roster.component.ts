@@ -77,6 +77,7 @@ export class TeacherRosterComponent implements OnInit {
   private hasInitializedSession = false;
   readonly isAttendanceModalOpen = signal(false);
   readonly attendanceActionMessage = signal<string | null>(null);
+  readonly attendanceSaveFeedback = signal<{type: 'success' | 'error'; sessionNumber: number; message: string} | null>(null);
   readonly isHomeworkModalOpen = signal(false);
   readonly isCurriculumModalOpen = signal(false);
   readonly attendanceModalTab = signal<'session' | 'overview' | 'history'>('session');
@@ -89,27 +90,6 @@ export class TeacherRosterComponent implements OnInit {
   readonly isAuditHistoryLoading = signal(false);
   readonly auditHistoryError = signal(false);
   readonly adminPage = signal(1);
-  readonly selectedAttendanceStudents = signal<Set<number>>(new Set<number>());
-  readonly allPagedStudentsSelected = computed(() => this.adminPagedStudents().length > 0 &&
-    this.adminPagedStudents().every(item => this.selectedAttendanceStudents().has(item.studentId)));
-  readonly somePagedStudentsSelected = computed(() => !this.allPagedStudentsSelected() &&
-    this.adminPagedStudents().some(item => this.selectedAttendanceStudents().has(item.studentId)));
-
-  toggleAttendanceStudent(studentId: number, checked: boolean): void {
-    const selected = new Set(this.selectedAttendanceStudents());
-    if (checked) selected.add(studentId);
-    else selected.delete(studentId);
-    this.selectedAttendanceStudents.set(selected);
-  }
-
-  toggleAllPagedStudents(checked: boolean): void {
-    const selected = new Set(this.selectedAttendanceStudents());
-    for (const item of this.adminPagedStudents()) {
-      if (checked) selected.add(item.studentId);
-      else selected.delete(item.studentId);
-    }
-    this.selectedAttendanceStudents.set(selected);
-  }
   readonly adminPageSize = 6;
   readonly adminPagedStudents = computed(() => {
     const start = (this.adminPage() - 1) * this.adminPageSize;
@@ -198,18 +178,12 @@ export class TeacherRosterComponent implements OnInit {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       const id = parseInt(idParam, 10);
-      this.classId.set(id);
-      const attendanceSession = Number(this.route.snapshot.queryParamMap.get('attendanceSession'));
-      if (Number.isInteger(attendanceSession) && attendanceSession > 0 && attendanceSession <= this.availableSessions.length) {
-        this.selectedSession.set(attendanceSession);
-        this.hasInitializedSession = true;
-        this.openAttendanceModal();
-        this.loadSessionAttendance(id, attendanceSession);
+      if (!Number.isInteger(id) || id <= 0) {
+        this.router.navigate(this.isAdmin() ? ['/admin/classes'] : ['/teacher/classes']);
+        return;
       }
+      this.classId.set(id);
       this.loadClassInfo(id);
-      this.loadClassSessions(id);
-      this.loadAtRiskStudents(id);
-      this.loadMarkedAttendanceSessions(id);
     }
   }
 
@@ -287,6 +261,18 @@ export class TeacherRosterComponent implements OnInit {
         const found = res.data?.find((c) => c.classId === classId);
         if (found) {
           this.currentClass.set(found);
+          const attendanceSession = Number(this.route.snapshot.queryParamMap.get('attendanceSession'));
+          if (Number.isInteger(attendanceSession) && attendanceSession > 0 && attendanceSession <= this.availableSessions.length) {
+            this.selectedSession.set(attendanceSession);
+            this.hasInitializedSession = true;
+            this.openAttendanceModal();
+            this.loadSessionAttendance(classId, attendanceSession);
+          }
+          this.loadClassSessions(classId);
+          this.loadAtRiskStudents(classId);
+          this.loadMarkedAttendanceSessions(classId);
+        } else {
+          this.router.navigate(this.isAdmin() ? ['/admin/classes'] : ['/teacher/classes']);
         }
       },
       error: () => {
@@ -315,7 +301,6 @@ export class TeacherRosterComponent implements OnInit {
         this.sessionData.set(res.data);
         const cloned = (res.data?.attendances || []).map((item) => ({...item}));
         this.attendanceList.set(cloned);
-        this.selectedAttendanceStudents.set(new Set<number>());
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -326,6 +311,7 @@ export class TeacherRosterComponent implements OnInit {
   }
 
   changeSession(sessionNum: number): void {
+    this.attendanceSaveFeedback.set(null);
     this.selectedSession.set(sessionNum);
     this.updateCurrentSessionInfo(sessionNum);
     this.loadSessionAttendance(this.classId(), sessionNum);
@@ -395,6 +381,7 @@ export class TeacherRosterComponent implements OnInit {
   openAttendanceModal(): void {
     this.attendanceModalTab.set('session');
     this.attendanceActionMessage.set(null);
+    this.attendanceSaveFeedback.set(null);
     this.isAttendanceModalOpen.set(true);
   }
 
@@ -417,6 +404,7 @@ export class TeacherRosterComponent implements OnInit {
   closeAttendanceModal(): void {
     this.isAttendanceModalOpen.set(false);
     this.attendanceActionMessage.set(null);
+    this.attendanceSaveFeedback.set(null);
   }
 
   changeAdminPage(page: number): void {
@@ -514,17 +502,13 @@ export class TeacherRosterComponent implements OnInit {
       this.attendanceActionMessage.set('teacher.roster.markAllPresentEmpty');
       return;
     }
-    const selected = this.selectedAttendanceStudents();
-    const updated = this.attendanceList().map((item) =>
-      selected.size === 0 || selected.has(item.studentId)
-        ? {...item, status: 'PRESENT' as AttendanceStatus}
-        : item);
+    const updated = this.attendanceList().map((item) => ({...item, status: 'PRESENT' as AttendanceStatus}));
     this.attendanceList.set(updated);
-    this.selectedAttendanceStudents.set(new Set<number>());
     this.attendanceActionMessage.set('teacher.roster.markAllPresentSuccess');
   }
 
   saveAttendance(): void {
+    this.attendanceSaveFeedback.set(null);
     this.isSaving.set(true);
     const classId = this.classId();
     const sessionNumber = this.selectedSession();
@@ -541,7 +525,7 @@ export class TeacherRosterComponent implements OnInit {
     this.attendanceService.recordAttendance(classId, request).subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.showToast(`Đã lưu điểm danh Buổi ${sessionNumber} thành công`);
+        this.attendanceSaveFeedback.set({type: 'success', sessionNumber, message: ''});
         this.loadAtRiskStudents(classId);
         this.loadSessionAttendance(classId, sessionNumber);
         this.loadMarkedAttendanceSessions(classId);
@@ -551,7 +535,7 @@ export class TeacherRosterComponent implements OnInit {
       },
       error: (err) => {
         this.isSaving.set(false);
-        this.showToast(err.error?.message || 'Lỗi khi lưu điểm danh');
+        this.attendanceSaveFeedback.set({type: 'error', sessionNumber, message: err.error?.message || ''});
       }
     });
   }
