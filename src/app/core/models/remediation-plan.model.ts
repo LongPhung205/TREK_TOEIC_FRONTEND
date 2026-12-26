@@ -18,7 +18,12 @@ export interface RemediationPlanDay {
   correctCount: number;
   accuracyPercentage: number;
   mastered: boolean;
+  scheduledStartAt?: string | null;
+  durationMinutes?: number | null;
 }
+
+export interface AvailabilitySlot { dayOfWeek: string; startTime: string; durationMinutes: number; }
+export interface AvailabilityPreview { reply: string; slots: AvailabilitySlot[]; }
 
 export interface RemediationPlanResponse {
   id: number;
@@ -28,6 +33,7 @@ export interface RemediationPlanResponse {
   status: RemediationPlanStatus;
   baselineWrongGroups: DiagnosticGroup[];
   days: RemediationPlanDay[];
+  weeklyAvailabilitySlots: AvailabilitySlot[];
 }
 
 export interface PlanSessionStartResponse {

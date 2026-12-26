@@ -377,20 +377,39 @@
   .sharing-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
 }
 .participant-strip {
-  display: grid;
+  display: flex;
   flex: 0 0 auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 52px;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
   width: 100%;
-  max-height: 110px;
+  max-height: 196px;
   overflow-y: auto;
   overflow-x: hidden;
-  app-participant-tile { display: block; min-width: 0; min-height: 0; height: 52px; }
+
+  app-participant-tile {
+    display: block;
+    flex: 1 1 180px;
+    max-width: 240px;
+    min-width: 135px;
+    min-height: 0;
+    height: 52px;
+  }
+
+  app-participant-tile.camera-active {
+    flex: 0 0 148px;
+    width: 148px;
+    max-width: 148px;
+    min-width: 148px;
+    height: 148px;
+    order: -1;
+  }
 }
 .more-participants-card {
   display: flex;
-  min-width: 0;
+  flex: 0 1 180px;
+  min-width: 120px;
+  height: 52px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -406,13 +425,28 @@
 @media (max-width: 760px) {
   .classroom-body { flex-direction: column; }
   .stage-container { flex: 1 1 auto; }
-  .participant-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 48px; }
-  .participant-strip app-participant-tile { height: 48px; }
+  .participant-strip { max-height: 168px; }
+  .participant-strip app-participant-tile { height: 48px; min-width: 110px; }
+  .participant-strip app-participant-tile.camera-active {
+    flex: 0 0 116px;
+    width: 116px;
+    max-width: 116px;
+    min-width: 116px;
+    height: 116px;
+  }
+  .more-participants-card { height: 48px; }
 }
 @media (max-width: 480px) {
   .classroom-topbar { padding-inline: .6rem; }
   .classroom-topbar .classroom-logo-img { height: 28px; }
   .classroom-topbar .live-indicator, .classroom-topbar .role-pill { display: none; }
   .stage-container { padding: 7px; gap: 7px; }
-  .participant-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 104px; }
+  .participant-strip { max-height: 152px; gap: 6px; }
+  .participant-strip app-participant-tile.camera-active {
+    flex: 0 0 100px;
+    width: 100px;
+    max-width: 100px;
+    min-width: 100px;
+    height: 100px;
+  }
 }

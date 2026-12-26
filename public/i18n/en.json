@@ -3556,6 +3556,8 @@
       "quizFeatureDesc": "The teacher broadcasts audio and collects answers from all students synchronously.",
       "invalidSessionId": "Invalid session ID",
       "authPermissionFailed": "Could not authenticate classroom permissions",
+      "duplicateIdentityDisconnected": "This account joined the meeting in another browser. You have been disconnected from the classroom.",
+      "backToLobby": "Return to lobby",
       "connectionFailed": "Failed to connect to LiveKit server: {error}",
       "participantJoined": "{name} joined the classroom.",
       "participantLeft": "{name} left the classroom.",

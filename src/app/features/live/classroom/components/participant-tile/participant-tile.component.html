@@ -1,4 +1,4 @@
-<div class="tile-container" [class.speaking]="isSpeaking()" [class.screen-share-stage]="isScreenShareStage" [class.presentation-stage-tile]="isPresentationStage" [class.compact-participant-tile]="isCompactTile">
+<div class="tile-container" [class.speaking]="isSpeaking()" [class.screen-share-stage]="isScreenShareStage" [class.presentation-stage-tile]="isPresentationStage" [class.compact-participant-tile]="isCompactTile" [class.has-camera]="isCameraEnabled()">
   <video
     #videoEl
     autoplay
@@ -15,7 +15,7 @@
     <audio #audioEl autoplay></audio>
   }
 
-  @if (isCompactTile) {
+  @if (isCompactTile && (!isCameraEnabled() || !isVideoReady())) {
     <div class="avatar-fallback">
       <div
         class="avatar-circle"

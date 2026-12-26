@@ -214,11 +214,11 @@ export class ExamService {
   }
 
   createSingleQuestion(request: CreateSingleQuestionRequest): Observable<ApiResponse<Question>> {
-    return this.http.post<ApiResponse<Question>>(`${this.baseUrl}/single`, request);
+    return this.http.post<ApiResponse<Question>>(this.baseUrl, request);
   }
 
   createGroupedQuestion(passageId: number, request: CreateGroupedQuestionRequest): Observable<ApiResponse<Question>> {
-    return this.http.post<ApiResponse<Question>>(`${this.baseUrl}/passage/${passageId}`, request);
+    return this.http.post<ApiResponse<Question>>(`${this.baseUrl}/passages/${passageId}/questions`, request);
   }
 
   updateQuestion(id: number, request: UpdateQuestionRequest): Observable<ApiResponse<Question>> {

@@ -13,6 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   Room,
   RoomEvent,
+  DisconnectReason,
   VideoPresets,
   Participant,
   LocalParticipant,
@@ -57,6 +58,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
   readonly isConnected = signal<boolean>(false);
   readonly isConnecting = signal<boolean>(true);
   readonly connectionError = signal<string | null>(null);
+  readonly isDuplicateIdentityDisconnect = signal<boolean>(false);
 
   readonly isHost = signal<boolean>(false);
   readonly participantIdentity = signal<string>('');
@@ -269,10 +271,7 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
       this.updateParticipantsList();
     });
 
-    room.on(RoomEvent.Disconnected, () => {
-      this.isConnected.set(false);
-      this.cdr.markForCheck();
-    });
+    room.on(RoomEvent.Disconnected, (reason) => this.handleRoomDisconnected(reason));
 
     room.on(RoomEvent.ParticipantConnected, (p) => {
       this.updateParticipantsList();
@@ -282,6 +281,14 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     room.on(RoomEvent.ParticipantDisconnected, (p) => {
       this.updateParticipantsList();
       this.addSystemMessage(this.translationService.translate('live.classroom.participantLeft', { name: p.name || p.identity }));
+    });
+
+    room.on(RoomEvent.TrackPublished, () => {
+      this.updateParticipantsList();
+    });
+
+    room.on(RoomEvent.TrackUnpublished, () => {
+      this.updateParticipantsList();
     });
 
     room.on(RoomEvent.TrackSubscribed, () => {
@@ -359,6 +366,18 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
     this.allParticipants.set(all);
     const activeIdentities = new Set(all.map(participant => participant.identity));
     this.raisedHandIdentities.update(current => new Set([...current].filter(identity => activeIdentities.has(identity))));
+
+    this.cdr.markForCheck();
+  }
+
+  private handleRoomDisconnected(reason?: DisconnectReason): void {
+    this.isConnected.set(false);
+    this.isConnecting.set(false);
+
+    if (reason === DisconnectReason.DUPLICATE_IDENTITY) {
+      this.isDuplicateIdentityDisconnect.set(true);
+      this.connectionError.set(this.translationService.translate('live.classroom.duplicateIdentityDisconnected'));
+    }
 
     this.cdr.markForCheck();
   }
@@ -600,6 +619,11 @@ export class LiveClassroomComponent implements OnInit, OnDestroy {
 
   getRoom(): Room | null {
     return this.room;
+  }
+
+  returnToLobby(): void {
+    this.disconnectRoom();
+    void this.router.navigate(['/live/sessions', this.sessionId(), 'lobby']);
   }
 
   leaveRoom(): void {

@@ -92,6 +92,12 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'learning-plan',
+    loadComponent: () => import('./features/student/plan/student-plan.component').then(m => m.StudentPlanComponent),
+    canActivate: [authGuard],
+    data: {roles: ['ADMIN', 'TEACHER', 'STUDENT']}
+  },
+  {
     path: 'admin',
     loadComponent: () =>
       import('./features/admin/layout/admin-layout.component').then(
@@ -112,6 +118,10 @@ export const routes: Routes = [
         path: 'dashboard',
         redirectTo: '',
         pathMatch: 'full'
+      },
+      {
+        path: 'learning-plan',
+        loadComponent: () => import('./features/student/plan/student-plan.component').then(m => m.StudentPlanComponent)
       },
       {
         path: 'courses',
@@ -261,6 +271,10 @@ export const routes: Routes = [
         path: 'dashboard',
         redirectTo: '',
         pathMatch: 'full'
+      },
+      {
+        path: 'learning-plan',
+        loadComponent: () => import('./features/student/plan/student-plan.component').then(m => m.StudentPlanComponent)
       },
       {
         path: 'classes',

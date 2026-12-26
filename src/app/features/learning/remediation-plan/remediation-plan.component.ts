@@ -22,6 +22,9 @@ export class RemediationPlanComponent implements OnInit {
   readonly error = signal(false);
   readonly startingDay = signal<number | null>(null);
   readonly startError = signal(false);
+  readonly pendingDay = signal<RemediationPlanDay | null>(null);
+  readonly durationMinutes = signal(60);
+  readonly durationOptions = [15, 20, 30, 45, 60, 90, 120, 150, 180, 240];
 
   ngOnInit(): void {
     if (!Number.isInteger(this.planId) || this.planId < 1) {
@@ -63,10 +66,22 @@ export class RemediationPlanComponent implements OnInit {
       this.router.navigate(['/exam/take', day.attemptId], { queryParams: { planId: this.planId, day: day.dayNumber } });
       return;
     }
+    this.pendingDay.set(day);
+    this.durationMinutes.set(day.dayType === 'FULL_TEST' ? 120 : 60);
+  }
+
+  setDuration(event: Event): void {
+    this.durationMinutes.set(Number((event.target as HTMLSelectElement).value));
+  }
+
+  confirmStart(): void {
+    const day = this.pendingDay();
+    if (!day) return;
     this.startingDay.set(day.dayNumber);
-    this.plans.startDay(this.planId, day.dayNumber).subscribe({
+    this.plans.startDay(this.planId, day.dayNumber, this.durationMinutes()).subscribe({
       next: response => {
         this.startingDay.set(null);
+        this.pendingDay.set(null);
         const attemptId = response.data?.attempt?.attemptId;
         if (attemptId) {
           this.router.navigate(['/exam/take', attemptId], { queryParams: { planId: this.planId, day: day.dayNumber } });

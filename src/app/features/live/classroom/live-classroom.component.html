@@ -39,7 +39,9 @@
         </svg>
         <h3>{{ 'live.classroom.cannotEnterTitle' | translate }}</h3>
         <p>{{ connectionError() }}</p>
-        <button type="button" class="btn-retry" (click)="leaveRoom()">{{ 'live.common.back' | translate }}</button>
+        <button type="button" class="btn-retry" (click)="isDuplicateIdentityDisconnect() ? returnToLobby() : leaveRoom()">
+          {{ (isDuplicateIdentityDisconnect() ? 'live.classroom.backToLobby' : 'live.common.back') | translate }}
+        </button>
       </div>
     </div>
   } @else if (isConnecting()) {

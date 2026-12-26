@@ -3556,6 +3556,8 @@
       "quizFeatureDesc": "Giáo viên phát audio và thu kết quả trả lời đồng bộ từ học viên.",
       "invalidSessionId": "Mã phiên học không hợp lệ",
       "authPermissionFailed": "Không thể xác thực quyền vào lớp học",
+      "duplicateIdentityDisconnected": "Tài khoản này đã vào meeting ở trình duyệt khác. Bạn đã bị ngắt khỏi lớp học.",
+      "backToLobby": "Quay về sảnh",
       "connectionFailed": "Không thể kết nối tới máy chủ phòng học LiveKit: {error}",
       "participantJoined": "{name} đã tham gia lớp học.",
       "participantLeft": "{name} đã rời lớp học.",

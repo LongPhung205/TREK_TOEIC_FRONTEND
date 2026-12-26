@@ -265,20 +265,7 @@ export class Tt04ExamResultComponent implements OnInit {
   }
 
   createPlan(): void {
-    if (this.creatingPlan() || !Number.isInteger(this.targetDays()) || this.targetDays() < 1 || this.targetDays() > 90) return;
-    this.creatingPlan.set(true);
-    this.planError.set(false);
-    this.remediationPlanService.createPlan(this.attemptId, this.targetDays()).subscribe({
-      next: response => {
-        this.creatingPlan.set(false);
-        if (response.data?.id) this.router.navigate(['/student/plan']);
-        else this.planError.set(true);
-      },
-      error: () => {
-        this.creatingPlan.set(false);
-        this.planError.set(true);
-      }
-    });
+    this.router.navigate(['/learning-plan'], { queryParams: { baselineAttemptId: this.attemptId } });
   }
 
   continuePlan(): void {

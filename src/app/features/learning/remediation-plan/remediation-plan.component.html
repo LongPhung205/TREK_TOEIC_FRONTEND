@@ -30,6 +30,16 @@
     </section>
 
     <div *ngIf="startError()" class="inline-error" role="alert">{{ 'learningPlan.startError' | translate }}</div>
+    <section *ngIf="pendingDay() as pending" class="focus-card duration-choice">
+      <h2>Ch&#7885;n th&#7901;i l&#432;&#7907;ng bu&#7893;i h&#7885;c</h2>
+      <p>{{ pending.dayType === 'FULL_TEST' ? 'Full Test' : pending.focusLabel }}</p>
+      <label>Th&#7901;i gian h&#7885;c
+        <select [value]="durationMinutes()" (change)="setDuration($event)">
+          <option *ngFor="let minutes of durationOptions" [value]="minutes" [hidden]="pending.dayType === 'FULL_TEST' && minutes < 120">{{ minutes }} ph&#250;t</option>
+        </select>
+      </label>
+      <button type="button" class="start-button" [disabled]="startingDay() !== null" (click)="confirmStart()">{{ startingDay() === pending.dayNumber ? ('learningPlan.starting' | translate) : ('learningPlan.startSession' | translate) }}</button>
+    </section>
     <section class="schedule" aria-label="Learning plan schedule">
       <article class="day-card" *ngFor="let day of current.days" [class.full-test]="day.dayType === 'FULL_TEST'" [class.current-day]="nextDay(current)?.dayNumber === day.dayNumber">
         <div class="day-number"><span>{{ 'learningPlan.day' | translate }}</span><strong>{{ day.dayNumber }}</strong></div>

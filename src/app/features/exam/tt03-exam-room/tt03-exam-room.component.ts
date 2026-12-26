@@ -813,7 +813,7 @@ export class Tt03ExamRoomComponent implements OnInit, OnDestroy {
     }
     const context = { queryParams: { planId: this.planId, day: this.planDay } };
     if (this.planId && this.planDay && this.testInfo()?.mode === 'PRACTICE_REMEDIATION') {
-      this.router.navigate(['/exam/learning-plan', this.planId], { queryParams: { day: this.planDay, updated: 1 } });
+      this.router.navigate(['/student/plan']);
       return;
     }
     this.router.navigate(['/exam/result', attemptId], this.planId ? context : undefined);
