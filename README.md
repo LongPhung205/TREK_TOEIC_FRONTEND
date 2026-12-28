@@ -1,27 +1,55 @@
-# Trektoeic
+<div align="center">
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+# TREK TOEIC · Frontend
 
-## Development server
+Nền tảng web hỗ trợ học tập và luyện thi TOEIC.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+[🌐 Mở bản demo](http://18.139.161.127:8081/)
 
-## Code scaffolding
+</div>
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Giới thiệu
 
-## Build
+Ứng dụng phục vụ học viên, giáo viên và quản trị viên với các khu vực học tập, luyện thi và quản lý lớp học.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+| Khu vực | Nội dung |
+| --- | --- |
+| Học tập | Khóa học, đăng ký học và kế hoạch ôn tập |
+| Luyện thi | Bài thi trực tuyến, tiến độ và kết quả |
+| Lớp học | Lịch học, điểm danh và lớp học trực tuyến |
+| Quản trị | Các trang quản lý dành cho đội ngũ vận hành |
 
-## Running unit tests
+## Công nghệ
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+- Angular 18 và TypeScript
+- RxJS và Taiga UI
+- LiveKit client cho lớp học trực tuyến
 
-## Running end-to-end tests
+## Chạy local
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+### Yêu cầu
 
-## Further help
+- Node.js 20 trở lên
+- npm
+- Backend local nếu cần sử dụng các chức năng gọi API
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### Cài đặt và khởi động
+
+Tại thư mục `Frontend/trektoeic`, chạy:
+
+```bash
+npm ci
+npm start
+```
+
+Ứng dụng local mặc định chạy tại `http://localhost:4200`. Môi trường development được cấu hình để kết nối Backend local.
+
+## Kiểm tra và build
+
+```bash
+npm run lint
+npm test -- --watch=false --browsers=ChromeHeadless
+npm run build
+```
+
+Build production được tạo trong thư mục `dist/`.
